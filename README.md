@@ -1,4 +1,4 @@
-# 🐧 NixOS-Konfiguration – idiotensicher, für drei Geräte
+# 🐧 NixOS-Konfiguration – idiotensicher, für mehrere Geräte
 
 Ein komplettes NixOS für den Umstieg von Windows. **Programmieren musst du nicht:**
 Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
@@ -10,6 +10,7 @@ Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
 | [`geraete/pc.nix`](geraete/pc.nix) | PC – KDE Plasma, CachyOS-Kernel + Tuning, Gaming, Sierra Chart |
 | [`geraete/laptop1.nix`](geraete/laptop1.nix) | Laptop 1 – GNOME, Trading, **Stabilität vor Tempo** |
 | [`geraete/laptop2.nix`](geraete/laptop2.nix) | Laptop 2 – GNOME, Alltag |
+| [`geraete/tablet.nix`](geraete/tablet.nix) | Touch-PC – GNOME, Touch-Treiber wie Nobara |
 
 ![Prüfung](../../actions/workflows/pruefung.yml/badge.svg)
 

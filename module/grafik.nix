@@ -24,11 +24,14 @@ in
   hardware.amdgpu.initrd.enable = g == "amd";
 
   # ─── Nvidia ───
-  services.xserver.videoDrivers = lib.mkIf (g == "nvidia") [ "nvidia" ];
-  hardware.nvidia = lib.mkIf (g == "nvidia") {
+  # "nvidia"     = ab GTX 16xx / RTX 20xx: neuester Treiber (offene Kernel-Module)
+  # "nvidia-alt" = GTX 9xx / 10xx (z.B. Touch-PC 1/2): letzter Treiber, der sie kann
+  services.xserver.videoDrivers = lib.mkIf (g == "nvidia" || g == "nvidia-alt") [ "nvidia" ];
+  hardware.nvidia = lib.mkIf (g == "nvidia" || g == "nvidia-alt") {
     modesetting.enable = true;
-    open = true; # empfohlener Treiber für aktuelle Karten (ab RTX 20xx)
+    open = g == "nvidia";
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    package = if g == "nvidia" then config.boot.kernelPackages.nvidiaPackages.stable
+      else config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 }

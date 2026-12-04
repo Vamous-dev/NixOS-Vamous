@@ -3,7 +3,7 @@
 # ║  einrichten.sh – EINMALIG nach der NixOS-Installation ausführen.      ║
 # ║                                                                      ║
 # ║  Was passiert:                                                       ║
-# ║   1. Du wählst, welches Gerät das ist (pc, laptop1, laptop2).     ║
+# ║   1. Du wählst, welches Gerät das ist (pc, laptop1, laptop2, ...).║
 # ║   2. Verschlüsselung und Hardware werden geprüft und übernommen.     ║
 # ║   3. Das komplette System wird nach deinen Einstellungen gebaut.     ║
 # ║  Dauert je nach Internet 15–45 Minuten. Danach neu starten.          ║
@@ -25,7 +25,7 @@ abbruch() { rot "❌ $*"; echo "Protokoll: $LOG"; exit 1; }
 echo "Einrichtung gestartet: $(date)"
 
 # ─── Gerät wählen ───
-GERAETE=(pc laptop1 laptop2)
+GERAETE=(pc laptop1 laptop2 surface)
 GERAET="${1:-}"
 if [[ -z "$GERAET" ]]; then
   echo
@@ -33,8 +33,9 @@ if [[ -z "$GERAET" ]]; then
   echo "  1) pc       – PC (PC, KDE, CachyOS, Gaming)"
   echo "  2) laptop1  – Laptop 1 (Trading-Laptop, GNOME)"
   echo "  3) laptop2  – Laptop 2 (Laptop, GNOME)"
+  echo "  4) surface   – Touch-PC (Touch, GNOME)"
   read -r -p "Nummer eingeben: " nr
-  case "$nr" in 1) GERAET=pc ;; 2) GERAET=laptop1 ;; 3) GERAET=laptop2 ;; *) abbruch "Ungültige Auswahl." ;; esac
+  case "$nr" in 1) GERAET=pc ;; 2) GERAET=laptop1 ;; 3) GERAET=laptop2 ;; 4) GERAET=surface ;; *) abbruch "Ungültige Auswahl." ;; esac
 fi
 [[ " ${GERAETE[*]} " == *" $GERAET "* ]] || abbruch "Unbekanntes Gerät: $GERAET"
 gruen "✓ Gerät: $GERAET"

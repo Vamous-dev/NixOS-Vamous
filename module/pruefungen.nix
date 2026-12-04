@@ -36,7 +36,7 @@ let
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät
     computername = "string"; desktop = "string"; grafikkarte = "string";
-    laptop = "bool"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
+    laptop = "bool"; surface = "bool"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
     nitrokey = "bool"; drucker = "bool";
     kernel = "string"; cpuScheduler = "string";
     cachyosOptimierungen = "bool"; cachyosZwischenspeicher = "bool";
@@ -48,7 +48,7 @@ let
 
   wahl = {
     desktop = [ "kde" "gnome" ];
-    grafikkarte = [ "intel" "amd" "nvidia" ];
+    grafikkarte = [ "intel" "amd" "nvidia" "nvidia-alt" ];
     kernel = [ "cachyos" "zen" "neu" "lts" ];
     cpuScheduler = [ "standard" "bore" "lavd" "bpfland" ];
     dnsAnbieter = [ "mullvad" "quad9" "dns0" ];

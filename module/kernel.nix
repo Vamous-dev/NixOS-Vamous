@@ -22,7 +22,8 @@ in
 
   nixpkgs.overlays = lib.mkIf cachy [ inputs.nix-cachyos-kernel.overlays.pinned ];
 
-  boot.kernelPackages =
+  # Beim Surface setzt das Surface-Modul den passenden Kernel (mit Touch-Treibern).
+  boot.kernelPackages = lib.mkIf (!e.surface) (
     if cachyDa then
       # BORE-Scheduler, mit Clang-LTO gebaut, für moderne CPUs (x86-64-v3)
       pkgs.cachyosKernels.${cachyName}
@@ -31,7 +32,11 @@ in
     else if e.kernel == "neu" then
       pkgs.linuxPackages_latest
     else
-      pkgs.linuxPackages; # Langzeit-Kernel (LTS)
+      pkgs.linuxPackages # Langzeit-Kernel (LTS)
+  );
+
+  # Surface: Touch-Dienst an (Kernel kommt aus dem Surface-Modul, siehe flake.nix)
+  services.iptsd.enable = e.surface;
 
   # sched-ext: CachyOS-Scheduler als Programm (lavd = Gaming, bpfland = Desktop)
   services.scx-loader = lib.mkIf (scheduler == "lavd" || scheduler == "bpfland") {

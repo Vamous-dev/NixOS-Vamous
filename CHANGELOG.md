@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.2: Touch-PC
+
+- Neues Gerät `surface` (Touch-PC): linux-surface-Kernel und iptsd für Touch und Stift,
+  dieselben Treiber, die Nobara mitbringt. Grafik `nvidia-alt` für GTX 9xx/10xx (Treiber 580).
+- PC: Hacker-Tools, Ventoy und IVPN standardmäßig aus (Einsteiger-sicher).
+- GNOME: Weltuhren und Hintergrund-Diashow.
+
 ## 2026-12-04 – Version 4.1: Endkontrolle
 
 - Fehler behoben: Änderungen werden jetzt als Benutzer gebaut und nur noch als root eingeschaltet.

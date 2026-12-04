@@ -16,6 +16,10 @@
     # CachyOS-Kernel. Absichtlich KEIN "follows": nur so passen die
     # fertig gebauten Kernel aus dem Zwischenspeicher.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+
+    # Fertige Hardware-Profile (z.B. Microsoft Surface: Touch-Treiber wie bei Nobara)
+    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
+    nixos-hardware.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -26,7 +30,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
 
       # Alle Geräte. Ein neues Gerät = neue Datei in geraete/ + Eintrag hier.
-      geraete = [ "pc" "laptop1" "laptop2" ];
+      geraete = [ "pc" "laptop1" "laptop2" "tablet" ];
 
       # Private Daten (Lesezeichen ...). Fehlt die Datei, wird das Beispiel genommen.
       persoenlich =
@@ -45,6 +49,11 @@
           modules = [
             ./module
             inputs.nix-flatpak.nixosModules.nix-flatpak
+            # Microsoft Surface: Kernel mit Surface-Treibern (wie Nobara) + Touch-Dienst
+            (if einstellungen.surface then {
+              imports = [ inputs.nixos-hardware.nixosModules.microsoft-surface-common ];
+              hardware.microsoft-surface.kernelVersion = "stable"; # immer der neueste Surface-Kernel
+            } else { })
             ./hardware/${name}/hardware-configuration.nix
             ./hardware/${name}/zusatz.nix
             { system.configurationRevision = self.rev or self.dirtyRev or null; }
@@ -77,6 +86,10 @@
               moneroGui = true; walletsAbschotten = false; razer = true;
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
+          };
+          tablet-nvidia-neu = {
+            name = "tablet";
+            e = einstellungenFuer "tablet" // { grafikkarte = "nvidia"; desktop = "kde"; };
           };
           laptop2-alles-aus = {
             name = "laptop2";

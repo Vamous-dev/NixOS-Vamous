@@ -271,5 +271,8 @@
   #   "heads" = Heads (Nitrokey): braucht eine unverschlüsselte /boot-Partition
   # Siehe anleitung/14-firmware.md
   firmware = "uefi";
+
+  # Weitere Monitor-Anordnungen (z.B. wenn ein Monitor fehlt). Pro Gerät in geraete/<gerät>.nix.
+  monitoreWeitere = [ ];
   bootFestplatte = ""; # nur bei "bios": z.B. "/dev/sda" (trägt einrichten.sh ein)
 }

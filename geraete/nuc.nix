@@ -59,6 +59,16 @@
     { name = "VG27AQL5A"; aufloesung = "2560x1440"; hz = 144; x = 2560; y = 320; drehung = "right"; hdr = false; prioritaet = 3; vrr = "automatic"; } # ASUS hochkant rechts
   ];
 
+  # Nur 2 Monitore (ASUS nicht angeschlossen): Samsung breit oben, Elgato darunter, leicht nach rechts.
+  # hz = 0: Bildrate, die der Samsung selbst empfiehlt. Kennst du den Wert (Systemeinstellungen →
+  # Anzeige → Bildwiederholrate), trag ihn hier ein.
+  monitoreWeitere = [
+    [
+      { name = "LC34G55T"; aufloesung = "3440x1440"; hz = 0; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; vrr = "never"; }
+      { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 530; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; vrr = "never"; }
+    ]
+  ];
+
   # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)
   geraeteProgramme = [ ];
 

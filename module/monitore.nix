@@ -1,7 +1,10 @@
 # ──────────────────────────────────────────────────────────────────────
 # Monitore fest einstellen (Liste "monitore" in geraete/<gerät>.nix, nur KDE).
 # Jeder Monitor wird an seinem Namen (EDID) erkannt, egal an welchem Anschluss.
-# Wird bei jeder Anmeldung angewendet. Fehlt ein Monitor, wird er übersprungen.
+# Wird bei jeder Anmeldung und beim Ein-/Ausstecken angewendet.
+# Weitere Anordnungen (z.B. nur 2 Monitore): "monitoreWeitere" in geraete/<gerät>.nix.
+# Genommen wird die erste Anordnung, bei der ALLE ihre Monitore angeschlossen sind.
+# hz = 0 heißt: die Bildrate, die der Monitor selbst empfiehlt.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -16,7 +19,7 @@ let
     import subprocess
     import time
 
-    MONITORE = json.loads(r"""${builtins.toJSON e.monitore}""")
+    ANORDNUNGEN = json.loads(r"""${builtins.toJSON ([ e.monitore ] ++ e.monitoreWeitere)}""")
 
 
     def edid_name(pfad):
@@ -45,19 +48,47 @@ let
         return gefunden
 
 
+    def finde(m, da):
+        treffer = [a for a, n in da.items() if m["name"].lower() in n.lower()]
+        return treffer[0] if treffer else None
+
+
+    def empfohlen(anschluss, aufloesung):
+        """Modus mit der vom Monitor empfohlenen (sonst höchsten) Bildrate."""
+        try:
+            info = json.loads(subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True).stdout)
+        except (ValueError, OSError):
+            return aufloesung
+        breite, hoehe = (int(x) for x in aufloesung.split("x"))
+        for o in info.get("outputs", []):
+            if o.get("name") != anschluss:
+                continue
+            passend = [m for m in o.get("modes", []) if m["size"]["width"] == breite and m["size"]["height"] == hoehe]
+            if not passend:
+                return aufloesung
+            bevorzugt = [m for m in passend if m["id"] in o.get("preferredModes", [])]
+            wahl = (bevorzugt or sorted(passend, key=lambda m: m["refreshRate"]))[-1]
+            return wahl["id"]
+        return aufloesung
+
+
     def main():
         time.sleep(5)
         da = anschluesse()
+        # Erste Anordnung, bei der alle Monitore da sind. Sonst die erste (so viel wie möglich).
+        monitore = next((a for a in ANORDNUNGEN if all(finde(m, da) for m in a)), ANORDNUNGEN[0])
+        print(f"Anordnung mit {len(monitore)} Monitoren.")
         befehle = []
-        for m in MONITORE:
-            treffer = [a for a, n in da.items() if m["name"].lower() in n.lower()]
-            if not treffer:
+        for m in monitore:
+            anschluss = finde(m, da)
+            if not anschluss:
                 print(f"Monitor {m['name']} nicht gefunden, übersprungen.")
                 continue
-            o = "output." + treffer[0]
+            o = "output." + anschluss
+            modus = f"{m['aufloesung']}@{m['hz']}" if m["hz"] else empfohlen(anschluss, m["aufloesung"])
             befehle += [
                 f"{o}.enable",
-                f"{o}.mode.{m['aufloesung']}@{m['hz']}",
+                f"{o}.mode.{modus}",
                 f"{o}.position.{m['x']},{m['y']}",
                 f"{o}.scale.1",
                 f"{o}.rotation.{m['drehung']}",
@@ -78,6 +109,10 @@ let
 in
 lib.mkIf aktiv {
   environment.systemPackages = [ skript ];
+  # Monitor ein- oder ausgesteckt: Anordnung neu wählen
+  services.udev.extraRules = ''
+    ACTION=="change", SUBSYSTEM=="drm", RUN+="${pkgs.systemd}/bin/systemctl --no-block --machine=${e.benutzername}@.host --user start monitore-einstellen.service"
+  '';
   systemd.user.services.monitore-einstellen = {
     description = "Monitore fest einstellen";
     wantedBy = [ "graphical-session.target" ];

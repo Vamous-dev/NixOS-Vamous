@@ -47,6 +47,17 @@
   # NixOS nutzt die 4-GB-Partition nvme0n1p7. GRUB findet Windows trotzdem.
   bootmenue = "grub";
 
+  # ─── Monitore (genau wie in CachyOS eingestellt) ───
+  # Erkannt am Monitornamen, nicht am Anschluss: Umstecken ist also egal.
+  # drehung: "normal", "left", "inverted", "right" (Hochformat)
+  # Hinweis: Das Samsung LC34G55T kann eigentlich 3440×1440 bis 165 Hz.
+  # Hier steht es bewusst auf 2560×1440 @ 60 Hz wie bisher.
+  monitore = [
+    { name = "LC34G55T"; aufloesung = "2560x1440"; hz = 60; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; }
+    { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 0; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; } # Capture-Karte (durchgeschleift)
+    { name = "VG27AQL5A"; aufloesung = "2560x1440"; hz = 144; x = 2560; y = 320; drehung = "right"; hdr = false; prioritaet = 3; } # ASUS hochkant rechts
+  ];
+
   # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)
   geraeteProgramme = [ ];
 

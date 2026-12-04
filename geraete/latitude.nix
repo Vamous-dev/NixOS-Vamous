@@ -26,5 +26,6 @@
   windowsDualBoot = true;
   bootmenue = "systemd-boot"; # "grub", falls Windows im Startmenü fehlt
 
+  monitore = [ ]; # leer = automatisch
   geraeteProgramme = [ ];
 }

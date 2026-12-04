@@ -149,3 +149,18 @@ Eine Kindle-App für Linux gibt es von Amazon nicht. Im Dock ist **Kindle** desh
 Kindle-Leser (read.amazon.de) im eigenen Fenster: einmal mit dem Amazon-Konto anmelden,
 dann sind alle gekauften Bücher da. Eigene PDFs/EPUBs schickst du über das Lesezeichen
 **Send to Kindle** (privater Ordner) an dein Konto.
+
+## Übersetzer (Crow Translate)
+
+Unten rechts im Systembereich ist das Symbol vom **Übersetzer** (startet automatisch).
+
+1. Auf das Symbol klicken, es öffnet sich ein kleines Fenster.
+2. Deutschen Text eintippen oder einfügen, dann Strg+Enter. Er wird zu **Englisch** übersetzt.
+   Englischen Text aus Discord/WhatsApp einfügen, dann wird er zu **Deutsch**.
+3. Auf das Kopieren-Symbol unter der Übersetzung klicken und im Chat mit Strg+V einfügen.
+
+**Mit DeepL statt Google:** Im Fenster oben bei den Übersetzungsdiensten „DeepL“ wählen.
+Crow fragt DeepL über einen freien Vermittlungsdienst (Mozhi) an, ohne Konto.
+
+Gut zu wissen: Der Text geht zum Übersetzen ins Internet (wie bei der DeepL-Webseite).
+Passwörter und Privates also nicht hineinkopieren.

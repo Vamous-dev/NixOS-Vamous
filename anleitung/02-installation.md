@@ -112,3 +112,28 @@ Fehlt Windows im Menü einmal: NUC-Startmenü mit **F10** öffnen und „Windows
 **Mehr Platz für Spiele?** 303 GB reichen für System, Programme, Sierra Chart und Sicherungspunkte.
 Für viele große Spiele kannst du später in Windows (Datenträgerverwaltung) C: verkleinern
 und den Platz NixOS geben. Das machen wir gemeinsam, wenn es so weit ist.
+
+
+## Wie viel Platz braucht das alles?
+
+Aus der Konfiguration berechnet (Stand Dezember 2026, ohne Spiele und eigene Dateien):
+
+| Gerät | System (Download) | System (installiert) | + Flatpaks, Wine, Boxen, Claude | Gesamt |
+|---|---|---|---|---|
+| PC (NUC) | 8,4 GB | ca. 28 GB | ca. 14 GB | **ca. 42 GB** |
+| NitroPad | 6,9 GB | ca. 22 GB | ca. 12 GB | **ca. 34 GB** |
+| Latitude | 9,9 GB | ca. 30 GB | ca. 12 GB | **ca. 42 GB** |
+| Surface | 10,4 GB | ca. 33 GB | ca. 12 GB | **ca. 45 GB** |
+
+Die „installiert“-Zahl ist eher zu hoch gerechnet. Sie enthält auch Bauwerkzeuge, die danach wieder aufgeräumt werden.
+Bei jedem Update liegen alter und neuer Stand kurz nebeneinander. Rechne deshalb mit **ca. 20 GB Puffer**.
+Das wöchentliche Aufräumen gibt den Platz wieder frei.
+
+**Mindestgröße der NixOS-Partition: 100 GB.** `einrichten.sh` prüft vor dem Bauen, ob mindestens 60 GB frei sind,
+und bricht sonst ab, ohne etwas zu verändern.
+
+**Auf dem NUC** (303 GB) bleiben nach der Installation **ca. 240 GB frei**, für Spiele, Aufnahmen und Daten.
+Die OBS-Aufnahmen landen ohnehin auf der T5.
+
+**Bauen aus dem Quellcode** (nur der Surface-Kernel, alles andere kommt fertig): Das braucht kurzzeitig
+ca. 20–30 GB zusätzlich auf der Platte und viel Arbeitsspeicher. Der NUC mit 64 GB RAM ist dafür unkritisch.

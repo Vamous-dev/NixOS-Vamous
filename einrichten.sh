@@ -63,6 +63,17 @@ else
   [[ "$antwort" =~ ^[jJ]$ ]] || abbruch "Abgebrochen. Bitte mit Verschlüsselung neu installieren."
 fi
 
+# ─── Genug Platz? ───
+# Gemessen aus der Konfiguration (Dezember 2026): je nach Gerät 22–33 GB für das System,
+# dazu Flatpaks, Wine, Distrobox-Boxen und Puffer für Updates. 60 GB müssen frei sein.
+frei_gb="$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')"
+if [[ "${frei_gb:-0}" -lt 60 ]]; then
+  rot "❌ Zu wenig Platz: nur ${frei_gb} GB frei, nötig sind mindestens 60 GB."
+  echo "   Es wurde nichts verändert. Bitte die NixOS-Partition größer anlegen (mindestens 100 GB empfohlen)."
+  abbruch "Abgebrochen wegen Platzmangel."
+fi
+gruen "✓ Genug Platz: ${frei_gb} GB frei."
+
 # ─── Windows noch da? ───
 if grep -qE '^[[:space:]]*windowsDualBoot[[:space:]]*=[[:space:]]*true' "$KONFIG/geraete/$GERAET.nix"; then
   if lsblk -rno FSTYPE | grep -q ntfs; then

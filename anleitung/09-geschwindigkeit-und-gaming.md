@@ -41,7 +41,31 @@ Alles kommt fertig geladen, nichts muss stundenlang gebaut werden.
 | Kleine Protokolle (50 MB), Absturzberichte nach 3 Tagen weg | Spart Platz |
 | Befehl `game-performance` | Startet ein Programm mit Höchstleistung, Standby solange aus. Steam: `game-performance %command%` |
 
+Zusätzlich nur auf dem NUC: Energieprofil **„Leistung“** ab dem Start (Lüfter etwas lauter, alles reagiert
+sofort; umstellen im Energie-Menü unten rechts) und `nowatchdog`.
+
+### Auf allen Geräten (ohne Risiko)
+
+| Was | Woher | Was es bringt |
+|---|---|---|
+| Updates und Bauen nur mit übriger Kraft | NixOS-Gemeinschaft | Sierra Chart bleibt flüssig, auch während eines Updates |
+| btrfs mit `noatime` und `zstd`-Komprimierung | Fedora, CachyOS | Mehr Platz, weniger Schreiben auf die SSD |
+| Nicht auf das Netzwerk warten beim Start | Fedora, Bazzite | Schnellerer Start |
+| KDE-Dateisuche nur nach Namen (ohne Wine- und OBS-Ordner) | Bazzite | Kein Rattern im Hintergrund |
+| Aktueller CPU-Microcode | alle | Fehlerbehebungen von Intel/AMD |
+| /tmp beim Start leeren | alle | Kein Müll über Monate |
+
+Schon vorher drin bzw. bei NixOS Standard: dbus-broker, systemd im Startvorgang, wöchentliches TRIM,
+gamemode und gamescope (wie Nobara/Bazzite), zram, verschlüsselte DNS.
+
 **Bewusst weggelassen:**
+- **`mitigations=off`** (Sicherheitsschutz der CPU aus). Kostet Sicherheit beim Online-Banking und Trading.
+  Dein i7 der 13. Generation ist von den teuren Lücken (Retbleed, Downfall) ohnehin nicht betroffen,
+  also brächte es fast nichts.
+- **/tmp im Arbeitsspeicher**: große Updates könnten dann mitten drin abbrechen.
+- **System76-Scheduler** (Pop!_OS): macht dasselbe wie ananicy-cpp, beide zusammen stören sich.
+- **preload**: Bei einer NVMe-SSD bringt das nichts mehr.
+- **Clear-Linux-Optimierungen**: Das sind vor allem neu übersetzte Programme (wie x86-64-v3), also weggelassen.
 - **x86-64-v3-Programmpakete** (deine Entscheidung). Hinweis: Der Kernel selbst ist die v3-Variante. Das passt zu deinem i7 der 13. Generation.
 - **Mit LTO/PGO optimierte Pakete und noch neuere Treiber aus „Chaotic-Nyx“.** Das Projekt wurde eingestellt,
   sein Zwischenspeicher wird nicht mehr gepflegt. Alles andere müsste dein PC stundenlang selbst bauen.

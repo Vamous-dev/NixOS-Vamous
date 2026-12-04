@@ -41,7 +41,18 @@ lib.mkIf e.cachyosOptimierungen {
     memoryPercent = 100;
     priority = 100;
   };
-  boot.kernelParams = [ "zswap.enabled=0" ];
+  boot.kernelParams = [ "zswap.enabled=0" "nowatchdog" ];
+
+  # Höchstleistung ab dem Start (wie "Leistung" im Energie-Menü). Der Lüfter
+  # darf etwas mehr arbeiten, dafür reagiert alles sofort. thermald passt auf
+  # die Temperatur auf. Umstellen geht jederzeit im Energie-Menü unten rechts.
+  systemd.services.hoechstleistung = lib.mkIf (!e.laptop) {
+    description = "Energieprofil Leistung einstellen";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "power-profiles-daemon.service" ];
+    wants = [ "power-profiles-daemon.service" ];
+    serviceConfig = { Type = "oneshot"; ExecStart = "-${pkgs.power-profiles-daemon}/bin/powerprofilesctl set performance"; };
+  };
 
   boot.kernel.sysctl = {
     # Speicher (abgestimmt auf zram, Werte wie CachyOS)

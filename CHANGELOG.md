@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.8: Lesezeichen
+
+- Trading-Ordner: sechs Recherche-Seiten und das NexusFi-Risikomanagement (mit Hinweis: enthält die Mitgliedsnummer).
+- Neuer Ordner „AI“ mit Perplexity, Z.ai und Lumo.
+
 ## 2026-12-04 – Version 4.7: Installation per Ventoy, mehr Tempo
 
 - Installation ohne GitHub: ISO und `nixos-config.zip` auf den Ventoy-Stick, entpacken, `einrichten.sh`.

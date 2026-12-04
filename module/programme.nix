@@ -75,11 +75,8 @@ in
     ++ wenn e.mullvadBrowser [ pkgs.mullvad-browser ]
     ++ wenn e.torBrowser [ pkgs.tor-browser ]
     # Passwörter
-    ++ wenn e.keepassxc [ pkgs.keepassxc ]
-    ++ wenn e.enteAuth [ pkgs.ente-auth ]
     ++ wenn e.nextcloud [ pkgs.nextcloud-client ]
     ++ wenn e.filen [ pkgs.filen-desktop ]
-    ++ wenn e.entePhotos [ pkgs.ente-desktop ]
     ++ wenn e.videoschnitt [ pkgs.kdePackages.kdenlive ]
     # Kommunikation
     ++ wenn e.signal [ pkgs.signal-desktop ]

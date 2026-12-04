@@ -3,6 +3,10 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.14: Aufgeräumt
+
+- KeePassXC, Ente Auth und Ente Photos entfernt (Schalter, Pakete, Anleitungen).
+
 ## 2026-12-04 – Version 4.13: Dock, Claude-Symbol, ohne OpenSnitch
 
 - OpenSnitch komplett entfernt. Programm-Firewall standardmäßig aus (Portmaster bleibt wählbar).

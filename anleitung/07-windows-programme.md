@@ -19,7 +19,7 @@
 | Systemwiederherstellung | `system-zurueck` | immer dabei |
 | Windows Update | `system-update` | immer dabei |
 | VLC | VLC | `videoPlayer = true;` |
-| KeePass | KeePassXC | `passwortManager = true;` |
+| KeePass | Bitwarden (Flatpak) | Passwörter von KeePass in Bitwarden importieren |
 | Discord / Spotify / Telegram | gleiche Programme | `discord`, `spotify`, `telegram` |
 | TeamViewer / AnyDesk | RustDesk | `fernwartung = true;` |
 | Outlook | Thunderbird | `weitereProgramme = [ "thunderbird" ];` |

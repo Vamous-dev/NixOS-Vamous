@@ -90,7 +90,7 @@
             name = "laptop2";
             e = einstellungenFuer "laptop2" // {
               gaming = true; sierraChart = true; discord = true; spotify = true;
-              torBrowser = true; firefox = true; keepassxc = true; libreoffice = true;
+              torBrowser = true; firefox = true; libreoffice = true;
               vscode = true; bildbearbeitung = true; protonMailBridge = true;
               programmFirewall = "portmaster"; headset = true; grafikkarte = "amd"; cpuScheduler = "bpfland";
               moneroGui = true; walletsAbschotten = false; razer = true;

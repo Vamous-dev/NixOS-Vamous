@@ -15,7 +15,7 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 | Helium | Helium (mit Verlauf) | AppImage über **Gear Lever**, siehe unten |
 | Proton Mail, Proton VPN | Proton Mail, Proton VPN | nativ |
 | Proton Drive | Web-Version im Browser | Eine Linux-App ist angekündigt, aber noch nicht erschienen. |
-| Aegis (2FA) | bleibt auf dem Handy; am PC **Ente Auth** | Ente Auth kann Aegis-Exporte importieren |
+| Aegis (2FA) | bleibt auf dem Handy | |
 | Cursor, VS Code | Cursor, **VSCodium** (VS Code ohne Microsoft-Tracking) | nativ |
 | OBS, Thunderbird, OnlyOffice | dieselben | nativ |
 | Sierra Chart | Sierra Chart über Wine | eigene Umgebung, siehe 06 |
@@ -58,7 +58,6 @@ alles dabei, aber keine Spiele und keine Hacker-Tools, damit es schlank bleibt.
 | Portmaster (aus, bei Bedarf einschalten) | Programm-Firewall (Schalter `programmFirewall`) |
 | Mullvad Browser, Tor Browser | anonym surfen |
 | VeraCrypt | verschlüsselte Container/USB-Sticks |
-| KeePassXC | Offline-Passwortdatei für Notfälle |
 | Metadata Cleaner, BleachBit | Metadaten entfernen, Datenmüll löschen |
 | ClamTk | Virenscanner für Downloads/USB-Sticks |
 | Vorta | verschlüsselte Backups (z.B. auf die externe SSD) |
@@ -71,7 +70,6 @@ alles dabei, aber keine Spiele und keine Hacker-Tools, damit es schlank bleibt.
 | KDE Connect (PC) / GSConnect (Laptops) | KDE Connect | Dateien, Zwischenablage, Benachrichtigungen |
 | LocalSend | LocalSend | Dateien schicken, ohne Cloud |
 | Syncthing | Syncthing-Fork | Ordner automatisch abgleichen, ohne Cloud |
-| Ente Auth / Ente Photos | Ente Auth / Ente Photos | 2FA-Codes und Fotos, Ende-zu-Ende verschlüsselt |
 | Proton-Apps | Proton-Apps | Mail, Pass, VPN, Drive |
 | Signal, Molly | Signal / Molly | Messenger |
 

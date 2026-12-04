@@ -19,7 +19,6 @@ let
   zuerst = wenn e.bitwarden [ pkgs.bitwarden-desktop ];
   programme =
     wenn e.protonPass [ pkgs.proton-pass ]
-    ++ wenn e.keepassxc [ pkgs.keepassxc ]
     ++ wenn e.signal [ pkgs.signal-desktop ]
     ++ wenn e.whatsapp [ pkgs.zapzap ]
     ++ wenn e.telegram [ pkgs.telegram-desktop ]

@@ -46,8 +46,6 @@
   # ─── 4. PASSWÖRTER & SICHERHEIT ──────────────────────────────────────
   protonPass = true; # als Flatpak (Sandbox)
   bitwarden = true; # als Flatpak (Sandbox)
-  keepassxc = true; # Passwort-Datei offline (z.B. für Notfall-Zugänge)
-  enteAuth = true; # 2FA-Codes am PC (Open Source, Ende-zu-Ende verschlüsselt)
 
   # ─── 5. KOMMUNIKATION ────────────────────────────────────────────────
   signal = true;
@@ -120,7 +118,6 @@
   syncthing = true; # Ordner zwischen deinen Geräten abgleichen, ohne Cloud
   nextcloud = true; # Nextcloud-Programm (eigene Cloud, z.B. selbst gehostet)
   filen = true; # Filen: verschlüsselte Cloud aus Deutschland
-  entePhotos = true; # Ente Photos: verschlüsselte Foto-Cloud (Ersatz für Google Fotos)
   torrent = true; # qBittorrent
   backup = true; # Vorta: verschlüsselte Sicherungen (z.B. auf die externe SSD)
   bildschirmfoto = true; # Flameshot: Screenshots mit Pfeilen/Markierungen

@@ -38,7 +38,7 @@ Browser-Lesezeichen (Firefox/Chrome: am besten mit Konto synchronisieren).
 1. Sierra Chart **beenden**.
 2. Den kompletten Ordner `C:\SierraChart` auf die externe SSD kopieren.
    (Darin stecken Chartbooks, Tastenkürzel, Einstellungen und Daten.)
-3. Notiere dir deine Zugangsdaten (Sierra-Chart-Konto, Denali, Teton) in KeePass/Passwort-Manager.
+3. Notiere dir deine Zugangsdaten (Sierra-Chart-Konto, Denali, Teton) in Bitwarden.
 
 Unter NixOS holst du den Ordner mit einem einzigen Befehl wieder zurück, siehe
 [06-sierra-chart.md](06-sierra-chart.md).

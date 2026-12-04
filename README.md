@@ -72,6 +72,6 @@ Logins (YouTube, X, Ironbeam ...) machst du einmal im Browser.
 
 ## Bevor das Repository öffentlich wird
 
-In `persoenlich.nix` steht der Mega-Link „Trading-Bücher“ (Ordner Learning-Resources).
+In `persoenlich.nix` stehen die Mega-Links „Books“ und „Videos“ (Ordner Learning-Resources).
 Der Teil nach `#` ist der Schlüssel: Wer den Link sieht, kann die Bücher öffnen.
-Vor dem Veröffentlichen diese Zeile löschen (sie bleibt sonst auch in alten Commits sichtbar).
+Vor dem Veröffentlichen diese Zeilen löschen (sie bleibt sonst auch in alten Commits sichtbar).

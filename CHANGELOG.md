@@ -6,7 +6,7 @@ Git-Verlauf (`system-protokoll`).
 ## 2026-12-04 – Version 4.22: Ferdium, Ironbeam mit einem Klick, Kooha oben rechts
 
 - Filen und Strawberry entfernt.
-- Dolphin (Dateimanager) ganz links im Dock.
+- Dolphin (Dateimanager) und Konsole (Terminal) ganz links im Dock.
 - Kooha öffnet sich immer klein oben rechts auf dem Hauptbildschirm und bleibt über anderen Fenstern.
   Videos landen im Ordner „Videos“.
 

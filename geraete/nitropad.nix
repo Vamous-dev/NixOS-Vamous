@@ -28,6 +28,7 @@
   programmFirewall = "aus"; # beim Handeln keine Rückfragen-Fenster
   sierraChart = true;
   windowsDualBoot = true;
+  bootmenue = "systemd-boot"; # "grub", falls Windows im Startmenü fehlt
 
   geraeteProgramme = [ ];
 }

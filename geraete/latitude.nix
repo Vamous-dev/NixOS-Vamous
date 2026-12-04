@@ -24,6 +24,7 @@
   gaming = false;
   sierraChart = false;
   windowsDualBoot = true;
+  bootmenue = "systemd-boot"; # "grub", falls Windows im Startmenü fehlt
 
   geraeteProgramme = [ ];
 }

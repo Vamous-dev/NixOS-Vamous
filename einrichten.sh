@@ -63,6 +63,19 @@ else
   [[ "$antwort" =~ ^[jJ]$ ]] || abbruch "Abgebrochen. Bitte mit Verschlüsselung neu installieren."
 fi
 
+# ─── Windows noch da? ───
+if grep -qE '^[[:space:]]*windowsDualBoot[[:space:]]*=[[:space:]]*true' "$KONFIG/geraete/$GERAET.nix"; then
+  if lsblk -rno FSTYPE | grep -q ntfs; then
+    gruen "✓ Windows-Partition gefunden, Windows bleibt erhalten."
+  else
+    rot "⚠️  Keine Windows-Partition (NTFS) gefunden!"
+    echo "   Wurde Windows beim Installieren versehentlich gelöscht? Dann jetzt NICHTS weiter tun"
+    echo "   und erst die Sicherung prüfen (anleitung/05-probleme-loesen.md)."
+    read -r -p "Trotzdem weitermachen? [j/N] " antwort
+    [[ "$antwort" =~ ^[jJ]$ ]] || abbruch "Abgebrochen."
+  fi
+fi
+
 cd "$KONFIG"
 
 # ─── 1. Hardware übernehmen ───

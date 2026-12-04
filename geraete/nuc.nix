@@ -43,6 +43,9 @@
   gaming = true; # Steam, Proton-GE, Lutris, Heroic, MangoHud, Gamemode, ...
   sierraChart = true;
   windowsDualBoot = true;
+  # Windows hat auf dem NUC eine eigene Boot-Partition (nvme0n1p1),
+  # NixOS nutzt die 4-GB-Partition nvme0n1p7. GRUB findet Windows trotzdem.
+  bootmenue = "grub";
 
   # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)
   geraeteProgramme = [ ];

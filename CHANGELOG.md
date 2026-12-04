@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.3: NUC-Installation
+
+- NUC: Startmenü mit GRUB, das Windows auf seiner eigenen Startpartition findet (Einstellung `bootmenue`).
+- Anleitung für genau die Festplatten-Aufteilung des NUC: nur die CachyOS-Partitionen werden ersetzt.
+- `einrichten.sh` warnt, wenn keine Windows-Partition mehr da ist.
+- Mauszeiger schütteln (KDE) bzw. mit Strg finden (GNOME).
+
 ## 2026-12-04 – Version 4.2: Surface Studio
 
 - Neues Gerät `surface` (Microsoft Surface Studio): linux-surface-Kernel und iptsd für Touch und Stift,

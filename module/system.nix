@@ -8,8 +8,17 @@ let
 in
 {
   # ─── Start (Bootloader) ───
-  boot.loader.systemd-boot.enable = true;
+  # systemd-boot: schlicht und schnell, findet Windows, wenn es dieselbe Boot-Partition nutzt.
+  # GRUB: findet Windows auch auf einer EIGENEN Boot-Partition (so ist es beim NUC).
+  boot.loader.systemd-boot.enable = e.bootmenue == "systemd-boot";
   boot.loader.systemd-boot.configurationLimit = e.startmenueEintraege;
+  boot.loader.grub = lib.mkIf (e.bootmenue == "grub") {
+    enable = true;
+    efiSupport = true;
+    device = "nodev";
+    useOSProber = true; # sucht Windows und trägt es ins Startmenü ein
+    configurationLimit = e.startmenueEintraege;
+  };
   # Startmenü 5 Sekunden zeigen: Windows oder einen alten Stand wählen.
   boot.loader.timeout = 5;
   boot.loader.efi.canTouchEfiVariables = true;

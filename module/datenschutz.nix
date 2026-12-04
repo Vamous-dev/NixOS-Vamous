@@ -33,21 +33,6 @@ in
   networking.networkmanager.dns = lib.mkIf e.dnsVerschluesselung "systemd-resolved";
 
   # ─── Programm-Firewall (genau eine) ───
-  # OpenSnitch: Fenster bei jedem Programm, das ins Internet will.
-  services.opensnitch = lib.mkIf (e.programmFirewall == "opensnitch") {
-    enable = true;
-    settings = {
-      DefaultAction = "allow"; # unbeantwortet = erlauben (Trading darf nie blockiert werden)
-      DefaultDuration = "always";
-      InterceptUnknown = true;
-    };
-  };
-  environment.systemPackages = lib.optionals (e.programmFirewall == "opensnitch") [ pkgs.opensnitch-ui ];
-  # Oberfläche beim Anmelden automatisch starten
-  environment.etc."xdg/autostart/opensnitch-ui.desktop" = lib.mkIf (e.programmFirewall == "opensnitch") {
-    source = "${pkgs.opensnitch-ui}/share/applications/opensnitch_ui.desktop";
-  };
-
   # Portmaster: Oberfläche startet automatisch mit dem Desktop.
   services.portmaster.enable = e.programmFirewall == "portmaster";
 }

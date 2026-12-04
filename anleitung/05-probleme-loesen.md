@@ -38,8 +38,8 @@ Ohne beides sind die Daten verloren – das ist der Sinn der Verschlüsselung.
 
 ## Programm-Firewall nervt / blockiert etwas
 
-OpenSnitch: Im Fenster „Immer erlauben“ wählen. Unbeantwortete Fragen werden automatisch
-erlaubt. Ganz ausschalten: `programmFirewall = "aus";` → `system-anwenden`.
+Portmaster (nur wenn eingeschaltet): in seiner Oberfläche das Programm erlauben.
+Ganz ausschalten: `programmFirewall = "aus";` → `system-anwenden` (das ist der Standard).
 
 ## Sierra Chart
 

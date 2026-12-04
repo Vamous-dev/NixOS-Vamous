@@ -33,6 +33,22 @@ let
       tmp="$(mktemp -d)"
       trap 'rm -rf "$tmp"' EXIT
 
+      symbol_setzen() {
+        # Symbol für das Startmenü: das größte Bild aus dem Paket nehmen
+        symbole="$HOME/.local/share/icons/hicolor"
+        png="$(find "$ordner" \( -path '*/icons/*' -o -path '*/pixmaps/*' -o -path '*/resources/*' \) -iname '*claude*.png' -printf '%s %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2- || true)"
+        [[ -n "$png" ]] || png="$(find "$ordner" \( -path '*/icons/*' -o -path '*/pixmaps/*' \) -iname '*.png' -printf '%s %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2- || true)"
+        svg="$(find "$ordner" -path '*/icons/*' -iname '*claude*.svg' 2>/dev/null | head -n 1 || true)"
+        if [[ -n "$png" ]]; then
+          mkdir -p "$symbole/256x256/apps"; cp "$png" "$symbole/256x256/apps/claude-desktop.png"
+        fi
+        if [[ -n "$svg" ]]; then
+          mkdir -p "$symbole/scalable/apps"; cp "$svg" "$symbole/scalable/apps/claude-desktop.svg"
+        fi
+        [[ -d "$symbole" ]] && touch "$symbole" # Startmenü merkt das neue Symbol
+        command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
+      }
+
       hole() { curl -fsSL --retry 3 --max-time 120 "$1" -o "$2"; }
       echo "Prüfe die neueste Claude-Version ..."
 
@@ -82,6 +98,7 @@ let
       [[ -n "''${datei:-}" && -n "''${sha:-}" ]] || { echo "❌ Claude nicht in der Paketliste gefunden."; exit 1; }
 
       if [[ -f "$ordner/VERSION" && "$(cat "$ordner/VERSION")" == "$version" ]]; then
+        symbol_setzen
         echo "✅ Claude ist aktuell ($version)."; exit 0
       fi
 
@@ -95,12 +112,7 @@ let
       rm -rf "$ordner.alt"; [[ -d "$ordner" ]] && mv "$ordner" "$ordner.alt"
       mv "$ordner.neu" "$ordner"; rm -rf "$ordner.alt"
 
-      # Symbol für das Startmenü
-      symbol="$(find "$ordner/usr/share/icons" -name '*.png' -path '*256*' 2>/dev/null | head -n 1 || true)"
-      if [[ -n "$symbol" ]]; then
-        mkdir -p "$HOME/.local/share/icons/hicolor/256x256/apps"
-        cp "$symbol" "$HOME/.local/share/icons/hicolor/256x256/apps/claude-desktop.png"
-      fi
+      symbol_setzen
       echo "✅ Claude $version ist installiert. Start über das Startmenü: Claude"
     '';
   };

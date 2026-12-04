@@ -42,13 +42,18 @@ let
   '';
   gnomeDiashow = e.desktop == "gnome" && e.hintergrundDiashowMinuten > 0;
 
-  # NixOS-eigene Bilder (NixOS-Logo ist erlaubt)
-  nixosBilder = with pkgs.nixos-artwork.wallpapers; [
-    binary-black binary-blue binary-red catppuccin-mocha catppuccin-macchiato
-    catppuccin-frappe catppuccin-latte dracula gear moonscape mosaic-blue
-    nineish nineish-dark-gray nineish-catppuccin-mocha nineish-solarized-dark
-    simple-blue simple-dark-gray simple-red stripes-logo waterfall watersplash
+  # KDE-Bilder ohne die, die du nicht willst (Fotos, dunkle/triste Bilder).
+  # Wieder haben? Namen aus dieser Liste löschen.
+  kdeAussortiert = [
+    "ColorfulCups" "FlyingKonqui" "FallenLeaf" "Grey" "ColdRipple" "DarkestHour"
+    "Path" "EveningGlow" "OneStandsOut" "Mountain" "BytheWater"
   ];
+  kdeBilder = pkgs.kdePackages.plasma-workspace-wallpapers.overrideAttrs (alt: {
+    postInstall = (alt.postInstall or "") + lib.concatMapStrings (n: ''
+      rm -rf "$out/share/wallpapers/${n}"
+    '') kdeAussortiert;
+  });
+
   # KDE: Plasma gibt jedem Bildschirm ein eigenes Bild. Dieses Skript setzt
   # immer DASSELBE Bild auf alle Bildschirme (plasma-apply-wallpaperimage
   # gilt für alle) und wechselt es alle hintergrundDiashowMinuten Minuten.
@@ -82,8 +87,10 @@ lib.mkIf e.hintergrundbilder {
     };
   };
 
-  environment.systemPackages = [ sammlung ] ++ nixosBilder ++ lib.optional kde kdeGleich
-    ++ lib.optionals (e.desktop == "kde") [ pkgs.kdePackages.plasma-workspace-wallpapers ];
+  environment.systemPackages = [ sammlung ] ++ lib.optional kde kdeGleich
+    ++ lib.optionals (e.desktop == "kde") [ kdeBilder ];
+  # Das Original-Paket von KDE nicht zusätzlich installieren (sonst wären die Bilder doch da)
+  environment.plasma6.excludePackages = lib.mkIf kde [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   environment.pathsToLink = [ "/share/backgrounds" "/share/wallpapers" "/share/gnome-background-properties" ];
 
   # GNOME: ein schönes Bild als Start-Hintergrund (Tag/Nacht passend zum Design)

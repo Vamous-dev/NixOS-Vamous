@@ -268,7 +268,7 @@
     # Links: Dateien, Passwörter, Mail und Messenger (Ferdium)
     "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "ferdium" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
+    "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "webapp-kindle" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium"
     # Ganz rechts: X und FreeTube. Messenger stecken in Ferdium (links).

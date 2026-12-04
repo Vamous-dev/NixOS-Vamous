@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.32: Kindle
+
+- Kindle als App im Dock (Amazons Kindle-Leser im eigenen Fenster, eine Linux-App gibt es nicht).
+- Lesezeichen „Send to Kindle“ im privaten Ordner.
+
 ## 2026-12-04 – Version 4.31: Ordner Books und Whitepapers
 
 - In „Dokumente“ werden die Ordner „Books“ und „Whitepapers“ angelegt (nur wenn sie fehlen).

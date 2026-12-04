@@ -11,7 +11,7 @@ let
     runtimeInputs = with pkgs; [ coreutils findutils xdg-utils ];
     text = ''
       url="$1"
-      # Helium finden: als Befehl oder als AppImage (Gear Lever legt sie in ~/AppImages ab)
+      # Helium finden: als Befehl oder als AppImage (Helium wird normal als Paket installiert)
       helium=""
       for b in helium helium-browser; do
         if command -v "$b" >/dev/null; then helium="$b"; break; fi

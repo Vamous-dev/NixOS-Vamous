@@ -31,7 +31,7 @@
 
   # ─── 3. BROWSER ──────────────────────────────────────────────────────
   brave = true; # Hauptbrowser, blockt Werbung/Tracker
-  helium = true; # Helium (Chromium ohne Google). Installation per Gear Lever, siehe anleitung/08
+  helium = true; # Helium (Chromium ohne Google). wird automatisch installiert
   mullvadBrowser = true; # maximal anonym surfen (wie Tor-Browser, aber ohne Tor-Netz)
   torBrowser = true;
   firefox = false;
@@ -112,7 +112,7 @@
   # ─── 10. PROGRAMME ANDERER SYSTEME ───────────────────────────────────
   bottles = true; # Windows-Programme bequem installieren (Wine mit Oberfläche)
   distrobox = true; # fertige Debian-, Fedora- und Arch-Box, Oberfläche: BoxBuddy
-  appImages = true; # AppImage-Programme per Gear Lever (Helium, Icedrive, ...)
+  appImages = true; # AppImage-Programme per Gear Lever (z. B. Icedrive)
 
   # ─── 10b. DATEIEN & DOWNLOADS ───
   syncthing = true; # Ordner zwischen deinen Geräten abgleichen, ohne Cloud

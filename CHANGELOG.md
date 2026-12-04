@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.15: Helium automatisch
+
+- Helium wird jetzt wie alle anderen Programme automatisch installiert (offizielles AppImage 0.22.6.1,
+  Prüfsumme fest eingetragen). Steht im Startmenü, Meta+B und Autostart funktionieren sofort. Kein Gear Lever mehr nötig.
+
 ## 2026-12-04 – Version 4.14: Aufgeräumt
 
 - KeePassXC, Ente Auth und Ente Photos entfernt (Schalter, Pakete, Anleitungen).

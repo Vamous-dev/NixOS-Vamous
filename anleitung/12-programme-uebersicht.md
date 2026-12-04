@@ -23,7 +23,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | Brave, Mullvad Browser, Tor Browser | Nativ | |
-| Helium | AppImage (Gear Lever) | noch nicht in NixOS |
+| Helium | Nativ (automatisch, offizielles AppImage) | wird von der Konfiguration installiert |
 | Bitwarden, Proton Pass | Flatpak | abgeschottet in der Sandbox (dein Wunsch) |
 
 ## Kommunikation

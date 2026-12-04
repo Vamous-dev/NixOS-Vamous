@@ -28,6 +28,7 @@ cat <<HILFE
   ║  → Neustarten, im Startmenü einen ÄLTEREN Eintrag wählen.      ║
   ║    Dann  system-zurueck                                        ║
   ╚════════════════════════════════════════════════════════════════╝
+  Alle Befehle mit Erklärung: ~/nixos-config/BEFEHLE.txt
   Anleitungen: ~/nixos-config/anleitung/
 
 HILFE

@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.33: Haftnotizen, Papierkorb, Taschenrechner, BEFEHLE.txt
+
+- KDE: Haftnotiz, Papierkorb und Taschenrechner auf dem Hintergrund des Hauptmonitors (einmalig).
+- Neu: BEFEHLE.txt mit allen Befehlen und kurzer Erklärung. `system-hilfe` verweist darauf.
+
 ## 2026-12-04 – Version 4.32: Kindle
 
 - Kindle als App im Dock (Amazons Kindle-Leser im eigenen Fenster, eine Linux-App gibt es nicht).

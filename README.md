@@ -67,5 +67,5 @@ CHANGELOG.md           ← größere Änderungen
 
 ## 🔒 Niemals ins Repository
 
-Passwörter, E-Mail-Adressen, 2FA-Codes, Wiederherstellungsschlüssel. Die gehören in Proton Pass oder Bitwarden.
+Passwörter, E-Mail-Adressen, 2FA-Codes, Wiederherstellungsschlüssel. Die gehören in Bitwarden.
 Logins (YouTube, X, Ironbeam ...) machst du einmal im Browser.

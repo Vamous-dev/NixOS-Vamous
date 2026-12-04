@@ -74,7 +74,7 @@ Lösung: Im Browser `http://neverssl.com` aufrufen. Klappt das nicht, kurz in `e
 | Problem | Lösung |
 |---|---|
 | Hauptmonitor flackert in der Helligkeit | Adaptive Sync ist dafür schon aus (`vrr = "never"` in `geraete/pc.nix`) |
-| Hauptmonitor schaltet sich ständig aus und an | Notlösung: in `geraete/pc.nix` bei `geraeteProgramme` nichts ändern, sondern mich fragen; Stichwort `POWERDEVIL_NO_DDCUTIL=1` |
+| Hauptmonitor schaltet sich ständig aus und an | Sollte seit Plasma 6.4 behoben sein. Falls doch: Notlösung `POWERDEVIL_NO_DDCUTIL=1` (Hilfe holen) |
 | Seitenmonitor-Farben zu knallig | Im Menü des Monitors den **sRGB-Modus** wählen |
 | Sierra-Chart-Charts leer | OpenGL in Sierra Chart ausschalten (siehe anleitung/06) |
 | Monitore falsch angeordnet | Abmelden und wieder anmelden. Die Anordnung wird bei jeder Anmeldung neu gesetzt |

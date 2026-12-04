@@ -10,13 +10,23 @@
 let
   e = einstellungen;
   liste = map (p: "${p}.desktop") e.dockProgramme;
+  # Einträge, die frühere Versionen ins Dock gelegt haben (für den ersten Lauf)
+  frueher = map (d: "applications:${d}.desktop") [
+    "signal" "threema-desktop" "vesktop" "zapzap" "org.telegram.desktop" "org.kde.konsole"
+    "com.obsproject.Studio" "helium" "proton-pass" "org.keepassxc.KeePassXC" "proton-mail-desktop"
+  ];
   kennung = builtins.hashString "sha256" (builtins.toJSON liste);
 
   kdeSkript = pkgs.writeShellScript "dock-einrichten" ''
     merker="$HOME/.local/state/nixos-config/dock-${kennung}"
     [ -e "$merker" ] && exit 0
+    # Was die Konfiguration beim letzten Mal ins Dock gelegt hat. Was davon jetzt
+    # nicht mehr in der Liste steht, kommt raus. Deine eigenen Einträge bleiben.
+    vorher_datei="$HOME/.local/state/nixos-config/dock-liste.json"
+    vorher="$(cat "$vorher_datei" 2>/dev/null || echo '${builtins.toJSON frueher}')"
     ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
       var neu = ${builtins.toJSON (map (d: "applications:${d}") liste)};
+      var vorher = '"$vorher"';
       panels().forEach(function (p) {
         p.widgets().forEach(function (w) {
           if (w.type != "org.kde.plasma.icontasks" && w.type != "org.kde.plasma.taskmanager") return;
@@ -25,10 +35,11 @@ let
           alt = (typeof alt === "string") ? (alt ? alt.split(",") : []) : alt;
           // Unsere Reihenfolge zuerst, deine eigenen Einträge dahinter
           var liste = neu.slice();
-          alt.forEach(function (n) { if (liste.indexOf(n) < 0) liste.push(n); });
+          alt.forEach(function (n) { if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n); });
           w.writeConfig("launchers", liste);
         });
-      });' && mkdir -p "$(dirname "$merker")" && touch "$merker"
+      });' && mkdir -p "$(dirname "$merker")" && touch "$merker" \
+      && echo '${builtins.toJSON (map (d: "applications:${d}") liste)}' > "$vorher_datei"
   '';
 in
 lib.mkMerge [

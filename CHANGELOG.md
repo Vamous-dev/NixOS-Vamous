@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.35: Obsidian mit Claude-Gedächtnis
+
+- Obsidian im Dock, Tresor Dokumente/Obsidian (Claude-Gedächtnis, Claude-Chats, Claude-Projekte).
+- `claude-export-uebernehmen`: claude.ai-Datenexport oder Gedächtnis-ZIP in Notizen umwandeln.
+- `claude-gedaechtnis`: Claude im Tresor starten, liest alle Notizen.
+
 ## 2026-12-04 – Version 4.34: Mini-Übersetzer
 
 - Neu: Crow Translate als Symbol unten rechts (Deutsch ↔ Englisch automatisch, DeepL wählbar).

@@ -29,6 +29,7 @@
     ./arbeitsfenster.nix
     ./schreibtisch.nix
     ./uebersetzer.nix
+    ./obsidian.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

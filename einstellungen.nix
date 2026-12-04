@@ -270,7 +270,7 @@
     # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
     "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "webapp-kindle" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
-    "codium"
+    "codium" "obsidian"
     # Ganz rechts: X und FreeTube. Messenger stecken in Ferdium (links).
     # Signal, Threema, Discord (Vesktop) sind installiert, nur nicht im Dock (Startmenü).
     "webapp-x" "io.freetubeapp.FreeTube"

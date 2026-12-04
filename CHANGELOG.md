@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.25: Mega-Ordner „Trading-Bücher“ in privatem Ordner
+
+- Der Mega-Link liegt jetzt in Brave in einem privaten Ordner statt unter Trading.
+- Gibt es einen Lesezeichen-Ordner in Brave schon, ergänzt das System nur fehlende Links.
+  Was du in Brave löschst, kommt nicht wieder.
+
 ## 2026-12-04 – Version 4.24: Notizen im Terminal, Claude im zweiten Reiter
 
 - `notiz` öffnet Notizen im Editor micro (Strg+S, Strg+Z, Strg+C/V, Maus wie in VS Code).

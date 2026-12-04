@@ -20,6 +20,7 @@
     ./helfer.nix
     ./gesundheit.nix
     ./claude-desktop.nix
+    ./designs.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

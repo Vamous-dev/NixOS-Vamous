@@ -1,0 +1,117 @@
+# Alltag: So bedienst du dein System
+
+Du änderst nur **zwei Dateien**:
+- `~/nixos-config/einstellungen.nix` – gilt für **alle** Geräte (Programme, Sprache ...)
+- `~/nixos-config/persoenlich.nix` – Lesezeichen und Helium-Startseiten (nie Passwörter oder E-Mail-Adressen)
+- `~/nixos-config/geraete/<gerät>.nix` – nur für **ein** Gerät (Desktop, Kernel, Gaming, Sierra Chart ...).
+  Hier kannst du auch jeden Schalter aus einstellungen.nix für dieses Gerät überschreiben.
+
+Tipp: Änderungen an einem Gerät gelten erst auf den anderen, wenn du dort
+`system-update` machst (holt deine Änderungen von GitHub).
+Alles andere erledigen die Befehle unten. Jeder Befehl steht auch im Startmenü unter **„NixOS: …“**.
+
+| Ich will … | Befehl |
+|---|---|
+| Einstellungen öffnen | `system-einstellungen` |
+| Änderungen übernehmen | `system-anwenden` |
+| Updates installieren | `system-update` (1× pro Woche, z.B. am Wochenende) |
+| Letzte Änderung rückgängig | `system-zurueck` |
+| Noch nicht übernommene Änderung wegwerfen | `system-verwerfen` |
+| Sehen, was wann geändert wurde | `system-protokoll` |
+| Speicherplatz freigeben | `system-aufraeumen` |
+| Auf GitHub sichern | `system-sichern` |
+| Hilfe | `system-hilfe` |
+
+## Ein Programm installieren
+
+1. `system-einstellungen` (öffnet die Datei im Editor)
+2. Für häufige Programme: Schalter auf `true` setzen, z.B. `discord = true;`
+3. Für alle anderen: Namen auf https://search.nixos.org/packages suchen und in die Liste schreiben:
+   ```nix
+   weitereProgramme = [
+     "thunderbird"
+     "vscode"
+   ];
+   ```
+4. Speichern (Strg+S), dann `system-anwenden`.
+
+Tippfehler sind ungefährlich: Es wird eine verständliche Meldung angezeigt und **nichts** verändert.
+
+**Alternative ohne Datei:** Programm **Discover** (App-Store) öffnen und dort installieren.
+Gut für Apps, die es nur als Flatpak gibt.
+
+## Sprache umschalten (Deutsch ↔ Englisch)
+
+Startmenü/Dock → **„Sprache: English“** bzw. **„Sprache: Deutsch“** anklicken, dann ab- und
+wieder anmelden. Tastatur, Datum, Zahlen und Währung bleiben deutsch.
+Tipp: Rechtsklick auf den Eintrag → „An Taskleiste/Dock anheften“.
+
+## Lesezeichen
+
+Stehen in `persoenlich.nix` unter `lesezeichen`. Sie erscheinen in Brave und Helium als Ordner
+„Meine Lesezeichen“. Brave vergisst sonst alles beim Schließen (Verlauf, Cookies, Logins),
+Helium behält den Verlauf.
+
+## Ein Programm entfernen
+
+Schalter auf `false` oder Namen aus der Liste löschen → `system-anwenden`.
+
+## Updates
+
+`system-update` holt neue Versionen und Sicherheits-Updates. Klappt etwas nicht, bleibt
+das alte System einfach bestehen. Gefällt dir das Update nicht: `system-zurueck`.
+
+Tipp fürs Trading: **Keine Updates kurz vor Marktöffnung.** Am besten Freitagabend/Wochenende.
+
+## Zeitreise: Wie NixOS dich schützt
+
+Jede Änderung erzeugt einen neuen **Systemstand**. Die alten bleiben erhalten.
+- Im Betrieb: `system-zurueck`
+- Wenn der PC gar nicht mehr richtig startet: Beim Hochfahren erscheint 5 Sekunden lang ein
+  Menü. Mit den Pfeiltasten einen **älteren Eintrag** wählen, Enter. Dann `system-zurueck`.
+
+## Protokoll
+
+- `system-protokoll` zeigt die letzten Änderungen mit Datum.
+- Ausführliche Ausgabe des letzten Laufs: `~/.local/state/nixos-config/letzter-lauf.log`
+- Auf GitHub siehst du jede Änderung als „Commit“ mit Datum.
+
+## Sicherung auf GitHub
+
+Ist das Repository verbunden, lädt `system-anwenden` jede erfolgreiche Änderung automatisch
+hoch. Auf GitHub prüft dann ein Test, ob alles in Ordnung ist (grüner Haken ✅).
+
+## Windows-Laufwerk öffnen (Dual-Boot)
+
+Dateimanager **Dolphin** → links unter „Geräte“ auf die Windows-Partition klicken.
+
+## Wichtig: Programme nur über die Einstellungen installieren
+
+Im Internet liest du oft `nix-env -i ...` oder `nix profile install ...`. **Bitte nicht benutzen.**
+Solche Programme stehen nicht in deiner Konfiguration und sind nach einer Neuinstallation weg.
+Stattdessen: Name in `weitereProgramme` eintragen (oder Flatpak über den App-Store) und `system-anwenden`.
+
+Wenn du unsicher bist, ob eine Änderung klappt: erst `system-testen`. Das baut alles probeweise
+und zeigt, welche Programme sich ändern, ohne etwas umzuschalten.
+
+Gute Hilfe im Netz: das offizielle Wiki [wiki.nixos.org](https://wiki.nixos.org) (nicht das alte nixos.wiki).
+
+## Trading-Alltag (stellst du alles in `einstellungen.nix` ein)
+
+| Was | Wie |
+|---|---|
+| Handelszeit: kein Standby, „Nicht stören“ | `handelszeitVon`, `handelszeitBis` (New Yorker Zeit) |
+| NY-Opening-Wecker | `wecker` |
+| News-Alarm vor roten Events | `newsWecker`, `newsVorlaufMinuten` |
+| Programme beim Start | `autostart` |
+| Tastenkürzel | `tastenkuerzel` (Meta = Windows-Taste). **Meta+Esc** zeigt nur noch Sierra Chart |
+| Sicherung Sierra Chart | `sierraChartSicherung` (Ordner auf der externen SSD) |
+| Gesundheitscheck | läuft jeden Sonntag 12 Uhr, von Hand: `system-gesundheit` |
+
+## OBS beim ersten Start
+
+OBS ist fertig eingerichtet (Szene „Trading“ mit Hauptbildschirm, Ton und Mikrofon).
+Beim **allerersten** Start fragt das System einmal, welcher Bildschirm aufgenommen werden soll:
+den Hauptbildschirm wählen und „Merken“ anhaken. Danach fragt es nicht mehr.
+Die Aufnahmen landen im Ordner aus `obsAufnahmeOrdner`. Für die externe SSD dort z.B.
+`"/run/media/nutzer/SSD/OBS"` eintragen (den Namen der Platte zeigt der Dateimanager).

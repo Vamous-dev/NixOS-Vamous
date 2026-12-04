@@ -1,0 +1,19 @@
+# Hintergrundbilder: Quellen und Lizenzen
+
+Ausgewählt wurden nur Bilder **ohne Namen oder Logo einer anderen Distribution**.
+Die Bilder werden beim Bauen direkt von den Original-Quellen geladen (fest auf geprüfte
+Versionen gepinnt) und nicht in diesem Repository verteilt.
+
+| Gruppe | Quelle | Lizenz |
+|---|---|---|
+| „Illustration-36-Tag“ … „Illustration-43-Nacht“ | Fedora Design Team, [fedoradesign/backgrounds](https://github.com/fedoradesign/backgrounds) | CC BY-SA 4.0 – © Fedora Design Team |
+| „Abstrakt-…“ (14 Bilder) | CachyOS-Projekt, [CachyOS/cachyos-wallpapers](https://github.com/CachyOS/cachyos-wallpapers) | keine Lizenzangabe im Repository → nur privat nutzen |
+| NixOS-Bilder (binary, catppuccin, nineish, …) | [NixOS/nixos-artwork](https://github.com/NixOS/nixos-artwork) | jeweils im Paket angegeben |
+| KDE-Bilder | KDE Plasma | LGPL/CC |
+
+Nicht enthalten: Ubuntu- und Arch-Bilder (Ubuntu-Quelle war beim Erstellen nicht erreichbar,
+Arch-Bilder tragen fast alle das Logo). CachyOS-Bilder mit Logo, Schriftzug oder Maskottchen
+wurden aussortiert.
+
+**Auswählen:** Rechtsklick auf den Desktop → „Hintergrund festlegen“ (KDE) bzw.
+Einstellungen → Hintergrund (GNOME).

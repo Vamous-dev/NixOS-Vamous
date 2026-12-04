@@ -1,0 +1,70 @@
+# Probleme lösen
+
+## Allgemeine Regel
+
+1. **Nichts kaputtmachen kann man mit `system-anwenden`.** Schlägt es fehl, läuft das alte System weiter.
+2. Ist etwas nach einer Änderung komisch: `system-zurueck`.
+3. Startet der PC nicht richtig: beim Hochfahren im Menü einen **älteren Eintrag** wählen.
+
+## Häufige Meldungen
+
+| Meldung | Bedeutung | Lösung |
+|---|---|---|
+| `❌ Schreibfehler in einstellungen.nix` | Semikolon, Anführungszeichen oder Klammer fehlt | Zeilennummer steht dabei. Prüfen: endet die Zeile mit `;`? Text in `"…"`? |
+| `undefined variable 'ja'` | `ja`/`nein` statt `true`/`false` | `true` oder `false` schreiben |
+| `❌ Diese Programme … gibt es nicht` | Programmname falsch | Auf https://search.nixos.org/packages den genauen Namen suchen |
+| `❌ grafikkarte = … kenne ich nicht` | Tippfehler | genau `"intel"`, `"amd"` oder `"nvidia"` |
+| `Die Ersteinrichtung fehlt noch` | `einrichten.sh` lief noch nicht | `cd ~/nixos-config && nix-shell -p git --run ./einrichten.sh` |
+| `No space left on device` | Festplatte voll | `system-aufraeumen` |
+| `unable to download` | kein Internet | WLAN/LAN prüfen, später nochmal |
+
+## Hardware
+
+| Problem | Lösung |
+|---|---|
+| USB-Stick startet nicht | BIOS (F2): Secure Boot **aus**, im Boot-Menü (F10) den **UEFI**-Eintrag nehmen |
+| `Der PC wurde nicht im UEFI-Modus gestartet` | Neu installieren, dabei im Boot-Menü den UEFI-Eintrag des Sticks wählen |
+| Windows fehlt im Startmenü | Normal bei Windows auf anderer Festplatte: im BIOS-Bootmenü (F10) „Windows Boot Manager“ wählen. Oder Claude fragen, das lässt sich einbauen. |
+| Uhr unter Windows falsch | Kommt durch Dual-Boot; `windowsDualBoot = true;` muss gesetzt sein |
+| Ein Monitor bleibt schwarz | Systemeinstellungen → Anzeige. Kabel/Port tauschen. Intel-Grafik schafft max. 4 Monitore |
+| PC wird sehr heiß / Lüfter laut | `intelKuehlung = true;` lassen. Energieprofil (Akku-/Blitzsymbol in der Taskleiste) auf „Ausgewogen“. Temperatur: `sensors` in der Konsole |
+| Logitech-Tastatur geht nicht | Programm **Solaar** öffnen → koppeln |
+| Kein Ton | Lautsprechersymbol unten rechts → richtiges Ausgabegerät wählen |
+
+## Festplatten-Passwort vergessen
+
+Beim Start statt des Passworts den **Notfallschlüssel** eingeben (`festplatte-notfallschluessel`).
+Ohne beides sind die Daten verloren – das ist der Sinn der Verschlüsselung.
+
+## Programm-Firewall nervt / blockiert etwas
+
+OpenSnitch: Im Fenster „Immer erlauben“ wählen. Unbeantwortete Fragen werden automatisch
+erlaubt. Ganz ausschalten: `programmFirewall = "aus";` → `system-anwenden`.
+
+## Sierra Chart
+
+Siehe [06-sierra-chart.md](06-sierra-chart.md#probleme).
+
+## Wo stehen die Details?
+
+- Letzter Lauf: `~/.local/state/nixos-config/letzter-lauf.log`
+- Alle Aktionen: `~/.local/state/nixos-config/protokoll.log`
+- Einrichtung: `~/.local/state/nixos-config/einrichtung.log`
+
+Diese Dateien kannst du Claude schicken. Dann ist das Problem meist schnell gefunden.
+
+## Fehler mit „cachyos“ beim Update / Warnung „CachyOS-Kernel nicht gefunden“
+
+Das Projekt hinter dem CachyOS-Kernel ist von Freiwilligen gemacht und kann ausfallen. Dein System läuft weiter:
+
+1. Öffne `geraete/pc.nix` (Befehl `system-einstellungen`).
+2. Ändere `kernel = "cachyos";` in `kernel = "zen";` und `cpuScheduler = "bore";` in `cpuScheduler = "lavd";`.
+3. Speichern und dann `system-anwenden`.
+
+Der Zen-Kernel kommt direkt von NixOS und ist fast genauso schnell. Zurückwechseln geht später genauso.
+
+## Hotel-/Flughafen-WLAN: Anmeldeseite erscheint nicht
+
+Das verschlüsselte DNS ist streng eingestellt. Manche öffentlichen WLANs zeigen dann ihre Anmeldeseite nicht.
+Lösung: Im Browser `http://neverssl.com` aufrufen. Klappt das nicht, kurz in `einstellungen.nix`
+`dnsVerschluesselung = false;` setzen, `system-anwenden`, anmelden und danach wieder auf `true` stellen.

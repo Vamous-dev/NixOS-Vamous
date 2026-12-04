@@ -1,0 +1,52 @@
+# Änderungsprotokoll
+
+Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
+Git-Verlauf (`system-protokoll`).
+
+## 2026-12-04 – Version 2.1: Trading-Alltag
+
+- **Handelszeit** (Mo–Fr, New Yorker Zeit): kein Standby, keine Sperre, „Nicht stören“. Wecker kommen trotzdem durch.
+- **News-Wecker**: Alarm 10 Min. vor jedem roten USD-Event im ForexFactory-Kalender, täglich neu geholt.
+- **Autostart** Sierra Chart (startet nach Absturz neu), Claude, Helium. Sierra Chart auf festem Bildschirm.
+- **Tastenkürzel** (Meta+S Sierra Chart, Meta+B Helium, Meta+Esc nur noch Sierra Chart sichtbar), 3 Arbeitsflächen.
+- **Tägliche Sicherung** der Sierra-Chart-Daten auf die externe SSD, **wöchentlicher Gesundheitscheck** (`system-gesundheit`).
+- **Automatische Updates** Sa/So 3 Uhr, aktiv erst nach dem nächsten Neustart.
+- **OBS** fertig eingerichtet: Szene „Trading“ (Hauptbildschirm eingepasst, Ton, Mikrofon), Szene „Capture-Karte“, verlustfreie Aufnahme.
+- Hell/Dunkel nach Tageszeit, Uhren Berlin/Panama/New York, Zwischenablage mit 5 Einträgen.
+- **Claude Desktop** jetzt direkt im System (offizielles Anthropic-Paket, Signatur geprüft, Updates montags), ohne Distrobox.
+- Bitwarden und Proton Pass als Flatpak in der Sandbox.
+- Neu: Spotify, Threema, Espanso (`;trade`), Solanum, Planify, Netz-Test, Audible/OneNote als Web-App, Lesezeichen-Ordner „Trading“.
+
+## 2026-12-04 – Version 2: drei Geräte, CachyOS, alle Programme
+
+- **Drei Geräte** in einem Repository: PC (KDE), Laptop 1 und Laptop 2 (GNOME).
+  Gemeinsame Einstellungen + je eine Gerätedatei, die alles überschreiben kann.
+- **CachyOS** auf dem PC: CachyOS-Kernel (BORE, LTO, x86-64-v3) über nix-cachyos-kernel,
+  wahlweise sched-ext-Scheduler (lavd/bpfland), ananicy-cpp mit CachyOS-Regeln, zram/zstd,
+  Speicher-/Netzwerk-Tuning (BBR), I/O-Scheduler, schnelleres Herunterfahren.
+- **Gaming wie Nobara**: Steam + Proton-GE, Gamescope, Gamemode, MangoHud, Lutris, Heroic, ProtonPlus.
+- **Sprache** Deutsch/Englisch per Klick umschaltbar.
+- **Datenschutz**: neutrale Namen, Brave vergisst alles beim Schließen, verschlüsseltes DNS (Quad9),
+  OpenSnitch oder Portmaster, drei VPNs, Festplatten-Check und Notfallschlüssel.
+- **Programme**: alle Wünsche (siehe anleitung/08-programme.md), Krypto-Wallets mit
+  Hardware-Wallet-Unterstützung, Sicherheits-Werkzeuge wie Kali, Distrobox mit fertiger
+  Debian-/Fedora-/Arch-Box, Claude Desktop über Debian-Box, Ironbeam über eigene Wine-Umgebung.
+- **Hardware**: fast alle Drucker/Scanner, Bluetooth, Nitrokey/YubiKey, Gamepads,
+  Gaming-Mäuse (Piper), Razer (optional), Stream Deck, Headset (HeadsetControl), Sensor-Werkzeuge.
+- **Lesezeichen und Web-Apps** in `persoenlich.nix`: Lesezeichenleiste in Brave/Helium,
+  Lichess, X und Gmail als eigene Apps im Startmenü (Helium im App-Modus).
+- **Browser**: Helium-Start-Tabs (Ironbeam, X, Perplexity, Z.ai, DeepL), 17 Erweiterungen fest installiert
+  (DeepL, Dark Reader, Loom, Consent-O-Matic, SponsorBlock, ...), Lesezeichen-Ordner (z.B. „Personal“).
+- **Verschlüsseltes DNS** streng für das ganze System, auch ohne VPN (Mullvad, Quad9 oder dns0.eu wählbar).
+- **Nachtlicht** ab 20 Uhr, **Wecker** „NY-Opening“ Mo–Fr nach New Yorker Zeit.
+- **Matrix** (Element), **Kooha** (Loom-Ersatz), Web-Apps mit Logo (Lichess, Volland, Lumo, X, Gmail).
+- **Plan B CachyOS**: Fehlt der CachyOS-Kernel, startet automatisch der Zen-Kernel (neue Wahl `kernel = "zen"`).
+- **Aus Einsteiger-Configs übernommen** (Ideen, kein fremder Code): `system-testen`,
+  Liste „was ändert sich“ im Protokoll (nvd), Fortschrittsanzeige (nix-output-monitor),
+  Speicherplatz-Notbremse, nix-ld immer an, Schutz bei zu kleiner Boot-Partition.
+- **Aussehen**: 30 Hintergrundbilder (ohne fremde Distro-Namen) + NixOS-Bilder, mpv mit Tsubajashi-Konfiguration.
+
+## 2026-12-04 – Version 1
+
+- Erste Version: NixOS 26.11, KDE, Deutsch, Hilfsbefehle, Einrichtungs-Skript,
+  Sierra Chart über Wine, CI-Prüfung.

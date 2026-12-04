@@ -1,0 +1,95 @@
+# ── Gemeinsame Hilfsfunktionen für alle system-* Befehle ──
+KONFIG="${NIXOS_KONFIG:-$HOME/nixos-config}"
+PROTOKOLL_ORDNER="$HOME/.local/state/nixos-config"
+PROTOKOLL="$PROTOKOLL_ORDNER/protokoll.log"
+# Welches Gerät ist das? (pc, laptop1, laptop2)
+GERAET="$(cat /etc/nixos-geraet 2>/dev/null || echo unbekannt)"
+mkdir -p "$PROTOKOLL_ORDNER"
+
+gruen() { printf '\033[1;32m%s\033[0m\n' "$*"; }
+rot() { printf '\033[1;31m%s\033[0m\n' "$*"; }
+gelb() { printf '\033[1;33m%s\033[0m\n' "$*"; }
+info() { printf '\033[1;34m▶ %s\033[0m\n' "$*"; }
+
+# Schreibt eine Zeile mit Datum ins Protokoll.
+protokoll() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$PROTOKOLL"; }
+
+# Fragt Ja/Nein. Standard ist Nein.
+frage() {
+  local antwort
+  read -r -p "$1 [j/N] " antwort
+  [[ "$antwort" =~ ^[jJyY]$ ]]
+}
+
+zum_ordner() {
+  if [[ ! -f "$KONFIG/flake.nix" ]]; then
+    rot "Den Konfigurations-Ordner $KONFIG gibt es nicht."
+    echo "Siehe anleitung/02-installation.md, Schritt 'Konfiguration holen'."
+    exit 1
+  fi
+  cd "$KONFIG"
+}
+
+pruefe_einrichtung() {
+  if [[ ! -f "hardware/$GERAET/hardware-configuration.nix" ]]; then
+    rot "Unbekanntes Gerät '$GERAET'. Bitte einrichten.sh ausführen."
+    exit 1
+  fi
+  if grep -q "PLATZHALTER-HARDWARE" "hardware/$GERAET/hardware-configuration.nix"; then
+    rot "Die Ersteinrichtung fehlt noch. Bitte zuerst ausführen:"
+    echo "   cd $KONFIG && ./einrichten.sh"
+    exit 1
+  fi
+}
+
+# Baut das neue System (ohne es einzuschalten) und zeigt, was sich ändert.
+# Ergebnis liegt danach in $NEUES_SYSTEM. Gibt 0 bei Erfolg zurück.
+baue_nur() {
+  # Nix sieht nur Dateien, die git kennt → alles VOR dem Bauen vormerken.
+  git add -A
+  local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
+  NEUES_SYSTEM="$PROTOKOLL_ORDNER/neues-system"
+  info "Baue neues System (das kann ein paar Minuten dauern) ..."
+  # nom = übersichtliche Fortschrittsanzeige statt Textwand
+  if ! nom build "$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel" \
+    -o "$NEUES_SYSTEM" 2>&1 | tee "$log"; then
+    return 1
+  fi
+  echo
+  info "Diese Programme ändern sich:"
+  nvd diff /run/current-system "$NEUES_SYSTEM" 2>&1 | tee -a "$log" | tee -a "$PROTOKOLL" || true
+  return 0
+}
+
+# Baut und aktiviert das System. Gibt 0 bei Erfolg zurück.
+baue_und_aktiviere() {
+  baue_nur || return 1
+  local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
+  info "Schalte auf das neue System um ..."
+  if sudo nixos-rebuild switch --flake "$KONFIG#$GERAET" 2>&1 | tee -a "$log"; then
+    return 0
+  fi
+  return 1
+}
+
+fehler_hilfe() {
+  echo
+  rot "══════════════════════════════════════════════════════════════"
+  rot " Das hat nicht geklappt. Dein laufendes System ist UNVERÄNDERT."
+  rot "══════════════════════════════════════════════════════════════"
+  echo
+  echo "Die wichtigste Fehlermeldung steht meistens oben mit ❌ oder 'error:'."
+  echo "Komplette Ausgabe:  $PROTOKOLL_ORDNER/letzter-lauf.log"
+  echo
+  echo "Was du jetzt tun kannst:"
+  echo "  • Tippfehler in einstellungen.nix / geraete/$GERAET.nix beheben, dann  system-anwenden"
+  echo "  • Deine letzte Änderung wegwerfen:                     system-verwerfen"
+  if grep -qE '^[[:space:]]*kernel[[:space:]]*=[[:space:]]*"cachyos"' "$KONFIG/geraete/$GERAET.nix" 2>/dev/null \
+    && grep -qi "cachyos" "$PROTOKOLL_ORDNER/letzter-lauf.log" 2>/dev/null; then
+    echo
+    gelb "  ⚠ Der Fehler hat mit dem CachyOS-Kernel zu tun. Plan B:"
+    echo "    In geraete/$GERAET.nix  kernel = \"zen\";  und  cpuScheduler = \"lavd\";  setzen,"
+    echo "    dann erneut  system-anwenden  (bzw. system-update)."
+  fi
+  echo "  • Hilfe:  anleitung/05-probleme-loesen.md"
+}

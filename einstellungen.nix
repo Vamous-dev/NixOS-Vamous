@@ -1,0 +1,255 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  MEINE EINSTELLUNGEN – gelten für ALLE meine Geräte                  ║
+# ║                                                                      ║
+# ║  Was nur EIN Gerät betrifft (Desktop, Kernel, Gaming, ...), steht    ║
+# ║  in  geraete/<name>.nix  (pc.nix, laptop1.nix, laptop2.nix).      ║
+# ║  Dort kannst du auch jeden Schalter von hier überschreiben.          ║
+# ║                                                                      ║
+# ║  Regeln (mehr musst du nicht wissen):                                ║
+# ║   • Text steht immer in "Anführungszeichen".                         ║
+# ║   • Ja/Nein heißt hier  true  (ja)  oder  false  (nein).             ║
+# ║   • Jede Zeile endet mit einem Semikolon  ;                          ║
+# ║   • Alles hinter einem  #  ist nur ein Kommentar für dich.           ║
+# ║                                                                      ║
+# ║  Nach dem Speichern im Terminal:   system-anwenden                   ║
+# ║  Wenn etwas kaputt ist:            system-zurueck                    ║
+# ║  Alle Befehle:                     system-hilfe                      ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+{
+  # ─── 1. ÜBER DICH ────────────────────────────────────────────────────
+  # Login-Name (klein, ohne Leerzeichen). Das Einrichtungs-Skript prüft ihn.
+  benutzername = "nutzer"; # neutral, ohne echten Namen (Datenschutz)
+  anzeigename = "Nutzer";
+
+  # ─── 2. SPRACHE UND REGION ───────────────────────────────────────────
+  sprache = "de_DE.UTF-8"; # Startsprache
+  # Umschalten per Klick: Startmenü/Dock → "Sprache: English" bzw. "Sprache: Deutsch"
+  # (danach ab- und wieder anmelden). Zahlen, Datum und Währung bleiben deutsch.
+  zweitsprache = "en_US.UTF-8";
+  tastatur = "de"; # bleibt immer deutsch
+  zeitzone = "Europe/Berlin";
+
+  # ─── 3. BROWSER ──────────────────────────────────────────────────────
+  brave = true; # Hauptbrowser, blockt Werbung/Tracker
+  helium = true; # Helium (Chromium ohne Google). Installation per Gear Lever, siehe anleitung/08
+  mullvadBrowser = true; # maximal anonym surfen (wie Tor-Browser, aber ohne Tor-Netz)
+  torBrowser = true;
+  firefox = false;
+
+  # Brave "vergisst alles": kein Verlauf, keine Cookies, keine Logins –
+  # bei jedem Neustart von Brave ist alles wieder auf null.
+  # (Helium behält den Verlauf ganz normal.)
+  braveVergisstAlles = true;
+
+  # Startseiten und Lesezeichen stehen in  persoenlich.nix  (private Daten, siehe dort).
+
+  # ─── 4. PASSWÖRTER & SICHERHEIT ──────────────────────────────────────
+  protonPass = true; # als Flatpak (Sandbox)
+  bitwarden = true; # als Flatpak (Sandbox)
+  keepassxc = true; # Passwort-Datei offline (z.B. für Notfall-Zugänge)
+  enteAuth = true; # 2FA-Codes am PC (Open Source, Ende-zu-Ende verschlüsselt)
+
+  # ─── 5. KOMMUNIKATION ────────────────────────────────────────────────
+  signal = true;
+  telegram = true;
+  whatsapp = true; # über ZapZap (abgeschottet als Flatpak)
+  discord = false; # offizielle App, abgeschottet als Flatpak
+  vesktop = true; # Discord-App ohne Tracking, Bildschirmteilen mit Ton
+  thunderbird = true;
+  threema = true; # Threema Desktop (als Flatpak)
+  matrix = true; # Matrix-Messenger: Element (auf GNOME zusätzlich Fractal)
+  protonMail = true; # Proton Mail Desktop-App
+  protonMailBridge = false; # Proton Mail in Thunderbird (braucht bezahltes Proton-Abo)
+
+  # VPNs – bitte immer nur EINES gleichzeitig verbinden.
+  protonVpn = true;
+  mullvadVpn = true;
+  ivpn = true;
+
+  # ─── 6. ARBEIT & OFFICE ──────────────────────────────────────────────
+  onlyoffice = true;
+  libreoffice = false;
+  obsidian = true;
+  cursor = true; # KI-Code-Editor
+  vscodium = true; # VS Code ohne Microsoft-Tracking (empfohlen)
+  vscode = false; # Original von Microsoft
+  calibre = true; # E-Books, "An Kindle senden" per E-Mail
+
+  # ─── 7. KI ───────────────────────────────────────────────────────────
+  claudeCode = true; # Claude im Terminal
+  claudeDesktop = true; # offizielle Claude-App (Beta), direkt im System. Einmalig: claude-desktop-einrichten
+  handy = true; # Diktieren per Sprache, läuft lokal (Ersatz für Wispr Flow)
+
+  # ─── 8. TRADING ──────────────────────────────────────────────────────
+  tradingview = true;
+  ironbeam = true; # Ironbeam-App (Windows, eigene Wine-Umgebung). Befehl: ironbeam-installieren
+  # Sierra Chart wird pro Gerät eingeschaltet (geraete/<name>.nix)
+
+  # ─── 8b. BITCOIN & KRYPTO ───────────────────────────────────────────
+  bitbox = true; # BitBoxApp für die BitBox (inkl. USB-Freigabe)
+  blockstreamGreen = true; # Blockstream App (BTC, Liquid, Lightning) + Jade-Unterstützung
+  sparrow = true; # Bitcoin-Wallet für Profis (Hardware-Wallets, Multisig)
+  electrum = true; # Bitcoin + Lightning
+  feather = true; # Monero (XMR) – schlank und schnell
+  moneroGui = false; # offizielle Monero-Wallet (groß, lädt ganze Blockchain)
+  # Wallets zusätzlich in einen Käfig sperren (Firejail), wo das zuverlässig geht
+  walletsAbschotten = true;
+
+  # ─── 9. MEDIEN ───────────────────────────────────────────────────────
+  aufnahme = true; # OBS Studio + HandBrake
+  # OBS-Aufnahmen: Ordner. Für die externe SSD z.B. "/run/media/nutzer/SSD/OBS"
+  # (Name der Platte steht im Dateimanager). Fehlt die Platte, nimmt OBS ~/Videos.
+  obsAufnahmeOrdner = "~/Videos/OBS";
+  bildschirmvideo = true; # Kooha: Bildschirm mit einem Klick aufnehmen (Loom-Ersatz, Link per Proton Drive teilen)
+  videoschnitt = true; # Kdenlive
+  videoPlayer = true; # VLC (einfacher Allrounder)
+  mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
+  musik = true; # Strawberry: Musiksammlung
+  freetube = true; # YouTube ohne Google-Tracking
+  bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
+                          # darktable + RawTherapee (Lightroom), Scribus (InDesign)
+  elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
+  spotify = true; # offizielle Spotify-App (als Flatpak)
+
+  # ─── 10. PROGRAMME ANDERER SYSTEME ───────────────────────────────────
+  bottles = true; # Windows-Programme bequem installieren (Wine mit Oberfläche)
+  distrobox = true; # fertige Debian-, Fedora- und Arch-Box, Oberfläche: BoxBuddy
+  appImages = true; # AppImage-Programme per Gear Lever (Helium, Icedrive, ...)
+
+  # ─── 10b. DATEIEN & DOWNLOADS ───
+  syncthing = true; # Ordner zwischen deinen Geräten abgleichen, ohne Cloud
+  nextcloud = true; # Nextcloud-Programm (eigene Cloud, z.B. selbst gehostet)
+  filen = true; # Filen: verschlüsselte Cloud aus Deutschland
+  entePhotos = true; # Ente Photos: verschlüsselte Foto-Cloud (Ersatz für Google Fotos)
+  torrent = true; # qBittorrent
+  backup = true; # Vorta: verschlüsselte Sicherungen (z.B. auf die externe SSD)
+  bildschirmfoto = true; # Flameshot: Screenshots mit Pfeilen/Markierungen
+
+  # ─── 10d. SICHERHEITS-WERKZEUGE (wie Kali Linux) ───
+  # Nmap, Wireshark, Burp Suite, Metasploit, Hashcat, John, Hydra, Aircrack, ...
+  # Nur im eigenen Netz bzw. mit Erlaubnis benutzen!
+  hackerTools = true;
+
+  # ─── 10c. VERSCHLÜSSELUNG ───
+  veracrypt = true; # verschlüsselte Container/USB-Sticks (auch mit Windows lesbar)
+
+  # ─── 10f. TERMINAL ───
+  # Python (+ pip/uv), Node.js, gh, ripgrep, fzf, zoxide, bat, eza, starship-Prompt, Ghostty
+  terminalWerkzeuge = true;
+
+  # ─── 10e. PFLEGE & SICHERHEIT ───
+  aufraeumen = true; # BleachBit (Datenmüll), Metadata Cleaner (Metadaten aus Fotos/PDFs entfernen)
+  virenscanner = true; # ClamAV + ClamTk (zum Prüfen von Downloads/USB-Sticks)
+  # Sicherungspunkte deiner DATEIEN: Timeshift + automatische Schnappschüsse von /home
+  # (stündlich, mit btrfs). Das SYSTEM selbst setzt du mit  system-zurueck  zurück.
+  snapshots = true;
+  usbStickWerkzeuge = true; # Impression: ISO-Dateien auf USB-Sticks schreiben
+  # Ventoy: Multi-Boot-USB-Stick. ACHTUNG: enthält vorkompilierte Teile, die NixOS
+  # nicht prüfen kann (darum als "unsicher" markiert). Nur wenn du es wirklich brauchst.
+  ventoy = true;
+
+  # ─── 11. DATENSCHUTZ ─────────────────────────────────────────────────
+  # Verschlüsseltes DNS für das ganze System, mit und ohne VPN. Dein Internetanbieter
+  # sieht dann nicht mehr, welche Seiten du aufrufst, und seine DNS-Sperren greifen nicht.
+  dnsVerschluesselung = true;
+  # Anbieter:  "mullvad" = speichert und filtert nichts (empfohlen)
+  #            "quad9"   = blockt zusätzlich Schadseiten
+  #            "dns0"    = gemeinnützig aus der EU
+  dnsAnbieter = "mullvad";
+  # Programm-Firewall: zeigt, welches Programm ins Internet will, und fragt nach.
+  #   "opensnitch" = schlank, Fenster bei jeder neuen Verbindung
+  #   "portmaster" = schicke Oberfläche, viele Statistiken
+  #   "aus"
+  # Immer nur EINE, weil sich beide sonst gegenseitig blockieren.
+  # Unbeantwortete Fragen werden ERLAUBT, damit Sierra Chart nie blockiert wird.
+  programmFirewall = "opensnitch";
+  localsend = true; # Dateien ans Handy schicken, ohne Cloud
+  headset = true; # Headset: Akku, Mithörton, Chatmix (HeadsetControl)
+
+  # ─── 11b. NACHTLICHT & WECKER ──────────────────────────────────────
+  # Blaulicht auf allen Bildschirmen runter (Uhrzeit = volle Stunde)
+  nachtlicht = true;
+  nachtlichtAb = 20; # ab 20 Uhr
+  nachtlichtBis = 6; # bis 6 Uhr morgens
+
+  # Wecker: lauter Ton + Meldung, die stehen bleibt, bis du sie wegklickst. Nur Mo–Fr.
+  # Die Zeit gilt in der angegebenen Zeitzone. So passt "NY-Opening" auch in den Wochen,
+  # in denen USA und Europa die Uhr unterschiedlich umstellen (09:20 New York = meist 15:20 bei dir).
+  wecker = [
+    { zeit = "09:20"; zeitzone = "America/New_York"; text = "NY-Opening"; }
+    # Beispiel mit deutscher Zeit:
+    # { zeit = "08:55"; zeitzone = "Europe/Berlin"; text = "Xetra-Eröffnung"; }
+  ];
+
+  # ─── 11e. HELFER ──────────────────────────────────────────────────────
+  textbausteine = true; # Espanso: ";trade" tippen → Journal-Vorlage (eigene in ~/.config/espanso)
+  fokusTimer = true; # Solanum: Pomodoro-Timer
+  aufgaben = true; # Planify: Aufgaben und Erinnerungen
+  netzTest = true; # Internet-Tempo und Ping prüfen: librespeed-cli, gping, mtr
+
+  # ─── 11c. TRADING-ALLTAG ────────────────────────────────────────────
+  # Handelszeit (Mo–Fr): Kein Standby, keine Bildschirmsperre, kein Bildschirmschoner.
+  # Die Zeiten gelten in der Zeitzone handelszeitZone (New York = automatisch richtig bei Zeitumstellung).
+  handelszeitVon = "09:00";
+  handelszeitBis = "16:15";
+  handelszeitZone = "America/New_York";
+  # Während der Handelszeit "Nicht stören" (Wecker wie NY-Opening kommen trotzdem durch)
+  handelszeitNichtStoeren = true;
+
+  # Programme, die nach dem Anmelden automatisch starten.
+  # Möglich: "sierrachart" "claude" "helium" "ironbeam" "obs" "signal" "thunderbird"
+  # Sierra Chart startet bei einem Absturz automatisch neu (nicht, wenn du es selbst schließt).
+  autostart = [ "sierrachart" "claude" "helium" ];
+  # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
+  # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
+  sierraChartBildschirm = 0;
+  # Tägliche Sicherung der Sierra-Chart-Daten (23:30), nur wenn die Platte angeschlossen ist.
+  # Ordner auf der externe SSD (Name der Platte steht im Dateimanager). "" = aus.
+  sierraChartSicherung = "/run/media/nutzer/SSD/SierraChart-Sicherung";
+
+  # Tastenkürzel ("Meta" = Windows-Taste). Befehl = Name aus dem Startmenü bzw. Terminal.
+  tastenkuerzel = [
+    { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
+    { taste = "Meta+B"; name = "Helium"; befehl = "helium-starten"; }
+    # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
+    { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
+  ];
+  # Arbeitsflächen (virtuelle Desktops), Wechsel mit Strg+Meta+Pfeil
+  arbeitsflaechen = [ "Trading" "Privat" "Recherche" ];
+
+  # Updates automatisch: Samstag und Sonntag um 3 Uhr nachts. Sie werden erst beim
+  # nächsten Neustart aktiv, unter der Woche ändert sich also nie etwas unter dir.
+  autoUpdates = true;
+
+  # ─── 11d. DESKTOP ─────────────────────────────────────────────────────
+  hellDunkelAutomatisch = true; # tagsüber hell, abends dunkel (passend zum Nachtlicht)
+  # Zusätzliche Uhren (deine eigene Zeitzone ist immer dabei). Namen: Kontinent/Stadt
+  weltuhren = [ "America/Panama" "America/New_York" ];
+  zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
+
+  # News-Wecker: lauter Alarm vor wichtigen Wirtschaftsdaten (ForexFactory-Kalender,
+  # rote Events). Holt den Kalender mehrmals täglich neu, die Termine ändern sich ja.
+  newsWecker = true;
+  newsVorlaufMinuten = 10; # so viele Minuten vorher
+  newsWaehrungen = [ "USD" ]; # USD = alles, was den ES bewegt. Weitere z.B. "EUR"
+  newsWichtigkeit = [ "High" ]; # "High" = rot, "Medium" = orange, "Low" = gelb
+
+  # ─── 12. AUSSEHEN ────────────────────────────────────────────────────
+  hintergrundbilder = true; # große Sammlung, rechte Maustaste auf den Desktop
+
+  # ─── 13. WEITERE PROGRAMME ───────────────────────────────────────────
+  # Namen von https://search.nixos.org/packages
+  # Beispiel:  weitereProgramme = [ "gimp" "inkscape" ];
+  weitereProgramme = [ ];
+
+  # Flatpak-Apps von https://flathub.org (die "App-ID" aus der Adresszeile)
+  # Beispiel:  flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
+  flatpakProgramme = [ ];
+
+  # App-Store (Discover bzw. GNOME Software) mit Flathub
+  appStore = true;
+
+  # ─── 14. WARTUNG ─────────────────────────────────────────────────────
+  aufraeumenNachTagen = 30;
+  startmenueEintraege = 10;
+}

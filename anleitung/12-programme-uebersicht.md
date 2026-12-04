@@ -1,0 +1,69 @@
+# Welches Programm kommt woher?
+
+Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, nicht nötig).
+
+| Weg | Was heißt das? | Updates |
+|---|---|---|
+| **Nativ** (NixOS) | Fest im System, wird mit `system-update` aktualisiert und kann zurückgesetzt werden | `system-update` |
+| **Flatpak** | Aus Flathub, in einer Sandbox abgeschottet | automatisch, wöchentlich |
+| **Wine** | Windows-Programm in einer eigenen Windows-Umgebung | im Programm selbst |
+| **Web-App** | Webseite als eigenes Fenster mit Logo (Helium, ohne Adressleiste) | immer aktuell |
+| **Distrobox** | Fertige Debian-/Fedora-/Arch-Box für Programme, die es nur dort gibt | in der Box |
+| **AppImage** | Einzelne Datei, verwaltet mit Gear Lever | Gear Lever |
+
+## Trading
+| Programm | Weg | Grund |
+|---|---|---|
+| Sierra Chart | Wine | nur für Windows |
+| Ironbeam-App | Wine (eigene Umgebung) | nur für Windows |
+| TradingView | Nativ | offizielle Linux-App |
+| Volland, ForexFactory, Bloomberg, FinancialJuice, NexusFi | Lesezeichen / Web-App | nur im Browser |
+
+## Browser und Passwörter
+| Programm | Weg | Grund |
+|---|---|---|
+| Brave, Mullvad Browser, Tor Browser | Nativ | |
+| Helium | AppImage (Gear Lever) | noch nicht in NixOS |
+| Bitwarden, Proton Pass | Flatpak | abgeschottet in der Sandbox (dein Wunsch) |
+| KeePassXC, Ente Auth | Nativ | |
+
+## Kommunikation
+| Programm | Weg | Grund |
+|---|---|---|
+| Signal, Telegram, Vesktop, Thunderbird, Element (Matrix), Proton Mail | Nativ | |
+| WhatsApp (ZapZap), Threema, Spotify | Flatpak | so von den Herstellern/Flathub gepflegt, abgeschottet |
+| Gmail, X, Lichess, Audible, OneNote, Lumo | Web-App | keine Linux-App |
+| Proton VPN, Mullvad VPN, IVPN | Nativ | |
+
+## Arbeit und KI
+| Programm | Weg | Grund |
+|---|---|---|
+| Cursor, VSCodium, OnlyOffice, Obsidian, Calibre, Planify, Solanum, Espanso | Nativ | |
+| Claude Desktop | Nativ (offizielles Paket von Anthropic) | wird mit `claude-desktop-einrichten` geladen und jeden Montag aktualisiert |
+| Claude Code, Handy (Diktieren) | Nativ | |
+| Perplexity, Z.ai, DeepL | Start-Tabs in Helium | Webseiten |
+
+## Medien und Bilder
+| Programm | Weg |
+|---|---|
+| OBS, Kooha, Kdenlive, HandBrake, VLC, mpv, FreeTube, Strawberry | Nativ |
+| GIMP, Krita, Pinta, Inkscape, darktable, RawTherapee, Scribus | Nativ |
+| StreamController (Stream Deck) | Nativ |
+
+## Krypto
+| Programm | Weg | Grund |
+|---|---|---|
+| BitBoxApp, Sparrow, Feather, Electrum | Nativ | Electrum zusätzlich abgeschottet (Firejail) |
+| Blockstream Green | Flatpak | offizielle Verteilung |
+
+## Dateien, Sicherheit, System
+| Programm | Weg |
+|---|---|
+| Syncthing, Nextcloud, Filen, Ente Photos, qBittorrent, Vorta, Timeshift | Nativ |
+| Icedrive | AppImage (Gear Lever) |
+| VeraCrypt, ClamAV, BleachBit, Metadata Cleaner, OpenSnitch/Portmaster | Nativ |
+| Sicherheits-Werkzeuge (Nmap, Wireshark, Burp, Metasploit ...) | Nativ |
+| Bottles, Distrobox + BoxBuddy, Gear Lever, Steam, Lutris, Heroic | Nativ |
+| Flatseal (Rechte der Flatpaks) | Flatpak |
+
+Eigene Programme dazu: Name in `weitereProgramme` (nativ) oder `flatpakProgramme` (Flatpak) in `einstellungen.nix`.

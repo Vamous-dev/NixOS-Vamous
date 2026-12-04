@@ -24,3 +24,11 @@ Die Konfiguration legt **nichts fest verdrahtet** an. Neue Geräte werden automa
   manuell herunterladen muss. Sag Claude Bescheid, dann wird er eingebaut.
 - **Firmware-Updates** für Geräte: Einstellungen → Firmware (bzw. `fwupdmgr update`).
 - Headset-Firmware-Updates gehen nur über Logitech G Hub unter Windows.
+
+## Maus mit USB-Empfänger (z.B. Funk)
+
+Funkmäuse mit kleinem USB-Stick (2,4 GHz) und Kabelmäuse funktionieren sofort: einstecken, fertig.
+Kein Koppeln über Bluetooth nötig.
+
+**Zeiger verloren?** Maus schütteln, dann wird der Zeiger kurz groß (KDE).
+Unter GNOME die **Strg**-Taste drücken, dann erscheint ein Kreis um den Zeiger.

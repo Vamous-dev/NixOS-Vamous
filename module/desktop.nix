@@ -52,6 +52,8 @@ in
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
           ]));
         "org/gnome/desktop/wm/preferences".button-layout = "appmenu:minimize,maximize,close";
+        # Mauszeiger finden: Strg drücken → Kreis um den Zeiger
+        "org/gnome/desktop/interface".locate-pointer = true;
       };
     }
   ];

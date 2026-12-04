@@ -45,4 +45,10 @@
 
   # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)
   geraeteProgramme = [ ];
+
+  # ─── Einsteiger-sicher (deine Entscheidung vom 04.12.2026) ───
+  # Auf dem Trading-PC aus. Bei Bedarf einfach wieder auf true setzen.
+  hackerTools = false; # Sicherheits-Werkzeuge wie Kali
+  ventoy = false; # enthält ungeprüfte Teile
+  ivpn = false; # Proton VPN und Mullvad bleiben
 }

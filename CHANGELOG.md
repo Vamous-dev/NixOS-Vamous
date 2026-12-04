@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.26: Arbeitsfenster, Headset-Symbol für KDE
+
+- Neu: **Arbeitsfenster** im Dock und auf Meta+A. Ein Brave-Fenster mit den Tabs Terminal,
+  Claude, Notizen und X. Terminal über ttyd, nur lokal, mit Passwort und Herkunftsprüfung.
+- Neu: Headset-Symbol im KDE-Systembereich (Akku, Chatmix, Mithören, Klang, Lichter, Auto-Aus).
+  Startet automatisch. Firmware-Updates weiter nur über G Hub unter Windows.
+
 ## 2026-12-04 – Version 4.25: Mega-Ordner „Trading-Bücher“ in Learning-Resources
 
 - Der Mega-Link liegt jetzt in Brave im Ordner „Learning-Resources“ statt unter Trading.

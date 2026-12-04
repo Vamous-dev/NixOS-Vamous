@@ -25,6 +25,7 @@
     ./erster-start.nix
     ./leistung.nix
     ./ssd.nix
+    ./notizen.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

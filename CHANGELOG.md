@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.24: Notizen im Terminal, Claude im zweiten Reiter
+
+- `notiz` öffnet Notizen im Editor micro (Strg+S, Strg+Z, Strg+C/V, Maus wie in VS Code).
+  micro ist auch der Standard-Editor im Terminal.
+- Terminal im Dock öffnet zwei Reiter: links normal, rechts Claude.
+
 ## 2026-12-04 – Version 4.23: FreeTube immer aktuell, Ordner Entertainment
 
 - FreeTube kommt jetzt als Flatpak und wird täglich aktualisiert (Flathub hat neue Versionen am selben Tag).

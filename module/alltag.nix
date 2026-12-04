@@ -60,6 +60,34 @@ let
   };
   gnomeUhren = map (z: staedte.${z}) (lib.filter (z: staedte ? ${z}) e.weltuhren);
 
+  # ── Kooha-Aufnahmen umbenennen ──
+  # Kooha nennt Videos fest "Kooha-2026-12-04-20-41-30.mp4" (kein Einstellungsfeld dafür).
+  # Dieses Skript benennt fertige Aufnahmen um in  4.12.26_20:41_Kooha.mp4
+  koohaUmbenennen = pkgs.writeShellApplication {
+    name = "kooha-umbenennen";
+    runtimeInputs = with pkgs; [ coreutils findutils psmisc xdg-user-dirs ];
+    text = ''
+      ordner="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")"
+      [[ -d "$ordner" ]] || exit 0
+      jetzt="$(date +%s)"
+      find "$ordner" -maxdepth 2 -type f -name 'Kooha-*' -print0 | while IFS= read -r -d "" datei; do
+        name="$(basename "$datei")"
+        if [[ "$name" =~ ^Kooha-([0-9]{4})-([0-9]{2})-([0-9]{2})-([0-9]{2})-([0-9]{2})-([0-9]{2})\.(.+)$ ]]; then
+          # noch in Arbeit? (gerade geändert oder noch geöffnet) → später
+          (( jetzt - $(stat -c %Y "$datei") < 15 )) && continue
+          fuser -s "$datei" 2>/dev/null && continue
+          j="''${BASH_REMATCH[1]}"; m="''${BASH_REMATCH[2]}"; t="''${BASH_REMATCH[3]}"
+          neu="$((10#$t)).$((10#$m)).''${j:2:2}_''${BASH_REMATCH[4]}:''${BASH_REMATCH[5]}_Kooha"
+          endung="''${BASH_REMATCH[7]}"
+          ziel="$(dirname "$datei")/$neu.$endung"
+          n=2
+          while [[ -e "$ziel" ]]; do ziel="$(dirname "$datei")/''${neu}_$n.$endung"; n=$((n + 1)); done
+          mv -n "$datei" "$ziel"
+        fi
+      done
+    '';
+  };
+
   # ── KDE-Fensterregeln ──
   hauptMonitor = lib.findFirst (m: (m.prioritaet or 0) == 1) null (e.monitore or [ ]);
   hauptBreite = if hauptMonitor == null then 0 else
@@ -151,6 +179,15 @@ in
     partOf = [ "graphical-session.target" ];
     serviceConfig.ExecStart = "${handelszeit}/bin/handelszeit";
   };
+  systemd.user.services.kooha-umbenennen = lib.mkIf e.bildschirmvideo {
+    description = "Kooha-Aufnahmen umbenennen (Datum_Uhrzeit_Kooha)";
+    serviceConfig = { Type = "oneshot"; ExecStart = "${koohaUmbenennen}/bin/kooha-umbenennen"; };
+  };
+  systemd.user.timers.kooha-umbenennen = lib.mkIf e.bildschirmvideo {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnStartupSec = "1min"; OnUnitActiveSec = "30s"; AccuracySec = "5s"; };
+  };
+
   systemd.user.timers.handelszeit = {
     wantedBy = [ "timers.target" ];
     timerConfig = {

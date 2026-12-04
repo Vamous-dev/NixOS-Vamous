@@ -140,5 +140,6 @@ Die Aufnahmen landen im Ordner aus `obsAufnahmeOrdner`. Für die T5 dort z.B.
 ## Kooha (Bildschirm aufnehmen)
 
 Kooha öffnet sich oben rechts auf dem Hauptbildschirm. Die Videos landen im Ordner **Videos**
-in deinem Benutzerordner. Einen anderen Ordner stellst du in Kooha über das Menü (☰) →
+in deinem Benutzerordner. Kurz nach dem Aufnehmen werden sie automatisch umbenannt in
+`Tag.Monat.Jahr_Stunde:Minute_Kooha`, z. B. `4.12.26_20:41_Kooha.mp4`. Einen anderen Ordner stellst du in Kooha über das Menü (☰) →
 Einstellungen → „Speicherort“ ein.

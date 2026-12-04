@@ -28,6 +28,7 @@
     ./notizen.nix
     ./arbeitsfenster.nix
     ./schreibtisch.nix
+    ./uebersetzer.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

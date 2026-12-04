@@ -70,6 +70,7 @@ ZIP nach "Downloads" speichern, dann nacheinander:
   freetube-reparieren   Wenn FreeTube nichts mehr abspielt: aktualisiert und startet neu.
   bildschirmfoto        Bildschirmfoto eines Bereichs (auch: Alt+S).
   sprache-umschalten en / de    System auf Englisch oder Deutsch umstellen.
+  crow                  Übersetzer öffnen (Symbol unten rechts, Deutsch <-> Englisch).
   headset-anzeige       Headset-Symbol (Astro A50) wieder starten, falls es weg ist.
   headsetcontrol -b     Akku vom Headset im Terminal anzeigen.
   s-tui                 Temperatur und Takt live anzeigen.

@@ -11,11 +11,12 @@ let
 
   skript = pkgs.writers.writePython3Bin "monitore-einstellen" { flakeIgnore = [ "E501" ]; } ''
     import glob
+    import json
     import os
     import subprocess
     import time
 
-    MONITORE = ${builtins.toJSON e.monitore}
+    MONITORE = json.loads(r"""${builtins.toJSON e.monitore}""")
 
 
     def edid_name(pfad):
@@ -64,6 +65,8 @@ let
                 f"{o}.hdr.{'enable' if m['hdr'] else 'disable'}",
                 f"{o}.rgbrange.automatic",
             ]
+            if "vrr" in m:
+                befehle.append(f"{o}.vrrpolicy.{m['vrr']}")
         # Einzeln anwenden: geht eine Einstellung nicht, klappen die anderen trotzdem
         for b in befehle:
             subprocess.run(["kscreen-doctor", b], check=False, capture_output=True)

@@ -68,3 +68,13 @@ Der Zen-Kernel kommt direkt von NixOS und ist fast genauso schnell. Zurückwechs
 Das verschlüsselte DNS ist streng eingestellt. Manche öffentlichen WLANs zeigen dann ihre Anmeldeseite nicht.
 Lösung: Im Browser `http://neverssl.com` aufrufen. Klappt das nicht, kurz in `einstellungen.nix`
 `dnsVerschluesselung = false;` setzen, `system-anwenden`, anmelden und danach wieder auf `true` stellen.
+
+## Monitor-Probleme (NUC)
+
+| Problem | Lösung |
+|---|---|
+| Samsung-Monitor flackert in der Helligkeit | Adaptive Sync ist dafür schon aus (`vrr = "never"` in `geraete/nuc.nix`) |
+| Samsung schaltet sich ständig aus und an | Notlösung: in `geraete/nuc.nix` bei `geraeteProgramme` nichts ändern, sondern mich fragen; Stichwort `POWERDEVIL_NO_DDCUTIL=1` |
+| ASUS-Farben zu knallig | Im Menü des Monitors den **sRGB-Modus** wählen |
+| Sierra-Chart-Charts leer | OpenGL in Sierra Chart ausschalten (siehe anleitung/06) |
+| Monitore falsch angeordnet | Abmelden und wieder anmelden. Die Anordnung wird bei jeder Anmeldung neu gesetzt |

@@ -50,12 +50,13 @@
   # ─── Monitore (genau wie in CachyOS eingestellt) ───
   # Erkannt am Monitornamen, nicht am Anschluss: Umstecken ist also egal.
   # drehung: "normal", "left", "inverted", "right" (Hochformat)
+  # vrr (Adaptive Sync): "never" beim Samsung, sonst flackert die Helligkeit (bekannter KDE-Fehler)
   # Hinweis: Das Samsung LC34G55T kann eigentlich 3440×1440 bis 165 Hz.
   # Hier steht es bewusst auf 2560×1440 @ 60 Hz wie bisher.
   monitore = [
-    { name = "LC34G55T"; aufloesung = "2560x1440"; hz = 60; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; }
-    { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 0; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; } # Capture-Karte (durchgeschleift)
-    { name = "VG27AQL5A"; aufloesung = "2560x1440"; hz = 144; x = 2560; y = 320; drehung = "right"; hdr = false; prioritaet = 3; } # ASUS hochkant rechts
+    { name = "LC34G55T"; aufloesung = "2560x1440"; hz = 60; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; vrr = "never"; } # HDR wie bisher an; Empfehlung: aus (nur 250 Nits, 8-Bit-Panel)
+    { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 0; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; vrr = "never"; } # Capture-Karte (durchgeschleift)
+    { name = "VG27AQL5A"; aufloesung = "2560x1440"; hz = 144; x = 2560; y = 320; drehung = "right"; hdr = false; prioritaet = 3; vrr = "automatic"; } # ASUS hochkant rechts
   ];
 
   # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)

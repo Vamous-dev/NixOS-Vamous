@@ -19,8 +19,8 @@ let
 
     FEED = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
     VORLAUF = ${toString e.newsVorlaufMinuten}
-    WAEHRUNGEN = ${builtins.toJSON e.newsWaehrungen}
-    WICHTIG = ${builtins.toJSON e.newsWichtigkeit}
+    WAEHRUNGEN = json.loads(r"""${builtins.toJSON e.newsWaehrungen}""")
+    WICHTIG = json.loads(r"""${builtins.toJSON e.newsWichtigkeit}""")
     CACHE = os.path.expanduser("~/.cache/news-wecker.json")
 
 

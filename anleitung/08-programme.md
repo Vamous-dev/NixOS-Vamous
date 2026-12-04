@@ -192,3 +192,13 @@ und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?
 3. Name: `NexusFi`, Adresse: `https://nexusfi.com/`
 4. Bei „Eigenes Symbol“ auf das Bildfeld klicken und **Bilder/Symbole/nexusfi.png** wählen.
 5. **Speichern**. Danach einmal auf der Seite oben rechts „Login“, Ferdium merkt sich die Anmeldung.
+
+## Englisch lesen mit Übersetzung
+
+**Markieren + Meta+T (überall):** In einem PDF (Okular), in Brave oder sonst wo ein Wort oder
+einen Satz mit der Maus markieren, dann **Meta+T**. Oben rechts erscheint die deutsche Übersetzung
+(15 Sekunden). Sie ist auch gleich kopiert.
+
+**E-Books (EPUB) mit Foliate:** EPUB-Dateien öffnen sich in **Foliate**. Wort markieren → im
+kleinen Menü **Übersetzen** wählen. Foliate kann auch PDFs öffnen (Datei → Öffnen).
+Kindle-Bücher gehen dort nicht (Kopierschutz), die liest du in der Kindle-App im Dock.

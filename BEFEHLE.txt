@@ -63,6 +63,9 @@ ZIP nach "Downloads" speichern, dann nacheinander:
                         Wechseln mit Strg+1 bis Strg+4. Einfügen: Strg+Umschalt+V.
   claude                Claude im Terminal starten.
   claude-desktop-einrichten   Claude-App installieren oder aktualisieren.
+  claude-gedaechtnis    Claude im Obsidian-Tresor starten: kennt dann alle Chats und Notizen.
+  claude-export-uebernehmen   Neueste ZIP aus Downloads (Claude-Export oder Gedächtnis)
+                        als Notizen in Obsidian übernehmen.
 
 
 6. PROGRAMME UND HELFER

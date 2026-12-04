@@ -52,6 +52,12 @@ Stehen in `persoenlich.nix` unter `lesezeichen`. Sie erscheinen in Brave und Hel
 „Meine Lesezeichen“. Brave vergisst sonst alles beim Schließen (Verlauf, Cookies, Logins),
 Helium behält den Verlauf.
 
+Aufbau: einzelne Lesezeichen oben, darunter die Ordner **Trading** (Broker, Kalender, News,
+Bücher und Recherche-Seiten), **AI** (Perplexity, Z.ai, Lumo) und **Personal** (Einkaufen, Pakete).
+
+> Vor dem Veröffentlichen auf GitHub: Der NexusFi-Link „Risk Management (Profil)“ enthält deine
+> Mitgliedsnummer. In `persoenlich.nix` steht ein Hinweis an genau dieser Zeile.
+
 ## Ein Programm entfernen
 
 Schalter auf `false` oder Namen aus der Liste löschen → `system-anwenden`.

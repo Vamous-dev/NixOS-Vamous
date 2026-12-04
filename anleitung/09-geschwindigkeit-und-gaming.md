@@ -6,7 +6,7 @@
 |---|---|
 | CachyOS-Kernel (BORE-Scheduler, Clang-LTO, für moderne CPUs) | `kernel = "cachyos";` |
 | Scheduler | `cpuScheduler = "bore";` (Standard), `"lavd"` (Gaming), `"bpfland"` (Desktop) |
-| Weitere CachyOS-Optimierungen: ananicy-cpp mit CachyOS-Regeln, zram mit zstd, Speicher- und Netzwerk-Tuning (BBR), Festplatten-Scheduler, schnelleres Herunterfahren | `cachyosOptimierungen = true;` |
+| Alle übrigen CachyOS-Einstellungen (Liste unten) | `cachyosOptimierungen = true;` |
 
 **Woher kommt der Kernel?** Aus dem Projekt [nix-cachyos-kernel](https://github.com/xddxdd/nix-cachyos-kernel),
 das die offiziellen CachyOS-Patches für NixOS baut. Mit `cachyosZwischenspeicher = true;` werden fertig
@@ -19,6 +19,35 @@ gleich schnell im Betrieb.
 
 Probleme nach einem Kernel-Update? Beim Start einen älteren Eintrag wählen, dann `system-zurueck`.
 Oder in `geraete/pc.nix` `kernel = "zen";` setzen.
+
+### Was `cachyosOptimierungen` alles einschaltet
+
+Nachgebaut aus [CachyOS-Settings](https://github.com/CachyOS/CachyOS-Settings), Stand Dezember 2026.
+Alles kommt fertig geladen, nichts muss stundenlang gebaut werden.
+
+| Bereich | Was es bringt |
+|---|---|
+| Prozess-Prioritäten (ananicy-cpp mit CachyOS-Regeln) | Programme im Vordergrund bekommen mehr CPU als Hintergrund-Jobs |
+| zram mit zstd, zswap aus, Speicherwerte wie CachyOS | Mehr nutzbarer Arbeitsspeicher, weniger Ruckler |
+| Festplatten-Scheduler (NVMe: kyber, SSD: mq-deadline, HDD: bfq) | Flüssig auch bei großem Kopieren |
+| Kleiner Schreibpuffer für USB-Sticks und die externe SSD | Fortschrittsbalken stimmt, „Sicher entfernen“ geht sofort |
+| ntsync | Windows-Programme (Sierra Chart über Wine 11, Spiele über Proton) laufen flüssiger. Nutzen es von selbst |
+| Audio-Echtzeit, Soundkarte ohne Stromsparen, PCI-Wartezeiten | Keine Knackser, kein „Plopp“ beim ersten Ton |
+| Split-Lock-Bremse und NMI-Wächter aus, Hardware-Watchdog aus | Weniger Unterbrechungen und Ruckler |
+| SATA ohne Stromsparen (nur am Desktop) | Keine kurzen Aussetzer |
+| Netzwerk: BBR, fq, TCP Fast Open | Schnellere Verbindungen, weniger Verzögerung |
+| Herunterfahren nach höchstens 10 Sekunden, mehr offene Dateien erlaubt | Kein Warten beim Ausschalten, Spiele und Wine stürzen nicht ab |
+| Notbremse bei vollem Arbeitsspeicher (systemd-oomd) | Statt Einfrieren wird nur ein Hintergrund-Dienst beendet. Deine Programme sind ausgenommen |
+| Kleine Protokolle (50 MB), Absturzberichte nach 3 Tagen weg | Spart Platz |
+| Befehl `game-performance` | Startet ein Programm mit Höchstleistung, Standby solange aus. Steam: `game-performance %command%` |
+
+**Bewusst weggelassen:**
+- **x86-64-v3-Programmpakete** (deine Entscheidung). Hinweis: Der Kernel selbst ist die v3-Variante. Das passt zu deinem i7 der 13. Generation.
+- **Mit LTO/PGO optimierte Pakete und noch neuere Treiber aus „Chaotic-Nyx“.** Das Projekt wurde eingestellt,
+  sein Zwischenspeicher wird nicht mehr gepflegt. Alles andere müsste dein PC stundenlang selbst bauen.
+  Nötig ist es auch nicht: NixOS bringt schon Mesa 26.3.1 (die neueste Version) und Wine 11 mit,
+  und Firefox und der CachyOS-Kernel sind bereits optimiert gebaut.
+- WLAN-Ländercode und Zeitserver von CachyOS: NixOS macht das schon selbst richtig.
 
 ### Plan B, falls der CachyOS-Kernel einmal fehlt
 

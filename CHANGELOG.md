@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.6: Alle CachyOS-Einstellungen
+
+- PC: alle übrigen Einstellungen aus CachyOS-Settings, ohne x86-64-v3-Pakete: ntsync für Wine 11 und Proton,
+  NVMe-Scheduler kyber, kleiner Schreibpuffer für USB-Sticks, Audio-Echtzeit, PCI-Wartezeiten,
+  Watchdog aus, SATA ohne Stromsparen, Speicherwerte und Systemd-Grenzen wie CachyOS,
+  Notbremse bei vollem Speicher (systemd-oomd), Befehl `game-performance`.
+- Chaotic-Nyx (LTO/PGO-Pakete) ist eingestellt und darum nicht dabei. Mesa und Wine sind ohnehin aktuell.
+
 ## 2026-12-04 – Version 4.5: Einrichtung in zwei Stufen
 
 - Stufe 1: `einrichten.sh` öffnet nach wenigen Minuten Bitwarden, dann Claude, dann Proton Pass,

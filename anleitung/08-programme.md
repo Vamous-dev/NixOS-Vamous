@@ -26,7 +26,7 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 | Claude Desktop | offizielle Linux-App von Anthropic, direkt im System | installiert sich beim ersten Anmelden selbst, Updates jeden Montag automatisch |
 | Icedrive | Icedrive-AppImage über **Gear Lever** | siehe unten |
 | Gmail, X | im Browser (Brave: ⋮ → „Als App installieren“) | Empfehlung: Gmail nach Proton Mail umziehen |
-| Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ |
+| Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ. Ein/aus mit **Meta+H**. Einmalig in Handy: Einstellungen → „Paste Method“ auf **dotool** stellen. |
 | WinRAR, 7-Zip | im Dateimanager eingebaut (Rechtsklick → Entpacken) | rar, 7z, zip |
 | Mullvad VPN, IVPN | beide | nativ. **Immer nur ein VPN gleichzeitig verbinden**, siehe unten. |
 

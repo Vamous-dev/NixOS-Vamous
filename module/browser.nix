@@ -32,10 +32,32 @@ let
     datei = os.path.join(profil, "Bookmarks")
     merker = os.path.expanduser("~/.local/state/nixos-config/brave-lesezeichen-${kennung}")
 
-    if os.path.exists(merker):
+    pw_merker = os.path.expanduser("~/.local/state/nixos-config/brave-passwoerter-aus")
+    if os.path.exists(merker) and os.path.exists(pw_merker):
         sys.exit(0)
     if subprocess.run(["${pkgs.procps}/bin/pgrep", "-x", "brave"], capture_output=True).returncode == 0:
         print("Brave läuft gerade, Lesezeichen kommen beim nächsten Anmelden.")
+        sys.exit(0)
+    os.makedirs(profil, exist_ok=True)
+    os.makedirs(os.path.dirname(merker), exist_ok=True)
+
+    # Einmalig: Brave soll keine Passwörter speichern (die gehören in Bitwarden).
+    # Normale Einstellung, kein Zwang: unter Einstellungen → Passwörter änderbar.
+    if not os.path.exists(pw_merker):
+        prefs_datei = os.path.join(profil, "Preferences")
+        prefs = {}
+        if os.path.exists(prefs_datei):
+            with open(prefs_datei, encoding="utf-8") as f:
+                prefs = json.load(f)
+        prefs["credentials_enable_service"] = False
+        prefs["credentials_enable_autosignin"] = False
+        prefs.setdefault("autofill", {})["credit_card_enabled"] = False
+        with open(prefs_datei + ".neu", "w", encoding="utf-8") as f:
+            json.dump(prefs, f)
+        os.replace(prefs_datei + ".neu", prefs_datei)
+        open(pw_merker, "w").close()
+        print("Passwort-Speichern in Brave ausgeschaltet.")
+    if os.path.exists(merker):
         sys.exit(0)
 
     jetzt = str(int((time.time() + 11644473600) * 1000000))

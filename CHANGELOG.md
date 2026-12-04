@@ -8,6 +8,12 @@ Git-Verlauf (`system-protokoll`).
 - Die Proton-Mail-Desktop-App verlangt nach der Testzeit ein Bezahl-Abo. Ersetzt durch Proton Mail als
   Web-App: eigenes Fenster mit Brave, eigenes Symbol, an derselben Stelle im Dock. Kostenlos.
 - Doppelte Programme raus: Flameshot (Alt+S macht das schon) und Timeshift (passt nicht zu NixOS).
+- Proton Mail bleibt angemeldet (Brave behält Cookies). Brave speichert keine Passwörter
+  (einmalig ausgeschaltet, keine Richtlinie). Dock: dazu X und Thunderbird.
+- Hauptmonitor: HDR aus (KDE-Fehler mit Intel-Grafik, Panel nur 250 Nits).
+- TRIM für die SSD auch durch die Verschlüsselung (hält die SSD schnell).
+- Dein Benutzer ist kein „vertrauenswürdiger Nix-Benutzer“ mehr (das war fast Root ohne Passwort).
+- Handy (Diktieren): Meta+H schaltet ein/aus.
 
 ## 2026-12-04 – Version 4.17: Gleiches Hintergrundbild überall
 

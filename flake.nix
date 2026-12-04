@@ -102,6 +102,15 @@
       # Deine Systeme. Angewendet wird automatisch das richtige mit:  system-anwenden
       nixosConfigurations = lib.genAttrs geraete (name: baueSystem name (einstellungenFuer name));
 
+      # Stufe 1 der Einrichtung: Claude, Bitwarden, Messenger sofort starten,
+      # während das große System gebaut wird. Benutzt von einrichten.sh.
+      packages.${system} = lib.listToAttrs (map (name: lib.nameValuePair "schnellstart-${name}" (
+        import ./pakete/schnellstart.nix {
+          inherit lib;
+          pkgs = self.nixosConfigurations.${name}.pkgs; # dieselben Versionen wie das System
+          einstellungen = einstellungenFuer name;
+        })) geraete);
+
       # Automatische Prüfungen. Sie prüfen nur, ob alles zusammenpasst –
       # es wird nichts installiert und kein Kernel gebaut.
       checks.${system} =

@@ -7,7 +7,7 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 
 | Du nutzt | Unter NixOS | Wie |
 |---|---|---|
-| Bitwarden, Proton Pass | Bitwarden, Proton Pass | nativ |
+| Bitwarden, Proton Pass | Bitwarden, Proton Pass | Flatpak (Sandbox) |
 | Signal, Telegram | Signal, Telegram | nativ (Open Source) |
 | WhatsApp | **ZapZap** (WhatsApp Web als App) | Flatpak, abgeschottet. Eine offizielle Linux-App gibt es nicht. |
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional als Flatpak |
@@ -22,7 +22,7 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 | TradingView | TradingView Desktop | nativ |
 | FreeTube | FreeTube | nativ |
 | Send to Kindle | **Calibre** („An Gerät senden“ per E-Mail) oder amazon.com/sendtokindle | nativ |
-| Claude Desktop | offizielle Linux-App von Anthropic, direkt im System | einmalig `claude-desktop-einrichten`, Updates jeden Montag automatisch |
+| Claude Desktop | offizielle Linux-App von Anthropic, direkt im System | installiert sich beim ersten Anmelden selbst, Updates jeden Montag automatisch |
 | Icedrive | Icedrive-AppImage über **Gear Lever** | siehe unten |
 | Gmail, X | im Browser (Helium: ⋮ → „Als App installieren“) | Empfehlung: Gmail nach Proton Mail umziehen |
 | Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ |

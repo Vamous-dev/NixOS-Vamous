@@ -29,12 +29,13 @@ in
 
   # ─── Flatpaks (abgeschottet in einer Sandbox) ───
   services.flatpak.packages =
-    wenn e.whatsapp [ "com.rtosta.zapzap" ]
+    # Reihenfolge = Installationsreihenfolge: Passwörter zuerst, dann Messenger
+    wenn e.bitwarden [ "com.bitwarden.desktop" ] # Passwörter: abgeschottet in der Sandbox
+    ++ wenn e.protonPass [ "me.proton.Pass" ]
+    ++ wenn e.whatsapp [ "com.rtosta.zapzap" ]
+    ++ wenn e.threema [ "ch.threema.threema-desktop" ]
     ++ wenn e.discord [ "com.discordapp.Discord" ]
     ++ wenn e.spotify [ "com.spotify.Client" ]
-    ++ wenn e.threema [ "ch.threema.threema-desktop" ]
-    ++ wenn e.bitwarden [ "com.bitwarden.desktop" ] # Passwörter: abgeschottet in der Sandbox
-    ++ wenn e.protonPass [ "me.proton.Pass" ]
     ++ wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
     ++ e.flatpakProgramme;
 

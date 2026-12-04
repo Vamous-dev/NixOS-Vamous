@@ -165,11 +165,31 @@ extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
 nix flake check --no-build 2>&1 | grep -v "^evaluation warning" || abbruch "Die Konfiguration hat einen Fehler (siehe oben)."
 gruen "✓ Konfiguration in Ordnung."
 
-# ─── 4. Bauen ───
-info "Baue dein System. Das dauert eine Weile – Zeit für einen Kaffee ☕"
+# ─── 4. Stufe 1: Claude, Bitwarden und Messenger sofort ───
+# Dieselben Versionen wie im fertigen System, darum wird später nichts doppelt geladen.
+SCHNELL="$PROTOKOLL_ORDNER/schnellstart"
+if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+  info "Stufe 1: Lade Bitwarden, Claude und deine Messenger (ein paar Minuten) ..."
+  if nix build "path:$KONFIG#schnellstart-$GERAET" -o "$SCHNELL" 2>&1 | tail -n 3; then
+    "$SCHNELL/bin/schnellstart" || true
+    gruen "✓ Stufe 1 fertig: Bitwarden, Claude und Messenger sind offen."
+    echo "   Tipp: In Claude kannst du fragen, was du wo anklicken musst."
+    gelb "   WICHTIG: Gib jetzt HIER einmal dein Passwort ein, dann läuft Stufe 2 allein."
+    echo "   Danach kannst du dich in Ruhe anmelden. Dieses Fenster bitte NICHT schließen."
+  else
+    gelb "⚠ Stufe 1 ging nicht. Kein Problem, alles kommt mit Stufe 2."
+  fi
+else
+  gelb "⚠ Keine grafische Oberfläche gefunden, Stufe 1 wird übersprungen."
+fi
+
+# ─── 5. Stufe 2: das komplette System bauen ───
+info "Stufe 2: Baue dein komplettes System. Das dauert eine Weile – Zeit für einen Kaffee ☕"
 echo "   (Du wirst gleich nach deinem Passwort gefragt.)"
 sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "path:$KONFIG#$GERAET" \
   || abbruch "Bauen fehlgeschlagen. Dein altes System ist unverändert. Siehe anleitung/05-probleme-loesen.md"
+[[ -x "$SCHNELL/bin/schnellstart" ]] && { "$SCHNELL/bin/schnellstart" fertig || true; }
+rm -f "$SCHNELL"
 
 git add -A
 git commit -q -m "Ersteinrichtung $GERAET ($(date '+%d.%m.%Y %H:%M'))"

@@ -19,7 +19,7 @@ let
     handelszeitNichtStoeren = "bool"; autostart = "list"; sierraChartBildschirm = "int"; autoUpdates = "bool";
     hellDunkelAutomatisch = "bool"; weltuhren = "list"; zwischenablageEintraege = "int"; obsAufnahmeOrdner = "string"; newsWecker = "bool"; newsVorlaufMinuten = "int"; newsWaehrungen = "list"; newsWichtigkeit = "list"; sierraChartSicherung = "string"; tastenkuerzel = "list"; arbeitsflaechen = "list"; textbausteine = "bool"; fokusTimer = "bool"; aufgaben = "bool"; netzTest = "bool"; hintergrundDiashowMinuten = "int"; designs = "bool"; effekte = "bool"; wackelndeFenster = "bool"; bildschirmvideo = "bool"; nachtlicht = "bool"; nachtlichtAb = "int"; nachtlichtBis = "int"; wecker = "list"; ventoy = "bool";
     protonPass = "bool"; bitwarden = "bool";
-    signal = "bool"; telegram = "bool"; whatsapp = "bool"; discord = "bool"; thunderbird = "bool";
+    signal = "bool"; discord = "bool"; thunderbird = "bool";
     protonMail = "bool"; protonMailBridge = "bool"; protonVpn = "bool";
     mullvadVpn = "bool"; ivpn = "bool"; veracrypt = "bool";
     bitbox = "bool"; blockstreamGreen = "bool"; sparrow = "bool"; electrum = "bool";

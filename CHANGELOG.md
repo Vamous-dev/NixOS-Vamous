@@ -3,6 +3,10 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.28: WhatsApp und Telegram nur noch in Ferdium
+
+- ZapZap (WhatsApp) und Telegram Desktop entfernt, beides läuft in Ferdium.
+
 ## 2026-12-04 – Version 4.27: Hintergrundbilder aussortiert
 
 - Alle NixOS-Logo-Bilder, KDE-Fotos und dunklen/tristen Bilder sowie sechs Illustrationen entfernt.

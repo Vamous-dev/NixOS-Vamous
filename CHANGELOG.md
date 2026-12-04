@@ -8,7 +8,7 @@ Git-Verlauf (`system-protokoll`).
 - Filen und Strawberry entfernt.
 - Dolphin (Dateimanager) und Konsole (Terminal) ganz links im Dock.
 - Kooha öffnet sich immer klein oben rechts auf dem Hauptbildschirm und bleibt über anderen Fenstern.
-  Videos landen im Ordner „Videos“.
+  Videos landen im Ordner „Videos“ und heißen automatisch z. B. `4.12.26_20:41_Kooha.mp4`.
 
 - Ferdium: WhatsApp, Telegram und Matrix in einem Fenster, im Dock bei den Messengern
   (statt ZapZap und Telegram im Dock; beide bleiben installiert).

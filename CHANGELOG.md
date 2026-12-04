@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.11: Fenster kacheln, COSMIC
+
+- Automatisches Kacheln auf allen Geräten (`fensterKacheln`): KDE mit Krohnkite, GNOME mit Pop Shell.
+  Gleiche Tasten wie COSMIC (Super + Pfeile, Super + G, Super + Y, Super + O). Wine-Programme
+  wie Sierra Chart und alle Dialoge bleiben schwebend. Spickzettel: Anleitung 15.
+- Neue Desktop-Wahl `desktop = "cosmic"` zum Ausprobieren (zuerst auf dem Latitude).
+
 ## 2026-12-04 – Version 4.10: Claude-App-Download repariert
 
 - Claude-Installer: Die signierte Liste `InRelease` gibt es bei Anthropic nicht (Fehler 404).

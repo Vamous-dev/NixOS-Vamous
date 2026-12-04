@@ -97,6 +97,10 @@
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
           };
+          latitude-cosmic = {
+            name = "latitude";
+            e = einstellungenFuer "latitude" // { desktop = "cosmic"; };
+          };
           nitropad-bios = {
             name = "nitropad";
             e = einstellungenFuer "nitropad" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };

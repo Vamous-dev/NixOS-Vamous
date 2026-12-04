@@ -4,7 +4,7 @@
 {
   computername = "laptop2"; # neutral, im Netzwerk/Bluetooth sichtbar
 
-  desktop = "gnome";
+  desktop = "gnome"; # oder "kde", "cosmic" (zum Ausprobieren, siehe anleitung/15)
 
   grafikkarte = "intel";
   surface = false; # Microsoft Surface? (Touch-Treiber)

@@ -1,26 +1,18 @@
 # ──────────────────────────────────────────────────────────────────────
 # Webseiten als Apps (Liste "webApps" in persoenlich.nix).
-# Öffnet Helium im App-Modus. Ist Helium (noch) nicht installiert,
-# öffnet sich die Seite im Standard-Browser.
+# Öffnet Brave im App-Modus (eigenes Fenster, mit deinen Logins).
+# Ist Brave ausgeschaltet, öffnet sich die Seite im Standard-Browser.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
   webApp = pkgs.writeShellApplication {
     name = "web-app";
-    runtimeInputs = with pkgs; [ coreutils findutils xdg-utils ];
+    runtimeInputs = with pkgs; [ coreutils xdg-utils ];
     text = ''
       url="$1"
-      # Helium finden: als Befehl oder als AppImage (Helium wird normal als Paket installiert)
-      helium=""
-      for b in helium helium-browser; do
-        if command -v "$b" >/dev/null; then helium="$b"; break; fi
-      done
-      if [[ -z "$helium" ]]; then
-        helium="$(find "$HOME/AppImages" "$HOME/Applications" -maxdepth 1 -iname 'helium*.appimage' 2>/dev/null | head -n 1 || true)"
-      fi
-      if [[ -n "$helium" ]]; then
-        exec "$helium" --app="$url"
+      if command -v brave >/dev/null; then
+        exec brave --app="$url"
       fi
       exec xdg-open "$url"
     '';

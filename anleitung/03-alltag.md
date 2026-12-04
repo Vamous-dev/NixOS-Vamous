@@ -2,7 +2,7 @@
 
 Du änderst nur **zwei Dateien**:
 - `~/nixos-config/einstellungen.nix` – gilt für **alle** Geräte (Programme, Sprache ...)
-- `~/nixos-config/persoenlich.nix` – Lesezeichen und Helium-Startseiten (nie Passwörter oder E-Mail-Adressen)
+- `~/nixos-config/persoenlich.nix` – Lesezeichen und Brave-Startseiten (nie Passwörter oder E-Mail-Adressen)
 - `~/nixos-config/geraete/<gerät>.nix` – nur für **ein** Gerät (Desktop, Kernel, Gaming, Sierra Chart ...).
   Hier kannst du auch jeden Schalter aus einstellungen.nix für dieses Gerät überschreiben.
 
@@ -48,9 +48,9 @@ Tipp: Rechtsklick auf den Eintrag → „An Taskleiste/Dock anheften“.
 
 ## Lesezeichen
 
-Stehen in `persoenlich.nix` unter `lesezeichen`. Sie erscheinen in Brave und Helium als Ordner
-„Meine Lesezeichen“. Brave vergisst sonst alles beim Schließen (Verlauf, Cookies, Logins),
-Helium behält den Verlauf.
+Stehen in `persoenlich.nix` unter `lesezeichen`. Sie erscheinen in Brave als Ordner
+„Meine Lesezeichen“. Brave behält Verlauf, Cookies und Logins ganz normal
+(wer das anders will: `braveVergisstAlles = true;`). Für anonymes Surfen: Mullvad Browser.
 
 Aufbau: einzelne Lesezeichen oben, darunter die Ordner **Trading** (Broker, Kalender, News,
 Bücher und Recherche-Seiten), **AI** (Perplexity, Z.ai, Lumo) und **Personal** (Einkaufen, Pakete).

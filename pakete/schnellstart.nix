@@ -5,8 +5,7 @@
 #   Claude, Bitwarden, Proton Pass, die Messenger und die Mail-Programme.
 # Es sind exakt dieselben Programm-Versionen wie im fertigen System.
 # Darum wird nichts doppelt geladen: Stufe 2 benutzt die Dateien weiter.
-# Ausnahme: Bitwarden, Proton Pass, WhatsApp (ZapZap) und Threema laufen
-# im fertigen System als Flatpak (Sandbox). Dort einmal neu anmelden.
+# Du meldest dich also nur EINMAL an, alles bleibt nach dem Neustart erhalten.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen }:

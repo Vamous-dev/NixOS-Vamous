@@ -12,12 +12,12 @@ let
     # gemeinsam
     benutzername = "string"; anzeigename = "string";
     sprache = "string"; zweitsprache = "string"; tastatur = "string"; zeitzone = "string";
-    brave = "bool"; helium = "bool"; mullvadBrowser = "bool"; torBrowser = "bool"; firefox = "bool";
+    brave = "bool"; mullvadBrowser = "bool"; torBrowser = "bool"; firefox = "bool";
     braveVergisstAlles = "bool"; lesezeichen = "list"; syncthing = "bool"; torrent = "bool"; backup = "bool"; bildschirmfoto = "bool";
     nextcloud = "bool"; filen = "bool"; videoschnitt = "bool"; razer = "bool";
-    mpvPlayer = "bool"; musik = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; heliumStartseiten = "list"; webApps = "list"; browserErweiterungen = "list"; matrix = "bool"; threema = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
+    mpvPlayer = "bool"; musik = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; browserStartseiten = "list"; webApps = "list"; matrix = "bool"; threema = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
     handelszeitNichtStoeren = "bool"; autostart = "list"; sierraChartBildschirm = "int"; autoUpdates = "bool";
-    hellDunkelAutomatisch = "bool"; weltuhren = "list"; zwischenablageEintraege = "int"; obsAufnahmeOrdner = "string"; newsWecker = "bool"; newsVorlaufMinuten = "int"; newsWaehrungen = "list"; newsWichtigkeit = "list"; sierraChartSicherung = "string"; tastenkuerzel = "list"; arbeitsflaechen = "list"; textbausteine = "bool"; fokusTimer = "bool"; aufgaben = "bool"; netzTest = "bool"; hintergrundDiashowMinuten = "int"; designs = "bool"; effekte = "bool"; wackelndeFenster = "bool"; bildschirmvideo = "bool"; nachtlicht = "bool"; nachtlichtAb = "int"; nachtlichtBis = "int"; wecker = "list"; dnsAnbieter = "string"; ventoy = "bool";
+    hellDunkelAutomatisch = "bool"; weltuhren = "list"; zwischenablageEintraege = "int"; obsAufnahmeOrdner = "string"; newsWecker = "bool"; newsVorlaufMinuten = "int"; newsWaehrungen = "list"; newsWichtigkeit = "list"; sierraChartSicherung = "string"; tastenkuerzel = "list"; arbeitsflaechen = "list"; textbausteine = "bool"; fokusTimer = "bool"; aufgaben = "bool"; netzTest = "bool"; hintergrundDiashowMinuten = "int"; designs = "bool"; effekte = "bool"; wackelndeFenster = "bool"; bildschirmvideo = "bool"; nachtlicht = "bool"; nachtlichtAb = "int"; nachtlichtBis = "int"; wecker = "list"; ventoy = "bool";
     protonPass = "bool"; bitwarden = "bool";
     signal = "bool"; telegram = "bool"; whatsapp = "bool"; discord = "bool"; thunderbird = "bool";
     protonMail = "bool"; protonMailBridge = "bool"; protonVpn = "bool";
@@ -30,7 +30,7 @@ let
     tradingview = "bool";
     aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool";
     bottles = "bool"; distrobox = "bool"; appImages = "bool";
-    dnsVerschluesselung = "bool"; programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
+    programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
     hintergrundbilder = "bool";
     weitereProgramme = "list"; flatpakProgramme = "list"; appStore = "bool";
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
@@ -53,7 +53,6 @@ let
     cpuScheduler = [ "standard" "bore" "lavd" "bpfland" ];
     bootmenue = [ "systemd-boot" "grub" ];
     firmware = [ "uefi" "bios" "heads" ];
-    dnsAnbieter = [ "mullvad" "quad9" "dns0" ];
     programmFirewall = [ "aus" "portmaster" ];
   };
 
@@ -132,8 +131,8 @@ in
       message = "\n❌ newsWichtigkeit: erlaubt sind \"High\" (rot), \"Medium\" (orange), \"Low\" (gelb), \"Holiday\".";
     }
     {
-      assertion = builtins.all (a: lib.elem a [ "sierrachart" "claude" "helium" "ironbeam" "obs" "signal" "thunderbird" ]) (e.autostart or [ ]);
-      message = "\n❌ autostart: erlaubt sind nur \"sierrachart\" \"claude\" \"helium\" \"ironbeam\" \"obs\" \"signal\" \"thunderbird\".";
+      assertion = builtins.all (a: lib.elem a [ "sierrachart" "claude" "brave" "ironbeam" "obs" "signal" "thunderbird" ]) (e.autostart or [ ]);
+      message = "\n❌ autostart: erlaubt sind nur \"sierrachart\" \"claude\" \"brave\" \"ironbeam\" \"obs\" \"signal\" \"thunderbird\".";
     }
     {
       assertion = builtins.all (w: builtins.isAttrs w && w ? zeit && w ? zeitzone && w ? text
@@ -143,10 +142,6 @@ in
     {
       assertion = (e.nachtlichtAb or 20) >= 0 && (e.nachtlichtAb or 20) <= 23 && (e.nachtlichtBis or 6) >= 0 && (e.nachtlichtBis or 6) <= 23;
       message = "\n❌ nachtlichtAb / nachtlichtBis: bitte eine volle Stunde zwischen 0 und 23, z.B. 20.";
-    }
-    {
-      assertion = builtins.all (x: builtins.isAttrs x && x ? name && x ? id && builtins.match "[a-p]{32}" x.id != null) (e.browserErweiterungen or [ ]);
-      message = "\n❌ browserErweiterungen: Jeder Eintrag braucht  { name = \"...\"; id = \"...\"; }\n   Die id hat genau 32 Kleinbuchstaben (a bis p) und steht in der Web-Store-Adresse.";
     }
     {
       assertion = builtins.all (l: builtins.isAttrs l && l ? name && l ? url) (e.webApps or [ ])

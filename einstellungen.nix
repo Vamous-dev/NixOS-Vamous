@@ -30,31 +30,29 @@
   zeitzone = "Europe/Berlin";
 
   # ─── 3. BROWSER ──────────────────────────────────────────────────────
-  brave = true; # Hauptbrowser, blockt Werbung/Tracker
-  helium = true; # Helium (Chromium ohne Google). wird automatisch installiert
+  brave = true; # Hauptbrowser (behält Verlauf und Logins), blockt Werbung/Tracker
   mullvadBrowser = true; # maximal anonym surfen (wie Tor-Browser, aber ohne Tor-Netz)
   torBrowser = true;
   firefox = false;
 
-  # Brave "vergisst alles": kein Verlauf, keine Cookies, keine Logins –
-  # bei jedem Neustart von Brave ist alles wieder auf null.
-  # (Helium behält den Verlauf ganz normal.)
-  braveVergisstAlles = true;
+  # true = Brave vergisst beim Schließen alles (Verlauf, Cookies, Logins).
+  # false = Brave behält alles ganz normal (so willst du es).
+  braveVergisstAlles = false;
 
   # Startseiten und Lesezeichen stehen in  persoenlich.nix  (private Daten, siehe dort).
 
   # ─── 4. PASSWÖRTER & SICHERHEIT ──────────────────────────────────────
-  protonPass = true; # als Flatpak (Sandbox)
-  bitwarden = true; # als Flatpak (Sandbox)
+  protonPass = true;
+  bitwarden = true; # Bitwarden-App (im Dock)
 
   # ─── 5. KOMMUNIKATION ────────────────────────────────────────────────
   signal = true;
   telegram = true;
-  whatsapp = true; # über ZapZap (abgeschottet als Flatpak)
-  discord = false; # offizielle App, abgeschottet als Flatpak
+  whatsapp = true; # über ZapZap (WhatsApp Web als App)
+  discord = false; # offizielle Discord-App
   vesktop = true; # Discord-App ohne Tracking, Bildschirmteilen mit Ton
   thunderbird = true;
-  threema = true; # Threema Desktop (als Flatpak)
+  threema = true; # Threema Desktop
   matrix = true; # Matrix-Messenger: Element (auf GNOME zusätzlich Fractal)
   protonMail = true; # Proton Mail Desktop-App
   protonMailBridge = false; # Proton Mail in Thunderbird (braucht bezahltes Proton-Abo)
@@ -107,7 +105,7 @@
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
-  spotify = true; # offizielle Spotify-App (als Flatpak)
+  spotify = true; # offizielle Spotify-App
 
   # ─── 10. PROGRAMME ANDERER SYSTEME ───────────────────────────────────
   bottles = true; # Windows-Programme bequem installieren (Wine mit Oberfläche)
@@ -146,13 +144,6 @@
   ventoy = true;
 
   # ─── 11. DATENSCHUTZ ─────────────────────────────────────────────────
-  # Verschlüsseltes DNS für das ganze System, mit und ohne VPN. Dein Internetanbieter
-  # sieht dann nicht mehr, welche Seiten du aufrufst, und seine DNS-Sperren greifen nicht.
-  dnsVerschluesselung = true;
-  # Anbieter:  "mullvad" = speichert und filtert nichts (empfohlen)
-  #            "quad9"   = blockt zusätzlich Schadseiten
-  #            "dns0"    = gemeinnützig aus der EU
-  dnsAnbieter = "mullvad";
   # Programm-Firewall: zeigt, welches Programm ins Internet will.
   #   "aus"        = keine (Standard; die normale Firewall bleibt immer an)
   #   "portmaster" = schicke Oberfläche, viele Statistiken
@@ -192,9 +183,9 @@
   handelszeitNichtStoeren = true;
 
   # Programme, die nach dem Anmelden automatisch starten.
-  # Möglich: "sierrachart" "claude" "helium" "ironbeam" "obs" "signal" "thunderbird"
+  # Möglich: "sierrachart" "claude" "brave" "ironbeam" "obs" "signal" "thunderbird"
   # Sierra Chart startet bei einem Absturz automatisch neu (nicht, wenn du es selbst schließt).
-  autostart = [ "sierrachart" "claude" "helium" ];
+  autostart = [ "sierrachart" "claude" "brave" ];
   # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
   # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
   sierraChartBildschirm = 0;
@@ -205,7 +196,7 @@
   # Tastenkürzel ("Meta" = Windows-Taste). Befehl = Name aus dem Startmenü bzw. Terminal.
   tastenkuerzel = [
     { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
-    { taste = "Meta+B"; name = "Helium"; befehl = "helium-starten"; }
+    { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
     # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)
@@ -271,7 +262,7 @@
 
   # Fest im Dock / in der Taskleiste (Namen der Startmenü-Einträge, ohne .desktop).
   # KDE: wird zu deinen eigenen hinzugefügt. Sierra Chart erscheint nach sierrachart-installieren.
-  dockProgramme = [ "claude-desktop" "proton-mail" "com.bitwarden.desktop" "sierrachart" ];
+  dockProgramme = [ "claude-desktop" "brave-browser" "bitwarden" "proton-pass" "proton-mail" "sierrachart" ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

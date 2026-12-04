@@ -63,7 +63,7 @@ let
   # ── Autostart ──
   autostartBefehl = {
     claude = "claude-desktop-starten";
-    helium = "helium-starten";
+    brave = "brave";
     ironbeam = "ironbeam-starten";
     obs = "obs";
     signal = "signal-desktop";
@@ -77,19 +77,6 @@ let
       exec = autostartBefehl.${a};
       noDisplay = true;
     };
-  };
-
-  heliumStarten = pkgs.writeShellApplication {
-    name = "helium-starten";
-    runtimeInputs = with pkgs; [ coreutils findutils libnotify ];
-    text = ''
-      for b in helium helium-browser; do
-        if command -v "$b" >/dev/null; then exec "$b" "$@"; fi
-      done
-      a="$(find "$HOME/AppImages" "$HOME/Applications" -maxdepth 1 -iname 'helium*.appimage' 2>/dev/null | head -n 1 || true)"
-      if [[ -n "$a" ]]; then exec "$a" "$@"; fi
-      notify-send "Helium ist ausgeschaltet" "In einstellungen.nix helium = true; setzen und system-anwenden"
-    '';
   };
 
   # ── Automatische Updates (Sa/So nachts) ──
@@ -135,9 +122,7 @@ in
   };
 
   environment.systemPackages =
-    [ heliumStarten ]
-    ++ lib.optional e.helium (import ../pakete/helium.nix { inherit pkgs; })
-    ++ map autostartEintrag (lib.remove "sierrachart" e.autostart)
+    map autostartEintrag (lib.remove "sierrachart" e.autostart)
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 
   # Sierra Chart: fester Bildschirm, maximiert (KDE-Fensterregel)

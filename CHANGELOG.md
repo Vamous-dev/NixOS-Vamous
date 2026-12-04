@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.3: PC-Installation
+
+- PC: Startmenü mit GRUB, das Windows auf seiner eigenen Startpartition findet (Einstellung `bootmenue`).
+- Anleitung für genau die Festplatten-Aufteilung des PC: nur die CachyOS-Partitionen werden ersetzt.
+- `einrichten.sh` warnt, wenn keine Windows-Partition mehr da ist.
+- Mauszeiger schütteln (KDE) bzw. mit Strg finden (GNOME).
+
 ## 2026-12-04 – Version 4.2: Touch-PC
 
 - Neues Gerät `surface` (Touch-PC): linux-surface-Kernel und iptsd für Touch und Stift,

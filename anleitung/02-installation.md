@@ -82,3 +82,33 @@ Es fragt einmal nach deinem Passwort. Am Ende steht **„✅ Fertig!“**.
 - Solaar (Logitech) öffnen und die Logitech-Tastatur koppeln, falls sie nicht schon geht.
 
 Etwas hat nicht geklappt? → [05-probleme-loesen.md](05-probleme-loesen.md)
+
+
+## PC: genau diese Aufteilung (dein PC)
+
+Auf der 1,8-TB-Festplatte liegen Windows und im Moment CachyOS. **NixOS ersetzt nur CachyOS.**
+
+| Partition | Größe | Was ist das? | Im Installer |
+|---|---|---|---|
+| nvme0n1p1 | 200 MB, vfat | Windows-Startpartition | **nicht anfassen** |
+| nvme0n1p2 | 16 MB | Windows (reserviert) | **nicht anfassen** |
+| nvme0n1p3 | 1,5 TB, ntfs | Windows C: | **nicht anfassen** |
+| nvme0n1p4 | 2 GB, ext4 | unbekannt | **nicht anfassen** |
+| nvme0n1p5 | 996 MB, ntfs | Windows-Wiederherstellung | **nicht anfassen** |
+| nvme0n1pX | 303 GB, btrfs | jetzt CachyOS | **NixOS:** formatieren als btrfs, Einhängepunkt `/`, **Verschlüsseln anhaken** |
+| nvme0n1pY | 4 GB, vfat | jetzt CachyOS-Start | **NixOS:** formatieren als FAT32, Einhängepunkt `/boot`, Flag `boot` |
+
+**Vorher (in CachyOS):** Alles Wichtige aus deinem CachyOS-Home-Ordner auf die externe SSD kopieren (es sind nur ca. 11 GB).
+Danach ist es weg.
+
+**Im Installer:** Bei „Partitionen“ **„Manuelle Partitionierung“** wählen, nicht „Festplatte löschen“
+und nicht „Daneben installieren“. Nur **p6** und **p7** anklicken → „Bearbeiten“ wie in der Tabelle.
+Steht bei einer anderen Zeile „Formatieren“, sofort abbrechen.
+Zur Sicherheit: Partitionen mit **ntfs** gehören Windows und dürfen nie formatiert werden.
+
+**Startmenü:** Der PC nutzt GRUB. Es findet Windows auf seiner eigenen Startpartition und zeigt es im Menü an.
+Fehlt Windows im Menü einmal: PC-Startmenü mit **F10** öffnen und „Windows Boot Manager“ wählen.
+
+**Mehr Platz für Spiele?** 303 GB reichen für System, Programme, Sierra Chart und Sicherungspunkte.
+Für viele große Spiele kannst du später in Windows (Datenträgerverwaltung) C: verkleinern
+und den Platz NixOS geben. Das machen wir gemeinsam, wenn es so weit ist.

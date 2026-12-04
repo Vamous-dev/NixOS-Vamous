@@ -21,6 +21,7 @@
     ./gesundheit.nix
     ./claude-desktop.nix
     ./designs.nix
+    ./monitore.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

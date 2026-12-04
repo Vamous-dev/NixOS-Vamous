@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.4: Monitore und Platz
+
+- PC: Monitore genau wie bisher (Hauptmonitor oben, Elgato darunter, Seitenmonitor hochkant rechts), erkannt am Namen.
+- Platzbedarf pro Gerät berechnet (Anleitung 02), `einrichten.sh` prüft vorher, ob 60 GB frei sind.
+
 ## 2026-12-04 – Version 4.3: PC-Installation
 
 - PC: Startmenü mit GRUB, das Windows auf seiner eigenen Startpartition findet (Einstellung `bootmenue`).

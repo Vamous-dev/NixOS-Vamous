@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.17: Gleiches Hintergrundbild überall
+
+- KDE: Alle Bildschirme zeigen immer dasselbe Hintergrundbild. Es wechselt alle
+  `hintergrundDiashowMinuten` Minuten auf allen gleichzeitig. Sofort wechseln: `hintergrund-wechseln`.
+  (GNOME und COSMIC machen das von sich aus schon so.)
+
 ## 2026-12-04 – Version 4.16: Große Durchsicht, alles nativ, Brave als Hauptbrowser
 
 - **Alles nativ:** Bitwarden, Proton Pass, WhatsApp (ZapZap), Threema, Discord und Spotify sind normale Apps

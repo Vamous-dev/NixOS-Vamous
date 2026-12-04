@@ -49,9 +49,40 @@ let
     nineish nineish-dark-gray nineish-catppuccin-mocha nineish-solarized-dark
     simple-blue simple-dark-gray simple-red stripes-logo waterfall watersplash
   ];
+  # KDE: Plasma gibt jedem Bildschirm ein eigenes Bild. Dieses Skript setzt
+  # immer DASSELBE Bild auf alle Bildschirme (plasma-apply-wallpaperimage
+  # gilt für alle) und wechselt es alle hintergrundDiashowMinuten Minuten.
+  kdeGleich = pkgs.writeShellApplication {
+    name = "hintergrund-wechseln";
+    runtimeInputs = with pkgs; [ coreutils findutils kdePackages.plasma-workspace ];
+    text = ''
+      ordner="${sammlung}/share/backgrounds/sammlung"
+      bild="$(find "$ordner" -maxdepth 1 -type f | shuf -n 1)"
+      plasma-apply-wallpaperimage "$bild" >/dev/null
+    '';
+  };
+  kde = e.desktop == "kde";
 in
 lib.mkIf e.hintergrundbilder {
-  environment.systemPackages = [ sammlung ] ++ nixosBilder
+  systemd.user.services.hintergrund-wechseln = lib.mkIf kde {
+    description = "Gleiches Hintergrundbild auf allen Bildschirmen";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStartPre = "${pkgs.coreutils}/bin/sleep 15"; # warten, bis Plasma da ist
+      ExecStart = "${kdeGleich}/bin/hintergrund-wechseln";
+    };
+  };
+  systemd.user.timers.hintergrund-wechseln = lib.mkIf (kde && e.hintergrundDiashowMinuten > 0) {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnUnitActiveSec = "${toString e.hintergrundDiashowMinuten}min";
+      OnStartupSec = "${toString e.hintergrundDiashowMinuten}min";
+    };
+  };
+
+  environment.systemPackages = [ sammlung ] ++ nixosBilder ++ lib.optional kde kdeGleich
     ++ lib.optionals (e.desktop == "kde") [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   environment.pathsToLink = [ "/share/backgrounds" "/share/wallpapers" "/share/gnome-background-properties" ];
 

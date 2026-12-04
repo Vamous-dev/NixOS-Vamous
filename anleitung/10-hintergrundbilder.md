@@ -18,6 +18,12 @@ wurden aussortiert.
 **Auswählen:** Rechtsklick auf den Desktop → „Hintergrund festlegen“ (KDE) bzw.
 Einstellungen → Hintergrund (GNOME).
 
+## Gleiches Bild auf allen Bildschirmen
+
+Alle Bildschirme zeigen immer dasselbe Bild. Es wechselt automatisch alle
+`hintergrundDiashowMinuten` Minuten (in `einstellungen.nix`, 0 = nur beim Anmelden).
+Sofort ein neues Bild: Startmenü/Terminal → `hintergrund-wechseln`.
+
 ## Designs wechseln
 
 Startmenü → **Design wechseln**. Dort wählst du Farbschema, Gesamt-Design, Symbole oder Mauszeiger.

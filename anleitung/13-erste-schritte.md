@@ -34,7 +34,7 @@ Darum bleiben diese Klicks. Die Reihenfolge ist so gewählt, dass jeder Schritt 
 - [ ] Wenn verlangt: **Festplatten-Notfallschlüssel** im Terminal: `festplatte-notfallschluessel` und aufschreiben.
 - [ ] Lesezeichen sind in Brave schon drin (Ordner „Meine Lesezeichen“ und „Start“). Erweiterungen nach Wunsch: anleitung/08-programme.md.
 - [ ] In Brave anmelden (Brave merkt sich alles): Ironbeam, X, YouTube, Gmail, Proton, Lichess, Volland, Perplexity, Z.ai.
-- [ ] **Sierra Chart**: `sierrachart-installieren` (anleitung/06-sierra-chart.md), dann deine Sicherung von der externen SSD zurückkopieren.
+- [ ] **Sierra Chart**: im Dock anklicken, es installiert sich beim ersten Mal selbst. Deine Sicherung von der externen SSD: anleitung/06-sierra-chart.md, Variante A.
 - [ ] **Thunderbird**: dein Mail-Konto hinzufügen. Deutsch und Datenschutz sind schon eingestellt.
 - [ ] **Spotify, Audible, OneNote**: anmelden.
 - [ ] **Handy koppeln**: KDE Connect (bzw. GSConnect) auf dem Handy installieren und koppeln.

@@ -1,7 +1,8 @@
 # sierrachart-installieren [ORDNER]
 #
 #   sierrachart-installieren
-#       → installiert Sierra Chart neu aus dem Installer im Ordner "Downloads".
+#       → lädt den offiziellen Sierra-Chart-Installer selbst und startet ihn.
+#         (Passiert auch automatisch beim ersten Klick auf Sierra Chart im Dock.)
 #   sierrachart-installieren "/run/media/nutzer/Windows/SierraChart"
 #       → übernimmt deinen KOMPLETTEN Sierra-Chart-Ordner von Windows
 #         (Chartbooks, Einstellungen, Tastenkürzel, Daten).
@@ -36,32 +37,32 @@ if [[ $# -ge 1 ]]; then
   cp -a "$QUELLE" "$ZIEL"
   protokoll "SIERRACHART: Ordner übernommen aus $QUELLE"
 else
-  INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 -iname '*sierra*.exe' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
-  if [[ -z "$INSTALLER" ]]; then
-    gelb "Ich finde keinen Sierra-Chart-Installer im Ordner Downloads."
-    echo "Ich öffne jetzt die Sierra-Chart-Webseite. Dort oben auf 'Download' klicken,"
-    echo "die .exe-Datei in 'Downloads' speichern und diesen Befehl nochmal ausführen."
-    xdg-open "https://www.sierrachart.com/" >/dev/null 2>&1 || true
+  # Offizieller Installer von sierrachart.com (fester Name, immer die neueste Version)
+  INSTALLER="$WINEPREFIX/SierraChartFileDownloader.exe"
+  geladen=0
+  for server in download2 download1 download3 www; do
+    if curl -fsSL --retry 2 --max-time 300 -o "$INSTALLER" \
+      "https://$server.sierrachart.com/downloads/SierraChartFileDownloader.exe"; then
+      geladen=1; break
+    fi
+  done
+  if [[ "$geladen" != 1 ]]; then
+    # Notlösung: selbst geladener Installer im Ordner Downloads
+    INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 -iname '*sierra*.exe' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+  fi
+  if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
+    rot "Der Sierra-Chart-Installer ließ sich nicht laden (Internet?)."
+    notify-send -u critical "Sierra Chart" "Download ging nicht. Internet prüfen und nochmal im Dock anklicken." || true
     exit 1
   fi
   info "Starte Installer: $INSTALLER"
   echo "Im Installer einfach den vorgeschlagenen Ordner C:\\SierraChart lassen."
+  notify-send -i office-chart-line "Sierra Chart wird installiert" \
+    "Im Fenster des Installers den Ordner C:\\SierraChart lassen und bestätigen." || true
   protokoll "SIERRACHART: Installer gestartet ($INSTALLER)"
   wine "$INSTALLER" || true
 fi
 
-# Startmenü-Eintrag anlegen
-mkdir -p "$HOME/.local/share/applications"
-cat >"$HOME/.local/share/applications/sierrachart.desktop" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=Sierra Chart
-Comment=Trading-Plattform (läuft über Wine)
-Exec=sierrachart-starten
-Icon=office-chart-line
-Categories=Office;Finance;
-StartupWMClass=sierrachart_64.exe
-DESKTOP
-
+# (Startmenü- und Dock-Eintrag "Sierra Chart" liefert das System selbst.)
 gruen "✅ Fertig. Sierra Chart findest du im Startmenü (Suche: 'Sierra')."
 echo "   Mehr Tipps: ~/nixos-config/anleitung/06-sierra-chart.md"

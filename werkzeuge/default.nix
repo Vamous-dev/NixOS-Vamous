@@ -30,7 +30,7 @@ let
     (befehl "festplatte-notfallschluessel" ./festplatte-notfallschluessel.sh platte)
   ];
 
-  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils gnugrep xdg-utils ];
+  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils gnugrep xdg-utils curl libnotify ];
   sierrachart = [
     (befehl "sierrachart-installieren" ./sierrachart-installieren.sh wine)
     (befehl "sierrachart-starten" ./sierrachart-starten.sh wine)

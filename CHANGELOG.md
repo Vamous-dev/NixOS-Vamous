@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.20: Sierra Chart mit einem Klick
+
+- Sierra Chart steht von Anfang an im Dock. Der erste Klick lädt den offiziellen Installer
+  (SierraChartFileDownloader.exe von sierrachart.com), richtet Wine ein und startet danach Sierra Chart.
+- OnlyOffice im Dock (hinter Sierra Chart).
+
 ## 2026-12-04 – Version 4.19: Dock geordnet, Kacheln aus, Loom
 
 - Dock in fester Reihenfolge: links Bitwarden, Proton Pass, Thunderbird, Proton Mail; Mitte Brave,

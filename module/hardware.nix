@@ -5,6 +5,7 @@
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
+  headsetAnzeige = pkgs.callPackage ../pakete/headset-anzeige { };
   e = einstellungen;
 in
 {
@@ -27,7 +28,12 @@ in
     hplipWithPlugin # HP-Scanner
     epkowa # Epson-Scanner
   ]);
-  services.ipp-usb.enable = e.drucker; # USB-Drucker/Scanner ohne Treiber
+  services.ipp-usb.enable = e.drucker;
+
+  # Headset-Symbol im Systembereich startet bei jeder Anmeldung (KDE)
+  environment.etc."xdg/autostart/headset-anzeige.desktop" = lib.mkIf (e.headset && e.desktop != "gnome") {
+    source = "${headsetAnzeige}/share/applications/headset-anzeige.desktop";
+  }; # USB-Drucker/Scanner ohne Treiber
 
   # Bluetooth-Oberfläche ist in KDE und GNOME eingebaut (Symbol oben/unten rechts).
 
@@ -90,5 +96,6 @@ in
     ++ lib.optionals (e.desktop == "gnome") [ pkgs.gnomeExtensions.vitals ]
     ++ lib.optionals e.headset [ pkgs.headsetcontrol ]
     ++ lib.optionals (e.headset && e.desktop == "gnome") [ pkgs.gnomeExtensions.headsetcontrol ]
+    ++ lib.optionals (e.headset && e.desktop != "gnome") [ headsetAnzeige ]
     ++ lib.optionals e.drucker (if e.desktop == "kde" then [ pkgs.kdePackages.skanpage ] else [ pkgs.simple-scan ]);
 }

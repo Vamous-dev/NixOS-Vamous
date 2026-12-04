@@ -163,3 +163,23 @@ Die Maus geht auch: klicken, markieren, scrollen.
 
 Das Terminal im Dock öffnet zwei Reiter: links das normale Terminal, rechts **Claude**
 (beim ersten Mal einmal anmelden). Zwischen den Reitern wechselst du mit Strg+Bild↑/Bild↓.
+
+## Arbeitsfenster: alles in einem Fenster
+
+Im Dock **Arbeitsfenster** (oder **Meta+A**) öffnet ein Brave-Fenster mit vier Tabs:
+
+1. **Terminal**
+2. **Claude**
+3. **Notizen** (wie oben, micro)
+4. **X**
+
+Umschalten mit **Strg+1** bis **Strg+4** oder Strg+Tab.
+
+- **Kopieren:** Text mit der Maus markieren, dann ist er schon kopiert.
+- **Einfügen:** Strg+Umschalt+V.
+- **Strg+W** schließt in Brave den Tab. Brave fragt vorher nach, dann „Bleiben“ wählen.
+  Zum Wort-Löschen im Terminal lieber Strg+Rücktaste.
+- Schließt du einen Terminal-Tab, endet das, was darin lief (z. B. Claude). Neu laden startet frisch.
+
+Sicherheit: Das Terminal im Browser ist nur von diesem PC aus erreichbar und mit einem
+zufälligen Passwort geschützt. Andere Webseiten können sich nicht damit verbinden.

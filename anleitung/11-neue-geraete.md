@@ -17,13 +17,25 @@ Die Konfiguration legt **nichts fest verdrahtet** an. Neue Geräte werden automa
 | **Hardware-Wallet** | Einstecken, BitBoxApp/Sparrow/Blockstream öffnen |
 | **Nitrokey/YubiKey** | Einstecken (Nitrokey App 2 / Yubico Authenticator) |
 | **Handy** | KDE Connect / GSConnect, oder per USB-Kabel (Dateien) |
-| **Headset (Headset)** | Akku/Mithörton/Chatmix: `headsetcontrol` (GNOME: Symbol oben rechts) |
+| **Headset (Headset)** | KDE: Symbol unten rechts mit Akku-Zahl, siehe unten. GNOME: Symbol oben rechts |
 
 **Ausnahmen, die du melden solltest:**
 - **DisplayLink-Docks** (USB-Docks mit Monitoranschluss) brauchen einen Treiber, den man
   manuell herunterladen muss. Sag Claude Bescheid, dann wird er eingebaut.
 - **Firmware-Updates** für Geräte: Einstellungen → Firmware (bzw. `fwupdmgr update`).
 - Headset-Firmware-Updates gehen nur über Logitech G Hub unter Windows.
+
+## Headset Headset
+
+Unten rechts im Systembereich steht ein farbiges Feld mit dem **Akkustand** (grün, ab 30 % orange,
+ab 15 % rot, ⚡ = lädt, – = nicht gefunden). Maus drauf zeigt Akku und Chatmix.
+**Rechtsklick** öffnet das Menü: Mithören (eigene Stimme hören), Klang, Lichter, Sprachansagen,
+automatisch aus. Was davon erscheint, hängt davon ab, was dein Headset kann.
+
+Siehst du nur „–“: Die Basisstation muss per USB am PC stecken. Danach „Neu einlesen“ im Menü.
+Ist das Symbol weg (z. B. „Beenden“ geklickt): Programm **Headset (Headset)** im Startmenü öffnen.
+
+**Firmware-Updates** für Headset und Basisstation gehen weiterhin nur mit Logitech G Hub unter Windows.
 
 ## Maus mit USB-Empfänger (z.B. Funk)
 

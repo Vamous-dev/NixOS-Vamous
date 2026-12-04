@@ -196,6 +196,7 @@
   tastenkuerzel = [
     { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
     { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
+    { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "arbeitsfenster"; }
     { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
@@ -265,7 +266,7 @@
   # Sierra Chart: erster Klick installiert es automatisch.
   dockProgramme = [
     # Links: Dateien, Passwörter und Mail
-    "org.kde.dolphin" "terminal-claude" "bitwarden" "thunderbird" "proton-mail"
+    "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
     "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren

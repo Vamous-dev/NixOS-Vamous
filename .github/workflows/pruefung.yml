@@ -1,0 +1,43 @@
+# Automatische Prüfung: Läuft bei jeder Änderung auf GitHub.
+# Grüner Haken = Konfiguration ist in Ordnung und kann auf dem PC angewendet werden.
+# Rotes X     = Fehler. NICHT auf dem PC anwenden, erst reparieren.
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruefen:
+    name: Konfiguration prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7.0.1
+
+      - name: Nix installieren
+        uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Schreibweise von einstellungen.nix prüfen
+        run: nix-instantiate --eval --strict einstellungen.nix > /dev/null
+
+      - name: Alle Varianten + Hilfsbefehle prüfen (nix flake check)
+        run: nix flake check --print-build-logs
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "## Ergebnis"
+            echo
+            echo "| Was | Status |"
+            echo "|---|---|"
+            echo "| NixOS-Version | $(nix eval --raw .#nixosConfigurations.pc.config.system.nixos.label 2>/dev/null || echo '?') |"
+            echo "| Geprüft am | $(date '+%d.%m.%Y %H:%M') UTC |"
+            echo "| Gesamtergebnis | ${{ job.status }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

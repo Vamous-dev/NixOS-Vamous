@@ -1,0 +1,33 @@
+# Sammelt alle Bausteine. HIER MUSST DU NICHTS ÄNDERN.
+{
+  imports = [
+    ./pruefungen.nix
+    ./system.nix
+    ./sprache.nix
+    ./desktop.nix
+    ./grafik.nix
+    ./hardware.nix
+    ./kernel.nix
+    ./cachyos.nix
+    ./programme.nix
+    ./gaming.nix
+    ./windows.nix
+    ./browser.nix
+    ./webapps.nix
+    ./nachtlicht-wecker.nix
+    ./alltag.nix
+    ./news-wecker.nix
+    ./helfer.nix
+    ./gesundheit.nix
+    ./claude-desktop.nix
+    ./obs.nix
+    ./krypto.nix
+    ./sicherheitstools.nix
+    ./distrobox.nix
+    ./grundausstattung.nix
+    ./terminal.nix
+    ./datenschutz.nix
+    ./hintergrundbilder.nix
+    ./hilfsbefehle.nix
+  ];
+}

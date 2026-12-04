@@ -1,0 +1,28 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  GERÄT: Dell Latitude 5490 – Alltags-Laptop                          ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+{
+  computername = "laptop2"; # neutral, im Netzwerk/Bluetooth sichtbar
+
+  desktop = "gnome";
+
+  grafikkarte = "intel";
+  laptop = true;
+  intelKuehlung = true;
+  bluetooth = true;
+  logitech = true;
+  nitrokey = true; # Nitrokey App 2 + pynitrokey
+  drucker = true;
+  razer = false; # Razer-Maus/Tastatur gekauft? Dann auf true (OpenRazer + Polychromatic)
+
+  kernel = "neu";
+  cpuScheduler = "standard";
+  cachyosOptimierungen = false;
+  cachyosZwischenspeicher = false;
+
+  gaming = false;
+  sierraChart = false;
+  windowsDualBoot = true;
+
+  geraeteProgramme = [ ];
+}

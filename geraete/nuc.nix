@@ -1,0 +1,48 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  GERÄT: Intel NUC 13 (i7-1360P, Iris Xe) – Trading- und Gaming-PC   ║
+# ║  Alles hier gilt NUR für dieses Gerät.                               ║
+# ║  Jeden Schalter aus einstellungen.nix kannst du hier überschreiben,  ║
+# ║  z.B.  discord = true;                                               ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+{
+  computername = "pc"; # neutral, im Netzwerk/Bluetooth sichtbar
+
+  # ─── Desktop ─── "kde" (wie Windows) oder "gnome" (wie macOS/Tablet)
+  desktop = "kde";
+
+  # ─── Hardware ───
+  grafikkarte = "intel"; # "intel", "amd" oder "nvidia" (wird bei der Einrichtung erkannt)
+  laptop = false;
+  intelKuehlung = true; # gegen Überhitzung (der NUC wird sehr heiß)
+  bluetooth = true; # BlueBuilt-Maus, Kopfhörer
+  logitech = true; # MX Keys Mini (Solaar)
+  nitrokey = true; # Nitrokey App 2 + pynitrokey
+  drucker = true;
+  razer = false; # Razer-Maus/Tastatur gekauft? Dann auf true (OpenRazer + Polychromatic)
+
+  # ─── Geschwindigkeit (CachyOS) ───
+  # kernel:  "cachyos" = schnellster Kernel von CachyOS
+  #          "zen"     = Plan B: fast genauso schnell, kommt direkt von NixOS.
+  #                      (Fehlt der CachyOS-Kernel einmal, wird Zen automatisch genommen.)
+  #          "neu"     = neuester normaler Linux-Kernel
+  #          "lts"     = Langzeit-Kernel, am stabilsten
+  kernel = "cachyos";
+  # cpuScheduler:  "bore"     = CachyOS-Standard, sehr flüssig (nur mit kernel = "cachyos", sonst "lavd")
+  #                "lavd"     = CachyOS-Gaming-Scheduler (sched-ext)
+  #                "bpfland"  = CachyOS-Desktop-Scheduler (sched-ext)
+  #                "standard" = normaler Linux-Scheduler
+  cpuScheduler = "bore";
+  # Alle übrigen CachyOS-Optimierungen (Speicher, Festplatte, Prozess-Prioritäten)
+  cachyosOptimierungen = true;
+  # Fertig gebaute CachyOS-Kernel herunterladen statt ca. 1 Std. selbst bauen.
+  # (Quelle: Zwischenspeicher des Projekts nix-cachyos-kernel, siehe anleitung/09)
+  cachyosZwischenspeicher = true;
+
+  # ─── Nutzung ───
+  gaming = true; # Steam, Proton-GE, Lutris, Heroic, MangoHud, Gamemode, ...
+  sierraChart = true;
+  windowsDualBoot = true;
+
+  # Programme nur für dieses Gerät (Namen wie bei weitereProgramme)
+  geraeteProgramme = [ ];
+}

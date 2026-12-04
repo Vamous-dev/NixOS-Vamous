@@ -1,0 +1,68 @@
+# Sierra Chart unter NixOS
+
+Sierra Chart ist ein Windows-Programm. Es läuft unter Linux über **Wine** (eine
+Übersetzungsschicht, kein virtuelles Windows). Sierra Chart läuft darin erfahrungsgemäß
+gut, weil es ein schlankes, klassisches Windows-Programm ist.
+
+Alles ist schon vorbereitet. Sierra Chart bekommt eine **eigene** Wine-Umgebung in
+`~/.local/share/wine-sierrachart`, damit andere Windows-Programme es nicht stören.
+
+## Variante A (empfohlen): Deinen Windows-Ordner übernehmen
+
+So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten erhalten.
+
+1. Samsung T5 anstecken (oder bei Dual-Boot die Windows-Partition in Dolphin öffnen).
+2. Konsole öffnen und eintippen (noch **nicht** Enter drücken):
+   ```
+   sierrachart-installieren 
+   ```
+   (mit Leerzeichen am Ende)
+3. Den Ordner **SierraChart** aus Dolphin **in die Konsole ziehen**. Der Pfad wird eingefügt.
+4. Enter. Beim ersten Mal wird die Wine-Umgebung eingerichtet (2–5 Minuten).
+
+## Variante B: Neu installieren
+
+1. `sierrachart-installieren` → öffnet die Sierra-Chart-Webseite.
+2. Dort **Download** → Installer in **Downloads** speichern.
+3. Nochmal `sierrachart-installieren`. Im Installer den Ordner `C:\SierraChart` lassen.
+
+## Starten
+
+Startmenü → **Sierra Chart** (oder Befehl `sierrachart-starten`).
+Rechtsklick auf das Symbol in der Taskleiste → **„Anheften“**.
+
+## Erster Test (wichtig, bevor du echt handelst!)
+
+Teste mindestens einen Tag im **Sim-Modus**:
+
+- [ ] Verbindung zu Denali-Daten steht, Kurse laufen
+- [ ] Teton-Routing verbunden (Trade → Trading-Service)
+- [ ] **Alle Order-Hotkeys** im Sim-Modus ausprobieren (Kauf, Verkauf, Flatten, Cancel)
+- [ ] Fenster lassen sich auf alle 3 Monitore verteilen
+- [ ] Nach Neustart von Sierra Chart sind alle Chartbooks wieder da
+- [ ] Uhrzeit in Sierra Chart stimmt (NixOS stellt die Uhr sehr genau per chrony)
+
+Erst wenn alles passt, live handeln. Bis dahin ist **Windows per Dual-Boot dein Notfallplan**.
+
+## Tipps
+
+- **Bildschirm-Skalierung 100 %** in den KDE-Anzeigeeinstellungen. Sonst wirkt Wine unscharf.
+  Ist die Schrift zu klein: `WINEPREFIX=~/.local/share/wine-sierrachart winecfg` →
+  Reiter „Grafik“ → Bildschirmauflösung (DPI) z.B. auf 110 stellen.
+- **Hotkeys:** Wenn eine Tastenkombination von KDE abgefangen wird (z.B. Meta/Windows-Taste),
+  in Systemeinstellungen → Tastatur → Kurzbefehle die KDE-Belegung entfernen.
+- **Sicherung:** Der komplette Sierra-Chart-Ordner liegt in
+  `~/.local/share/wine-sierrachart/drive_c/SierraChart`. Ab und zu auf die T5 kopieren.
+- **Updates von Sierra Chart** machst du wie gewohnt in Sierra Chart selbst über das Help-Menü.
+
+## Probleme
+
+| Problem | Lösung |
+|---|---|
+| Schriften fehlen/sehen komisch aus | `WINEPREFIX=~/.local/share/wine-sierrachart winetricks corefonts tahoma` |
+| Sierra Chart startet nicht mehr nach Update von NixOS | `system-zurueck`, dann Claude Bescheid geben |
+| Fenster flackern auf einem Monitor | In KDE abmelden, beim Anmelden unten links die Sitzung „Plasma (X11)“ wählen, falls vorhanden |
+| Alles kaputt | Ordner `~/.local/share/wine-sierrachart` umbenennen, Variante A nochmal ausführen. Deine Daten auf der T5 sind ja gesichert. |
+
+> Notfall-Plan B, falls Wine nicht reicht: Windows in einer virtuellen Maschine. Das kann
+> später als Schalter ergänzt werden.

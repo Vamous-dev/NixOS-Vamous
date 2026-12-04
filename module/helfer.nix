@@ -1,0 +1,167 @@
+# ──────────────────────────────────────────────────────────────────────
+# Helfer: Sierra Chart mit Absturz-Neustart + tägliche Sicherung,
+# Tastenkürzel, Notfall-Taste, Arbeitsflächen,
+# Textbausteine, Fokus-Timer, Aufgaben, Netz-Test, WLAN ohne Energiesparen.
+# HIER MUSST DU NICHTS ÄNDERN.
+# ──────────────────────────────────────────────────────────────────────
+{ pkgs, lib, einstellungen, ... }:
+let
+  e = einstellungen;
+  kde = e.desktop == "kde";
+  gnome = e.desktop == "gnome";
+  sierraOrdner = "%h/.local/share/wine-sierrachart/drive_c/SierraChart";
+
+  # Notfall-Taste: alle Fenster außer Sierra Chart minimieren (KWin-Skript)
+  nurSierraJs = pkgs.writeText "nur-sierrachart.js" ''
+    workspace.windowList().forEach(function (w) {
+      if (w.normalWindow && w.resourceClass.toLowerCase().indexOf("sierrachart") < 0) {
+        w.minimized = true;
+      }
+    });
+  '';
+  nurSierra = pkgs.writeShellApplication {
+    name = "nur-sierrachart";
+    runtimeInputs = [ pkgs.kdePackages.qttools ];
+    text = ''
+      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript nur-sierrachart >/dev/null 2>&1 || true
+      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript ${nurSierraJs} nur-sierrachart >/dev/null
+      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
+    '';
+  };
+
+  # Tastenkürzel als Startmenü-Einträge (KDE liest X-KDE-Shortcuts)
+  kuerzelEintrag = t: pkgs.makeDesktopItem {
+    name = "kuerzel-" + lib.toLower (lib.replaceStrings [ " " "+" ] [ "-" "-" ] t.taste);
+    desktopName = t.name;
+    exec = t.befehl;
+    noDisplay = true;
+    extraConfig."X-KDE-Shortcuts" = t.taste;
+  };
+  # "Meta+S" → "<Super>s" für GNOME
+  gnomeTaste = taste:
+    let teile = lib.splitString "+" taste;
+        mod = m: { Meta = "<Super>"; Ctrl = "<Control>"; Alt = "<Alt>"; Shift = "<Shift>"; }.${m} or "";
+        taste1 = lib.last teile;
+        t = if taste1 == "Esc" then "Escape" else lib.toLower taste1;
+    in lib.concatMapStrings mod (lib.init teile) + t;
+
+  sicherung = pkgs.writeShellApplication {
+    name = "sierrachart-sichern";
+    runtimeInputs = with pkgs; [ rsync coreutils libnotify util-linux ];
+    text = ''
+      quelle="$HOME/.local/share/wine-sierrachart/drive_c/SierraChart/"
+      ziel=${lib.escapeShellArg e.sierraChartSicherung}
+      basis="$(dirname "$ziel")"
+      [[ -d "$quelle" ]] || exit 0
+      if ! mountpoint -q "$basis" 2>/dev/null && [[ ! -d "$basis" ]]; then
+        echo "Sicherungsplatte nicht angeschlossen – übersprungen."; exit 0
+      fi
+      mkdir -p "$ziel"
+      rsync -a --delete "$quelle" "$ziel/aktuell/"
+      notify-send -a "Sicherung" "Sierra Chart gesichert" "$ziel"
+    '';
+  };
+
+  espansoVorlage = pkgs.writeText "trading.yml" ''
+    # Textbausteine. Eigene einfach hier ergänzen.
+    matches:
+      - trigger: ";trade"
+        replace: |
+          Datum: {{datum}}
+          Markt: ES
+          Setup:
+          Einstieg:        Stopp:        Ziel:
+          Ergebnis (Ticks):
+          Was lief gut:
+          Was mache ich nächstes Mal besser:
+        vars:
+          - name: datum
+            type: date
+            params:
+              format: "%d.%m.%Y %H:%M"
+  '';
+in
+{
+  # WLAN ohne Energiesparen (keine Aussetzer). Kabel hat sowieso Vorrang.
+  networking.networkmanager.wifi.powersave = false;
+
+  environment.systemPackages =
+    lib.optional kde nurSierra
+    ++ map kuerzelEintrag e.tastenkuerzel
+    ++ lib.optional (e.sierraChartSicherung != "") sicherung
+    ++ lib.optionals e.textbausteine [ pkgs.espanso-wayland ]
+    ++ lib.optionals e.fokusTimer [ pkgs.solanum ]
+    ++ lib.optionals e.aufgaben [ pkgs.planify ]
+    ++ lib.optionals e.netzTest (with pkgs; [ librespeed-cli gping mtr ])
+    ++ lib.optionals gnome [ pkgs.ulauncher ];
+
+  # Sierra Chart als Dienst: startet nach dem Anmelden, bei Absturz neu
+  systemd.user.services.sierrachart = lib.mkIf (e.sierraChart && lib.elem "sierrachart" e.autostart) {
+    description = "Sierra Chart";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    unitConfig.ConditionPathExists = sierraOrdner;
+    serviceConfig = {
+      ExecStart = "/run/current-system/sw/bin/sierrachart-starten";
+      Restart = "on-failure"; # nur bei Absturz, nicht beim normalen Schließen
+      RestartSec = 10;
+    };
+  };
+
+  systemd.user.services.sierrachart-sichern = lib.mkIf (e.sierraChartSicherung != "") {
+    description = "Sierra Chart sichern";
+    serviceConfig = { Type = "oneshot"; ExecStart = "${sicherung}/bin/sierrachart-sichern"; };
+  };
+  systemd.user.timers.sierrachart-sichern = lib.mkIf (e.sierraChartSicherung != "") {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "*-*-* 23:30"; Persistent = true; };
+  };
+
+  # Espanso: Vorlage einmalig anlegen und Dienst starten
+  systemd.user.services.espanso = lib.mkIf e.textbausteine {
+    description = "Espanso Textbausteine";
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStartPre = pkgs.writeShellScript "espanso-vorlage" ''
+        mkdir -p "$HOME/.config/espanso/match"
+        [ -e "$HOME/.config/espanso/match/trading.yml" ] || cp ${espansoVorlage} "$HOME/.config/espanso/match/trading.yml"
+        chmod u+w "$HOME/.config/espanso/match/trading.yml"
+      '';
+      ExecStart = "${pkgs.espanso-wayland}/bin/espanso launcher";
+      Restart = "on-failure";
+    };
+  };
+  # Espanso braucht unter Wayland Tastatur-Zugriff
+  security.wrappers.espanso = lib.mkIf e.textbausteine {
+    source = "${pkgs.espanso-wayland}/bin/espanso";
+    capabilities = "cap_dac_override+p";
+    owner = "root";
+    group = "root";
+  };
+
+  # Arbeitsflächen
+  environment.etc."xdg/kwinrc" = lib.mkIf kde {
+    text = ''
+      [Desktops]
+      Number=${toString (builtins.length e.arbeitsflaechen)}
+      Rows=1
+    '' + lib.concatStrings (lib.imap1 (i: n: "Name_${toString i}=${n}\n") e.arbeitsflaechen);
+  };
+  programs.dconf.profiles.user.databases = lib.mkIf gnome [
+    {
+      settings = {
+        "org/gnome/mutter".dynamic-workspaces = false;
+        "org/gnome/desktop/wm/preferences" = {
+          num-workspaces = lib.gvariant.mkInt32 (builtins.length e.arbeitsflaechen);
+          workspace-names = e.arbeitsflaechen;
+        };
+        "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings =
+          lib.imap0 (i: _: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/k${toString i}/") e.tastenkuerzel;
+      } // lib.listToAttrs (lib.imap0 (i: t: lib.nameValuePair
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/k${toString i}" {
+          name = t.name; command = t.befehl; binding = gnomeTaste t.taste;
+        }) e.tastenkuerzel);
+    }
+  ];
+}

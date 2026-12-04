@@ -1,0 +1,115 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  flake.nix – das "Inhaltsverzeichnis" des Systems.                   ║
+# ║  HIER MUSST DU NICHTS ÄNDERN. Deine Einstellungen stehen in          ║
+# ║  einstellungen.nix (alle Geräte) und geraete/<name>.nix (ein Gerät). ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+{
+  description = "Idiotensichere NixOS-Konfiguration (Deutsch, Trading, mehrere Geräte)";
+
+  inputs = {
+    # Stabile NixOS-Version. Wechsel nur bewusst: anleitung/04-neue-nixos-version.md
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+    # Flatpak-Apps fest in der Konfiguration (z.B. WhatsApp abgeschottet)
+    nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
+
+    # CachyOS-Kernel. Absichtlich KEIN "follows": nur so passen die
+    # fertig gebauten Kernel aus dem Zwischenspeicher.
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+  };
+
+  outputs =
+    { self, nixpkgs, ... }@inputs:
+    let
+      system = "x86_64-linux";
+      lib = nixpkgs.lib;
+      pkgs = nixpkgs.legacyPackages.${system};
+
+      # Alle Geräte. Ein neues Gerät = neue Datei in geraete/ + Eintrag hier.
+      geraete = [ "nuc" "nitropad" "latitude" ];
+
+      # Private Daten (Lesezeichen ...). Fehlt die Datei, wird das Beispiel genommen.
+      persoenlich =
+        if builtins.pathExists ./persoenlich.nix then import ./persoenlich.nix
+        else import ./persoenlich-beispiel.nix;
+
+      # Gemeinsame Einstellungen + private Daten + Geräte-Einstellungen (Gerät gewinnt).
+      einstellungenFuer =
+        name: (import ./einstellungen.nix) // persoenlich // (import ./geraete/${name}.nix) // { geraet = name; };
+
+      baueSystem =
+        name: einstellungen:
+        lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit einstellungen inputs; };
+          modules = [
+            ./module
+            inputs.nix-flatpak.nixosModules.nix-flatpak
+            ./hardware/${name}/hardware-configuration.nix
+            ./hardware/${name}/zusatz.nix
+            { system.configurationRevision = self.rev or self.dirtyRev or null; }
+          ];
+        };
+
+      # Für die automatische Prüfung auf GitHub: jedes Gerät + Extrem-Kombinationen.
+      testVarianten =
+        (lib.genAttrs geraete (name: { inherit name; e = einstellungenFuer name; }))
+        // {
+          nuc-gnome-lavd = {
+            name = "nuc";
+            e = einstellungenFuer "nuc" // { desktop = "gnome"; cpuScheduler = "lavd"; };
+          };
+          nuc-zen = {
+            name = "nuc";
+            e = einstellungenFuer "nuc" // { kernel = "zen"; cpuScheduler = "lavd"; };
+          };
+          nitropad-kde-nvidia = {
+            name = "nitropad";
+            e = einstellungenFuer "nitropad" // { desktop = "kde"; grafikkarte = "nvidia"; kernel = "neu"; };
+          };
+          latitude-alles-an = {
+            name = "latitude";
+            e = einstellungenFuer "latitude" // {
+              gaming = true; sierraChart = true; discord = true; spotify = true;
+              torBrowser = true; firefox = true; keepassxc = true; libreoffice = true;
+              vscode = true; bildbearbeitung = true; protonMailBridge = true;
+              programmFirewall = "portmaster"; headset = true; grafikkarte = "amd"; cpuScheduler = "bpfland";
+              moneroGui = true; walletsAbschotten = false; razer = true;
+              flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
+            };
+          };
+          latitude-alles-aus = {
+            name = "latitude";
+            e = lib.mapAttrs (n: v: if builtins.isBool v then false else v) (einstellungenFuer "latitude")
+              // { weitereProgramme = [ ]; };
+          };
+        };
+    in
+    {
+      # Deine Systeme. Angewendet wird automatisch das richtige mit:  system-anwenden
+      nixosConfigurations = lib.genAttrs geraete (name: baueSystem name (einstellungenFuer name));
+
+      # Automatische Prüfungen. Sie prüfen nur, ob alles zusammenpasst –
+      # es wird nichts installiert und kein Kernel gebaut.
+      checks.${system} =
+        (lib.mapAttrs' (
+          v: t:
+          lib.nameValuePair "variante-${v}" (
+            let
+              drv = builtins.unsafeDiscardStringContext
+                (baueSystem t.name t.e).config.system.build.toplevel.drvPath;
+            in
+            pkgs.runCommand "pruefe-${v}" { } "echo '${drv}' > $out"
+          )
+        ) testVarianten)
+        // {
+          # Alle Hilfsbefehle werden mit "shellcheck" auf Skriptfehler geprüft.
+          hilfsbefehle = pkgs.symlinkJoin {
+            name = "hilfsbefehle";
+            paths = (import ./werkzeuge { inherit pkgs; einstellungen = einstellungenFuer "nuc"; }).alle;
+          };
+        };
+
+      formatter.${system} = pkgs.nixfmt;
+    };
+}

@@ -1,0 +1,221 @@
+# ──────────────────────────────────────────────────────────────────────
+# Trading-Alltag: Handelszeit (kein Standby, Nicht stören), Autostart,
+# Fensterplatz für Sierra Chart, automatische Updates am Wochenende,
+# Hell/Dunkel nach Tageszeit, Weltuhren, Zwischenablage.
+# HIER MUSST DU NICHTS ÄNDERN.
+# ──────────────────────────────────────────────────────────────────────
+{ pkgs, lib, config, einstellungen, ... }:
+let
+  e = einstellungen;
+  kde = e.desktop == "kde";
+  gnome = e.desktop == "gnome";
+
+  # ── Handelszeit: blockiert Standby/Sperre und schaltet "Nicht stören" ein ──
+  python = pkgs.python3.withPackages (ps: [ ps.pygobject3 ]);
+  nichtStoerenKde = pkgs.writeScript "nicht-stoeren-kde" ''
+    #!${python}/bin/python3
+    # Hält "Nicht stören" in KDE, solange dieses Programm läuft.
+    import sys, time
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                  "org.freedesktop.Notifications", "Inhibit",
+                  GLib.Variant("(ssa{sv})", ("handelszeit", "Handelszeit", {})),
+                  None, Gio.DBusCallFlags.NONE, -1, None)
+    time.sleep(int(sys.argv[1]))
+  '';
+
+  handelszeit = pkgs.writeShellApplication {
+    name = "handelszeit";
+    runtimeInputs = with pkgs; [ coreutils glib ] ++ lib.optional kde kdePackages.kde-cli-tools;
+    text = ''
+      # Nur Mo–Fr und nur innerhalb der Handelszeit
+      tag="$(TZ=${e.handelszeitZone} date +%u)"
+      [[ "$tag" -le 5 ]] || exit 0
+      jetzt="$(date +%s)"
+      von="$(TZ=${e.handelszeitZone} date -d "${e.handelszeitVon}" +%s)"
+      bis="$(TZ=${e.handelszeitZone} date -d "${e.handelszeitBis}" +%s)"
+      if (( jetzt < von - 60 || jetzt >= bis )); then exit 0; fi
+      dauer=$(( bis - jetzt ))
+      echo "Handelszeit: $dauer Sekunden kein Standby/keine Sperre."
+      ${lib.optionalString (e.handelszeitNichtStoeren && kde) ''${nichtStoerenKde} "$dauer" &''}
+      ${lib.optionalString (e.handelszeitNichtStoeren && gnome) ''
+        gsettings set org.gnome.desktop.notifications show-banners false
+        trap 'gsettings set org.gnome.desktop.notifications show-banners true' EXIT
+      ''}
+      ${if kde then ''kde-inhibit --power --screenSaver sleep "$dauer"''
+        else if gnome then ''gnome-session-inhibit --inhibit idle:suspend --reason Handelszeit sleep "$dauer"''
+        else ''systemd-inhibit --what=idle:sleep --why=Handelszeit sleep "$dauer"''}
+    '';
+  };
+
+  # ── Autostart ──
+  autostartBefehl = {
+    claude = "claude-desktop-starten";
+    helium = "helium-starten";
+    ironbeam = "ironbeam-starten";
+    obs = "obs";
+    signal = "signal-desktop";
+    thunderbird = "thunderbird";
+  };
+  autostartEintrag = a: pkgs.makeAutostartItem {
+    name = "autostart-${a}";
+    package = pkgs.makeDesktopItem {
+      name = "autostart-${a}";
+      desktopName = "Autostart: ${a}";
+      exec = autostartBefehl.${a};
+      noDisplay = true;
+    };
+  };
+
+  heliumStarten = pkgs.writeShellApplication {
+    name = "helium-starten";
+    runtimeInputs = with pkgs; [ coreutils findutils libnotify ];
+    text = ''
+      for b in helium helium-browser; do
+        if command -v "$b" >/dev/null; then exec "$b" "$@"; fi
+      done
+      a="$(find "$HOME/AppImages" "$HOME/Applications" -maxdepth 1 -iname 'helium*.appimage' 2>/dev/null | head -n 1 || true)"
+      if [[ -n "$a" ]]; then exec "$a" "$@"; fi
+      notify-send "Helium ist noch nicht installiert" "Mit Gear Lever installieren, siehe anleitung/08-programme.md"
+    '';
+  };
+
+  # ── Automatische Updates (Sa/So nachts) ──
+  benutzer = e.benutzername;
+  konfig = "/home/${benutzer}/nixos-config";
+  autoUpdate = pkgs.writeShellApplication {
+    name = "auto-update";
+    runtimeInputs = with pkgs; [ git nix nixos-rebuild-ng coreutils util-linux ];
+    text = ''
+      als() { runuser -u ${benutzer} -- "$@"; }
+      cd ${konfig}
+      log="/home/${benutzer}/.local/state/nixos-config/protokoll.log"
+      schreib() { als sh -c "echo \"$(date '+%d.%m.%Y %H:%M')  AUTO-UPDATE $1\" >> $log"; }
+      # Nur wenn keine eigenen, noch nicht angewendeten Änderungen offen sind
+      if ! als git diff --quiet HEAD; then schreib "übersprungen: offene Änderungen"; exit 0; fi
+      als nix flake update --flake ${konfig}
+      if nixos-rebuild boot --flake "${konfig}#${e.geraet}"; then
+        als git add flake.lock
+        als git commit -q -m "Automatisches Update ($(date '+%d.%m.%Y'))" || true
+        schreib "erfolgreich, aktiv nach dem nächsten Neustart"
+      else
+        als git checkout -- flake.lock
+        schreib "FEHLGESCHLAGEN, nichts geändert"
+      fi
+    '';
+  };
+in
+{
+  # Handelszeit: beim Anmelden und Mo–Fr zum Beginn prüfen
+  systemd.user.services.handelszeit = {
+    description = "Handelszeit: kein Standby, keine Sperre";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig.ExecStart = "${handelszeit}/bin/handelszeit";
+  };
+  systemd.user.timers.handelszeit = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Mon..Fri ${e.handelszeitVon} ${e.handelszeitZone}";
+      AccuracySec = "1s";
+    };
+  };
+
+  environment.systemPackages =
+    [ heliumStarten ]
+    ++ map autostartEintrag (lib.remove "sierrachart" e.autostart)
+    ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
+
+  # Sierra Chart: fester Bildschirm, maximiert (KDE-Fensterregel)
+  environment.etc."xdg/kwinrulesrc" = lib.mkIf (kde && e.sierraChart && e.sierraChartBildschirm >= 0) {
+    text = ''
+      [General]
+      count=1
+      rules=sierrachart
+
+      [sierrachart]
+      Description=Sierra Chart: fester Bildschirm
+      wmclass=sierrachart
+      wmclassmatch=2
+      screen=${toString e.sierraChartBildschirm}
+      screenrule=3
+      maximizehoriz=true
+      maximizehorizrule=3
+      maximizevert=true
+      maximizevertrule=3
+    '';
+  };
+
+  # KDE: Hell/Dunkel nach Tageszeit (folgt dem Nachtlicht-Zeitplan)
+  environment.etc."xdg/kdeglobals" = lib.mkIf (kde && e.hellDunkelAutomatisch) {
+    text = ''
+      [KDE]
+      AutomaticLookAndFeel=true
+      DefaultLightLookAndFeel=org.kde.breeze.desktop
+      DefaultDarkLookAndFeel=org.kde.breezedark.desktop
+    '';
+  };
+  # KDE: Zwischenablage
+  environment.etc."xdg/klipperrc" = lib.mkIf kde {
+    text = ''
+      [General]
+      MaxClipItems=${toString e.zwischenablageEintraege}
+    '';
+  };
+
+  # GNOME: Hell/Dunkel nach Tageszeit, Zwischenablage (Erweiterungen werden in desktop.nix eingeschaltet)
+  programs.dconf.profiles.user.databases = lib.mkIf gnome [
+    {
+      settings = lib.optionalAttrs e.hellDunkelAutomatisch {
+        "org/gnome/shell/extensions/nightthemeswitcher/time" = {
+          manual-schedule = true;
+          sunrise = 1.0 * e.nachtlichtBis;
+          sunset = 1.0 * e.nachtlichtAb;
+        };
+      } // {
+        "org/gnome/shell/extensions/clipboard-indicator".history-size = lib.gvariant.mkInt32 e.zwischenablageEintraege;
+      };
+    }
+  ];
+
+  # Weltuhren in KDE: einmalig nach dem Anmelden in die Uhr der Leiste eintragen
+  systemd.user.services.weltuhren = lib.mkIf (kde && e.weltuhren != [ ]) {
+    description = "Weltuhren in die KDE-Uhr eintragen";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "plasma-plasmashell.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStartPre = "${pkgs.coreutils}/bin/sleep 15";
+      ExecStart = pkgs.writeShellScript "weltuhren" ''
+        ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+          panels().forEach(function (p) {
+            p.widgets("org.kde.plasma.digitalclock").forEach(function (w) {
+              w.currentConfigGroup = ["Appearance"];
+              w.writeConfig("selectedTimeZones", ${builtins.toJSON ([ "Local" ] ++ e.weltuhren)});
+              w.writeConfig("wheelChangesTimezone", true);
+            });
+          });' || true
+      '';
+    };
+  };
+
+  # Automatische Updates
+  systemd.services.auto-update = lib.mkIf e.autoUpdates {
+    description = "Automatisches Update (wird beim nächsten Neustart aktiv)";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${autoUpdate}/bin/auto-update";
+    };
+  };
+  systemd.timers.auto-update = lib.mkIf e.autoUpdates {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Sat,Sun 03:00";
+      Persistent = false; # verpasst = einfach nächstes Mal
+      RandomizedDelaySec = "20m";
+    };
+  };
+}

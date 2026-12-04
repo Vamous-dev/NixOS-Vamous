@@ -1,0 +1,59 @@
+# ──────────────────────────────────────────────────────────────────────
+# Hintergrundbilder: große Sammlung ohne Namen/Logos anderer Distributionen.
+# Quellen & Lizenzen: anleitung/10-hintergrundbilder.md
+# Auswählen: Rechtsklick auf den Desktop → "Hintergrund" / "Hintergrund ändern".
+# HIER MUSST DU NICHTS ÄNDERN. Ein/aus: hintergrundbilder
+# ──────────────────────────────────────────────────────────────────────
+{ pkgs, lib, einstellungen, ... }:
+let
+  e = einstellungen;
+  liste = import ./hintergrundbilder-liste.nix;
+
+  sammlung = pkgs.runCommand "hintergrundbilder-sammlung" { nativeBuildInputs = [ pkgs.libjxl ]; } ''
+    ziel=$out/share/backgrounds/sammlung
+    mkdir -p $ziel $out/share/wallpapers $out/share/gnome-background-properties
+    ${lib.concatMapStrings (b:
+      let
+        datei = pkgs.fetchurl { inherit (b) url hash; };
+        endung = lib.last (lib.splitString "." b.url);
+      in
+      if endung == "jxl" then ''
+        djxl ${datei} $ziel/${b.name}.png --quiet
+      '' else ''
+        cp ${datei} $ziel/${b.name}.${endung}
+      ''
+    ) liste}
+    xml=$out/share/gnome-background-properties/sammlung.xml
+    echo '<?xml version="1.0"?><!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd"><wallpapers>' > $xml
+    for f in $ziel/*; do
+      ln -s $f $out/share/wallpapers/
+      n=$(basename "''${f%.*}")
+      echo "<wallpaper deleted=\"false\"><name>$n</name><filename>$f</filename><options>zoom</options></wallpaper>" >> $xml
+    done
+    echo '</wallpapers>' >> $xml
+  '';
+
+  # NixOS-eigene Bilder (NixOS-Logo ist erlaubt)
+  nixosBilder = with pkgs.nixos-artwork.wallpapers; [
+    binary-black binary-blue binary-red catppuccin-mocha catppuccin-macchiato
+    catppuccin-frappe catppuccin-latte dracula gear moonscape mosaic-blue
+    nineish nineish-dark-gray nineish-catppuccin-mocha nineish-solarized-dark
+    simple-blue simple-dark-gray simple-red stripes-logo waterfall watersplash
+  ];
+in
+lib.mkIf e.hintergrundbilder {
+  environment.systemPackages = [ sammlung ] ++ nixosBilder
+    ++ lib.optionals (e.desktop == "kde") [ pkgs.kdePackages.plasma-workspace-wallpapers ];
+  environment.pathsToLink = [ "/share/backgrounds" "/share/wallpapers" "/share/gnome-background-properties" ];
+
+  # GNOME: ein schönes Bild als Start-Hintergrund (Tag/Nacht passend zum Design)
+  programs.dconf.profiles.user.databases = lib.mkIf (e.desktop == "gnome") [
+    {
+      settings."org/gnome/desktop/background" = {
+        picture-uri = "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Tag.png";
+        picture-uri-dark = "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Nacht.png";
+        picture-options = "zoom";
+      };
+    }
+  ];
+}

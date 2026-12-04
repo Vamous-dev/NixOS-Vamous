@@ -90,7 +90,7 @@ in
   services.flatpak.enable = true;
   services.flatpak.update.auto = {
     enable = true;
-    onCalendar = "weekly";
+    onCalendar = "daily"; # täglich, damit z. B. FreeTube immer zu YouTube passt
   };
   xdg.portal.enable = true;
 }

@@ -15,6 +15,19 @@ let
   weitere = lib.filter (p: p != null) (map finde alleWeiteren);
 
   werkzeuge = import ../werkzeuge { inherit pkgs einstellungen; };
+
+  # Notfall, wenn FreeTube nichts mehr abspielt: sofort neueste Version holen und neu starten
+  freetubeReparieren = pkgs.writeShellApplication {
+    name = "freetube-reparieren";
+    runtimeInputs = with pkgs; [ flatpak procps libnotify coreutils ];
+    text = ''
+      echo "Hole die neueste FreeTube-Version ..."
+      pkill -f io.freetubeapp.FreeTube || true
+      flatpak update -y --noninteractive io.freetubeapp.FreeTube || flatpak update --user -y --noninteractive io.freetubeapp.FreeTube || true
+      notify-send -i io.freetubeapp.FreeTube "FreeTube" "Ist jetzt aktuell und startet neu." || true
+      setsid -f flatpak run io.freetubeapp.FreeTube >/dev/null 2>&1 </dev/null
+    '';
+  };
 in
 {
   assertions = [
@@ -31,7 +44,10 @@ in
   services.flatpak.packages =
     # Alle festen Programme sind NATIV (siehe unten). Flatpak nur noch für
     # Apps, die du selbst im App-Store oder in "flatpakProgramme" wählst.
-    wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
+    # Ausnahme FreeTube: YouTube ändert oft etwas, dann braucht FreeTube sofort ein Update.
+    # Flathub hat neue Versionen am selben Tag, Flatpaks werden täglich aktualisiert.
+    wenn e.freetube [ "io.freetubeapp.FreeTube" ]
+    ++ wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
     ++ e.flatpakProgramme;
 
   programs.firefox = lib.mkIf e.firefox {
@@ -104,7 +120,7 @@ in
     # Medien
     ++ wenn e.aufnahme [ pkgs.handbrake ]
     ++ wenn e.videoPlayer [ pkgs.vlc ]
-    ++ wenn e.freetube [ pkgs.freetube ]
+    ++ wenn e.freetube [ freetubeReparieren ]
     ++ wenn e.bildbearbeitung (with pkgs; [ gimp krita pinta inkscape darktable rawtherapee scribus ])
     ++ wenn e.elgato (with pkgs; [ v4l-utils guvcview cameractrls ])
     ++ wenn e.ventoy [ (if e.desktop == "kde" then pkgs.ventoy-full-qt else pkgs.ventoy-full-gtk) ]

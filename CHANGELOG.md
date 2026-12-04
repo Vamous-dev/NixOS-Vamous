@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.23: FreeTube immer aktuell, Ordner Entertainment
+
+- FreeTube kommt jetzt als Flatpak und wird täglich aktualisiert (Flathub hat neue Versionen am selben Tag).
+  So bleibt es passend zu YouTube. Notfall-Befehl: `freetube-reparieren`. FreeTube ist im Dock ganz rechts.
+- Brave: leerer Lesezeichen-Ordner „Entertainment“ in der Leiste.
+- Kooha steht fest oben links auf dem Hauptbildschirm und ersetzt OBS im Dock (OBS bleibt installiert).
+- Zur Info: Die Konfiguration sperrt keine Seiten (kein DNS-Filter, keine Hosts-Liste, keine Brave-Richtlinien).
+
 ## 2026-12-04 – Version 4.22: Ferdium, Ironbeam mit einem Klick, Kooha oben rechts
 
 - Filen und Strawberry entfernt.

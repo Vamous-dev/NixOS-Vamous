@@ -164,3 +164,23 @@ Crow fragt DeepL über einen freien Vermittlungsdienst (Mozhi) an, ohne Konto.
 
 Gut zu wissen: Der Text geht zum Übersetzen ins Internet (wie bei der DeepL-Webseite).
 Passwörter und Privates also nicht hineinkopieren.
+
+## Obsidian mit Claude-Gedächtnis
+
+Obsidian (im Dock) öffnet deinen Tresor **Dokumente/Obsidian**. Darin:
+
+- **Claude-Gedächtnis**: alles, was Claude sich über dich und deine Geräte gemerkt hat.
+- **Claude-Chats**: deine alten Chats von claude.ai, eine Notiz pro Chat.
+- **Claude-Projekte**: deine Projekte mit Anweisungen und Dateien.
+
+**Gedächtnis übernehmen:** Die Datei `claude-gedaechtnis.zip` von Claude nach Downloads laden,
+dann im Terminal `claude-export-uebernehmen` eingeben.
+
+**Alle Chats übernehmen:**
+1. claude.ai → Einstellungen → Datenschutz → **Daten exportieren**. Du bekommst eine E-Mail mit Link.
+2. Die ZIP aus der E-Mail nach Downloads laden.
+3. Im Terminal: `claude-export-uebernehmen`. Fertig, die Chats sind in Obsidian.
+   Später nochmal machen geht jederzeit: Vorhandene Notizen werden aktualisiert, deine bleiben.
+
+**Claude mit diesem Gedächtnis fragen:** im Terminal `claude-gedaechtnis`. Claude startet im Tresor
+und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?“).

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.29: Ferdium neben Thunderbird
+
+- Dock: Ferdium direkt neben Thunderbird. Signal, Threema und Vesktop nicht mehr im Dock
+  (weiter installiert, im Startmenü). Was die Konfiguration früher ins Dock gelegt hat, verschwindet
+  jetzt auch wirklich, deine eigenen Einträge bleiben.
+
 ## 2026-12-04 – Version 4.28: WhatsApp und Telegram nur noch in Ferdium
 
 - ZapZap (WhatsApp) und Telegram Desktop entfernt, beides läuft in Ferdium.

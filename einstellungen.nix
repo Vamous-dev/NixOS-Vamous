@@ -263,14 +263,15 @@
   # (Namen der Startmenü-Einträge, ohne .desktop.) Was du selbst anheftest, kommt rechts dazu.
   # Sierra Chart: erster Klick installiert es automatisch.
   dockProgramme = [
-    # Links: Dateien, Passwörter und Mail
-    "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "proton-mail"
+    # Links: Dateien, Passwörter, Mail und Messenger (Ferdium)
+    "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "ferdium" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
     "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium"
-    # Ganz rechts: Messenger und Social Media (alles, was dich anschreibt, an einem Ort)
-    "signal" "ferdium" "threema-desktop" "vesktop" "webapp-x" "io.freetubeapp.FreeTube"
+    # Ganz rechts: X und FreeTube. Messenger stecken in Ferdium (links).
+    # Signal, Threema, Discord (Vesktop) sind installiert, nur nicht im Dock (Startmenü).
+    "webapp-x" "io.freetubeapp.FreeTube"
   ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).

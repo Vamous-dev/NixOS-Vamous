@@ -34,7 +34,6 @@ Darum bleiben diese Klicks. Die Reihenfolge ist so gewählt, dass jeder Schritt 
 ### Nach dem Neustart
 - [ ] Wenn verlangt: **Festplatten-Notfallschlüssel** im Terminal: `festplatte-notfallschluessel` und aufschreiben.
 - [ ] **Bitwarden, Proton Pass, WhatsApp, Threema** (jetzt als Flatpak): einmal neu anmelden.
-- [ ] **Helium**: AppImage laden und mit **Gear Lever** integrieren (anleitung/08-programme.md).
       Lesezeichen, Startseiten, Erweiterungen und Werbeblocker sind dann schon drin.
 - [ ] In Helium anmelden: Ironbeam, X, YouTube, Gmail, Proton, Lichess, Volland, Perplexity, Z.ai.
 - [ ] **Bitwarden-Erweiterung** in Helium: einmal anmelden.

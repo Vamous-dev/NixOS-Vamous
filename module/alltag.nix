@@ -88,7 +88,7 @@ let
       done
       a="$(find "$HOME/AppImages" "$HOME/Applications" -maxdepth 1 -iname 'helium*.appimage' 2>/dev/null | head -n 1 || true)"
       if [[ -n "$a" ]]; then exec "$a" "$@"; fi
-      notify-send "Helium ist noch nicht installiert" "Mit Gear Lever installieren, siehe anleitung/08-programme.md"
+      notify-send "Helium ist ausgeschaltet" "In einstellungen.nix helium = true; setzen und system-anwenden"
     '';
   };
 
@@ -136,6 +136,7 @@ in
 
   environment.systemPackages =
     [ heliumStarten ]
+    ++ lib.optional e.helium (import ../pakete/helium.nix { inherit pkgs; })
     ++ map autostartEintrag (lib.remove "sierrachart" e.autostart)
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 

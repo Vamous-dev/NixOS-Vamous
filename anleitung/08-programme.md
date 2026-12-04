@@ -12,7 +12,7 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 | WhatsApp | **ZapZap** (WhatsApp Web als App) | Flatpak, abgeschottet. Eine offizielle Linux-App gibt es nicht. |
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional als Flatpak |
 | Brave | Brave, **vergisst alles beim Schließen** | nativ + Richtlinien |
-| Helium | Helium (mit Verlauf) | AppImage über **Gear Lever**, siehe unten |
+| Helium | Helium (mit Verlauf) | wird automatisch installiert, steht im Startmenü |
 | Proton Mail, Proton VPN | Proton Mail, Proton VPN | nativ |
 | Proton Drive | Web-Version im Browser | Eine Linux-App ist angekündigt, aber noch nicht erschienen. |
 | Aegis (2FA) | bleibt auf dem Handy | |
@@ -29,10 +29,11 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 | WinRAR, 7-Zip | im Dateimanager eingebaut (Rechtsklick → Entpacken) | rar, 7z, zip |
 | Mullvad VPN, IVPN | beide | nativ. **Immer nur ein VPN gleichzeitig verbinden.** |
 
-## AppImages mit Gear Lever (Helium, Icedrive)
+## AppImages mit Gear Lever (z. B. Icedrive)
+
+Helium brauchst du hier nicht: das installiert die Konfiguration automatisch.
 
 1. Programm-Seite öffnen und die **AppImage**-Datei laden:
-   - Helium: https://github.com/imputnet/helium-linux/releases (Datei `...x86_64.AppImage`)
    - Icedrive: https://icedrive.net/apps/desktop-laptop (Linux)
 2. Die Datei doppelklicken → **Gear Lever** öffnet sich → „Integrieren“.
 3. Fertig, das Programm steht im Startmenü. Gear Lever meldet auch Updates.

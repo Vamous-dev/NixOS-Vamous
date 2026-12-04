@@ -90,7 +90,7 @@ Was danach noch anzuklicken ist, steht in [Erste Schritte](13-erste-schritte.md)
    ```bash
    festplatte-notfallschluessel
    ```
-   Den angezeigten Schlüssel auf Papier schreiben UND in Proton Pass speichern.
+   Den angezeigten Schlüssel auf Papier schreiben UND in Bitwarden speichern.
 6. Fertig! 🎉
 
 ## E. Nach dem Neustart

@@ -42,7 +42,7 @@
   # Startseiten und Lesezeichen stehen in  persoenlich.nix  (private Daten, siehe dort).
 
   # ─── 4. PASSWÖRTER & SICHERHEIT ──────────────────────────────────────
-  protonPass = true;
+  protonPass = false; # aus: Bitwarden ist der einzige Passwort-Manager
   bitwarden = true; # Bitwarden-App (im Dock)
 
   # ─── 5. KOMMUNIKATION ────────────────────────────────────────────────
@@ -266,7 +266,7 @@
   # Sierra Chart: erster Klick installiert es automatisch.
   dockProgramme = [
     # Links: Passwörter und Mail
-    "bitwarden" "proton-pass" "thunderbird" "proton-mail"
+    "bitwarden" "thunderbird" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen, Trading
     "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "onlyoffice-desktopeditors"
     # Rechts: Programmieren

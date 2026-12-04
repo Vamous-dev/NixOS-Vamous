@@ -6,14 +6,14 @@ unter **Erste Schritte**. Hake ab, was erledigt ist. Die Haken bleiben gespeiche
 ## So läuft die Einrichtung ab
 
 **Stufe 1 (nach wenigen Minuten):** `einrichten.sh` öffnet zuerst **Bitwarden**, dann **Claude**,
-danach Proton Pass, Signal, WhatsApp (ZapZap), Telegram, Threema, Discord (Vesktop),
+danach Signal, WhatsApp (ZapZap), Telegram, Threema, Discord (Vesktop),
 Proton Mail und Thunderbird. Gib danach **einmal dein Passwort im Terminal** ein.
 Dann kannst du dich anmelden und Claude fragen, was du wo anklicken musst.
 
 **Stufe 2 (im Hintergrund):** Das komplette System wird gebaut. Am Ende kommt die Meldung
 „NixOS ist fertig eingerichtet“. Dann neu starten. Alle Programme sind dann schon da.
 
-> Bitwarden, Proton Pass, die Messenger und Claude sind im fertigen System **dieselben
+> Bitwarden, die Messenger und Claude sind im fertigen System **dieselben
 > Apps** wie in Stufe 1. Du meldest dich nur **einmal** an, nach dem Neustart ist alles noch da.
 
 ## Checkliste: das lässt sich nicht vorab erledigen
@@ -28,7 +28,7 @@ Darum bleiben diese Klicks. Die Reihenfolge ist so gewählt, dass jeder Schritt 
 - [ ] **WhatsApp (ZapZap)**: QR-Code mit dem Handy scannen.
 - [ ] **Telegram, Threema**: QR-Code mit dem Handy scannen.
 - [ ] **Discord (Vesktop)**: anmelden.
-- [ ] **Proton Mail, Proton Pass**: anmelden.
+- [ ] **Proton Mail**: anmelden.
 
 ### Nach dem Neustart
 - [ ] Wenn verlangt: **Festplatten-Notfallschlüssel** im Terminal: `festplatte-notfallschluessel` und aufschreiben.

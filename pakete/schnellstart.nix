@@ -2,7 +2,7 @@
 # Schnellstart = STUFE 1 der Einrichtung.
 # Während einrichten.sh das große System baut (Stufe 2), sind diese
 # Programme schon nach wenigen Minuten da und offen:
-#   Claude, Bitwarden, Proton Pass, die Messenger und die Mail-Programme.
+#   Claude, Bitwarden, die Messenger und die Mail-Programme.
 # Es sind exakt dieselben Programm-Versionen wie im fertigen System.
 # Darum wird nichts doppelt geladen: Stufe 2 benutzt die Dateien weiter.
 # Du meldest dich also nur EINMAL an, alles bleibt nach dem Neustart erhalten.
@@ -55,7 +55,7 @@ pkgs.writeShellApplication {
     ''}
     ${lib.optionalString (!e.claudeDesktop) "starte xdg-open https://claude.ai"}
 
-    # 3. Proton Pass, Messenger, Mail
+    # 3. Messenger, Mail
     ${lib.optionalString e.protonMail "starte xdg-open https://mail.proton.me"}
     ${lib.concatMapStringsSep "\n" starte programme}
 

@@ -23,7 +23,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | Brave, Mullvad Browser, Tor Browser | Nativ | |
-| Bitwarden, Proton Pass | Nativ | dieselbe App von Stufe 1 an, nur einmal anmelden |
+| Bitwarden | Nativ | dieselbe App von Stufe 1 an, nur einmal anmelden |
 
 ## Kommunikation
 | Programm | Weg | Grund |

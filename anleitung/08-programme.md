@@ -7,7 +7,7 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 
 | Du nutzt | Unter NixOS | Wie |
 |---|---|---|
-| Bitwarden, Proton Pass | Bitwarden, Proton Pass | nativ, im Dock |
+| Bitwarden, Proton Pass | Bitwarden (einziger Passwort-Manager) | nativ, im Dock |
 | Signal, Telegram | Signal, Telegram | nativ (Open Source) |
 | WhatsApp | **ZapZap** (WhatsApp Web als App) | nativ. Eine offizielle Linux-App gibt es nicht. |
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional (`discord = true;`) |

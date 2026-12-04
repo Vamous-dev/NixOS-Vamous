@@ -3,6 +3,10 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.21: Nur noch Bitwarden
+
+- Proton Pass entfernt (App, Dock, Anleitungen). Bitwarden ist der einzige Passwort-Manager.
+
 ## 2026-12-04 – Version 4.20: Sierra Chart mit einem Klick
 
 - Sierra Chart steht von Anfang an im Dock. Der erste Klick lädt den offiziellen Installer

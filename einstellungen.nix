@@ -77,7 +77,7 @@
 
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal
-  claudeDesktop = true; # offizielle Claude-App (Beta), direkt im System. Einmalig: claude-desktop-einrichten
+  claudeDesktop = true; # offizielle Claude-App, direkt im System. Installiert sich selbst
   handy = true; # Diktieren per Sprache, läuft lokal (Ersatz für Wispr Flow)
 
   # ─── 8. TRADING ──────────────────────────────────────────────────────

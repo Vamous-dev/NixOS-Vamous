@@ -58,9 +58,16 @@ Einrichtung starten:
 cd ~/nixos-config && nix-shell -p git --run ./einrichten.sh
 ```
 
-Das Skript fragt, **welches Gerät** das ist (1 = NUC, 2 = NitroPad, 3 = Latitude), prüft die
-Verschlüsselung, erkennt die Hardware und baut das System (15–60 Minuten).
-Es fragt einmal nach deinem Passwort. Am Ende steht **„✅ Fertig!“**.
+Das Skript fragt, **welches Gerät** das ist (1 = NUC, 2 = NitroPad, 3 = Latitude, 4 = Surface),
+prüft die Verschlüsselung und erkennt die Hardware. Dann arbeitet es in zwei Stufen:
+
+- **Stufe 1 (wenige Minuten):** Bitwarden, Claude und deine Messenger gehen auf.
+  Gib dann **einmal dein Passwort im Terminal** ein. Danach kannst du dich in Ruhe anmelden
+  und Claude fragen, was du wo anklicken musst.
+- **Stufe 2 (15–60 Minuten, im Hintergrund):** das komplette System. Am Ende kommt eine Meldung
+  und im Terminal steht **„✅ Fertig!“**. Das Terminal bis dahin nicht schließen.
+
+Was danach noch anzuklicken ist, steht in [Erste Schritte](13-erste-schritte.md).
 
 4. **Neu starten.**
 5. **Notfallschlüssel für die Festplatte erzeugen** (wie der BitLocker-Schlüssel):

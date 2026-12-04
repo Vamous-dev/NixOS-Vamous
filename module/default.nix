@@ -22,6 +22,7 @@
     ./claude-desktop.nix
     ./designs.nix
     ./monitore.nix
+    ./erster-start.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

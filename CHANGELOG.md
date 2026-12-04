@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.5: Einrichtung in zwei Stufen
+
+- Stufe 1: `einrichten.sh` öffnet nach wenigen Minuten Bitwarden, dann Claude, dann Proton Pass,
+  Signal, WhatsApp, Telegram, Threema, Discord, Proton Mail und Thunderbird. Dieselben Versionen
+  wie im fertigen System, es wird nichts doppelt geladen.
+- Stufe 2 baut im Hintergrund das ganze System und meldet sich am Ende. Nach dem Neustart kommen
+  die Flatpaks (Bitwarden zuerst) und die Meldung „Alle Programme sind installiert“.
+- Vorab eingestellt: Thunderbird (Deutsch, ohne Telemetrie), VSCodium/Cursor, Ghostty.
+  Vorlagen werden nur angelegt, wenn sie fehlen, und nie überschrieben.
+- Claude-App installiert sich beim ersten Anmelden selbst.
+- Neu im Startmenü: „Erste Schritte“, die Checkliste der Anmeldungen, die sich nicht vermeiden lassen.
+
 ## 2026-12-04 – Version 4.4: Monitore und Platz
 
 - NUC: Monitore genau wie bisher (Samsung oben, Elgato darunter, ASUS hochkant rechts), erkannt am Namen.

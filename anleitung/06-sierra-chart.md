@@ -7,7 +7,16 @@ gut, weil es ein schlankes, klassisches Windows-Programm ist.
 Alles ist schon vorbereitet. Sierra Chart bekommt eine **eigene** Wine-Umgebung in
 `~/.local/share/wine-sierrachart`, damit andere Windows-Programme es nicht stören.
 
-## Variante A (empfohlen): Deinen Windows-Ordner übernehmen
+## Am einfachsten: im Dock anklicken
+
+Klick im Dock auf **Sierra Chart**. Beim ersten Mal lädt das System den offiziellen Installer
+von sierrachart.com selbst, richtet die Wine-Umgebung ein und öffnet den Installer.
+Dort den Ordner `C:\SierraChart` lassen und bestätigen. Danach startet Sierra Chart.
+Ab dann reicht immer ein Klick.
+
+Deine alten Chartbooks und Einstellungen holst du mit Variante A (geht auch später).
+
+## Variante A: Deinen Windows-Ordner übernehmen
 
 So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten erhalten.
 
@@ -22,14 +31,12 @@ So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten e
 
 ## Variante B: Neu installieren
 
-1. `sierrachart-installieren` → öffnet die Sierra-Chart-Webseite.
-2. Dort **Download** → Installer in **Downloads** speichern.
-3. Nochmal `sierrachart-installieren`. Im Installer den Ordner `C:\SierraChart` lassen.
+`sierrachart-installieren` lädt den offiziellen Installer selbst und startet ihn.
+Im Installer den Ordner `C:\SierraChart` lassen.
 
 ## Starten
 
-Startmenü → **Sierra Chart** (oder Befehl `sierrachart-starten`).
-Rechtsklick auf das Symbol in der Taskleiste → **„Anheften“**.
+Dock oder Startmenü → **Sierra Chart** (oder Befehl `sierrachart-starten`).
 
 ## Erster Test (wichtig, bevor du echt handelst!)
 

@@ -15,6 +15,17 @@ in
       pkgs.wineWow64Packages.stableFull
       pkgs.winetricks
     ]
-    ++ lib.optionals e.sierraChart werkzeuge.sierrachart
+    ++ lib.optionals e.sierraChart (werkzeuge.sierrachart ++ [
+      # Startmenü/Dock: von Anfang an da. Beim ersten Klick installiert es sich selbst.
+      (pkgs.makeDesktopItem {
+        name = "sierrachart";
+        desktopName = "Sierra Chart";
+        comment = "Trading-Plattform (läuft über Wine)";
+        exec = "sierrachart-starten";
+        icon = "office-chart-line";
+        categories = [ "Office" "Finance" ];
+        startupWMClass = "sierrachart_64.exe";
+      })
+    ])
     ++ lib.optionals e.ironbeam werkzeuge.ironbeam;
 }

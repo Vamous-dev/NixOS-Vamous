@@ -263,12 +263,12 @@
 
   # Fest im Dock / in der Taskleiste, GENAU in dieser Reihenfolge (von links nach rechts).
   # (Namen der Startmenü-Einträge, ohne .desktop.) Was du selbst anheftest, kommt rechts dazu.
-  # Sierra Chart erscheint nach sierrachart-installieren.
+  # Sierra Chart: erster Klick installiert es automatisch.
   dockProgramme = [
     # Links: Passwörter und Mail
     "bitwarden" "proton-pass" "thunderbird" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen, Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart"
+    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium"
     # Ganz rechts: Messenger und Social Media (alles, was dich anschreibt, an einem Ort)

@@ -264,4 +264,12 @@
   # ─── 14. WARTUNG ─────────────────────────────────────────────────────
   aufraeumenNachTagen = 30;
   startmenueEintraege = 10;
+
+  # Firmware des Geräts. Stellt einrichten.sh selbst richtig ein.
+  #   "uefi"  = fast alle PCs, auch Dasharo (NitroPad) und System76 Open Firmware
+  #   "bios"  = ohne UEFI: Libreboot, Canoeboot, Skulls (SeaBIOS oder GRUB)
+  #   "heads" = Heads (Nitrokey): braucht eine unverschlüsselte /boot-Partition
+  # Siehe anleitung/14-firmware.md
+  firmware = "uefi";
+  bootFestplatte = ""; # nur bei "bios": z.B. "/dev/sda" (trägt einrichten.sh ein)
 }

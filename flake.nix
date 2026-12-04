@@ -87,6 +87,14 @@
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
           };
+          nitropad-bios = {
+            name = "nitropad";
+            e = einstellungenFuer "nitropad" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };
+          };
+          nitropad-heads = {
+            name = "nitropad";
+            e = einstellungenFuer "nitropad" // { firmware = "heads"; };
+          };
           surface-studio-2plus = {
             name = "surface";
             e = einstellungenFuer "surface" // { grafikkarte = "nvidia"; desktop = "kde"; };

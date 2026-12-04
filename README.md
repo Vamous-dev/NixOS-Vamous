@@ -24,7 +24,7 @@ Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
 
 Danach: [Alltag](anleitung/03-alltag.md) · [Deine Programme](anleitung/08-programme.md) ·
 [CachyOS & Gaming](anleitung/09-geschwindigkeit-und-gaming.md) · [Neue Geräte anschließen](anleitung/11-neue-geraete.md) ·
-[Probleme lösen](anleitung/05-probleme-loesen.md) · [Welches Programm kommt woher?](anleitung/12-programme-uebersicht.md) · [Erste Schritte](anleitung/13-erste-schritte.md)
+[Probleme lösen](anleitung/05-probleme-loesen.md) · [Welches Programm kommt woher?](anleitung/12-programme-uebersicht.md) · [Erste Schritte](anleitung/13-erste-schritte.md) · [Firmware (Dasharo, Libreboot, Heads)](anleitung/14-firmware.md)
 
 ## 🧰 Deine Befehle (auch im Startmenü unter „NixOS: …“)
 

@@ -11,6 +11,7 @@
 set -euo pipefail
 
 KONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$KONFIG"
 PROTOKOLL_ORDNER="$HOME/.local/state/nixos-config"
 mkdir -p "$PROTOKOLL_ORDNER"
 LOG="$PROTOKOLL_ORDNER/einrichtung.log"
@@ -21,6 +22,7 @@ rot() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 gelb() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 info() { printf '\n\033[1;34m▶ %s\033[0m\n' "$*"; }
 abbruch() { rot "❌ $*"; echo "Protokoll: $LOG"; exit 1; }
+frage_ja() { local a; read -r -p "$1 [j/N] " a; [[ "$a" =~ ^[jJyY]$ ]]; }
 
 echo "Einrichtung gestartet: $(date)"
 
@@ -44,7 +46,8 @@ gruen "✓ Gerät: $GERAET"
 info "Prüfe Voraussetzungen ..."
 [[ -f /etc/NIXOS ]] || abbruch "Das ist kein NixOS. Dieses Skript läuft nur auf einem frisch installierten NixOS."
 [[ $EUID -ne 0 ]] || abbruch "Bitte NICHT mit sudo starten, sondern als normaler Benutzer: ./einrichten.sh"
-[[ -d /sys/firmware/efi ]] || abbruch "Der PC wurde nicht im UEFI-Modus gestartet. Siehe anleitung/05-probleme-loesen.md"
+# UEFI (fast alle PCs, auch Dasharo und System76) oder altes BIOS (Libreboot, Canoeboot, Skulls, Heads)?
+if [[ -d /sys/firmware/efi ]]; then firmware="uefi"; else firmware="bios"; fi
 [[ "$KONFIG" == "$HOME/nixos-config" ]] || abbruch "Der Ordner muss $HOME/nixos-config heißen (ist: $KONFIG)."
 [[ -f /etc/nixos/hardware-configuration.nix ]] || abbruch "/etc/nixos/hardware-configuration.nix fehlt."
 command -v git >/dev/null || abbruch "git fehlt. Starte so: nix-shell -p git --run ./einrichten.sh"
@@ -106,7 +109,7 @@ gruen "✓ $HW/hardware-configuration.nix"
   awk '
     function tiefe(s,   a, b) { a = gsub(/[{[]/, "&", s); b = gsub(/[}\]]/, "&", s); return a - b }
     /^[[:space:]]*#/ { next }
-    !drin && /^[[:space:]]*(boot\.initrd\.luks|boot\.initrd\.secrets|boot\.loader\.efi\.efiSysMountPoint|system\.stateVersion)/ { drin = 1; t = 0 }
+    !drin && /^[[:space:]]*(boot\.initrd\.luks|boot\.initrd\.secrets|boot\.loader\.grub\.enableCryptodisk|boot\.loader\.efi\.efiSysMountPoint|system\.stateVersion)/ { drin = 1; t = 0 }
     drin { print "  " $0; t += tiefe($0); if (t <= 0 && $0 ~ /;[[:space:]]*(#.*)?$/) drin = 0 }
   ' /etc/nixos/configuration.nix
   echo "}"
@@ -116,6 +119,30 @@ gruen "✓ $HW/zusatz.nix:"
 sed 's/^/     /' "$HW/zusatz.nix"
 
 # ─── 2. Automatisch erkennen ───
+if [[ "$firmware" == "bios" ]]; then
+  gelb "Dieser PC startet ohne UEFI."
+  echo "   Normal bei Libreboot, Canoeboot, Skulls oder Heads. Bei NUC, Dell, Surface und Dasharo"
+  echo "   heißt es dagegen: Der Stick wurde im falschen Modus gestartet."
+  frage_ja "Hat dieses Gerät Libreboot, Canoeboot, Skulls oder Heads?" \
+    || abbruch "Der PC wurde nicht im UEFI-Modus gestartet. Neu installieren und im Boot-Menü den UEFI-Eintrag des Sticks wählen."
+  if frage_ja "Ist auf diesem Gerät Heads installiert (Nitrokey-Startbildschirm)?"; then
+    firmware="heads"
+    [[ "$(findmnt -no TARGET /boot 2>/dev/null)" == "/boot" ]] \
+      || abbruch "Heads braucht eine eigene, UNVERSCHLÜSSELTE /boot-Partition. Siehe anleitung/14-firmware.md"
+  else
+    platte="$(sed -n 's/^[[:space:]]*boot\.loader\.grub\.device[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/nixos/configuration.nix | head -n 1)"
+    [[ -n "$platte" && "$platte" != "nodev" ]] \
+      || platte="$(lsblk -nspo NAME,TYPE "$(findmnt -no SOURCE / | sed 's/\[.*//')" | awk '$2=="disk"{print $1}' | tail -n 1)"
+    [[ -n "$platte" ]] || abbruch "Konnte die Startfestplatte nicht finden. Siehe anleitung/14-firmware.md"
+    sed -i '/^  bootFestplatte = /d' "geraete/$GERAET.nix"
+    sed -i "s|^}$|  bootFestplatte = \"$platte\"; # von einrichten.sh erkannt\n}|" "geraete/$GERAET.nix"
+    gruen "✓ Startfestplatte: $platte"
+  fi
+  sed -i '/^  firmware = /d' "geraete/$GERAET.nix"
+  sed -i "s|^}$|  firmware = \"$firmware\"; # von einrichten.sh erkannt\n}|" "geraete/$GERAET.nix"
+fi
+gruen "✓ Firmware: $firmware"
+
 info "Erkenne Grafikkarte ..."
 grafik=""
 for geraet in /sys/bus/pci/devices/*; do
@@ -152,9 +179,16 @@ sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$USER\";/" einstellungen.nix
 gruen "✓ Benutzername: $USER"
 
 # ─── 3. Git vorbereiten ───
+# Aus der ZIP-Datei entpackt (ohne GitHub)? Dann wird hier ein lokales
+# Git-Verzeichnis angelegt. Es merkt sich jede Änderung (system-zurueck).
+if [[ ! -d .git ]]; then
+  git init -q -b main
+  info "Lokales Git-Verzeichnis angelegt (ohne GitHub)."
+fi
 # Neutrale Angaben – nirgends dein echter Name
 git config user.name >/dev/null || git config user.name "nixos"
 git config user.email >/dev/null || git config user.email "nixos@localhost"
+git rev-parse -q --verify HEAD >/dev/null || { git add -A; git commit -q -m "Konfiguration aus ZIP übernommen"; }
 
 info "Prüfe die Konfiguration ..."
 git add -A

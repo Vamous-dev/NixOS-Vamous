@@ -12,6 +12,7 @@
 
   # ─── Hardware ───
   grafikkarte = "intel"; # "intel", "amd" oder "nvidia" (wird bei der Einrichtung erkannt)
+  surface = false; # Microsoft Surface? (Touch-Treiber)
   laptop = false;
   intelKuehlung = true; # gegen Überhitzung (der NUC wird sehr heiß)
   bluetooth = true; # BlueBuilt-Maus, Kopfhörer

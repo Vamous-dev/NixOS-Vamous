@@ -1,4 +1,4 @@
-# 🐧 NixOS-Konfiguration – idiotensicher, für drei Geräte
+# 🐧 NixOS-Konfiguration – idiotensicher, für mehrere Geräte
 
 Ein komplettes NixOS für den Umstieg von Windows. **Programmieren musst du nicht:**
 Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
@@ -10,6 +10,7 @@ Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
 | [`geraete/nuc.nix`](geraete/nuc.nix) | Intel NUC 13 – KDE Plasma, CachyOS-Kernel + Tuning, Gaming, Sierra Chart |
 | [`geraete/nitropad.nix`](geraete/nitropad.nix) | NitroPad NS51 – GNOME, Trading, **Stabilität vor Tempo** |
 | [`geraete/latitude.nix`](geraete/latitude.nix) | Dell Latitude 5490 – GNOME, Alltag |
+| [`geraete/surface.nix`](geraete/surface.nix) | Microsoft Surface Studio – GNOME, Touch-Treiber wie Nobara |
 
 ![Prüfung](../../actions/workflows/pruefung.yml/badge.svg)
 

@@ -3,7 +3,7 @@
 # ║  einrichten.sh – EINMALIG nach der NixOS-Installation ausführen.      ║
 # ║                                                                      ║
 # ║  Was passiert:                                                       ║
-# ║   1. Du wählst, welches Gerät das ist (nuc, nitropad, latitude).     ║
+# ║   1. Du wählst, welches Gerät das ist (nuc, nitropad, latitude, ...).║
 # ║   2. Verschlüsselung und Hardware werden geprüft und übernommen.     ║
 # ║   3. Das komplette System wird nach deinen Einstellungen gebaut.     ║
 # ║  Dauert je nach Internet 15–45 Minuten. Danach neu starten.          ║
@@ -25,7 +25,7 @@ abbruch() { rot "❌ $*"; echo "Protokoll: $LOG"; exit 1; }
 echo "Einrichtung gestartet: $(date)"
 
 # ─── Gerät wählen ───
-GERAETE=(nuc nitropad latitude)
+GERAETE=(nuc nitropad latitude surface)
 GERAET="${1:-}"
 if [[ -z "$GERAET" ]]; then
   echo
@@ -33,8 +33,9 @@ if [[ -z "$GERAET" ]]; then
   echo "  1) nuc       – Intel NUC (PC, KDE, CachyOS, Gaming)"
   echo "  2) nitropad  – NitroPad NS51 (Trading-Laptop, GNOME)"
   echo "  3) latitude  – Dell Latitude 5490 (Laptop, GNOME)"
+  echo "  4) surface   – Microsoft Surface Studio (Touch, GNOME)"
   read -r -p "Nummer eingeben: " nr
-  case "$nr" in 1) GERAET=nuc ;; 2) GERAET=nitropad ;; 3) GERAET=latitude ;; *) abbruch "Ungültige Auswahl." ;; esac
+  case "$nr" in 1) GERAET=nuc ;; 2) GERAET=nitropad ;; 3) GERAET=latitude ;; 4) GERAET=surface ;; *) abbruch "Ungültige Auswahl." ;; esac
 fi
 [[ " ${GERAETE[*]} " == *" $GERAET "* ]] || abbruch "Unbekanntes Gerät: $GERAET"
 gruen "✓ Gerät: $GERAET"

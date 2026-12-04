@@ -7,6 +7,7 @@
   desktop = "gnome";
 
   grafikkarte = "intel";
+  surface = false; # Microsoft Surface? (Touch-Treiber)
   laptop = true;
   intelKuehlung = true;
   bluetooth = true;

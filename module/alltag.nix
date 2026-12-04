@@ -168,6 +168,21 @@ let
 in
 {
   # Handelszeit: beim Anmelden und Mo–Fr zum Beginn prüfen
+  # Unterordner in "Dokumente" anlegen (nur wenn sie fehlen, nichts wird überschrieben)
+  systemd.user.services.ordner-anlegen = {
+    description = "Eigene Ordner in Dokumente anlegen";
+    wantedBy = [ "default.target" ];
+    serviceConfig.Type = "oneshot";
+    path = with pkgs; [ coreutils xdg-user-dirs ];
+    script = ''
+      dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+      [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
+      for n in ${lib.escapeShellArgs (e.dokumenteOrdner or [ ])}; do
+        mkdir -p "$dok/$n"
+      done
+    '';
+  };
+
   systemd.user.services.handelszeit = {
     description = "Handelszeit: kein Standby, keine Sperre";
     wantedBy = [ "graphical-session.target" ];

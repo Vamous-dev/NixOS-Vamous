@@ -143,7 +143,7 @@ gruen "✓ Konfiguration in Ordnung."
 # ─── 4. Bauen ───
 info "Baue dein System. Das dauert eine Weile – Zeit für einen Kaffee ☕"
 echo "   (Du wirst gleich nach deinem Passwort gefragt.)"
-sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "$KONFIG#$GERAET" \
+sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "path:$KONFIG#$GERAET" \
   || abbruch "Bauen fehlgeschlagen. Dein altes System ist unverändert. Siehe anleitung/05-probleme-loesen.md"
 
 git add -A

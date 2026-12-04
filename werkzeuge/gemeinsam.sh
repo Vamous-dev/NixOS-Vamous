@@ -66,7 +66,11 @@ baue_und_aktiviere() {
   baue_nur || return 1
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
   info "Schalte auf das neue System um ..."
-  if sudo nixos-rebuild switch --flake "$KONFIG#$GERAET" 2>&1 | tee -a "$log"; then
+  # Das eben gebaute System direkt einschalten (kein zweites Bauen als root)
+  local ziel
+  ziel="$(readlink -f "$NEUES_SYSTEM")"
+  if sudo nix-env -p /nix/var/nix/profiles/system --set "$ziel" 2>&1 | tee -a "$log" \
+    && sudo "$ziel/bin/switch-to-configuration" switch 2>&1 | tee -a "$log"; then
     return 0
   fi
   return 1

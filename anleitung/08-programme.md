@@ -9,7 +9,7 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 |---|---|---|
 | Bitwarden, Proton Pass | Bitwarden (einziger Passwort-Manager) | nativ, im Dock |
 | Signal, Telegram | Signal, Telegram | nativ (Open Source) |
-| WhatsApp | **ZapZap** (WhatsApp Web als App) | nativ. Eine offizielle Linux-App gibt es nicht. |
+| WhatsApp, Telegram, Matrix | **Ferdium** (alle in einem Fenster, als Reiter, im Dock) | nativ. ZapZap, Telegram und Element sind zusätzlich installiert. |
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional (`discord = true;`) |
 | Brave | Brave, **Hauptbrowser mit Verlauf** (Meta+B, im Dock) | nativ, ohne Einschränkungen |
 | Mullvad Browser | anonym surfen, vergisst alles | nativ |
@@ -75,8 +75,7 @@ alles dabei, aber keine Spiele und keine Hacker-Tools, damit es schlank bleibt.
 
 ## Selbst gehostete Cloud
 
-Das ist **Nextcloud**. Der Nextcloud-Client ist installiert. Daneben sind Filen
-(verschlüsselte Cloud aus Deutschland) und Syncthing dabei.
+Das ist **Nextcloud**. Der Nextcloud-Client ist installiert. Daneben ist Syncthing dabei.
 
 ## Fotobearbeitung (statt Adobe)
 
@@ -132,3 +131,14 @@ Werbeblocker brauchst du nicht, den hat Brave eingebaut. Bitwarden bewusst nicht
 | Tab Session Manager (Tab-Sitzungen speichern) | https://chromewebstore.google.com/detail/iaiomicjabeggjcfkbimgmglanimpnae |
 | Unhook (YouTube ohne Empfehlungen) | https://chromewebstore.google.com/detail/khncfooichmfjbepaaaebmommgaepoid |
 | Wayback Machine (alte Versionen von Seiten) | https://chromewebstore.google.com/detail/fpnmgdkabkmnadcjpehmlllkndpkmiak |
+
+## Ferdium einrichten (einmalig, 2 Minuten)
+
+Ferdium sammelt deine Messenger in einem Fenster. Beim ersten Start:
+1. „Ohne Konto benutzen“ (Use Ferdium without an Account) wählen.
+2. Links auf **+** → **WhatsApp** → Hinzufügen → QR-Code mit dem Handy scannen.
+3. Genauso **Telegram** und **Element** (Matrix) hinzufügen.
+
+Signal, Threema und Discord (Vesktop) bleiben eigene Apps im Dock.
+Vorab einrichten kann die Konfiguration die Reiter nicht: Ferdium speichert sie in seiner
+eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.

@@ -73,7 +73,6 @@ in
     ++ wenn e.bitwarden [ pkgs.bitwarden-desktop ]
     ++ wenn e.protonPass [ pkgs.proton-pass ]
     ++ wenn e.nextcloud [ pkgs.nextcloud-client ]
-    ++ wenn e.filen [ pkgs.filen-desktop ]
     ++ wenn e.videoschnitt [ pkgs.kdePackages.kdenlive ]
     # Kommunikation
     ++ wenn e.signal [ pkgs.signal-desktop ]
@@ -109,7 +108,6 @@ in
     ++ wenn e.bildbearbeitung (with pkgs; [ gimp krita pinta inkscape darktable rawtherapee scribus ])
     ++ wenn e.elgato (with pkgs; [ v4l-utils guvcview cameractrls ])
     ++ wenn e.ventoy [ (if e.desktop == "kde" then pkgs.ventoy-full-qt else pkgs.ventoy-full-gtk) ]
-    ++ wenn e.musik [ pkgs.strawberry ]
     ++ wenn e.aufraeumen [ pkgs.bleachbit pkgs.metadata-cleaner pkgs.mat2 ]
     ++ wenn e.virenscanner [ pkgs.clamtk ]
     ++ wenn e.usbStickWerkzeuge [ pkgs.impression ]

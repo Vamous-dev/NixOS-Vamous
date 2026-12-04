@@ -53,6 +53,7 @@
   vesktop = true; # Discord-App ohne Tracking, Bildschirmteilen mit Ton
   thunderbird = true;
   threema = true; # Threema Desktop
+  ferdium = true; # Ferdium: WhatsApp, Telegram, Matrix & Co. in EINEM Fenster (Reiter)
   matrix = true; # Matrix-Messenger: Element (auf GNOME zusätzlich Fractal)
   protonMail = true; # Proton Mail als Web-App (eigenes Fenster mit Brave, kostenlos)
   protonMailBridge = false; # Proton Mail in Thunderbird (braucht bezahltes Proton-Abo)
@@ -100,7 +101,6 @@
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # VLC (einfacher Allrounder)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
-  musik = true; # Strawberry: Musiksammlung
   freetube = true; # YouTube ohne Google-Tracking
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
@@ -115,7 +115,6 @@
   # ─── 10b. DATEIEN & DOWNLOADS ───
   syncthing = true; # Ordner zwischen deinen Geräten abgleichen, ohne Cloud
   nextcloud = true; # Nextcloud-Programm (eigene Cloud, z.B. selbst gehostet)
-  filen = true; # Filen: verschlüsselte Cloud aus Deutschland
   torrent = true; # qBittorrent
   backup = true; # Vorta: verschlüsselte Sicherungen (z.B. auf die Samsung T5)
   bildschirmfoto = true; # Alt+S: Bereich wählen (Spectacle/GNOME-Werkzeug, mit Pfeilen und Markierungen)
@@ -268,11 +267,11 @@
     # Links: Passwörter und Mail
     "bitwarden" "thunderbird" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen, Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "onlyoffice-desktopeditors"
+    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium"
     # Ganz rechts: Messenger und Social Media (alles, was dich anschreibt, an einem Ort)
-    "signal" "com.rtosta.zapzap" "threema-desktop" "org.telegram.desktop" "vesktop" "webapp-x"
+    "signal" "ferdium" "threema-desktop" "vesktop" "webapp-x"
   ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).

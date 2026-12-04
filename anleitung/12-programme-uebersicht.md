@@ -15,7 +15,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | Sierra Chart | Wine | nur für Windows |
-| Ironbeam-App | Wine (eigene Umgebung) | nur für Windows |
+| Ironbeam-App | Wine (eigene Umgebung) | im Dock, installiert sich beim ersten Klick selbst |
 | TradingView | Nativ | offizielle Linux-App |
 | Volland, ForexFactory, Bloomberg, FinancialJuice, NexusFi | Lesezeichen / Web-App | nur im Browser |
 
@@ -45,7 +45,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 ## Medien und Bilder
 | Programm | Weg |
 |---|---|
-| OBS, Kooha, Kdenlive, HandBrake, VLC, mpv, FreeTube, Strawberry | Nativ |
+| OBS, Kooha, Kdenlive, HandBrake, VLC, mpv, FreeTube | Nativ |
 | GIMP, Krita, Pinta, Inkscape, darktable, RawTherapee, Scribus | Nativ |
 | StreamController (Stream Deck) | Nativ |
 
@@ -58,7 +58,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 ## Dateien, Sicherheit, System
 | Programm | Weg |
 |---|---|
-| Syncthing, Nextcloud, Filen, qBittorrent, Vorta, btrfs-assistant | Nativ |
+| Syncthing, Nextcloud, qBittorrent, Vorta, btrfs-assistant | Nativ |
 | Icedrive | AppImage (Gear Lever) |
 | VeraCrypt, ClamAV, BleachBit, Metadata Cleaner, Portmaster (optional) | Nativ |
 | Sicherheits-Werkzeuge (Nmap, Wireshark, Burp, Metasploit ...) | Nativ |

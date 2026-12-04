@@ -184,3 +184,11 @@ dann im Terminal `claude-export-uebernehmen` eingeben.
 
 **Claude mit diesem Gedächtnis fragen:** im Terminal `claude-gedaechtnis`. Claude startet im Tresor
 und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?“).
+
+### NexusFi in Ferdium
+
+1. Ferdium öffnen, links unten auf **+** (Dienst hinzufügen).
+2. Oben suchen: **Custom Website** auswählen.
+3. Name: `NexusFi`, Adresse: `https://nexusfi.com/`
+4. Bei „Eigenes Symbol“ auf das Bildfeld klicken und **Bilder/Symbole/nexusfi.png** wählen.
+5. **Speichern**. Danach einmal auf der Seite oben rechts „Login“, Ferdium merkt sich die Anmeldung.

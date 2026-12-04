@@ -61,8 +61,24 @@ baue_nur() {
   return 0
 }
 
+# Fragt das Passwort GLEICH AM ANFANG ab und hält es gültig, solange der
+# Befehl läuft. So kannst du während des Bauens weggehen.
+passwort_vorab() {
+  [[ -n "${PASSWORT_HALTER:-}" ]] && return 0
+  info "Einmal dein Passwort, dann kannst du weggehen (Umschalten passiert am Ende von selbst):"
+  if ! sudo -v; then
+    rot "❌ Passwort nicht angenommen. Bitte nochmal starten."
+    return 1
+  fi
+  # alle 60 Sekunden auffrischen, endet automatisch mit diesem Befehl
+  ( while kill -0 "$$" 2>/dev/null; do sudo -n -v 2>/dev/null || exit 0; sleep 60; done ) &
+  PASSWORT_HALTER=$!
+  trap 'kill "$PASSWORT_HALTER" 2>/dev/null || true' EXIT
+}
+
 # Baut und aktiviert das System. Gibt 0 bei Erfolg zurück.
 baue_und_aktiviere() {
+  passwort_vorab || return 1
   baue_nur || return 1
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
   info "Schalte auf das neue System um ..."

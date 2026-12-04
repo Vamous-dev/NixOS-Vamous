@@ -143,3 +143,23 @@ Kooha öffnet sich immer oben links auf dem Hauptbildschirm. Die Videos landen i
 in deinem Benutzerordner. Kurz nach dem Aufnehmen werden sie automatisch umbenannt in
 `Tag.Monat.Jahr_Stunde:Minute_Kooha`, z. B. `4.12.26_20:41_Kooha.mp4`. Einen anderen Ordner stellst du in Kooha über das Menü (☰) →
 Einstellungen → „Speicherort“ ein.
+
+## Notizen im Terminal (wie in VS Code)
+
+Im Terminal `notiz` eingeben. Das öffnet deine Notizdatei `~/Notizen/Notizen.md` im Editor **micro**.
+`notiz trading` öffnet stattdessen `~/Notizen/trading.md` (so viele Dateien, wie du willst).
+
+| Taste | Was passiert |
+|---|---|
+| Strg+S | speichern (passiert zusätzlich alle 10 Sekunden von selbst) |
+| Strg+Q | schließen |
+| Strg+Z / Strg+Y | rückgängig / wiederholen |
+| Strg+C / Strg+V | kopieren / einfügen (gleiche Zwischenablage wie überall) |
+| Strg+F | suchen |
+
+Die Maus geht auch: klicken, markieren, scrollen.
+
+## Terminal mit Claude
+
+Das Terminal im Dock öffnet zwei Reiter: links das normale Terminal, rechts **Claude**
+(beim ersten Mal einmal anmelden). Zwischen den Reitern wechselst du mit Strg+Bild↑/Bild↓.

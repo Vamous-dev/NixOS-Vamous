@@ -1,0 +1,88 @@
+DEINE BEFEHLE (NixOS)
+=====================
+Alle Befehle tippst du ins Terminal (Dock: "Terminal + Claude" oder "Arbeitsfenster").
+Kurzübersicht jederzeit:  system-hilfe
+
+
+1. NEUE CONFIG-VERSION ÜBERNEHMEN (ZIP von Claude)
+--------------------------------------------------
+ZIP nach "Downloads" speichern, dann nacheinander:
+
+  rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Downloads/nixos-config.zip -d /tmp/neu
+      Packt die ZIP in einen leeren Ordner aus.
+
+  bash /tmp/neu/nixos-config/zip-uebernehmen.sh
+      Übernimmt die neuen Dateien in ~/nixos-config.
+
+  system-anwenden
+      Baut das System neu und schaltet es ein. Danach einmal ab- und anmelden,
+      damit Dock, Hintergrund usw. neu geladen werden.
+
+
+2. SYSTEM
+---------
+  system-hilfe            Zeigt die Kurzübersicht aller Befehle.
+  system-einstellungen    Öffnet die Einstellungen (Programme an/aus usw.).
+  system-anwenden         Geänderte Einstellungen übernehmen.
+  system-testen           Änderung nur probebauen, ohne umzuschalten.
+  system-update           Updates installieren (läuft auch automatisch am Wochenende nachts).
+  system-zurueck          Letzte Änderung oder letztes Update rückgängig machen.
+  system-verwerfen        Noch nicht angewendete Änderungen wegwerfen.
+  system-protokoll        Was wurde wann geändert?
+  system-gesundheit       PC prüfen (läuft auch jeden Sonntag von selbst).
+  system-aufraeumen       Alte Systemstände löschen, Speicherplatz freigeben.
+  system-sichern          Konfiguration auf GitHub sichern (sobald GitHub eingerichtet ist).
+
+  NOTFALL – PC startet nicht richtig:
+      Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-zurueck
+
+
+3. FESTPLATTE
+-------------
+  festplatte-pruefen              Zeigt, ob die Festplatte verschlüsselt ist.
+  festplatte-notfallschluessel    Erzeugt einen Wiederherstellungsschlüssel
+                                  (wie der BitLocker-Schlüssel bei Windows).
+
+
+4. TRADING
+----------
+  sierrachart-starten        Startet Sierra Chart (beim ersten Mal installiert es sich selbst).
+  sierrachart-installieren   Sierra Chart (neu) einrichten.
+  ironbeam-starten           Startet die Ironbeam-App (installiert sich beim ersten Mal selbst).
+  ironbeam-installieren      Ironbeam-App (neu) einrichten.
+  nur-sierrachart            Alle Fenster außer Sierra Chart minimieren (auch: Meta+Esc).
+
+
+5. NOTIZEN, TERMINAL, CLAUDE
+----------------------------
+  notiz                 Öffnet deine Notizen (~/Notizen/Notizen.md), Tasten wie in VS Code:
+                        Strg+S speichern, Strg+Q schließen, Strg+Z rückgängig, Strg+F suchen.
+  notiz trading         Öffnet eine eigene Notizdatei ~/Notizen/trading.md (beliebiger Name).
+  terminal-mit-claude   Terminal mit zwei Tabs: normal und Claude.
+  arbeitsfenster        Ein Brave-Fenster mit Tabs: Terminal, Claude, Notizen, X (auch: Meta+A).
+                        Wechseln mit Strg+1 bis Strg+4. Einfügen: Strg+Umschalt+V.
+  claude                Claude im Terminal starten.
+  claude-desktop-einrichten   Claude-App installieren oder aktualisieren.
+
+
+6. PROGRAMME UND HELFER
+-----------------------
+  freetube-reparieren   Wenn FreeTube nichts mehr abspielt: aktualisiert und startet neu.
+  bildschirmfoto        Bildschirmfoto eines Bereichs (auch: Alt+S).
+  sprache-umschalten en / de    System auf Englisch oder Deutsch umstellen.
+  headset-anzeige       Headset-Symbol (Headset) wieder starten, falls es weg ist.
+  headsetcontrol -b     Akku vom Headset im Terminal anzeigen.
+  s-tui                 Temperatur und Takt live anzeigen.
+
+
+7. TASTENKÜRZEL
+---------------
+  Meta+B     Brave
+  Meta+A     Arbeitsfenster
+  Meta+S     Sierra Chart
+  Meta+Esc   Nur Sierra Chart (alles andere minimieren)
+  Meta+H     Diktieren an/aus
+  Alt+S      Bildschirmfoto (Bereich)
+  Strg+Meta+Pfeil   Arbeitsfläche wechseln
+
+Ausführliche Anleitungen: ~/nixos-config/anleitung/

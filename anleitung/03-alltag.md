@@ -183,3 +183,10 @@ Umschalten mit **Strg+1** bis **Strg+4** oder Strg+Tab.
 
 Sicherheit: Das Terminal im Browser ist nur von diesem PC aus erreichbar und mit einem
 zufälligen Passwort geschützt. Andere Webseiten können sich nicht damit verbinden.
+
+## Haftnotizen, Papierkorb, Taschenrechner auf dem Hintergrund
+
+Auf dem Hauptmonitor liegen eine **Haftnotiz**, der **Papierkorb** und ein **Taschenrechner**.
+Du kannst sie mit der Maus verschieben und an der Ecke größer ziehen.
+Weitere Haftnotiz: Rechtsklick auf den Hintergrund → „Miniprogramme hinzufügen“ → „Notizen“
+auf den Hintergrund ziehen. Farbe der Notiz: Rechtsklick auf die Notiz.

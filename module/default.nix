@@ -27,6 +27,7 @@
     ./ssd.nix
     ./notizen.nix
     ./arbeitsfenster.nix
+    ./schreibtisch.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

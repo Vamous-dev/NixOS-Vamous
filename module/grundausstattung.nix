@@ -51,8 +51,8 @@ in
     ++ (if kde then with pkgs.kdePackages; [ okular gwenview ark partitionmanager spectacle ]
         else with pkgs; [ papers loupe file-roller gnome-calculator ])
     ++ lib.optionals e.mpvPlayer [ pkgs.mpv ]
-    # Timeshift: Sicherungspunkte per Oberfläche (btrfs- oder rsync-Modus)
-    ++ lib.optionals e.snapshots [ pkgs.timeshift ]
+    # (Timeshift absichtlich nicht: passt nicht zu NixOS. Zurück geht mit system-zurueck,
+    #  Dateien mit den btrfs-Schnappschüssen im btrfs-assistant.)
     ++ lib.optionals (e.snapshots && hatBtrfsHome) [ pkgs.btrfs-assistant ];
 
   # Alle Multimedia-Codecs auch für GNOME/KDE-Programme (GStreamer)

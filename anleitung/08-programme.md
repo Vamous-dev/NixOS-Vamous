@@ -13,7 +13,8 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional (`discord = true;`) |
 | Brave | Brave, **Hauptbrowser mit Verlauf** (Meta+B, im Dock) | nativ, ohne Einschränkungen |
 | Mullvad Browser | anonym surfen, vergisst alles | nativ |
-| Proton Mail, Proton VPN | Proton Mail, Proton VPN | nativ |
+| Proton Mail | Proton Mail als **Web-App** (eigenes Fenster mit Brave, im Dock) | Die Desktop-App ist nur mit Bezahl-Abo nutzbar, die Web-App ist kostenlos und gleich gut. |
+| Proton VPN | Proton VPN | nativ |
 | Proton Drive | Web-Version im Browser | Eine Linux-App ist angekündigt, aber noch nicht erschienen. |
 | Aegis (2FA) | bleibt auf dem Handy | |
 | Cursor, VS Code | Cursor, **VSCodium** (VS Code ohne Microsoft-Tracking) | nativ |
@@ -60,7 +61,7 @@ alles dabei, aber keine Spiele und keine Hacker-Tools, damit es schlank bleibt.
 | Metadata Cleaner, BleachBit | Metadaten entfernen, Datenmüll löschen |
 | ClamTk | Virenscanner für Downloads/USB-Sticks |
 | Vorta | verschlüsselte Backups (z.B. auf die externe SSD) |
-| Timeshift + Schnappschüsse | Sicherungspunkte deiner Dateien |
+| Schnappschüsse (btrfs-assistant) | Sicherungspunkte deiner Dateien |
 
 ## Mit deinem GrapheneOS-Handy
 

@@ -24,7 +24,6 @@ let
     ++ wenn e.threema [ pkgs.threema-desktop ]
     ++ wenn e.discord [ pkgs.discord ]
     ++ wenn e.vesktop [ pkgs.vesktop ]
-    ++ wenn e.protonMail [ pkgs.protonmail-desktop ]
     ++ wenn e.thunderbird [ pkgs.thunderbird ];
 
   starte = p: ''starte "${lib.getExe p}"'';
@@ -57,6 +56,7 @@ pkgs.writeShellApplication {
     ${lib.optionalString (!e.claudeDesktop) "starte xdg-open https://claude.ai"}
 
     # 3. Proton Pass, Messenger, Mail
+    ${lib.optionalString e.protonMail "starte xdg-open https://mail.proton.me"}
     ${lib.concatMapStringsSep "\n" starte programme}
 
     notify-send -i dialog-information "Stufe 1 ist bereit" \

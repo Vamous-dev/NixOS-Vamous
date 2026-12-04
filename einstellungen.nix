@@ -54,7 +54,7 @@
   thunderbird = true;
   threema = true; # Threema Desktop
   matrix = true; # Matrix-Messenger: Element (auf GNOME zusätzlich Fractal)
-  protonMail = true; # Proton Mail Desktop-App
+  protonMail = true; # Proton Mail als Web-App (eigenes Fenster mit Brave, kostenlos)
   protonMailBridge = false; # Proton Mail in Thunderbird (braucht bezahltes Proton-Abo)
 
   # VPNs – bitte immer nur EINES gleichzeitig verbinden.
@@ -118,7 +118,7 @@
   filen = true; # Filen: verschlüsselte Cloud aus Deutschland
   torrent = true; # qBittorrent
   backup = true; # Vorta: verschlüsselte Sicherungen (z.B. auf die externe SSD)
-  bildschirmfoto = true; # Flameshot: Screenshots mit Pfeilen/Markierungen
+  bildschirmfoto = true; # Alt+S: Bereich wählen (Spectacle/GNOME-Werkzeug, mit Pfeilen und Markierungen)
 
   # ─── 10d. SICHERHEITS-WERKZEUGE (wie Kali Linux) ───
   # Nmap, Wireshark, Burp Suite, Metasploit, Hashcat, John, Hydra, Aircrack, ...

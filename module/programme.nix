@@ -85,7 +85,6 @@ in
     ++ wenn e.bildschirmvideo [ pkgs.kooha ]
     ++ wenn e.vesktop [ pkgs.vesktop ]
     ++ wenn e.thunderbird [ pkgs.thunderbird ]
-    ++ wenn e.protonMail [ pkgs.protonmail-desktop ]
     ++ wenn e.protonMailBridge [ pkgs.protonmail-bridge-gui ]
     ++ wenn e.protonVpn [ pkgs.proton-vpn ]
     ++ wenn e.veracrypt [ pkgs.veracrypt ]
@@ -121,7 +120,6 @@ in
     ++ wenn e.syncthing [ pkgs.syncthingtray ]
     ++ wenn e.torrent [ pkgs.qbittorrent ]
     ++ wenn e.backup [ pkgs.vorta ]
-    ++ wenn e.bildschirmfoto [ pkgs.flameshot ]
     # Immer dabei: Taskmanager wie unter Windows
     ++ [ pkgs.mission-center ]
     ++ weitere;

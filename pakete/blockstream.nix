@@ -12,7 +12,7 @@ let
     url = "https://github.com/Blockstream/green_qt/releases/download/release_${version}/Blockstream-x86_64.AppImage";
     hash = "sha256-LNrUIP9x8yuCagQ8OpV3qRdWyq+gpexSswbvSjonl6M=";
   };
-  inhalt = pkgs.appimageTools.extractType2 { inherit pname version src; };
+  inhalt = pkgs.appimageTools.extract { inherit pname version src; };
 in
 pkgs.appimageTools.wrapType2 {
   inherit pname version src;

@@ -17,3 +17,10 @@ wurden aussortiert.
 
 **Auswählen:** Rechtsklick auf den Desktop → „Hintergrund festlegen“ (KDE) bzw.
 Einstellungen → Hintergrund (GNOME).
+
+## Designs wechseln
+
+Startmenü → **Design wechseln**. Dort wählst du Farbschema, Gesamt-Design, Symbole oder Mauszeiger.
+Alles ist installiert, nichts muss heruntergeladen werden. Zurück zum Standard: „Breeze“ (KDE) bzw. „Adwaita“ (GNOME).
+Hell/Dunkel wechselt weiterhin automatisch nach Tageszeit (`hellDunkelAutomatisch`).
+Effekte schaltest du in `einstellungen.nix` mit `effekte` und `wackelndeFenster`.

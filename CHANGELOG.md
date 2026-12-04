@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4: Designs und Effekte
+
+- Viele fertige Designs: Catppuccin, Nord, Dracula, Gruvbox, Tokyo Night, WhiteSur, Colloid, Orchis, Qogir,
+  Graphite, elementary, Pop, Sweet. Icons: Papirus, Tela, Colloid, WhiteSur, Qogir, Dracula, Gruvbox. Bibata-Mauszeiger.
+- Startmenü „Design wechseln“: Farbschema, Gesamt-Design, Symbole, Mauszeiger per Klick.
+- Effekte: KDE mit runden Ecken, Unschärfe, Magischer Lampe, Desktop-Würfel (Wackelfenster wählbar).
+  GNOME mit Blur my Shell, Rounded Window Corners, Burn My Windows, Just Perfection, Space Bar.
+- Hintergrund-Diashow alle 30 Minuten (KDE), ruhiger Startbildschirm, fastfetch im Terminal.
+
 ## 2026-12-04 – Version 2.1: Trading-Alltag
 
 - **Handelszeit** (Mo–Fr, New Yorker Zeit): kein Standby, keine Sperre, „Nicht stören“. Wecker kommen trotzdem durch.

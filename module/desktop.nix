@@ -47,7 +47,10 @@ in
           "Vitals@CoreCoding.com" # Temperatur/CPU oben in der Leiste
           "clipboard-indicator@tudmotu.com" # Zwischenablage-Verlauf
         ] ++ lib.optionals e.headset [ "HeadsetControl@lauinger-clan.de" ]
-          ++ lib.optionals e.hellDunkelAutomatisch [ "nightthemeswitcher@romainvigier.fr" ];
+          ++ lib.optionals e.hellDunkelAutomatisch [ "nightthemeswitcher@romainvigier.fr" ]
+          ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
+            blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
+          ]));
         "org/gnome/desktop/wm/preferences".button-layout = "appmenu:minimize,maximize,close";
       };
     }

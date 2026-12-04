@@ -236,6 +236,17 @@
 
   # ─── 12. AUSSEHEN ────────────────────────────────────────────────────
   hintergrundbilder = true; # große Sammlung, rechte Maustaste auf den Desktop
+  hintergrundDiashowMinuten = 30; # Hintergrund wechselt automatisch (0 = aus, nur KDE)
+
+  # Viele fertige Designs zum Durchwechseln: Catppuccin, Nord, Dracula, Gruvbox,
+  # Tokyo Night, WhiteSur, Colloid, Orchis, Qogir, elementary, Pop ... + Icon-Sets
+  # (Papirus, Tela, Colloid, WhiteSur, Qogir) und Mauszeiger. Wechseln per Klick:
+  # Startmenü → "Design wechseln" (oder Systemeinstellungen → Erscheinungsbild).
+  designs = true;
+  # Effekte: abgerundete Ecken, Unschärfe, "Magische Lampe" beim Minimieren,
+  # Desktop-Würfel (Strg+Meta+Pfeil), unter GNOME Blur my Shell & Co.
+  effekte = true;
+  wackelndeFenster = false; # "Wabbelnde Fenster" beim Verschieben
 
   # ─── 13. WEITERE PROGRAMME ───────────────────────────────────────────
   # Namen von https://search.nixos.org/packages

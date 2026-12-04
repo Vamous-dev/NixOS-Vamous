@@ -175,7 +175,7 @@ sed -i "s/^\(  laptop = \)[a-z]*;/\1$laptop;/" "geraete/$GERAET.nix"
 gruen "✓ Laptop: $laptop"
 
 sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$USER\";/" einstellungen.nix
-[[ "$USER" == "nutzer" ]] || gelb "   Hinweis: Dein Login heißt '$USER'. Für mehr Datenschutz bei der Installation 'nutzer' wählen."
+sed -i "s|/run/media/nutzer/|/run/media/$USER/|g" einstellungen.nix # USB-Pfade (externe SSD) zum Anmeldenamen
 gruen "✓ Benutzername: $USER"
 
 # ─── 3. Git vorbereiten ───

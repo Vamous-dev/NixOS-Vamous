@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.9: Anmeldename und zwei Monitore
+
+- USB-Pfade (externe SSD: Sierra-Chart-Sicherung, OBS) folgen automatisch dem echten Anmeldenamen,
+  auch wenn er nicht „nutzer“ heißt.
+- PC: zweite Monitor-Anordnung für nur Hauptmonitor + Elgato (Hauptmonitor 3440×1440 oben, Elgato darunter).
+  Wird beim Anmelden und beim Ein-/Ausstecken automatisch gewählt (Einstellung `monitoreWeitere`).
+
 ## 2026-12-04 – Version 4.8: Lesezeichen
 
 - Trading-Ordner: sechs Recherche-Seiten und das NexusFi-Risikomanagement (mit Hinweis: enthält die Mitgliedsnummer).

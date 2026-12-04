@@ -39,7 +39,17 @@
 
       # Gemeinsame Einstellungen + private Daten + Geräte-Einstellungen (Gerät gewinnt).
       einstellungenFuer =
-        name: (import ./einstellungen.nix) // persoenlich // (import ./geraete/${name}.nix) // { geraet = name; };
+        name:
+        let
+          e = (import ./einstellungen.nix) // persoenlich // (import ./geraete/${name}.nix) // { geraet = name; };
+          # USB-Laufwerke liegen unter /run/media/<Anmeldename>/. Steht dort noch
+          # "nutzer", obwohl du dich anders nennst, wird das hier automatisch korrigiert.
+          eigenerPfad = builtins.replaceStrings [ "/run/media/nutzer/" ] [ "/run/media/${e.benutzername}/" ];
+        in
+        e // {
+          sierraChartSicherung = eigenerPfad e.sierraChartSicherung;
+          obsAufnahmeOrdner = eigenerPfad e.obsAufnahmeOrdner;
+        };
 
       baueSystem =
         name: einstellungen:

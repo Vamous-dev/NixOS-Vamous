@@ -261,14 +261,26 @@
   # Siehe anleitung/14-firmware.md
   firmware = "uefi";
 
-  # Fest im Dock / in der Taskleiste (Namen der Startmenü-Einträge, ohne .desktop).
-  # KDE: wird zu deinen eigenen hinzugefügt. Sierra Chart erscheint nach sierrachart-installieren.
-  dockProgramme = [ "claude-desktop" "brave-browser" "bitwarden" "proton-pass" "proton-mail" "webapp-x" "thunderbird" "sierrachart" ];
+  # Fest im Dock / in der Taskleiste, GENAU in dieser Reihenfolge (von links nach rechts).
+  # (Namen der Startmenü-Einträge, ohne .desktop.) Was du selbst anheftest, kommt rechts dazu.
+  # Sierra Chart erscheint nach sierrachart-installieren.
+  dockProgramme = [
+    # Links: Passwörter und Mail
+    "bitwarden" "proton-pass" "thunderbird" "proton-mail"
+    # Mitte: Browser, KI, Aufnehmen, Trading
+    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart"
+    # Rechts: Programmieren
+    "codium"
+    # Ganz rechts: Messenger und Social Media (alles, was dich anschreibt, an einem Ort)
+    "signal" "com.rtosta.zapzap" "threema-desktop" "org.telegram.desktop" "vesktop" "webapp-x"
+  ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md
   # Super+Y schaltet es jederzeit kurz aus und wieder ein.
-  fensterKacheln = true;
+  # AUS, weil es beim Einrichten stört (Fenster werden zusammengequetscht).
+  # Ohne Kacheln: Meta+Pfeiltasten legen ein Fenster an den Rand, wie unter Windows.
+  fensterKacheln = false;
 
   # Weitere Monitor-Anordnungen (z.B. wenn ein Monitor fehlt). Pro Gerät in geraete/<gerät>.nix.
   monitoreWeitere = [ ];

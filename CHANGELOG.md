@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.19: Dock geordnet, Kacheln aus, Loom
+
+- Dock in fester Reihenfolge: links Bitwarden, Proton Pass, Thunderbird, Proton Mail; Mitte Brave,
+  Mullvad Browser, Claude, OBS, Loom, Sierra Chart; rechts VSCodium; ganz rechts die Messenger
+  (Signal, WhatsApp, Threema, Telegram, Vesktop, X). Eigene Einträge bleiben dahinter.
+- Automatisches Kacheln ist standardmäßig AUS (störte beim Einrichten). Meta+Pfeiltasten legen
+  Fenster an den Rand wie unter Windows. Wieder an: `fensterKacheln = true;`.
+- Loom als Web-App (es gibt keine Linux-App), Loom- und DeepL-Erweiterung per Link in anleitung/08.
+- Brave-Lesezeichen: Ordner, die es schon gibt, werden nie mehr überschrieben. Nur fehlende kommen dazu.
+
 ## 2026-12-04 – Version 4.18: Proton Mail als Web-App
 
 - Die Proton-Mail-Desktop-App verlangt nach der Testzeit ein Bezahl-Abo. Ersetzt durch Proton Mail als

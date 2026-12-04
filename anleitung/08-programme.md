@@ -114,6 +114,7 @@ Elgato hat keine Linux-Apps. Stattdessen:
 
 Brave hat keine Vorgaben mehr, also installierst du Erweiterungen selbst: Link öffnen, „Hinzufügen“.
 Werbeblocker brauchst du nicht, den hat Brave eingebaut. Bitwarden bewusst nicht (nur die App).
+**Zuerst diese zwei:** DeepL und Loom (erste zwei Zeilen). Loom-Videos ansehen: Web-App „Loom“ im Dock.
 
 | Erweiterung | Link |
 |---|---|

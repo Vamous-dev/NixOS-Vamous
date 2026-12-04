@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.27: Hintergrundbilder aussortiert
+
+- Alle NixOS-Logo-Bilder, KDE-Fotos und dunklen/tristen Bilder sowie sechs Illustrationen entfernt.
+  Sie tauchen weder in der Auswahl noch im Wechsel auf.
+
 ## 2026-12-04 – Version 4.26: Arbeitsfenster, Headset-Symbol für KDE
 
 - Neu: **Arbeitsfenster** im Dock und auf Meta+A. Ein Brave-Fenster mit den Tabs Terminal,

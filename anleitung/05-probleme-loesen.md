@@ -76,3 +76,8 @@ Im Browser `http://neverssl.com` aufrufen, dann erscheint sie. Vorher das VPN tr
 | ASUS-Farben zu knallig | Im Menü des Monitors den **sRGB-Modus** wählen |
 | Sierra-Chart-Charts leer | OpenGL in Sierra Chart ausschalten (siehe anleitung/06) |
 | Monitore falsch angeordnet | Abmelden und wieder anmelden. Die Anordnung wird bei jeder Anmeldung neu gesetzt |
+
+## Fenster „KDE-Passwortspeicher“ (KWallet) fragt nach einem Passwort
+
+Gib dein **Anmelde-Passwort** ein (das vom Login-Bildschirm). Der Passwortspeicher öffnet sich
+danach bei jeder Anmeldung von selbst.

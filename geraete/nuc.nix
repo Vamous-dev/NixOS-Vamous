@@ -54,7 +54,7 @@
   # Hinweis: Das Samsung LC34G55T kann eigentlich 3440×1440 bis 165 Hz.
   # Hier steht es bewusst auf 2560×1440 @ 60 Hz wie bisher.
   monitore = [
-    { name = "LC34G55T"; aufloesung = "2560x1440"; hz = 60; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; vrr = "never"; } # HDR wie bisher an; Empfehlung: aus (nur 250 Nits, 8-Bit-Panel)
+    { name = "LC34G55T"; aufloesung = "2560x1440"; hz = 60; x = 0; y = 0; drehung = "normal"; hdr = false; prioritaet = 1; vrr = "never"; } # HDR aus: Panel kann nur 250 Nits, und KDE hat mit Intel-Grafik einen Fehler (zu dunkel)
     { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 0; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; vrr = "never"; } # Capture-Karte (durchgeschleift)
     { name = "VG27AQL5A"; aufloesung = "2560x1440"; hz = 144; x = 2560; y = 320; drehung = "right"; hdr = false; prioritaet = 3; vrr = "automatic"; } # ASUS hochkant rechts
   ];
@@ -64,7 +64,7 @@
   # Anzeige → Bildwiederholrate), trag ihn hier ein.
   monitoreWeitere = [
     [
-      { name = "LC34G55T"; aufloesung = "3440x1440"; hz = 0; x = 0; y = 0; drehung = "normal"; hdr = true; prioritaet = 1; vrr = "never"; }
+      { name = "LC34G55T"; aufloesung = "3440x1440"; hz = 0; x = 0; y = 0; drehung = "normal"; hdr = false; prioritaet = 1; vrr = "never"; }
       { name = "Elgato"; aufloesung = "2560x1440"; hz = 120; x = 530; y = 1440; drehung = "normal"; hdr = false; prioritaet = 2; vrr = "never"; }
     ]
   ];

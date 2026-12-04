@@ -197,6 +197,7 @@
   tastenkuerzel = [
     { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
     { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
+    { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
     # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)
@@ -262,7 +263,7 @@
 
   # Fest im Dock / in der Taskleiste (Namen der Startmenü-Einträge, ohne .desktop).
   # KDE: wird zu deinen eigenen hinzugefügt. Sierra Chart erscheint nach sierrachart-installieren.
-  dockProgramme = [ "claude-desktop" "brave-browser" "bitwarden" "proton-pass" "proton-mail" "sierrachart" ];
+  dockProgramme = [ "claude-desktop" "brave-browser" "bitwarden" "proton-pass" "proton-mail" "webapp-x" "thunderbird" "sierrachart" ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

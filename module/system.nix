@@ -94,7 +94,8 @@ in
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
-    trusted-users = [ "root" "@wheel" ];
+    # Nur root darf Nix-Einstellungen umgehen (dein Benutzer baut trotzdem ganz normal).
+    trusted-users = [ "root" ];
     # Notbremse: Wird die Festplatte beim Bauen knapp (unter 2 GB),
     # räumt Nix automatisch bis 10 GB frei.
     min-free = 2 * 1024 * 1024 * 1024;

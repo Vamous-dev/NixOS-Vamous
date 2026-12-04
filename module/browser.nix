@@ -2,9 +2,8 @@
 # Brave: KEINE Richtlinien (Brave ist ganz normal, nichts gesperrt).
 # Die Konfiguration legt nur deine Lesezeichen als NORMALE Lesezeichen an:
 #   Ordner "Meine Lesezeichen" und "Start" ganz links in der Lesezeichenleiste.
-# Du kannst sie in Brave frei ändern. Änderst du die Liste in persoenlich.nix,
-# werden diese zwei Ordner beim nächsten Anmelden neu geschrieben
-# (alles andere in Brave bleibt unangetastet).
+# Du kannst sie in Brave frei ändern. Neue Ordner aus persoenlich.nix kommen beim
+# nächsten Anmelden dazu. Vorhandene Ordner (gleicher Name) werden NIE überschrieben.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -105,13 +104,12 @@ let
     naechste_id[0] += 3
 
     leiste = wurzeln["bookmark_bar"]
-    # Unsere alten Ordner entfernen (erkennbar an meta_info), eigene Lesezeichen bleiben
-    leiste["children"] = [k for k in leiste.get("children", []) if k.get("meta_info", {}).get("nixos-config") != "1"]
+    # Nur Ordner ergänzen, die es in der Leiste noch NICHT gibt (gleicher Name).
+    # Was du in Brave geändert, verschoben oder gelöscht hast, bleibt so.
+    vorhanden = {k.get("name") for k in leiste.get("children", [])}
     with open("${daten}", encoding="utf-8") as f:
-        neu = [baue(o) for o in json.load(f)]
-    for o in neu:
-        o["meta_info"] = {"nixos-config": "1"}
-    leiste["children"] = neu + leiste["children"]
+        neu = [baue(o) for o in json.load(f) if o["name"] not in vorhanden]
+    leiste["children"] = neu + leiste.get("children", [])
     inhalt.pop("checksum", None)  # Brave rechnet die Prüfsumme selbst neu
 
     os.makedirs(profil, exist_ok=True)

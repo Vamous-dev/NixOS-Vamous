@@ -36,7 +36,7 @@ let
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät
     computername = "string"; desktop = "string"; grafikkarte = "string";
-    laptop = "bool"; surface = "bool"; bootmenue = "string"; firmware = "string"; bootFestplatte = "string"; monitore = "list"; monitoreWeitere = "list"; fensterKacheln = "bool"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
+    laptop = "bool"; surface = "bool"; bootmenue = "string"; firmware = "string"; bootFestplatte = "string"; monitore = "list"; monitoreWeitere = "list"; fensterKacheln = "bool"; dockProgramme = "list"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
     nitrokey = "bool"; drucker = "bool";
     kernel = "string"; cpuScheduler = "string";
     cachyosOptimierungen = "bool"; cachyosZwischenspeicher = "bool";
@@ -54,7 +54,7 @@ let
     bootmenue = [ "systemd-boot" "grub" ];
     firmware = [ "uefi" "bios" "heads" ];
     dnsAnbieter = [ "mullvad" "quad9" "dns0" ];
-    programmFirewall = [ "opensnitch" "portmaster" "aus" ];
+    programmFirewall = [ "aus" "portmaster" ];
   };
 
   typText = {

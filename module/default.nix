@@ -25,6 +25,7 @@
     ./erster-start.nix
     ./leistung.nix
     ./kacheln.nix
+    ./dock.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

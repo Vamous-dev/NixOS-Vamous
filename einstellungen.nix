@@ -156,13 +156,11 @@
   #            "quad9"   = blockt zusätzlich Schadseiten
   #            "dns0"    = gemeinnützig aus der EU
   dnsAnbieter = "mullvad";
-  # Programm-Firewall: zeigt, welches Programm ins Internet will, und fragt nach.
-  #   "opensnitch" = schlank, Fenster bei jeder neuen Verbindung
+  # Programm-Firewall: zeigt, welches Programm ins Internet will.
+  #   "aus"        = keine (Standard; die normale Firewall bleibt immer an)
   #   "portmaster" = schicke Oberfläche, viele Statistiken
-  #   "aus"
-  # Immer nur EINE, weil sich beide sonst gegenseitig blockieren.
-  # Unbeantwortete Fragen werden ERLAUBT, damit Sierra Chart nie blockiert wird.
-  programmFirewall = "opensnitch";
+  # (OpenSnitch wurde entfernt: zu viele Rückfragen-Fenster.)
+  programmFirewall = "aus";
   localsend = true; # Dateien ans Handy schicken, ohne Cloud
   headset = true; # Headset: Akku, Mithörton, Chatmix (HeadsetControl)
 
@@ -273,6 +271,10 @@
   #   "heads" = Heads (Nitrokey): braucht eine unverschlüsselte /boot-Partition
   # Siehe anleitung/14-firmware.md
   firmware = "uefi";
+
+  # Fest im Dock / in der Taskleiste (Namen der Startmenü-Einträge, ohne .desktop).
+  # KDE: wird zu deinen eigenen hinzugefügt. Sierra Chart erscheint nach sierrachart-installieren.
+  dockProgramme = [ "claude-desktop" "proton-mail" "com.bitwarden.desktop" "sierrachart" ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

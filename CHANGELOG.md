@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.13: Dock, Claude-Symbol, ohne OpenSnitch
+
+- OpenSnitch komplett entfernt. Programm-Firewall standardmäßig aus (Portmaster bleibt wählbar).
+- Claude-Symbol: Der Installer sucht das Bild jetzt überall im Paket und setzt es bei jedem Lauf.
+- Fest im Dock/in der Taskleiste: Claude, Proton Mail, Bitwarden, Sierra Chart (`dockProgramme`).
+  KDE: wird zu den vorhandenen hinzugefügt. GNOME: Dateien, Brave, dann diese.
+
 ## 2026-12-04 – Version 4.12: Bildschirmfoto mit Alt+S
 
 - Alt+S auf allen Geräten: Bereich mit der Maus wählen. KDE mit Spectacle, GNOME mit dem eingebauten Werkzeug

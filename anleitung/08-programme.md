@@ -55,7 +55,7 @@ alles dabei, aber keine Spiele und keine Hacker-Tools, damit es schlank bleibt.
 
 | App | Zweck |
 |---|---|
-| OpenSnitch *oder* Portmaster | Programm-Firewall (immer nur eine aktiv, Schalter `programmFirewall`) |
+| Portmaster (aus, bei Bedarf einschalten) | Programm-Firewall (Schalter `programmFirewall`) |
 | Mullvad Browser, Tor Browser | anonym surfen |
 | VeraCrypt | verschlüsselte Container/USB-Sticks |
 | KeePassXC | Offline-Passwortdatei für Notfälle |

@@ -61,7 +61,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 |---|---|
 | Syncthing, Nextcloud, Filen, Ente Photos, qBittorrent, Vorta, Timeshift | Nativ |
 | Icedrive | AppImage (Gear Lever) |
-| VeraCrypt, ClamAV, BleachBit, Metadata Cleaner, OpenSnitch/Portmaster | Nativ |
+| VeraCrypt, ClamAV, BleachBit, Metadata Cleaner, Portmaster (optional) | Nativ |
 | Sicherheits-Werkzeuge (Nmap, Wireshark, Burp, Metasploit ...) | Nativ |
 | Bottles, Distrobox + BoxBuddy, Gear Lever, Steam, Lutris, Heroic | Nativ |
 | Flatseal (Rechte der Flatpaks) | Flatpak |

@@ -18,7 +18,12 @@ let
   cosmic = an && e.desktop == "cosmic";
 
   # Windows-Programme (Wine) heißen "<name>.exe". [..] = "enthält".
-  schwebend = [ "[.exe]" "[sierra]" "[ironbeam]" "steam" "steamwebhelper" "org.kde.kcalc" "org.kde.polkit-kde-authentication-agent-1" ];
+  # Krohnkites eigene Ausnahmen (KRunner, Bildschirmfoto, Abmelden ...) zuerst,
+  # sonst würden die mitgekachelt. Danach unsere.
+  schwebend = [
+    "krunner" "yakuake" "spectacle" "kded5" "xwaylandvideobridge" "plasmashell" "ksplashqml"
+    "org.kde.plasmashell" "org.kde.kruler" "kruler" "kwin_wayland" "ksmserver-logout-greeter"
+  ] ++ [ "[.exe]" "[sierra]" "[ironbeam]" "steam" "steamwebhelper" "org.kde.kcalc" "org.kde.polkit-kde-authentication-agent-1" ];
 
   # KDE-Tasten: [Name in KWin] [Taste] [Beschreibung]
   kdeTasten = [

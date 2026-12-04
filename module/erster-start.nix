@@ -12,7 +12,7 @@
 # eigenen Änderungen werden nie überschrieben.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
-{ pkgs, lib, einstellungen, ... }:
+{ config, pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
   claude = import ../pakete/claude-desktop.nix { inherit pkgs; };
@@ -178,7 +178,7 @@ in
   };
 
   # ─── Meldung, wenn alle Programme installiert sind ───
-  systemd.user.services.programme-fertig-melden = lib.mkIf (e.bitwarden || e.protonPass || e.whatsapp || e.threema || e.discord || e.spotify || e.flatpakProgramme != [ ]) {
+  systemd.user.services.programme-fertig-melden = lib.mkIf (config.services.flatpak.packages != [ ]) {
     description = "Melden, wenn alle Programme installiert sind";
     wantedBy = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];

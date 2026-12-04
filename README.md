@@ -6,7 +6,7 @@ Alles Einstellbare sind Schalter (`true`/`false`) und Listen in zwei Dateien.
 | Datei | Gilt für |
 |---|---|
 | [`einstellungen.nix`](einstellungen.nix) | **alle** Geräte: Programme, Sprache, Datenschutz |
-| [`persoenlich.nix`](persoenlich.nix) | Lesezeichen und Helium-Startseiten |
+| [`persoenlich.nix`](persoenlich.nix) | Lesezeichen und Brave-Startseiten |
 | [`geraete/pc.nix`](geraete/pc.nix) | PC – KDE Plasma, CachyOS-Kernel + Tuning, Gaming, Sierra Chart |
 | [`geraete/laptop1.nix`](geraete/laptop1.nix) | Laptop 1 – GNOME, Trading, **Stabilität vor Tempo** |
 | [`geraete/laptop2.nix`](geraete/laptop2.nix) | Laptop 2 – GNOME, Alltag |
@@ -49,7 +49,7 @@ Danach: [Alltag](anleitung/03-alltag.md) · [Deine Programme](anleitung/08-progr
 4. **Lückenloses Protokoll** – jede Änderung mit Datum in Git, Logdatei und auf GitHub.
 5. **Automatischer Test auf GitHub** – alle drei Geräte plus Extrem-Kombinationen und alle Skripte.
 6. **Datenschutz** – kein echter Name im System (Benutzer `nutzer`, Rechner `pc`/`laptop1`/`laptop2`),
-   verschlüsselte Festplatte, verschlüsseltes DNS, Programm-Firewall.
+   verschlüsselte Festplatte, drei VPNs, Programm-Firewall (wählbar).
 
 ## 📁 Was liegt wo?
 

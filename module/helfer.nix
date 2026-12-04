@@ -106,7 +106,6 @@ in
     ++ map kuerzelEintrag e.tastenkuerzel
     ++ [ bildschirmfoto ]
     ++ lib.optional (e.sierraChartSicherung != "") sicherung
-    ++ lib.optionals e.textbausteine [ pkgs.espanso-wayland ]
     ++ lib.optionals e.fokusTimer [ pkgs.solanum ]
     ++ lib.optionals e.aufgaben [ pkgs.planify ]
     ++ lib.optionals e.netzTest (with pkgs; [ librespeed-cli gping mtr ])
@@ -135,27 +134,21 @@ in
     timerConfig = { OnCalendar = "*-*-* 23:30"; Persistent = true; };
   };
 
-  # Espanso: Vorlage einmalig anlegen und Dienst starten
-  systemd.user.services.espanso = lib.mkIf e.textbausteine {
-    description = "Espanso Textbausteine";
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStartPre = pkgs.writeShellScript "espanso-vorlage" ''
-        mkdir -p "$HOME/.config/espanso/match"
-        [ -e "$HOME/.config/espanso/match/trading.yml" ] || cp ${espansoVorlage} "$HOME/.config/espanso/match/trading.yml"
-        chmod u+w "$HOME/.config/espanso/match/trading.yml"
-      '';
-      ExecStart = "${pkgs.espanso-wayland}/bin/espanso launcher";
-      Restart = "on-failure";
-    };
+  # Espanso: offizieller NixOS-Dienst (mit Tastatur-Zugriff unter Wayland).
+  # Vorher einmalig Vorlage und deutsches Tastaturlayout anlegen
+  # (sonst tippt Espanso unter Wayland y und z vertauscht).
+  services.espanso = lib.mkIf e.textbausteine {
+    enable = true;
+    package = pkgs.espanso-wayland;
   };
-  # Espanso braucht unter Wayland Tastatur-Zugriff
-  security.wrappers.espanso = lib.mkIf e.textbausteine {
-    source = "${pkgs.espanso-wayland}/bin/espanso";
-    capabilities = "cap_dac_override+p";
-    owner = "root";
-    group = "root";
-  };
+  systemd.user.services.espanso.serviceConfig.ExecStartPre = lib.mkIf e.textbausteine (
+    pkgs.writeShellScript "espanso-vorlage" ''
+      mkdir -p "$HOME/.config/espanso/match" "$HOME/.config/espanso/config"
+      [ -e "$HOME/.config/espanso/match/trading.yml" ] || cp ${espansoVorlage} "$HOME/.config/espanso/match/trading.yml"
+      chmod u+w "$HOME/.config/espanso/match/trading.yml"
+      [ -e "$HOME/.config/espanso/config/default.yml" ] || printf 'keyboard_layout:\n  layout: "${e.tastatur}"\n' >"$HOME/.config/espanso/config/default.yml"
+    ''
+  );
 
   # Arbeitsflächen
   environment.etc."xdg/kwinrc" = lib.mkIf kde {

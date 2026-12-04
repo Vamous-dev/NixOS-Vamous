@@ -2,12 +2,11 @@
 # (z.B. in einer öffentlichen Kopie dieses Repositorys).
 # Eigene Version anlegen:  cp persoenlich-beispiel.nix persoenlich.nix
 {
-  heliumStartseiten = [ "https://search.nixos.org/packages" ];
+  browserStartseiten = [ "https://search.nixos.org/packages" ];
   lesezeichen = [
     { name = "Proton Mail"; url = "https://mail.proton.me"; }
     { name = "TradingView"; url = "https://www.tradingview.com"; }
     { name = "NixOS-Programme suchen"; url = "https://search.nixos.org/packages"; }
   ];
   webApps = [ ];
-  browserErweiterungen = [ ];
 }

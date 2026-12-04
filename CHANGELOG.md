@@ -3,6 +3,26 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.16: Große Durchsicht, alles nativ, Brave als Hauptbrowser
+
+- **Alles nativ:** Bitwarden, Proton Pass, WhatsApp (ZapZap), Threema, Discord und Spotify sind normale Apps
+  statt Flatpak. Es ist dieselbe App wie in Stufe 1, also nur EINMAL anmelden.
+- **Bitwarden-Tresor im Browser war schwarz:** Ursache war die Erweiterung Dark Reader. Weg.
+  Bitwarden gibt es nur noch als App (keine Browser-Erweiterung).
+- **Helium entfernt.** Brave ist der Hauptbrowser: behält Verlauf, Cookies und Logins, Meta+B, Dock,
+  Autostart, Standard-Browser, Web-Apps.
+- **Keine Brave-Richtlinien mehr.** Brave ist ganz normal und nicht „verwaltet“. Deine Lesezeichen werden
+  einmal als normale Lesezeichen angelegt (Ordner „Meine Lesezeichen“ und „Start“). Erweiterungen
+  installierst du selbst, die Liste mit Links steht in anleitung/08-programme.md.
+- **Verschlüsseltes DNS entfernt.** DNS kommt wieder vom Router bzw. vom VPN. Alle drei VPNs bleiben.
+- **Blockstream App** war eingeschaltet, wurde aber nie installiert. Jetzt dabei (offizielles Programm).
+- KDE öffnet nach dem Neustart nicht mehr alle Programme der letzten Sitzung.
+- Fenster-Kacheln: KRunner, Bildschirmfoto und Abmelde-Bildschirm werden nicht mehr gekachelt.
+- Espanso (Textbausteine) lief unter Wayland nicht und hätte y/z vertauscht. Behoben.
+- Dock: Claude, Brave, Bitwarden, Proton Pass, Proton Mail, Sierra Chart.
+- Einrichtung prüft nur noch das eigene Gerät (ein Fehler bei einem anderen Gerät bricht nicht mehr ab).
+- Claude Cowork: nötiges Kernel-Modul (vhost_vsock) wird geladen.
+
 ## 2026-12-04 – Version 4.15: Helium automatisch
 
 - Helium wird jetzt wie alle anderen Programme automatisch installiert (offizielles AppImage 0.22.6.1,

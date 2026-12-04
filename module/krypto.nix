@@ -21,11 +21,13 @@ in
     ++ wenn e.sparrow [ pkgs.sparrow ]
     ++ wenn (e.electrum && !kaefig) [ pkgs.electrum ]
     ++ wenn e.feather [ pkgs.feather ]
-    ++ wenn e.moneroGui [ pkgs.monero-gui ];
+    ++ wenn e.moneroGui [ pkgs.monero-gui ]
+    # Blockstream App: offizielles Programm von Blockstream (fehlte bisher!)
+    ++ wenn e.blockstreamGreen [ (import ../pakete/blockstream.nix { inherit pkgs; }) ];
 
   # Electrum im Firejail-Käfig: sieht nur seinen eigenen Ordner, nicht deine Dateien.
   # (Sparrow, Feather und BitBox laufen ohne Käfig: Firejail macht sie unzuverlässig.
-  #  Die Blockstream App läuft als Flatpak ohnehin abgeschottet.)
+  #  Die Blockstream App läuft in ihrer eigenen AppImage-Umgebung.)
   programs.firejail = lib.mkIf kaefig {
     enable = true;
     wrappedBinaries.electrum = {

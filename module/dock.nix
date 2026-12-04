@@ -45,7 +45,7 @@ lib.mkMerge [
     programs.dconf.profiles.user.databases = [
       {
         settings."org/gnome/shell".favorite-apps =
-          [ "org.gnome.Nautilus.desktop" "brave-browser.desktop" ] ++ liste;
+          lib.unique ([ "org.gnome.Nautilus.desktop" "brave-browser.desktop" ] ++ liste);
       }
     ];
   })

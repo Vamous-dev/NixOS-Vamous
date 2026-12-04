@@ -65,9 +65,7 @@ Der Zen-Kernel kommt direkt von NixOS und ist fast genauso schnell. Zurückwechs
 
 ## Hotel-/Flughafen-WLAN: Anmeldeseite erscheint nicht
 
-Das verschlüsselte DNS ist streng eingestellt. Manche öffentlichen WLANs zeigen dann ihre Anmeldeseite nicht.
-Lösung: Im Browser `http://neverssl.com` aufrufen. Klappt das nicht, kurz in `einstellungen.nix`
-`dnsVerschluesselung = false;` setzen, `system-anwenden`, anmelden und danach wieder auf `true` stellen.
+Im Browser `http://neverssl.com` aufrufen, dann erscheint sie. Vorher das VPN trennen.
 
 ## Monitor-Probleme (PC)
 

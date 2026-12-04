@@ -56,7 +56,7 @@ sofort; umstellen im Energie-Menü unten rechts) und `nowatchdog`.
 | /tmp beim Start leeren | alle | Kein Müll über Monate |
 
 Schon vorher drin bzw. bei NixOS Standard: dbus-broker, systemd im Startvorgang, wöchentliches TRIM,
-gamemode und gamescope (wie Nobara/Bazzite), zram, verschlüsselte DNS.
+gamemode und gamescope (wie Nobara/Bazzite), zram.
 
 **Bewusst weggelassen:**
 - **`mitigations=off`** (Sicherheitsschutz der CPU aus). Kostet Sicherheit beim Online-Banking und Trading.

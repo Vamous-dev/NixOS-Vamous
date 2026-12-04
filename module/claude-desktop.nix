@@ -26,6 +26,7 @@ lib.mkIf e.claudeDesktop {
   ];
   # Cowork braucht Zugriff auf die Virtualisierung
   users.users.${e.benutzername}.extraGroups = [ "kvm" ];
+  boot.kernelModules = [ "vhost_vsock" ];
 
   # Jeden Montag 10 Uhr nach Updates schauen (still, nur Protokoll)
   systemd.user.services.claude-desktop-update = {

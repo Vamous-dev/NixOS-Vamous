@@ -1,18 +1,18 @@
 # Deine Programme: was installiert ist und warum
 
 Grundregel: **nativ aus NixOS** (schnell, automatisch aktuell). Geschlossene Apps, die man
-lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak** in einer Sandbox.
+Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 
 ## Deine bisherigen Apps
 
 | Du nutzt | Unter NixOS | Wie |
 |---|---|---|
-| Bitwarden, Proton Pass | Bitwarden, Proton Pass | Flatpak (Sandbox) |
+| Bitwarden, Proton Pass | Bitwarden, Proton Pass | nativ, im Dock |
 | Signal, Telegram | Signal, Telegram | nativ (Open Source) |
-| WhatsApp | **ZapZap** (WhatsApp Web als App) | Flatpak, abgeschottet. Eine offizielle Linux-App gibt es nicht. |
-| Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional als Flatpak |
-| Brave | Brave, **vergisst alles beim Schließen** | nativ + Richtlinien |
-| Helium | Helium (mit Verlauf) | wird automatisch installiert, steht im Startmenü |
+| WhatsApp | **ZapZap** (WhatsApp Web als App) | nativ. Eine offizielle Linux-App gibt es nicht. |
+| Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional (`discord = true;`) |
+| Brave | Brave, **Hauptbrowser mit Verlauf** (Meta+B, im Dock) | nativ, ohne Einschränkungen |
+| Mullvad Browser | anonym surfen, vergisst alles | nativ |
 | Proton Mail, Proton VPN | Proton Mail, Proton VPN | nativ |
 | Proton Drive | Web-Version im Browser | Eine Linux-App ist angekündigt, aber noch nicht erschienen. |
 | Aegis (2FA) | bleibt auf dem Handy | |
@@ -24,14 +24,12 @@ lieber einsperrt (WhatsApp, Discord, Spotify, Blockstream), laufen als **Flatpak
 | Send to Kindle | **Calibre** („An Gerät senden“ per E-Mail) oder amazon.com/sendtokindle | nativ |
 | Claude Desktop | offizielle Linux-App von Anthropic, direkt im System | installiert sich beim ersten Anmelden selbst, Updates jeden Montag automatisch |
 | Icedrive | Icedrive-AppImage über **Gear Lever** | siehe unten |
-| Gmail, X | im Browser (Helium: ⋮ → „Als App installieren“) | Empfehlung: Gmail nach Proton Mail umziehen |
+| Gmail, X | im Browser (Brave: ⋮ → „Als App installieren“) | Empfehlung: Gmail nach Proton Mail umziehen |
 | Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ |
 | WinRAR, 7-Zip | im Dateimanager eingebaut (Rechtsklick → Entpacken) | rar, 7z, zip |
-| Mullvad VPN, IVPN | beide | nativ. **Immer nur ein VPN gleichzeitig verbinden.** |
+| Mullvad VPN, IVPN | beide | nativ. **Immer nur ein VPN gleichzeitig verbinden**, siehe unten. |
 
 ## AppImages mit Gear Lever (z. B. Icedrive)
-
-Helium brauchst du hier nicht: das installiert die Konfiguration automatisch.
 
 1. Programm-Seite öffnen und die **AppImage**-Datei laden:
    - Icedrive: https://icedrive.net/apps/desktop-laptop (Linux)
@@ -43,7 +41,7 @@ Helium brauchst du hier nicht: das installiert die Konfiguration automatisch.
 | App | Zweck | Absicherung |
 |---|---|---|
 | BitBoxApp | BitBox | USB-Regeln eingebaut |
-| Blockstream App (Green) | BTC, Liquid, Lightning, Jade | Flatpak (Sandbox) |
+| Blockstream App (Green) | BTC, Liquid, Lightning, Jade | nativ (offizielles Programm) |
 | Sparrow | BTC für Profis, Hardware-Wallets, Multisig | nativ |
 | Electrum | BTC + Lightning | **Firejail-Käfig** (sieht deine Dateien nicht) |
 | Feather | Monero (XMR) | nativ |
@@ -103,3 +101,32 @@ Elgato hat keine Linux-Apps. Stattdessen:
 - **Bottles**: Windows-Programme mit Oberfläche. Sierra Chart bleibt in seiner eigenen Umgebung.
 - **Gear Lever**: AppImages.
 - **Flatpak/Discover/GNOME Software**: App-Store.
+
+## Drei VPNs: so stören sie sich nicht
+
+- Immer nur **ein** VPN verbinden. Vor dem Wechsel das alte trennen.
+- Nur **eins** darf „Beim Start verbinden“ und „Kill Switch“ eingeschaltet haben (Empfehlung: Mullvad).
+- Kein Internet mehr, nachdem Proton VPN beendet wurde? Im Terminal:
+  `nmcli connection delete pvpn-killswitch pvpn-killswitch-ipv6`
+
+## Brave-Erweiterungen (einmal selbst installieren)
+
+Brave hat keine Vorgaben mehr, also installierst du Erweiterungen selbst: Link öffnen, „Hinzufügen“.
+Werbeblocker brauchst du nicht, den hat Brave eingebaut. Bitwarden bewusst nicht (nur die App).
+
+| Erweiterung | Link |
+|---|---|
+| DeepL | https://chromewebstore.google.com/detail/cofdbpoegempjloogbagkncekinflcnj |
+| Loom (Videos aufnehmen und als Link teilen) | https://chromewebstore.google.com/detail/liecbddmkiiihnedobmlmillhodjkdmb |
+| Consent-O-Matic (lehnt Cookie-Banner automatisch ab) | https://chromewebstore.google.com/detail/mdjildafknihdffpkfmmpnpoiajfjnjd |
+| Privacy Pass (weniger Captchas bei Cloudflare) | https://chromewebstore.google.com/detail/ajhmfdgkijocedmfjonnpjfojldioehi |
+| Buster (löst Captchas per Sprache) | https://chromewebstore.google.com/detail/mpbjkejclgfgadiemmefgebjfooflfhl |
+| SponsorBlock (überspringt Werbung in YouTube-Videos) | https://chromewebstore.google.com/detail/mnjggcdmjocbbbhaepdhchncahnbgone |
+| DeArrow (bessere YouTube-Titel/Vorschaubilder) | https://chromewebstore.google.com/detail/enamippconapkdmgfgjchkhakpfinmaj |
+| Return YouTube Dislike | https://chromewebstore.google.com/detail/gebbhagfogifgggkldgodflihgfeippi |
+| ClearURLs (entfernt Tracking aus Links) | https://chromewebstore.google.com/detail/lckanjgmijmafbedllaakclkaicjfmnk |
+| LocalCDN (lädt Bibliotheken lokal statt von Google & Co.) | https://chromewebstore.google.com/detail/njdfdhgcmkocbgbhcioffdbicglldapd |
+| Vimium (Browser per Tastatur steuern) | https://chromewebstore.google.com/detail/dbepggeogbaibhgnhhndojpepiihcmeb |
+| Tab Session Manager (Tab-Sitzungen speichern) | https://chromewebstore.google.com/detail/iaiomicjabeggjcfkbimgmglanimpnae |
+| Unhook (YouTube ohne Empfehlungen) | https://chromewebstore.google.com/detail/khncfooichmfjbepaaaebmommgaepoid |
+| Wayback Machine (alte Versionen von Seiten) | https://chromewebstore.google.com/detail/fpnmgdkabkmnadcjpehmlllkndpkmiak |

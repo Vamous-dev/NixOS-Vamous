@@ -196,7 +196,9 @@ git add -A
 export NIX_CONFIG="experimental-features = nix-command flakes
 extra-substituters = https://cache.lantian.pub/lantian
 extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
-nix flake check --no-build 2>&1 | grep -v "^evaluation warning" || abbruch "Die Konfiguration hat einen Fehler (siehe oben)."
+# Nur DEIN Gerät prüfen (die Testvarianten der anderen Geräte spielen hier keine Rolle)
+nix eval --raw ".#nixosConfigurations.$GERAET.config.system.build.toplevel.drvPath" >/dev/null \
+  || abbruch "Die Konfiguration hat einen Fehler (siehe oben)."
 gruen "✓ Konfiguration in Ordnung."
 
 # ─── 4. Stufe 1: Claude, Bitwarden und Messenger sofort ───

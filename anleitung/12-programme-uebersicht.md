@@ -7,7 +7,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | **Nativ** (NixOS) | Fest im System, wird mit `system-update` aktualisiert und kann zurückgesetzt werden | `system-update` |
 | **Flatpak** | Aus Flathub, in einer Sandbox abgeschottet | automatisch, wöchentlich |
 | **Wine** | Windows-Programm in einer eigenen Windows-Umgebung | im Programm selbst |
-| **Web-App** | Webseite als eigenes Fenster mit Logo (Helium, ohne Adressleiste) | immer aktuell |
+| **Web-App** | Webseite als eigenes Fenster mit Logo (Brave, ohne Adressleiste) | immer aktuell |
 | **Distrobox** | Fertige Debian-/Fedora-/Arch-Box für Programme, die es nur dort gibt | in der Box |
 | **AppImage** | Einzelne Datei, verwaltet mit Gear Lever | Gear Lever |
 
@@ -23,14 +23,14 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | Brave, Mullvad Browser, Tor Browser | Nativ | |
-| Helium | Nativ (automatisch, offizielles AppImage) | wird von der Konfiguration installiert |
-| Bitwarden, Proton Pass | Flatpak | abgeschottet in der Sandbox (dein Wunsch) |
+| Bitwarden, Proton Pass | Nativ | dieselbe App von Stufe 1 an, nur einmal anmelden |
 
 ## Kommunikation
 | Programm | Weg | Grund |
 |---|---|---|
 | Signal, Telegram, Vesktop, Thunderbird, Element (Matrix), Proton Mail | Nativ | |
-| WhatsApp (ZapZap), Threema, Spotify | Flatpak | so von den Herstellern/Flathub gepflegt, abgeschottet |
+| WhatsApp (ZapZap), Threema | Nativ | dieselbe App von Stufe 1 an |
+| Spotify | Nativ | offizielle App |
 | Gmail, X, Lichess, Audible, OneNote, Lumo | Web-App | keine Linux-App |
 | Proton VPN, Mullvad VPN, IVPN | Nativ | |
 
@@ -40,7 +40,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Cursor, VSCodium, OnlyOffice, Obsidian, Calibre, Planify, Solanum, Espanso | Nativ | |
 | Claude Desktop | Nativ (offizielles Paket von Anthropic) | wird mit `claude-desktop-einrichten` geladen und jeden Montag aktualisiert |
 | Claude Code, Handy (Diktieren) | Nativ | |
-| Perplexity, Z.ai, DeepL | Start-Tabs in Helium | Webseiten |
+| Perplexity, Z.ai, DeepL | Start-Tabs in Brave | Webseiten |
 
 ## Medien und Bilder
 | Programm | Weg |
@@ -53,7 +53,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | BitBoxApp, Sparrow, Feather, Electrum | Nativ | Electrum zusätzlich abgeschottet (Firejail) |
-| Blockstream Green | Flatpak | offizielle Verteilung |
+| Blockstream Green | Nativ | offizielles Programm von Blockstream |
 
 ## Dateien, Sicherheit, System
 | Programm | Weg |

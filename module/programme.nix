@@ -1,6 +1,6 @@
 # ──────────────────────────────────────────────────────────────────────
 # Programme – gesteuert über die Schalter in den Einstellungen.
-# Regel: nativ aus NixOS; geschlossene Messenger/Apps abgeschottet als Flatpak.
+# Regel: nativ aus NixOS. Flatpak nur, wo es keine NixOS-Version gibt.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -29,14 +29,9 @@ in
 
   # ─── Flatpaks (abgeschottet in einer Sandbox) ───
   services.flatpak.packages =
-    # Reihenfolge = Installationsreihenfolge: Passwörter zuerst, dann Messenger
-    wenn e.bitwarden [ "com.bitwarden.desktop" ] # Passwörter: abgeschottet in der Sandbox
-    ++ wenn e.protonPass [ "me.proton.Pass" ]
-    ++ wenn e.whatsapp [ "com.rtosta.zapzap" ]
-    ++ wenn e.threema [ "ch.threema.threema-desktop" ]
-    ++ wenn e.discord [ "com.discordapp.Discord" ]
-    ++ wenn e.spotify [ "com.spotify.Client" ]
-    ++ wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
+    # Alle festen Programme sind NATIV (siehe unten). Flatpak nur noch für
+    # Apps, die du selbst im App-Store oder in "flatpakProgramme" wählst.
+    wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
     ++ e.flatpakProgramme;
 
   programs.firefox = lib.mkIf e.firefox {
@@ -74,12 +69,17 @@ in
     wenn e.brave [ pkgs.brave ]
     ++ wenn e.mullvadBrowser [ pkgs.mullvad-browser ]
     ++ wenn e.torBrowser [ pkgs.tor-browser ]
-    # Passwörter
+    # Passwörter (nativ, damit Browser-Verknüpfung und Anmeldung sicher klappen)
+    ++ wenn e.bitwarden [ pkgs.bitwarden-desktop ]
+    ++ wenn e.protonPass [ pkgs.proton-pass ]
     ++ wenn e.nextcloud [ pkgs.nextcloud-client ]
     ++ wenn e.filen [ pkgs.filen-desktop ]
     ++ wenn e.videoschnitt [ pkgs.kdePackages.kdenlive ]
     # Kommunikation
     ++ wenn e.signal [ pkgs.signal-desktop ]
+    ++ wenn e.whatsapp [ pkgs.zapzap ]
+    ++ wenn e.threema [ pkgs.threema-desktop ]
+    ++ wenn e.discord [ pkgs.discord ]
     ++ wenn e.telegram [ pkgs.telegram-desktop ]
     ++ wenn e.matrix ([ pkgs.element-desktop ] ++ lib.optional (e.desktop == "gnome") pkgs.fractal)
     ++ wenn e.bildschirmvideo [ pkgs.kooha ]
@@ -97,6 +97,7 @@ in
     ++ wenn e.vscodium [ pkgs.vscodium ]
     ++ wenn e.vscode [ pkgs.vscode ]
     ++ wenn e.calibre [ pkgs.calibre ]
+    ++ wenn e.spotify [ pkgs.spotify ]
     # KI
     ++ wenn e.claudeCode [ pkgs.claude-code ]
     ++ wenn e.handy [ pkgs.handy ]

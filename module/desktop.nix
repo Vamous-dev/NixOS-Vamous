@@ -19,6 +19,15 @@ in
     wayland.enable = true;
   };
   services.desktopManager.plasma6.enable = kde;
+  # Beim Anmelden NICHT alle Programme der letzten Sitzung wieder öffnen.
+  # (Sonst gehen nach jedem Neustart Thunderbird, Messenger usw. von selbst auf.)
+  # Was beim Start aufgehen soll, steht in "autostart" in einstellungen.nix.
+  environment.etc."xdg/ksmserverrc" = lib.mkIf kde {
+    text = ''
+      [General]
+      loginMode=emptySession
+    '';
+  };
 
   # ─── COSMIC ───
   services.displayManager.cosmic-greeter.enable = cosmic;

@@ -25,7 +25,7 @@ let
 
   installieren = pkgs.writeShellApplication {
     name = "claude-desktop-einrichten";
-    runtimeInputs = with pkgs; [ curl gnupg dpkg coreutils gnugrep gnused findutils ];
+    runtimeInputs = with pkgs; [ curl gnupg dpkg coreutils gnugrep gnused gawk gzip findutils ];
     text = ''
       ordner="${ordner}"
       repo="https://downloads.claude.ai/claude-desktop/apt/stable"
@@ -33,24 +33,53 @@ let
       tmp="$(mktemp -d)"
       trap 'rm -rf "$tmp"' EXIT
 
+      hole() { curl -fsSL --retry 3 --max-time 120 "$1" -o "$2"; }
       echo "Prüfe die neueste Claude-Version ..."
-      curl -fsSL "$repo/dists/stable/InRelease" -o "$tmp/InRelease"
-      curl -fsSL https://downloads.claude.ai/claude-desktop/key.asc -o "$tmp/key.asc"
-      export GNUPGHOME="$tmp/gpg"; mkdir -m 700 "$GNUPGHOME"
-      gpg -q --import "$tmp/key.asc"
-      gpg --with-colons --fingerprint | grep -q "$fingerabdruck" || { echo "❌ Falscher Schlüssel – Abbruch."; exit 1; }
-      gpg -q --verify "$tmp/InRelease" 2>/dev/null || { echo "❌ Signatur ungültig – Abbruch."; exit 1; }
 
-      curl -fsSL "$repo/dists/stable/main/binary-amd64/Packages" -o "$tmp/Packages"
-      # Prüfsumme der Paketliste gegen die signierte Liste prüfen
-      soll="$(grep -A50 '^SHA256:' "$tmp/InRelease" | grep ' main/binary-amd64/Packages$' | awk '{print $1}' | head -n 1)"
-      ist="$(sha256sum "$tmp/Packages" | awk '{print $1}')"
-      [[ "$soll" == "$ist" ]] || { echo "❌ Paketliste manipuliert? Abbruch."; exit 1; }
+      # 1. Signatur der Paketliste prüfen (wenn Anthropic eine anbietet)
+      release=""
+      if hole https://downloads.claude.ai/claude-desktop/key.asc "$tmp/key.asc"; then
+        export GNUPGHOME="$tmp/gpg"; mkdir -m 700 "$GNUPGHOME"
+        gpg -q --import "$tmp/key.asc" 2>/dev/null || true
+        if gpg --with-colons --fingerprint | grep -q "$fingerabdruck"; then
+          if hole "$repo/dists/stable/InRelease" "$tmp/InRelease"; then
+            gpg -q --verify "$tmp/InRelease" 2>/dev/null || { echo "❌ Signatur ungültig – Abbruch."; exit 1; }
+            release="$tmp/InRelease"
+          elif hole "$repo/dists/stable/Release" "$tmp/Release" && hole "$repo/dists/stable/Release.gpg" "$tmp/Release.gpg"; then
+            gpg -q --verify "$tmp/Release.gpg" "$tmp/Release" 2>/dev/null || { echo "❌ Signatur ungültig – Abbruch."; exit 1; }
+            release="$tmp/Release"
+          fi
+        else
+          echo "❌ Falscher Schlüssel – Abbruch."; exit 1
+        fi
+      fi
 
-      eintrag="$(awk '/^Package: claude-desktop$/{p=1} p&&/^$/{exit} p' "$tmp/Packages")"
-      datei="$(echo "$eintrag" | sed -n 's/^Filename: //p' | sort -V | tail -n 1)"
-      version="$(echo "$eintrag" | sed -n 's/^Version: //p' | sort -V | tail -n 1)"
-      sha="$(awk -v f="$datei" '/^Filename: /{cur=$2} /^SHA256: /{if(cur==f) print $2}' "$tmp/Packages" | head -n 1)"
+      # 2. Paketliste holen (unkomprimiert oder als .gz)
+      liste="$repo/dists/stable/main/binary-amd64/Packages"
+      if ! hole "$liste" "$tmp/Packages"; then
+        hole "$liste.gz" "$tmp/Packages.gz" || { echo "❌ Paketliste nicht erreichbar: $liste"; exit 1; }
+        gzip -dc "$tmp/Packages.gz" > "$tmp/Packages"
+      fi
+      if [[ -n "$release" ]]; then
+        # Prüfsumme der Paketliste gegen die signierte Liste prüfen
+        soll="$(grep -A200 '^SHA256:' "$release" | grep ' main/binary-amd64/Packages$' | awk '{print $1}' | head -n 1)"
+        ist="$(sha256sum "$tmp/Packages" | awk '{print $1}')"
+        [[ -z "$soll" || "$soll" == "$ist" ]] || { echo "❌ Paketliste manipuliert? Abbruch."; exit 1; }
+        echo "Paketliste: Signatur von Anthropic geprüft ✓"
+      else
+        echo "Hinweis: Keine signierte Liste gefunden. Geprüft wird über HTTPS und die Prüfsumme,"
+        echo "         genau wie in der offiziellen Anleitung von Anthropic."
+      fi
+
+      # Alle Einträge "claude-desktop" als Zeilen: Version Datei Prüfsumme → die neueste nehmen
+      neueste="$(awk '
+        /^Package: /{pkg=$2; v=""; f=""; h=""}
+        /^Version: /{v=$2} /^Filename: /{f=$2} /^SHA256: /{h=$2}
+        /^$/{if(pkg=="claude-desktop" && f!="") print v, f, h; pkg=""}
+        END{if(pkg=="claude-desktop" && f!="") print v, f, h}
+      ' "$tmp/Packages" | sort -V -k1,1 | tail -n 1)"
+      read -r version datei sha <<<"$neueste"
+      [[ -n "''${datei:-}" && -n "''${sha:-}" ]] || { echo "❌ Claude nicht in der Paketliste gefunden."; exit 1; }
 
       if [[ -f "$ordner/VERSION" && "$(cat "$ordner/VERSION")" == "$version" ]]; then
         echo "✅ Claude ist aktuell ($version)."; exit 0

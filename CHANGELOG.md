@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.10: Claude-App-Download repariert
+
+- Claude-Installer: Die signierte Liste `InRelease` gibt es bei Anthropic nicht (Fehler 404).
+  Jetzt wird `Release` + `Release.gpg` versucht, sonst wie in der offiziellen Anleitung
+  über HTTPS mit Prüfsumme geladen. Bei mehreren Versionen wird sicher die neueste genommen.
+
 ## 2026-12-04 – Version 4.9: Anmeldename und zwei Monitore
 
 - USB-Pfade (T5: Sierra-Chart-Sicherung, OBS) folgen automatisch dem echten Anmeldenamen,

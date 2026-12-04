@@ -95,7 +95,8 @@ let
       # Nur wenn keine eigenen, noch nicht angewendeten Änderungen offen sind
       if ! als git diff --quiet HEAD; then schreib "übersprungen: offene Änderungen"; exit 0; fi
       als nix flake update --flake ${konfig}
-      if nixos-rebuild boot --flake "${konfig}#${e.geraet}"; then
+      # "path:" damit root den Ordner des Benutzers lesen darf
+      if nixos-rebuild boot --flake "path:${konfig}#${e.geraet}"; then
         als git add flake.lock
         als git commit -q -m "Automatisches Update ($(date '+%d.%m.%Y'))" || true
         schreib "erfolgreich, aktiv nach dem nächsten Neustart"

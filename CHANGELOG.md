@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.1: Endkontrolle
+
+- Fehler behoben: Änderungen werden jetzt als Benutzer gebaut und nur noch als root eingeschaltet.
+  Vorher hätte root den Konfigurationsordner des Benutzers lesen müssen, was Nix ablehnen kann.
+  Einrichtung und automatische Updates nutzen dafür `path:`.
+- Trading-Lesezeichen (Ironbeam, Volland, NexusFi, TradingView, Bücher) liegen im Ordner „Trading“.
+
 ## 2026-12-04 – Version 4: Designs und Effekte
 
 - Viele fertige Designs: Catppuccin, Nord, Dracula, Gruvbox, Tokyo Night, WhiteSur, Colloid, Orchis, Qogir,

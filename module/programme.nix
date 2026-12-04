@@ -92,10 +92,8 @@ in
     ++ wenn e.videoschnitt [ pkgs.kdePackages.kdenlive ]
     # Kommunikation
     ++ wenn e.signal [ pkgs.signal-desktop ]
-    ++ wenn e.whatsapp [ pkgs.zapzap ]
     ++ wenn e.threema [ pkgs.threema-desktop ]
     ++ wenn e.discord [ pkgs.discord ]
-    ++ wenn e.telegram [ pkgs.telegram-desktop ]
     ++ wenn e.matrix ([ pkgs.element-desktop ] ++ lib.optional (e.desktop == "gnome") pkgs.fractal)
     ++ wenn e.bildschirmvideo [ pkgs.kooha ]
     ++ wenn e.vesktop [ pkgs.vesktop ]

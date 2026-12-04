@@ -8,8 +8,8 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 | Du nutzt | Unter NixOS | Wie |
 |---|---|---|
 | Bitwarden, Proton Pass | Bitwarden (einziger Passwort-Manager) | nativ, im Dock |
-| Signal, Telegram | Signal, Telegram | nativ (Open Source) |
-| WhatsApp, Telegram, Matrix | **Ferdium** (alle in einem Fenster, als Reiter, im Dock) | nativ. ZapZap, Telegram und Element sind zusätzlich installiert. |
+| Signal | Signal | nativ (Open Source) |
+| WhatsApp, Telegram, Matrix | **Ferdium** (alle in einem Fenster, als Reiter, im Dock) | nativ. Eigene WhatsApp- und Telegram-Apps gibt es nicht mehr. |
 | Discord | **Vesktop** (ohne Tracking, Bildschirm mit Ton teilen) | nativ; offizielles Discord optional (`discord = true;`) |
 | Brave | Brave, **Hauptbrowser mit Verlauf** (Meta+B, im Dock) | nativ, ohne Einschränkungen |
 | Mullvad Browser | anonym surfen, vergisst alles | nativ |

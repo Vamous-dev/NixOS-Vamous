@@ -23,6 +23,7 @@
     ./designs.nix
     ./monitore.nix
     ./erster-start.nix
+    ./leistung.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

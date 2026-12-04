@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.7: Installation per Ventoy, mehr Tempo
+
+- Installation ohne GitHub: ISO und `nixos-config.zip` auf den Ventoy-Stick, entpacken, `einrichten.sh`.
+  Das Skript legt die Versionsgeschichte selbst an (getestet mit der entpackten ZIP).
+- Firmware: UEFI bleibt Standard (alle Geräte, auch Dasharo). Neu als Zusatz: Libreboot, Canoeboot,
+  Skulls (`firmware = "bios"`) und Heads (`"heads"`), Anleitung 14.
+- Alle Geräte: Updates bremsen nichts mehr (Leerlauf-Priorität), btrfs mit noatime und zstd,
+  schnellerer Start, KDE-Dateisuche nur nach Namen, CPU-Microcode.
+- PC: Energieprofil „Leistung“ ab Start, `nowatchdog`.
+
 ## 2026-12-04 – Version 4.6: Alle CachyOS-Einstellungen
 
 - PC: alle übrigen Einstellungen aus CachyOS-Settings, ohne x86-64-v3-Pakete: ntsync für Wine 11 und Proton,

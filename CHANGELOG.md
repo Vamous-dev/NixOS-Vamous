@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.31: Ordner Books und Whitepapers
+
+- In „Dokumente“ werden die Ordner „Books“ und „Whitepapers“ angelegt (nur wenn sie fehlen).
+  Weitere Ordner: Liste `dokumenteOrdner` in einstellungen.nix.
+
 ## 2026-12-04 – Version 4.30: Privater Ordner mit Books und Videos
 
 - Privater Brave-Ordner: „Books“ (vorher „Trading-Bücher“) und neu „Videos“ (Mega).

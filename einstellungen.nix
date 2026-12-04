@@ -201,6 +201,8 @@
     # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)
     { taste = "Alt+S"; name = "Bildschirmfoto (Bereich)"; befehl = "bildschirmfoto"; }
   ];
+  # Ordner, die in "Dokumente" immer da sein sollen (werden nur angelegt, nie gelöscht)
+  dokumenteOrdner = [ "Books" "Whitepapers" ];
   # Arbeitsflächen (virtuelle Desktops), Wechsel mit Strg+Meta+Pfeil
   arbeitsflaechen = [ "Trading" "Privat" "Recherche" ];
 

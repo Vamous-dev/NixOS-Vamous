@@ -142,3 +142,10 @@ Ferdium sammelt deine Messenger in einem Fenster. Beim ersten Start:
 Signal, Threema und Discord (Vesktop) bleiben eigene Apps, aber nicht im Dock: im Startmenü suchen.
 Vorab einrichten kann die Konfiguration die Reiter nicht: Ferdium speichert sie in seiner
 eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
+
+## Kindle
+
+Eine Kindle-App für Linux gibt es von Amazon nicht. Im Dock ist **Kindle** deshalb Amazons
+Kindle-Leser (read.amazon.de) im eigenen Fenster: einmal mit dem Amazon-Konto anmelden,
+dann sind alle gekauften Bücher da. Eigene PDFs/EPUBs schickst du über das Lesezeichen
+**Send to Kindle** (Ordner Learning-Resources) an dein Konto.

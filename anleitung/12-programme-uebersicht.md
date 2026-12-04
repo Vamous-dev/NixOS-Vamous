@@ -31,7 +31,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Signal, Ferdium (WhatsApp, Telegram), Vesktop, Thunderbird, Element (Matrix), Proton Mail | Nativ | |
 | Threema | Nativ | dieselbe App von Stufe 1 an |
 | Spotify | Nativ | offizielle App |
-| Gmail, X, Lichess, Audible, OneNote, Lumo | Web-App | keine Linux-App |
+| Gmail, X, Lichess, Audible, OneNote, Lumo, Loom, Kindle | Web-App | keine Linux-App |
 | Proton VPN, Mullvad VPN, IVPN | Nativ | |
 
 ## Arbeit und KI

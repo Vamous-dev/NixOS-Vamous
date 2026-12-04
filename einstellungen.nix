@@ -47,8 +47,6 @@
 
   # ─── 5. KOMMUNIKATION ────────────────────────────────────────────────
   signal = true;
-  telegram = true;
-  whatsapp = true; # über ZapZap (WhatsApp Web als App)
   discord = false; # offizielle Discord-App
   vesktop = true; # Discord-App ohne Tracking, Bildschirmteilen mit Ton
   thunderbird = true;

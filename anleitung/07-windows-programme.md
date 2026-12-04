@@ -20,7 +20,8 @@
 | Windows Update | `system-update` | immer dabei |
 | VLC | VLC | `videoPlayer = true;` |
 | KeePass | Bitwarden | Passwörter von KeePass in Bitwarden importieren |
-| Discord / Spotify / Telegram | gleiche Programme | `discord`, `spotify`, `telegram` |
+| Discord / Spotify | gleiche Programme | `discord`, `spotify` |
+| WhatsApp / Telegram | in Ferdium (Reiter) | `ferdium` |
 | TeamViewer / AnyDesk | RustDesk | `fernwartung = true;` |
 | Outlook | Thunderbird | `weitereProgramme = [ "thunderbird" ];` |
 | VS Code | VS Code | `weitereProgramme = [ "vscode" ];` |

@@ -10,7 +10,7 @@
     # Stabile NixOS-Version. Wechsel nur bewusst: anleitung/04-neue-nixos-version.md
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Flatpak-Apps fest in der Konfiguration (z.B. WhatsApp abgeschottet)
+    # Flatpak-Apps fest in der Konfiguration (z.B. FreeTube)
     nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
 
     # CachyOS-Kernel. Absichtlich KEIN "follows": nur so passen die

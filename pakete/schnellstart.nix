@@ -19,8 +19,6 @@ let
   programme =
     wenn e.protonPass [ pkgs.proton-pass ]
     ++ wenn e.signal [ pkgs.signal-desktop ]
-    ++ wenn e.whatsapp [ pkgs.zapzap ]
-    ++ wenn e.telegram [ pkgs.telegram-desktop ]
     ++ wenn e.threema [ pkgs.threema-desktop ]
     ++ wenn e.discord [ pkgs.discord ]
     ++ wenn e.vesktop [ pkgs.vesktop ]

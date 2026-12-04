@@ -6,7 +6,7 @@ unter **Erste Schritte**. Hake ab, was erledigt ist. Die Haken bleiben gespeiche
 ## So läuft die Einrichtung ab
 
 **Stufe 1 (nach wenigen Minuten):** `einrichten.sh` öffnet zuerst **Bitwarden**, dann **Claude**,
-danach Signal, WhatsApp (ZapZap), Telegram, Threema, Discord (Vesktop),
+danach Signal, Ferdium (WhatsApp, Telegram), Threema, Discord (Vesktop),
 Proton Mail und Thunderbird. Gib danach **einmal dein Passwort im Terminal** ein.
 Dann kannst du dich anmelden und Claude fragen, was du wo anklicken musst.
 
@@ -25,8 +25,8 @@ Darum bleiben diese Klicks. Die Reihenfolge ist so gewählt, dass jeder Schritt 
 - [ ] **Bitwarden**: anmelden. Danach hast du alle anderen Passwörter.
 - [ ] **Claude**: „Anmelden“ → Browser öffnet sich → bestätigen → zurück in die App.
 - [ ] **Signal**: „Als verknüpftes Gerät“ → QR-Code mit dem Handy scannen.
-- [ ] **WhatsApp (ZapZap)**: QR-Code mit dem Handy scannen.
-- [ ] **Telegram, Threema**: QR-Code mit dem Handy scannen.
+- [ ] **Ferdium**: WhatsApp und Telegram hinzufügen, je QR-Code mit dem Handy scannen (Anleitung 08).
+- [ ] **Threema**: QR-Code mit dem Handy scannen.
 - [ ] **Discord (Vesktop)**: anmelden.
 - [ ] **Proton Mail**: anmelden.
 

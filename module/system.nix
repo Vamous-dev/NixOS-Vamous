@@ -5,23 +5,26 @@
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
+  uefi = e.firmware == "uefi";
 in
 {
   # ─── Start (Bootloader) ───
   # systemd-boot: schlicht und schnell, findet Windows, wenn es dieselbe Boot-Partition nutzt.
   # GRUB: findet Windows auch auf einer EIGENEN Boot-Partition (so ist es beim PC).
-  boot.loader.systemd-boot.enable = e.bootmenue == "systemd-boot";
+  # Ohne UEFI (Libreboot, Canoeboot, Skulls, Heads) gibt es nur GRUB.
+  boot.loader.systemd-boot.enable = uefi && e.bootmenue == "systemd-boot";
   boot.loader.systemd-boot.configurationLimit = e.startmenueEintraege;
-  boot.loader.grub = lib.mkIf (e.bootmenue == "grub") {
+  boot.loader.grub = lib.mkIf (!uefi || e.bootmenue == "grub") {
     enable = true;
-    efiSupport = true;
-    device = "nodev";
-    useOSProber = true; # sucht Windows und trägt es ins Startmenü ein
+    efiSupport = uefi;
+    # UEFI und Heads: nur das Startmenü schreiben. BIOS: GRUB auf die Festplatte.
+    device = if e.firmware == "bios" then e.bootFestplatte else "nodev";
+    useOSProber = e.firmware != "heads"; # sucht Windows und trägt es ins Startmenü ein
     configurationLimit = e.startmenueEintraege;
   };
   # Startmenü 5 Sekunden zeigen: Windows oder einen alten Stand wählen.
   boot.loader.timeout = 5;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.efi.canTouchEfiVariables = uefi;
   boot.supportedFilesystems = [ "ntfs" ]; # Windows-Laufwerke
   boot.plymouth.enable = true; # schöner Startbildschirm
 

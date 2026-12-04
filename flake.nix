@@ -87,6 +87,14 @@
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
           };
+          laptop1-bios = {
+            name = "laptop1";
+            e = einstellungenFuer "laptop1" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };
+          };
+          laptop1-heads = {
+            name = "laptop1";
+            e = einstellungenFuer "laptop1" // { firmware = "heads"; };
+          };
           tablet-nvidia-neu = {
             name = "tablet";
             e = einstellungenFuer "tablet" // { grafikkarte = "nvidia"; desktop = "kde"; };

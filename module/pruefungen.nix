@@ -36,7 +36,7 @@ let
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät
     computername = "string"; desktop = "string"; grafikkarte = "string";
-    laptop = "bool"; surface = "bool"; bootmenue = "string"; monitore = "list"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
+    laptop = "bool"; surface = "bool"; bootmenue = "string"; firmware = "string"; bootFestplatte = "string"; monitore = "list"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
     nitrokey = "bool"; drucker = "bool";
     kernel = "string"; cpuScheduler = "string";
     cachyosOptimierungen = "bool"; cachyosZwischenspeicher = "bool";
@@ -52,6 +52,7 @@ let
     kernel = [ "cachyos" "zen" "neu" "lts" ];
     cpuScheduler = [ "standard" "bore" "lavd" "bpfland" ];
     bootmenue = [ "systemd-boot" "grub" ];
+    firmware = [ "uefi" "bios" "heads" ];
     dnsAnbieter = [ "mullvad" "quad9" "dns0" ];
     programmFirewall = [ "opensnitch" "portmaster" "aus" ];
   };
@@ -88,6 +89,10 @@ in
   };
 
   config.assertions = [
+    {
+      assertion = e.firmware != "bios" || lib.hasPrefix "/dev/" e.bootFestplatte;
+      message = "\n❌ firmware = \"bios\" braucht bootFestplatte, z.B. \"/dev/sda\".\n   Am einfachsten: ./einrichten.sh nochmal ausführen, es trägt das selbst ein.";
+    }
     {
       assertion = fehlend == [ ];
       message = "\n❌ In ${datei} fehlt: ${lib.concatStringsSep ", " fehlend}\n   Tipp: system-verwerfen stellt den letzten funktionierenden Stand her.";

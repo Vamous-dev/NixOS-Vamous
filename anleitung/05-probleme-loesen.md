@@ -23,7 +23,7 @@
 | Problem | Lösung |
 |---|---|
 | USB-Stick startet nicht | BIOS (F2): Secure Boot **aus**, im Boot-Menü (F10) den **UEFI**-Eintrag nehmen |
-| `Der PC wurde nicht im UEFI-Modus gestartet` | Neu installieren, dabei im Boot-Menü den UEFI-Eintrag des Sticks wählen |
+| `Der PC wurde nicht im UEFI-Modus gestartet` | Neu installieren, dabei im Boot-Menü den UEFI-Eintrag des Sticks wählen. Ausnahme Libreboot/Heads: anleitung/14-firmware.md |
 | Windows fehlt im Startmenü | Normal bei Windows auf anderer Festplatte: im BIOS-Bootmenü (F10) „Windows Boot Manager“ wählen. Oder Claude fragen, das lässt sich einbauen. |
 | Uhr unter Windows falsch | Kommt durch Dual-Boot; `windowsDualBoot = true;` muss gesetzt sein |
 | Ein Monitor bleibt schwarz | Systemeinstellungen → Anzeige. Kabel/Port tauschen. Intel-Grafik schafft max. 4 Monitore |

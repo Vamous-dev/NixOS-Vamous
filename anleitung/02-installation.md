@@ -11,7 +11,9 @@
 
 1. USB-Stick einstecken, neu starten, Boot-Menü-Taste (siehe oben) mehrmals drücken.
 2. Den USB-Stick auswählen (meist „UEFI: …“ davor – **den UEFI-Eintrag nehmen**).
-3. Im NixOS-Menü den ersten Eintrag wählen. Nach ca. 1 Minute erscheint ein Desktop.
+3. **Ventoy-Stick:** im Ventoy-Menü die NixOS-ISO wählen → „Boot in normal mode“
+   (hängt es: neu starten und „Boot in grub2 mode“).
+4. Im NixOS-Menü den ersten Eintrag wählen. Nach ca. 1 Minute erscheint ein Desktop.
 
 ## B. Grafischer Installer
 
@@ -43,7 +45,21 @@ Im Startmenü (schwarz, mit Einträgen) **NixOS** wählen, anmelden.
 3. Folgende Zeilen **einzeln** kopieren (Strg+C) und in der Konsole mit
    **Strg+Umschalt+V** einfügen, dann Enter.
 
-Deine Konfiguration von GitHub holen (`DEIN-NAME` durch deinen GitHub-Namen ersetzen):
+Deine Konfiguration holen. **Weg A** (ohne GitHub, von der ZIP-Datei):
+
+1. Den Stick mit `nixos-config.zip` einstecken (Ventoy-Stick oder externen SSD).
+   Im Dateimanager einmal auf den Stick klicken, damit er eingebunden wird.
+2. In der Konsole:
+
+```bash
+nix-shell -p unzip --run 'unzip -q "$(ls /run/media/$USER/*/nixos-config.zip | head -n 1)" -d ~'
+```
+
+Danach gibt es den Ordner `~/nixos-config`. Prüfen: `ls ~/nixos-config` zeigt `einrichten.sh`.
+Ein GitHub-Konto brauchst du dafür nicht. `einrichten.sh` legt die Versionsgeschichte
+(für `system-zurueck`) selbst an.
+
+**Weg B** (später, sobald dein GitHub-Konto steht; `DEIN-NAME` ersetzen):
 
 ```bash
 nix-shell -p git gh --run "gh auth login --web && gh repo clone DEIN-NAME/nixos-config ~/nixos-config"

@@ -10,7 +10,7 @@
 - [ ] 4. Programmliste notiert
 - [ ] 5. Schnellstart ausgeschaltet
 - [ ] 6. Platz für NixOS geschaffen (nur bei Dual-Boot)
-- [ ] 7. USB-Stick erstellt
+- [ ] 7. USB-Stick vorbereitet (NixOS-ISO und nixos-config.zip drauf)
 - [ ] 8. Secure Boot im BIOS ausgeschaltet
 
 ---
@@ -65,13 +65,25 @@ geschehen soll“ → „Einige Einstellungen sind momentan nicht verfügbar“ 
 > Soll Windows komplett weg? Dann diesen Schritt überspringen. Empfehlung fürs
 > Trading: Windows die ersten Wochen als Notfall-Lösung behalten.
 
-## 7. USB-Stick erstellen (mind. 8 GB, wird gelöscht!)
+## 7. USB-Stick vorbereiten
 
 1. NixOS herunterladen: https://nixos.org/download → **NixOS: the Linux distribution**
    → **Graphical ISO image** (64-bit Intel/AMD). Version **26.11**.
-2. **Rufus** herunterladen: https://rufus.ie
-3. Rufus starten → USB-Stick auswählen → „AUSWAHL“ → ISO-Datei → **Start**
+2. **`nixos-config.zip`** (deine fertige Konfiguration) aus dem Projekt herunterladen.
+
+**Weg A: Ventoy-Stick (hast du schon, empfohlen)**
+
+3. Beide Dateien einfach auf den Ventoy-Stick kopieren, wie auf einen normalen USB-Stick:
+   die ISO-Datei und `nixos-config.zip`. Nichts wird gelöscht, andere ISOs dürfen draufbleiben.
+4. Fertig. Beim Start zeigt Ventoy ein Menü, dort die NixOS-ISO wählen, dann
+   **„Boot in normal mode“**. Bleibt der Bildschirm hängen: nochmal starten und **„Boot in grub2 mode“** wählen.
+
+**Weg B: Rufus (nur falls Ventoy nicht startet; der Stick wird gelöscht, mind. 8 GB)**
+
+3. **Rufus** herunterladen: https://rufus.ie
+4. Rufus starten → USB-Stick auswählen → „AUSWAHL“ → ISO-Datei → **Start**
    → bei Nachfrage **„Im DD-Image-Modus schreiben“** wählen.
+5. `nixos-config.zip` auf die externe SSD oder einen zweiten Stick kopieren.
 
 ## 8. Secure Boot ausschalten (PC)
 

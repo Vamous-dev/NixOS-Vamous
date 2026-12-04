@@ -49,6 +49,17 @@ let
     '';
   };
 
+  # Bekannte Städte für die GNOME-Weltuhr (Wetterstation + Lage in Bogenmaß)
+  staedte = {
+    "America/Panama" = { name = "Panama"; code = "MPTO"; lat = 0.15833; lon = -1.38550; };
+    "America/New_York" = { name = "New York"; code = "KNYC"; lat = 0.71171; lon = -1.29097; };
+    "America/Chicago" = { name = "Chicago"; code = "KMDW"; lat = 0.72676; lon = -1.53126; };
+    "Europe/London" = { name = "London"; code = "EGWU"; lat = 0.89797; lon = -0.00733; };
+    "Europe/Berlin" = { name = "Berlin"; code = "EDDT"; lat = 0.91746; lon = 0.23143; };
+    "Asia/Tokyo" = { name = "Tokyo"; code = "RJTI"; lat = 0.62191; lon = 2.43965; };
+  };
+  gnomeUhren = map (z: staedte.${z}) (lib.filter (z: staedte ? ${z}) e.weltuhren);
+
   # ── Autostart ──
   autostartBefehl = {
     claude = "claude-desktop-starten";
@@ -168,7 +179,18 @@ in
   # GNOME: Hell/Dunkel nach Tageszeit, Zwischenablage (Erweiterungen werden in desktop.nix eingeschaltet)
   programs.dconf.profiles.user.databases = lib.mkIf gnome [
     {
-      settings = lib.optionalAttrs e.hellDunkelAutomatisch {
+      # Weltuhren im Kalender-Menü oben (bekannte Städte, Koordinaten in Bogenmaß)
+      settings = lib.optionalAttrs (gnomeUhren != [ ]) {
+        "org/gnome/shell/world-clocks".locations = map (o:
+        lib.gvariant.mkVariant (lib.gvariant.mkTuple [
+          (lib.gvariant.mkUint32 2)
+          (lib.gvariant.mkVariant (lib.gvariant.mkTuple [
+            o.name o.code true
+            [ (lib.gvariant.mkTuple [ o.lat o.lon ]) ]
+            [ (lib.gvariant.mkTuple [ o.lat o.lon ]) ]
+          ]))
+        ])) gnomeUhren;
+      } // lib.optionalAttrs e.hellDunkelAutomatisch {
         "org/gnome/shell/extensions/nightthemeswitcher/time" = {
           manual-schedule = true;
           sunrise = 1.0 * e.nachtlichtBis;

@@ -31,7 +31,16 @@ let
       echo "<wallpaper deleted=\"false\"><name>$n</name><filename>$f</filename><options>zoom</options></wallpaper>" >> $xml
     done
     echo '</wallpapers>' >> $xml
+
+    # GNOME-Diashow: alle Bilder nacheinander
+    show=$out/share/backgrounds/sammlung-diashow.xml
+    echo '<background>' > $show
+    for f in $ziel/*; do
+      echo "<static><duration>${toString (lib.max 60 (e.hintergrundDiashowMinuten * 60))}.0</duration><file>$f</file></static>" >> $show
+    done
+    echo '</background>' >> $show
   '';
+  gnomeDiashow = e.desktop == "gnome" && e.hintergrundDiashowMinuten > 0;
 
   # NixOS-eigene Bilder (NixOS-Logo ist erlaubt)
   nixosBilder = with pkgs.nixos-artwork.wallpapers; [
@@ -50,8 +59,10 @@ lib.mkIf e.hintergrundbilder {
   programs.dconf.profiles.user.databases = lib.mkIf (e.desktop == "gnome") [
     {
       settings."org/gnome/desktop/background" = {
-        picture-uri = "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Tag.png";
-        picture-uri-dark = "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Nacht.png";
+        picture-uri = if gnomeDiashow then "file://${sammlung}/share/backgrounds/sammlung-diashow.xml"
+          else "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Tag.png";
+        picture-uri-dark = if gnomeDiashow then "file://${sammlung}/share/backgrounds/sammlung-diashow.xml"
+          else "file://${sammlung}/share/backgrounds/sammlung/Illustration-40-Nacht.png";
         picture-options = "zoom";
       };
     }

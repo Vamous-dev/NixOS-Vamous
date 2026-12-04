@@ -125,6 +125,7 @@ Gute Hilfe im Netz: das offizielle Wiki [wiki.nixos.org](https://wiki.nixos.org)
 | News-Alarm vor roten Events | `newsWecker`, `newsVorlaufMinuten` |
 | Programme beim Start | `autostart` |
 | Tastenkürzel | `tastenkuerzel` (Meta = Windows-Taste). **Meta+Esc** zeigt nur noch Sierra Chart |
+| Bildschirmfoto | **Alt+S**, dann Bereich mit der Maus aufziehen. KDE: Spectacle (danach markieren, kopieren, speichern). GNOME: eingebautes Werkzeug (auch Druck-Taste). Alt+S gehört dann immer dem Bildschirmfoto, auch in Programmen |
 | Sicherung Sierra Chart | `sierraChartSicherung` (Ordner auf der T5) |
 | Gesundheitscheck | läuft jeden Sonntag 12 Uhr, von Hand: `system-gesundheit` |
 

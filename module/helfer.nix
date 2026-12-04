@@ -45,6 +45,22 @@ let
         t = if taste1 == "Esc" then "Escape" else lib.toLower taste1;
     in lib.concatMapStrings mod (lib.init teile) + t;
 
+  # Alt+S: Bildschirmfoto von einem Bereich (Bereich mit der Maus aufziehen)
+  istFoto = t: t.befehl == "bildschirmfoto";
+  gnomeKuerzel = builtins.filter (t: !(istFoto t)) e.tastenkuerzel;
+  fotoTasten = map (t: gnomeTaste t.taste) (builtins.filter istFoto e.tastenkuerzel);
+  bildschirmfoto = pkgs.writeShellApplication {
+    name = "bildschirmfoto";
+    runtimeInputs = [ pkgs.libnotify ];
+    text = ''
+      case "''${XDG_CURRENT_DESKTOP:-}" in
+        *KDE*) exec spectacle --region ;;
+        *COSMIC*) exec cosmic-screenshot --interactive ;;
+        *) notify-send "Bildschirmfoto" "Unter GNOME: Alt+S oder die Druck-Taste drücken." ;;
+      esac
+    '';
+  };
+
   sicherung = pkgs.writeShellApplication {
     name = "sierrachart-sichern";
     runtimeInputs = with pkgs; [ rsync coreutils libnotify util-linux ];
@@ -88,6 +104,7 @@ in
   environment.systemPackages =
     lib.optional kde nurSierra
     ++ map kuerzelEintrag e.tastenkuerzel
+    ++ [ bildschirmfoto ]
     ++ lib.optional (e.sierraChartSicherung != "") sicherung
     ++ lib.optionals e.textbausteine [ pkgs.espanso-wayland ]
     ++ lib.optionals e.fokusTimer [ pkgs.solanum ]
@@ -157,11 +174,13 @@ in
           workspace-names = e.arbeitsflaechen;
         };
         "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings =
-          lib.imap0 (i: _: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/k${toString i}/") e.tastenkuerzel;
+          lib.imap0 (i: _: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/k${toString i}/") gnomeKuerzel;
+        # GNOME hat ein eingebautes Bildschirmfoto-Werkzeug: es startet direkt mit Bereich-Auswahl
+        "org/gnome/shell/keybindings".show-screenshot-ui = [ "Print" ] ++ fotoTasten;
       } // lib.listToAttrs (lib.imap0 (i: t: lib.nameValuePair
         "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/k${toString i}" {
           name = t.name; command = t.befehl; binding = gnomeTaste t.taste;
-        }) e.tastenkuerzel);
+        }) gnomeKuerzel);
     }
   ];
 }

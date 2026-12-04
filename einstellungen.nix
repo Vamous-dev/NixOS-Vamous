@@ -213,6 +213,8 @@
     { taste = "Meta+B"; name = "Helium"; befehl = "helium-starten"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
+    # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)
+    { taste = "Alt+S"; name = "Bildschirmfoto (Bereich)"; befehl = "bildschirmfoto"; }
   ];
   # Arbeitsflächen (virtuelle Desktops), Wechsel mit Strg+Meta+Pfeil
   arbeitsflaechen = [ "Trading" "Privat" "Recherche" ];

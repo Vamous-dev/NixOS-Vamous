@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.12: Bildschirmfoto mit Alt+S
+
+- Alt+S auf allen Geräten: Bereich mit der Maus wählen. KDE mit Spectacle, GNOME mit dem eingebauten Werkzeug
+  (zuverlässiger unter Wayland als Flameshot). Keine Überschneidung mit anderen Kürzeln der Konfiguration.
+
 ## 2026-12-04 – Version 4.11: Fenster kacheln, COSMIC
 
 - Automatisches Kacheln auf allen Geräten (`fensterKacheln`): KDE mit Krohnkite, GNOME mit Pop Shell.

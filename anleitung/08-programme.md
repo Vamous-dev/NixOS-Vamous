@@ -139,6 +139,6 @@ Ferdium sammelt deine Messenger in einem Fenster. Beim ersten Start:
 2. Links auf **+** → **WhatsApp** → Hinzufügen → QR-Code mit dem Handy scannen.
 3. Genauso **Telegram** und **Element** (Matrix) hinzufügen.
 
-Signal, Threema und Discord (Vesktop) bleiben eigene Apps im Dock.
+Signal, Threema und Discord (Vesktop) bleiben eigene Apps, aber nicht im Dock: im Startmenü suchen.
 Vorab einrichten kann die Konfiguration die Reiter nicht: Ferdium speichert sie in seiner
 eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.

@@ -62,6 +62,20 @@ Bücher und Recherche-Seiten), **AI** (Perplexity, Z.ai, Lumo) und **Personal** 
 
 Schalter auf `false` oder Namen aus der Liste löschen → `system-anwenden`.
 
+## Neue Version aus einer ZIP übernehmen (ohne GitHub)
+
+Neue `nixos-config.zip` auf den Stick, einstecken, im Dateimanager einmal anklicken, dann:
+
+```bash
+nix-shell -p unzip --run 'unzip -oq "$(ls /run/media/$USER/*/nixos-config.zip | head -n 1)" -d /tmp/neu'
+bash /tmp/neu/nixos-config/zip-uebernehmen.sh
+system-anwenden
+```
+
+Deine Hardware-Dateien, dein Anmeldename und alles, was `einrichten.sh` erkannt hat, bleiben erhalten.
+Eigene Änderungen an `einstellungen.nix` oder `persoenlich.nix` werden durch die neue Version ersetzt
+(in der Versionsgeschichte sind sie noch da: `system-protokoll`).
+
 ## Updates
 
 `system-update` holt neue Versionen und Sicherheits-Updates. Klappt etwas nicht, bleibt

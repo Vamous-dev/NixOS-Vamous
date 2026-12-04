@@ -9,6 +9,7 @@ Git-Verlauf (`system-protokoll`).
   Gleiche Tasten wie COSMIC (Super + Pfeile, Super + G, Super + Y, Super + O). Wine-Programme
   wie Sierra Chart und alle Dialoge bleiben schwebend. Spickzettel: Anleitung 15.
 - Neue Desktop-Wahl `desktop = "cosmic"` zum Ausprobieren (zuerst auf dem Latitude).
+- `zip-uebernehmen.sh`: neue Version aus der ZIP übernehmen, ohne die Einrichtung zu verlieren.
 
 ## 2026-12-04 – Version 4.10: Claude-App-Download repariert
 

@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.36: Passwort am Anfang, NexusFi-Symbol für Ferdium
+
+- `system-anwenden` und `system-update` fragen das Passwort gleich am Anfang und halten es
+  gültig, bis sie fertig sind. Vorher lief die Passwortabfrage nach langem Bauen ab.
+
+- Symbol nexusfi.png landet in Bilder/Symbole. Anleitung 08: NexusFi als Ferdium-Reiter anlegen.
+
 ## 2026-12-04 – Version 4.35: Obsidian mit Claude-Gedächtnis
 
 - Obsidian im Dock, Tresor Dokumente/Obsidian (Claude-Gedächtnis, Claude-Chats, Claude-Projekte).

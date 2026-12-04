@@ -170,7 +170,7 @@ in
   # Handelszeit: beim Anmelden und Mo–Fr zum Beginn prüfen
   # Unterordner in "Dokumente" anlegen (nur wenn sie fehlen, nichts wird überschrieben)
   systemd.user.services.ordner-anlegen = {
-    description = "Eigene Ordner in Dokumente anlegen";
+    description = "Eigene Ordner in Dokumente und Symbole in Bilder anlegen";
     wantedBy = [ "default.target" ];
     serviceConfig.Type = "oneshot";
     path = with pkgs; [ coreutils xdg-user-dirs ];
@@ -179,6 +179,13 @@ in
       [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
       for n in ${lib.escapeShellArgs (e.dokumenteOrdner or [ ])}; do
         mkdir -p "$dok/$n"
+      done
+      # Symbole für Ferdium & Co. nach Bilder/Symbole (nur wenn sie fehlen)
+      bil="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+      [ -n "$bil" ] && [ "$bil" != "$HOME" ] || bil="$HOME/Bilder"
+      mkdir -p "$bil/Symbole"
+      for f in ${../pakete/symbole}/*; do
+        [ -e "$bil/Symbole/$(basename "$f")" ] || install -m 644 "$f" "$bil/Symbole/"
       done
     '';
   };

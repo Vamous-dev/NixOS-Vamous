@@ -101,7 +101,7 @@
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # VLC (einfacher Allrounder)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
-  freetube = true; # YouTube ohne Google-Tracking
+  freetube = true; # YouTube ohne Google-Tracking (als Flatpak: täglich aktuell). Notfall: freetube-reparieren
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
@@ -266,12 +266,12 @@
   dockProgramme = [
     # Links: Dateien, Passwörter und Mail
     "org.kde.dolphin" "org.kde.konsole" "bitwarden" "thunderbird" "proton-mail"
-    # Mitte: Browser, KI, Aufnehmen, Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
+    # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
+    "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium"
     # Ganz rechts: Messenger und Social Media (alles, was dich anschreibt, an einem Ort)
-    "signal" "ferdium" "threema-desktop" "vesktop" "webapp-x"
+    "signal" "ferdium" "threema-desktop" "vesktop" "webapp-x" "io.freetubeapp.FreeTube"
   ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).

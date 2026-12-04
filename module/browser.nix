@@ -12,7 +12,7 @@ let
 
   ordner = [
     { name = "Meine Lesezeichen"; children = e.lesezeichen; }
-  ] ++ lib.optional (e.browserStartseiten != [ ]) {
+  ] ++ (e.weitereLesezeichenOrdner or [ ]) ++ lib.optional (e.browserStartseiten != [ ]) {
     name = "Start";
     children = map (u: { name = lib.removePrefix "www." (builtins.elemAt (lib.splitString "/" u) 2); url = u; }) e.browserStartseiten;
   };

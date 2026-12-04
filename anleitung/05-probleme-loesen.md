@@ -81,3 +81,9 @@ Im Browser `http://neverssl.com` aufrufen, dann erscheint sie. Vorher das VPN tr
 
 Gib dein **Anmelde-Passwort** ein (das vom Login-Bildschirm). Der Passwortspeicher öffnet sich
 danach bei jeder Anmeldung von selbst.
+
+## FreeTube spielt nichts mehr ab
+
+YouTube ändert öfter etwas. FreeTube aktualisiert sich zwar täglich selbst, aber im Notfall sofort:
+Terminal → `freetube-reparieren`. Das holt die neueste Version und startet FreeTube neu.
+Hilft das nicht: in FreeTube Einstellungen → Allgemein → „Bevorzugte API“ auf **Invidious** stellen.

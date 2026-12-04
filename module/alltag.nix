@@ -90,11 +90,6 @@ let
 
   # ── KDE-Fensterregeln ──
   hauptMonitor = lib.findFirst (m: (m.prioritaet or 0) == 1) null (e.monitore or [ ]);
-  hauptBreite = if hauptMonitor == null then 0 else
-    let
-      w = lib.toInt (builtins.head (lib.splitString "x" hauptMonitor.aufloesung));
-      h = lib.toInt (lib.last (lib.splitString "x" hauptMonitor.aufloesung));
-    in if lib.elem (hauptMonitor.drehung or "normal") [ "left" "right" ] then h else w;
   kwinRegeln =
     lib.optional (e.sierraChart && e.sierraChartBildschirm >= 0) {
       id = "sierrachart";
@@ -111,16 +106,16 @@ let
         maximizevertrule=3
       '';
     }
-    # Kooha: klein, immer oben rechts auf dem Hauptbildschirm, über anderen Fenstern
+    # Kooha: klein, immer oben links auf dem Hauptbildschirm (fest), über anderen Fenstern
     ++ lib.optional (e.bildschirmvideo && hauptMonitor != null) {
       id = "kooha";
       text = ''
         [kooha]
-        Description=Kooha oben rechts
+        Description=Kooha oben links
         wmclass=kooha
         wmclassmatch=2
-        position=${toString (hauptMonitor.x + hauptBreite - 440)},${toString (hauptMonitor.y + 16)}
-        positionrule=3
+        position=${toString (hauptMonitor.x + 16)},${toString (hauptMonitor.y + 16)}
+        positionrule=2
         above=true
         aboverule=3
       '';

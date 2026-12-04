@@ -272,6 +272,11 @@
   # Siehe anleitung/14-firmware.md
   firmware = "uefi";
 
+  # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
+  # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md
+  # Super+Y schaltet es jederzeit kurz aus und wieder ein.
+  fensterKacheln = true;
+
   # Weitere Monitor-Anordnungen (z.B. wenn ein Monitor fehlt). Pro Gerät in geraete/<gerät>.nix.
   monitoreWeitere = [ ];
   bootFestplatte = ""; # nur bei "bios": z.B. "/dev/sda" (trägt einrichten.sh ein)

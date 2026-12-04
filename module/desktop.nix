@@ -1,12 +1,14 @@
 # ──────────────────────────────────────────────────────────────────────
-# Desktop: KDE Plasma (wie Windows) oder GNOME (aufgeräumt, gut für Laptops).
-# HIER MUSST DU NICHTS ÄNDERN. Auswahl: desktop = "kde" / "gnome"
+# Desktop: KDE Plasma (wie Windows), GNOME (aufgeräumt, gut für Laptops)
+# oder COSMIC (neu von System76, Kacheln eingebaut, zum Ausprobieren).
+# HIER MUSST DU NICHTS ÄNDERN. Auswahl: desktop = "kde" / "gnome" / "cosmic"
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
   kde = e.desktop == "kde";
   gnome = e.desktop == "gnome";
+  cosmic = e.desktop == "cosmic";
 in
 {
   services.xserver.enable = true; # für ältere Programme und Wine
@@ -17,6 +19,10 @@ in
     wayland.enable = true;
   };
   services.desktopManager.plasma6.enable = kde;
+
+  # ─── COSMIC ───
+  services.displayManager.cosmic-greeter.enable = cosmic;
+  services.desktopManager.cosmic.enable = cosmic;
 
   # ─── GNOME ───
   services.displayManager.gdm.enable = gnome;
@@ -46,7 +52,7 @@ in
           "caffeine@patapon.info"
           "Vitals@CoreCoding.com" # Temperatur/CPU oben in der Leiste
           "clipboard-indicator@tudmotu.com" # Zwischenablage-Verlauf
-        ] ++ lib.optionals e.headset [ "HeadsetControl@lauinger-clan.de" ]
+        ] ++ lib.optionals e.fensterKacheln [ "pop-shell@system76.com" ] ++ lib.optionals e.headset [ "HeadsetControl@lauinger-clan.de" ]
           ++ lib.optionals e.hellDunkelAutomatisch [ "nightthemeswitcher@romainvigier.fr" ]
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes

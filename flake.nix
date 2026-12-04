@@ -97,6 +97,10 @@
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
           };
+          laptop2-cosmic = {
+            name = "laptop2";
+            e = einstellungenFuer "laptop2" // { desktop = "cosmic"; };
+          };
           laptop1-bios = {
             name = "laptop1";
             e = einstellungenFuer "laptop1" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };

@@ -24,6 +24,7 @@
     ./monitore.nix
     ./erster-start.nix
     ./leistung.nix
+    ./kacheln.nix
     ./obs.nix
     ./krypto.nix
     ./sicherheitstools.nix

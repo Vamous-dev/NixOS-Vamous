@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.37: Englisch lesen mit Übersetzung
+
+- Meta+T übersetzt markierten Text überall (Okular, Brave, Foliate) ins Deutsche, Anzeige oben rechts.
+- Foliate als E-Book-Leser (Standard für EPUB/MOBI), mit Übersetzen beim Markieren.
+
 ## 2026-12-04 – Version 4.36: Passwort am Anfang, NexusFi-Symbol für Ferdium
 
 - `system-anwenden` und `system-update` fragen das Passwort gleich am Anfang und halten es

@@ -73,6 +73,8 @@ ZIP nach "Downloads" speichern, dann nacheinander:
   freetube-reparieren   Wenn FreeTube nichts mehr abspielt: aktualisiert und startet neu.
   bildschirmfoto        Bildschirmfoto eines Bereichs (auch: Alt+S).
   sprache-umschalten en / de    System auf Englisch oder Deutsch umstellen.
+  markierung-uebersetzen   Markierten Text übersetzen (besser: Meta+T drücken).
+  foliate               E-Book-Leser (EPUB), Wort markieren → Übersetzen.
   crow                  Übersetzer öffnen (Symbol unten rechts, Deutsch <-> Englisch).
   headset-anzeige       Headset-Symbol (Astro A50) wieder starten, falls es weg ist.
   headsetcontrol -b     Akku vom Headset im Terminal anzeigen.
@@ -83,6 +85,7 @@ ZIP nach "Downloads" speichern, dann nacheinander:
 ---------------
   Meta+B     Brave
   Meta+A     Arbeitsfenster
+  Meta+T     Markierten Text übersetzen (Englisch → Deutsch)
   Meta+S     Sierra Chart
   Meta+Esc   Nur Sierra Chart (alles andere minimieren)
   Meta+H     Diktieren an/aus

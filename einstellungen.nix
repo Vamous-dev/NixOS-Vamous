@@ -224,6 +224,7 @@
   # ─── 11d. DESKTOP ─────────────────────────────────────────────────────
   hellDunkelAutomatisch = true; # tagsüber hell, abends dunkel (passend zum Nachtlicht)
   # Zusätzliche Uhren (deine eigene Zeitzone ist immer dabei). Namen: Kontinent/Stadt
+  # (GNOME kennt: Panama, New_York, Chicago, London, Berlin, Tokyo)
   weltuhren = [ "America/Panama" "America/New_York" ];
   zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
 
@@ -236,7 +237,7 @@
 
   # ─── 12. AUSSEHEN ────────────────────────────────────────────────────
   hintergrundbilder = true; # große Sammlung, rechte Maustaste auf den Desktop
-  hintergrundDiashowMinuten = 30; # Hintergrund wechselt automatisch (0 = aus, nur KDE)
+  hintergrundDiashowMinuten = 30; # Hintergrund wechselt automatisch (0 = aus)
 
   # Viele fertige Designs zum Durchwechseln: Catppuccin, Nord, Dracula, Gruvbox,
   # Tokyo Night, WhiteSur, Colloid, Orchis, Qogir, elementary, Pop ... + Icon-Sets

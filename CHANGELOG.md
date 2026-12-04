@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.34: Mini-Übersetzer
+
+- Neu: Crow Translate als Symbol unten rechts (Deutsch ↔ Englisch automatisch, DeepL wählbar).
+  Startet bei der Anmeldung, ohne Fenster.
+
 ## 2026-12-04 – Version 4.33: Haftnotizen, Papierkorb, Taschenrechner, BEFEHLE.txt
 
 - KDE: Haftnotiz, Papierkorb und Taschenrechner auf dem Hintergrund des Hauptmonitors (einmalig).

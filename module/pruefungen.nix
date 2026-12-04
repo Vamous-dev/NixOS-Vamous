@@ -14,8 +14,8 @@ let
     sprache = "string"; zweitsprache = "string"; tastatur = "string"; zeitzone = "string";
     brave = "bool"; mullvadBrowser = "bool"; torBrowser = "bool"; firefox = "bool";
     braveVergisstAlles = "bool"; lesezeichen = "list"; syncthing = "bool"; torrent = "bool"; backup = "bool"; bildschirmfoto = "bool";
-    nextcloud = "bool"; filen = "bool"; videoschnitt = "bool"; razer = "bool";
-    mpvPlayer = "bool"; musik = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; browserStartseiten = "list"; webApps = "list"; matrix = "bool"; threema = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
+    nextcloud = "bool"; videoschnitt = "bool"; razer = "bool";
+    mpvPlayer = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; browserStartseiten = "list"; webApps = "list"; matrix = "bool"; threema = "bool"; ferdium = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
     handelszeitNichtStoeren = "bool"; autostart = "list"; sierraChartBildschirm = "int"; autoUpdates = "bool";
     hellDunkelAutomatisch = "bool"; weltuhren = "list"; zwischenablageEintraege = "int"; obsAufnahmeOrdner = "string"; newsWecker = "bool"; newsVorlaufMinuten = "int"; newsWaehrungen = "list"; newsWichtigkeit = "list"; sierraChartSicherung = "string"; tastenkuerzel = "list"; arbeitsflaechen = "list"; textbausteine = "bool"; fokusTimer = "bool"; aufgaben = "bool"; netzTest = "bool"; hintergrundDiashowMinuten = "int"; designs = "bool"; effekte = "bool"; wackelndeFenster = "bool"; bildschirmvideo = "bool"; nachtlicht = "bool"; nachtlichtAb = "int"; nachtlichtBis = "int"; wecker = "list"; ventoy = "bool";
     protonPass = "bool"; bitwarden = "bool";

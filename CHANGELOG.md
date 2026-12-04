@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.22: Ferdium, Ironbeam mit einem Klick, Kooha oben rechts
+
+- Filen und Strawberry entfernt.
+- Kooha öffnet sich immer klein oben rechts auf dem Hauptbildschirm und bleibt über anderen Fenstern.
+  Videos landen im Ordner „Videos“.
+
+- Ferdium: WhatsApp, Telegram und Matrix in einem Fenster, im Dock bei den Messengern
+  (statt ZapZap und Telegram im Dock; beide bleiben installiert).
+- Ironbeam steht im Dock neben Sierra Chart. Der erste Klick lädt den offiziellen Installer
+  (secure.ironbeam.com/downloads/Ironbeam.exe) und startet danach Ironbeam.
+
 ## 2026-12-04 – Version 4.21: Nur noch Bitwarden
 
 - Proton Pass entfernt (App, Dock, Anleitungen). Bitwarden ist der einzige Passwort-Manager.

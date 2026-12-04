@@ -136,3 +136,9 @@ Beim **allerersten** Start fragt das System einmal, welcher Bildschirm aufgenomm
 den Hauptbildschirm wählen und „Merken“ anhaken. Danach fragt es nicht mehr.
 Die Aufnahmen landen im Ordner aus `obsAufnahmeOrdner`. Für die externe SSD dort z.B.
 `"/run/media/nutzer/SSD/OBS"` eintragen (den Namen der Platte zeigt der Dateimanager).
+
+## Kooha (Bildschirm aufnehmen)
+
+Kooha öffnet sich oben rechts auf dem Hauptbildschirm. Die Videos landen im Ordner **Videos**
+in deinem Benutzerordner. Einen anderen Ordner stellst du in Kooha über das Menü (☰) →
+Einstellungen → „Speicherort“ ein.

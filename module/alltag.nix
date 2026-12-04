@@ -60,6 +60,44 @@ let
   };
   gnomeUhren = map (z: staedte.${z}) (lib.filter (z: staedte ? ${z}) e.weltuhren);
 
+  # ── KDE-Fensterregeln ──
+  hauptMonitor = lib.findFirst (m: (m.prioritaet or 0) == 1) null (e.monitore or [ ]);
+  hauptBreite = if hauptMonitor == null then 0 else
+    let
+      w = lib.toInt (builtins.head (lib.splitString "x" hauptMonitor.aufloesung));
+      h = lib.toInt (lib.last (lib.splitString "x" hauptMonitor.aufloesung));
+    in if lib.elem (hauptMonitor.drehung or "normal") [ "left" "right" ] then h else w;
+  kwinRegeln =
+    lib.optional (e.sierraChart && e.sierraChartBildschirm >= 0) {
+      id = "sierrachart";
+      text = ''
+        [sierrachart]
+        Description=Sierra Chart: fester Bildschirm
+        wmclass=sierrachart
+        wmclassmatch=2
+        screen=${toString e.sierraChartBildschirm}
+        screenrule=3
+        maximizehoriz=true
+        maximizehorizrule=3
+        maximizevert=true
+        maximizevertrule=3
+      '';
+    }
+    # Kooha: klein, immer oben rechts auf dem Hauptbildschirm, über anderen Fenstern
+    ++ lib.optional (e.bildschirmvideo && hauptMonitor != null) {
+      id = "kooha";
+      text = ''
+        [kooha]
+        Description=Kooha oben rechts
+        wmclass=kooha
+        wmclassmatch=2
+        position=${toString (hauptMonitor.x + hauptBreite - 440)},${toString (hauptMonitor.y + 16)}
+        positionrule=3
+        above=true
+        aboverule=3
+      '';
+    };
+
   # ── Autostart ──
   autostartBefehl = {
     claude = "claude-desktop-starten";
@@ -126,23 +164,14 @@ in
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 
   # Sierra Chart: fester Bildschirm, maximiert (KDE-Fensterregel)
-  environment.etc."xdg/kwinrulesrc" = lib.mkIf (kde && e.sierraChart && e.sierraChartBildschirm >= 0) {
+  # KDE-Fensterregeln: Sierra Chart fester Bildschirm, Kooha oben rechts
+  environment.etc."xdg/kwinrulesrc" = lib.mkIf (kde && kwinRegeln != [ ]) {
     text = ''
       [General]
-      count=1
-      rules=sierrachart
+      count=${toString (builtins.length kwinRegeln)}
+      rules=${lib.concatMapStringsSep "," (r: r.id) kwinRegeln}
 
-      [sierrachart]
-      Description=Sierra Chart: fester Bildschirm
-      wmclass=sierrachart
-      wmclassmatch=2
-      screen=${toString e.sierraChartBildschirm}
-      screenrule=3
-      maximizehoriz=true
-      maximizehorizrule=3
-      maximizevert=true
-      maximizevertrule=3
-    '';
+    '' + lib.concatMapStrings (r: r.text + "\n") kwinRegeln;
   };
 
   # KDE: Hell/Dunkel nach Tageszeit (folgt dem Nachtlicht-Zeitplan)

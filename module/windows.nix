@@ -27,5 +27,15 @@ in
         startupWMClass = "sierrachart_64.exe";
       })
     ])
-    ++ lib.optionals e.ironbeam werkzeuge.ironbeam;
+    ++ lib.optionals e.ironbeam (werkzeuge.ironbeam ++ [
+      (pkgs.makeDesktopItem {
+        name = "ironbeam";
+        desktopName = "Ironbeam";
+        comment = "Ironbeam Trading (läuft über Wine)";
+        exec = "ironbeam-starten";
+        icon = "office-chart-line";
+        categories = [ "Office" "Finance" ];
+      })
+    ])
+    ++ lib.optionals e.ferdium [ pkgs.ferdium ];
 }

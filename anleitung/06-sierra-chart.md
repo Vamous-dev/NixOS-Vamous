@@ -66,3 +66,9 @@ Erst wenn alles passt, live handeln. Bis dahin ist **Windows per Dual-Boot dein 
 
 > Notfall-Plan B, falls Wine nicht reicht: Windows in einer virtuellen Maschine. Das kann
 > später als Schalter ergänzt werden.
+
+
+## Charts bleiben leer?
+
+Mit neueren Wine-Versionen (ab 10.10) bleiben die Charts leer, wenn in Sierra Chart OpenGL an ist.
+Abhilfe: **Global Settings → Graphics Settings → OpenGL ausschalten**, dann Sierra Chart neu starten.

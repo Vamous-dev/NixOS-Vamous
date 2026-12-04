@@ -106,10 +106,55 @@ let
     leiste = wurzeln["bookmark_bar"]
     # Nur Ordner ergänzen, die es in der Leiste noch NICHT gibt (gleicher Name).
     # Was du in Brave geändert, verschoben oder gelöscht hast, bleibt so.
-    vorhanden = {k.get("name") for k in leiste.get("children", [])}
+    # Gibt es den Ordner schon, kommen nur neue Links dazu: solche, die noch
+    # nirgends in Brave stehen und die früher noch nie eingetragen wurden.
+    # So kommt nichts zurück, was du in Brave gelöscht hast.
+    gemerkt_datei = os.path.join(os.path.dirname(merker), "brave-lesezeichen-links.json")
+    gemerkt = set()
+    if os.path.exists(gemerkt_datei):
+        with open(gemerkt_datei, encoding="utf-8") as f:
+            gemerkt = set(json.load(f))
+
+
+    def links(knoten):
+        if "url" in knoten:
+            yield knoten["url"]
+        for k in knoten.get("children", []):
+            yield from links(k)
+
+
+    in_brave = set()
+    for w in wurzeln.values():
+        if isinstance(w, dict):
+            in_brave |= set(links(w))
+
+
+    def ergaenze(ziel, eintraege):
+        for e in eintraege:
+            if "children" in e:
+                gleich = [k for k in ziel["children"] if k.get("type") == "folder" and k.get("name") == e["name"]]
+                if gleich:
+                    ergaenze(gleich[0], e["children"])
+                    continue
+                if all(u in gemerkt or u in in_brave for u in links(e)) and list(links(e)):
+                    continue
+                ziel["children"].append(baue(e))
+            elif e["url"] not in gemerkt and e["url"] not in in_brave:
+                ziel["children"].append(baue(e))
+
+
+    vorhanden = {k.get("name"): k for k in leiste.get("children", []) if k.get("type") == "folder"}
     with open("${daten}", encoding="utf-8") as f:
-        neu = [baue(o) for o in json.load(f) if o["name"] not in vorhanden]
+        daten = json.load(f)
+    neu = []
+    for o in daten:
+        if o["name"] in vorhanden:
+            ergaenze(vorhanden[o["name"]], o["children"])
+        else:
+            neu.append(baue(o))
     leiste["children"] = neu + leiste.get("children", [])
+    with open(gemerkt_datei, "w", encoding="utf-8") as f:
+        json.dump(sorted(gemerkt | {u for o in daten for u in links(o)}), f, indent=1)
     inhalt.pop("checksum", None)  # Brave rechnet die Prüfsumme selbst neu
 
     os.makedirs(profil, exist_ok=True)

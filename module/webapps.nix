@@ -18,7 +18,22 @@ let
     '';
   };
 
-  kurz = app: "webapp-" + lib.toLower (lib.replaceStrings [ " " "(" ")" "." ] [ "-" "" "" "-" ] app.name);
+  # Proton Mail als Web-App: die Desktop-App ist nur mit Bezahl-Abo nutzbar.
+  alle = lib.optional (einstellungen.protonMail or false) {
+    name = "Proton Mail"; url = "https://mail.proton.me"; id = "proton-mail";
+  } ++ einstellungen.webApps;
+
+  # Fensterklasse, die Brave im App-Modus vergibt (damit Dock-Symbol und Fenster zusammengehören)
+  fensterKlasse = app:
+    let
+      ohneSchema = lib.last (lib.splitString "://" app.url);
+      teile = lib.splitString "/" ohneSchema;
+      host = builtins.head teile;
+      pfad = "/" + lib.concatStringsSep "/" (builtins.tail teile);
+    in
+    "brave-${host}_${lib.replaceStrings [ "/" ] [ "_" ] pfad}-Default";
+
+  kurz = app: app.id or ("webapp-" + lib.toLower (lib.replaceStrings [ " " "(" ")" "." ] [ "-" "" "" "-" ] app.name));
 
   # Holt einmalig das Logo jeder Seite (beim Anmelden, nur wenn es noch fehlt).
   # Erst das offizielle App-Symbol der Seite, sonst das kleine Seiten-Symbol.
@@ -42,7 +57,7 @@ let
         done
         return 0
       }
-      ${lib.concatMapStrings (app: "hole ${lib.escapeShellArg (kurz app)} ${lib.escapeShellArg (app.icon or app.url)}\n") einstellungen.webApps}
+      ${lib.concatMapStrings (app: "hole ${lib.escapeShellArg (kurz app)} ${lib.escapeShellArg (app.icon or app.url)}\n") alle}
       touch "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
     '';
   };
@@ -53,15 +68,16 @@ let
       desktopName = app.name;
       exec = "web-app ${app.url}";
       icon = kurz app; # Logo der Seite (wird beim Anmelden geladen)
+      startupWMClass = fensterKlasse app;
       categories = [ "Network" ];
     };
 in
 {
-  environment.systemPackages = lib.optionals (einstellungen.webApps != [ ]) (
-    [ webApp symbole ] ++ map eintrag einstellungen.webApps
+  environment.systemPackages = lib.optionals (alle != [ ]) (
+    [ webApp symbole ] ++ map eintrag alle
   );
 
-  systemd.user.services.web-app-symbole = lib.mkIf (einstellungen.webApps != [ ]) {
+  systemd.user.services.web-app-symbole = lib.mkIf (alle != [ ]) {
     description = "Logos für Web-Apps laden";
     wantedBy = [ "graphical-session.target" ];
     after = [ "network-online.target" ];

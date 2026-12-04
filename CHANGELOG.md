@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-04 – Version 4.18: Proton Mail als Web-App
+
+- Die Proton-Mail-Desktop-App verlangt nach der Testzeit ein Bezahl-Abo. Ersetzt durch Proton Mail als
+  Web-App: eigenes Fenster mit Brave, eigenes Symbol, an derselben Stelle im Dock. Kostenlos.
+- Doppelte Programme raus: Flameshot (Alt+S macht das schon) und Timeshift (passt nicht zu NixOS).
+
 ## 2026-12-04 – Version 4.17: Gleiches Hintergrundbild überall
 
 - KDE: Alle Bildschirme zeigen immer dasselbe Hintergrundbild. Es wechselt alle

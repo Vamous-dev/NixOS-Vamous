@@ -45,7 +45,7 @@ Danach: [Alltag](anleitung/03-alltag.md) · [Deine Programme](anleitung/08-progr
    mit deutscher Meldung abgefangen, bevor am System etwas passiert.
 2. **Alles oder nichts** – schlägt etwas fehl, läuft das alte System unverändert weiter.
 3. **Zeitreise** – jeder Systemstand bleibt erhalten (`system-zurueck` oder beim Start auswählen).
-   Deine Dateien sichern zusätzlich Timeshift/Schnappschüsse und Vorta.
+   Deine Dateien sichern zusätzlich Schnappschüsse und Vorta.
 4. **Lückenloses Protokoll** – jede Änderung mit Datum in Git, Logdatei und auf GitHub.
 5. **Automatischer Test auf GitHub** – alle drei Geräte plus Extrem-Kombinationen und alle Skripte.
 6. **Datenschutz** – kein echter Name im System (Benutzer `nutzer`, Rechner `pc`/`laptop1`/`laptop2`),

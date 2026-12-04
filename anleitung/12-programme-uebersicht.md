@@ -58,7 +58,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 ## Dateien, Sicherheit, System
 | Programm | Weg |
 |---|---|
-| Syncthing, Nextcloud, Filen, qBittorrent, Vorta, Timeshift | Nativ |
+| Syncthing, Nextcloud, Filen, qBittorrent, Vorta, btrfs-assistant | Nativ |
 | Icedrive | AppImage (Gear Lever) |
 | VeraCrypt, ClamAV, BleachBit, Metadata Cleaner, Portmaster (optional) | Nativ |
 | Sicherheits-Werkzeuge (Nmap, Wireshark, Burp, Metasploit ...) | Nativ |

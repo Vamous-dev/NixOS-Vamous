@@ -15,7 +15,7 @@
   surface = false; # Microsoft Surface? (Touch-Treiber)
   laptop = false;
   intelKuehlung = true; # gegen Überhitzung (der NUC wird sehr heiß)
-  bluetooth = true; # BlueBuilt-Maus, Kopfhörer
+  bluetooth = true; # Kopfhörer usw. (BlueBuilt-Maus läuft per USB-Empfänger/Kabel, ohne Koppeln)
   logitech = true; # MX Keys Mini (Solaar)
   nitrokey = true; # Nitrokey App 2 + pynitrokey
   drucker = true;

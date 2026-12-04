@@ -107,6 +107,7 @@ in
       magiclampEnabled=true
       squashEnabled=false
       cubeEnabled=true
+      shakecursorEnabled=true
       kwin4_effect_shapecornersEnabled=true
       wobblywindowsEnabled=${lib.boolToString e.wackelndeFenster}
     '';

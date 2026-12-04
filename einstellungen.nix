@@ -265,7 +265,7 @@
   # Sierra Chart: erster Klick installiert es automatisch.
   dockProgramme = [
     # Links: Dateien, Passwörter und Mail
-    "org.kde.dolphin" "bitwarden" "thunderbird" "proton-mail"
+    "org.kde.dolphin" "org.kde.konsole" "bitwarden" "thunderbird" "proton-mail"
     # Mitte: Browser, KI, Aufnehmen, Trading
     "brave-browser" "mullvad-browser" "claude-desktop" "com.obsproject.Studio" "webapp-loom" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren

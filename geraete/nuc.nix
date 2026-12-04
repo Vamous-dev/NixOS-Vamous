@@ -33,7 +33,7 @@
   #                "bpfland"  = CachyOS-Desktop-Scheduler (sched-ext)
   #                "standard" = normaler Linux-Scheduler
   cpuScheduler = "bore";
-  # Alle übrigen CachyOS-Optimierungen (Speicher, Festplatte, Prozess-Prioritäten)
+  # Alle übrigen CachyOS-Optimierungen (Speicher, Festplatte, ntsync, Audio, ...), Liste: anleitung/09
   cachyosOptimierungen = true;
   # Fertig gebaute CachyOS-Kernel herunterladen statt ca. 1 Std. selbst bauen.
   # (Quelle: Zwischenspeicher des Projekts nix-cachyos-kernel, siehe anleitung/09)

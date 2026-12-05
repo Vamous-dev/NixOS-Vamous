@@ -131,7 +131,15 @@
           inherit lib;
           pkgs = self.nixosConfigurations.${name}.pkgs; # dieselben Versionen wie das System
           einstellungen = einstellungenFuer name;
-        })) geraete);
+        })) geraete)
+        // {
+          # Eigener Rettungs-Stick (ISO), gebaut mit:  rettungsstick-bauen
+          rettungsstick = (lib.nixosSystem {
+            inherit system;
+            specialArgs = { einstellungen = einstellungenFuer "pc"; };
+            modules = [ ./pakete/rettungsstick ];
+          }).config.system.build.isoImage;
+        };
 
       # Automatische Prüfungen. Sie prüfen nur, ob alles zusammenpasst –
       # es wird nichts installiert und kein Kernel gebaut.

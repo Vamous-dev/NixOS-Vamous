@@ -28,6 +28,8 @@
   zweitsprache = "en_US.UTF-8";
   tastatur = "de"; # bleibt immer deutsch
   zeitzone = "Europe/Berlin";
+  # Deine GitHub-Seite (für den Rettungs-Stick: Firefox öffnet dort die Anleitung)
+  githubSeite = "https://github.com/Vamous-dev/NixOS-Vamous";
 
   # ─── 3. BROWSER ──────────────────────────────────────────────────────
   brave = true; # Hauptbrowser (behält Verlauf und Logins), blockt Werbung/Tracker
@@ -273,17 +275,18 @@
   # Fest im Dock / in der Taskleiste, GENAU in dieser Reihenfolge (von links nach rechts).
   # (Namen der Startmenü-Einträge, ohne .desktop.) Was du selbst anheftest, kommt rechts dazu.
   # Sierra Chart: erster Klick installiert es automatisch.
+  # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
+  # zwei Buchstaben vom Namen tippen, Enter (z.B. "kin" → Kindle, "x" → X).
   dockProgramme = [
-    # Links: Dateien, Passwörter, Mail und Messenger (Ferdium)
-    "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "ferdium" "proton-mail"
-    # Mitte: Browser, KI, Aufnehmen (Spectacle), Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "org.kde.spectacle" "webapp-loom" "webapp-kindle" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
-    # Rechts: Programmieren
-    "codium" "obsidian"
-    # Ganz rechts: X und FreeTube. Messenger stecken in Ferdium (links).
-    # Signal, Threema, Discord (Vesktop) sind installiert, nur nicht im Dock (Startmenü).
-    "webapp-x" "io.freetubeapp.FreeTube"
+    # Links: Dateien, Terminal mit Claude, Passwörter
+    "org.kde.dolphin" "terminal-claude" "bitwarden"
+    # Mitte: Browser, KI, Trading
+    "brave-browser" "claude-desktop" "sierrachart" "ironbeam"
+    # Rechts: Nachrichten, Mail, Notizen, Aufnehmen
+    "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
   ];
+  # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
+  # Mullvad Browser, Loom, Kindle, OnlyOffice, VSCodium, X, FreeTube, Signal, Threema, Discord.
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

@@ -55,7 +55,8 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - **Brave** as main browser, deliberately with **no enterprise policies**. Bookmarks are seeded as normal bookmarks: missing ones are added, nothing is ever overwritten or re-added after deletion. Password saving is switched off once (Bitwarden handles passwords).
 - **Mullvad Browser** and **Tor Browser**.
 - **Ferdium** (WhatsApp, Telegram, Matrix, forums in one window), Signal, Threema, Vesktop (Discord), Thunderbird.
-- Web apps (own window and icon via Brave): Proton Mail, X, Loom, Kindle and more.
+- Web apps (own window and icon via Brave): Proton Mail, X, Loom, Kindle and more. They share the already running Brave (no extra browser engine), and Brave's memory saver puts background tabs and web apps to sleep.
+- Slim dock (11 daily apps). Everything else: `Meta` + first letters + Enter.
 
 ### Work, notes and learning
 - **Claude** desktop app and Claude Code in the terminal. Terminal opens with a second Claude tab.
@@ -115,8 +116,29 @@ All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
 | `system-sichern` | Upload a snapshot to GitHub (tracked files only) |
 | `system-hilfe` | Short overview |
 | `notfall-zugang` | One-time: set an emergency root password (rescue without USB stick) |
+| `rettungsstick-bauen` | Build your own rescue stick (German keyboard, Firefox opens RETTUNG.md, "Passwort retten" button) and copy it to the Ventoy stick |
 
 🛟 **Emergency:** login fails, broken update, forgotten disk password: [`RETTUNG.md`](RETTUNG.md) (German, step by step).
+
+## 🛟 Rescue and critical points (read this first)
+
+Step-by-step German guide with every command: **[RETTUNG.md](RETTUNG.md)**.
+
+| Situation | What to do |
+|---|---|
+| Password rejected at login | Check NumLock / keyboard (eye icon shows what you type). Then `Ctrl+Alt+F2` → log in as `nutzer`. Still no: emergency root login (`notfall-zugang`), else rescue stick → **Passwort retten** |
+| Login screen shows a different user, `/home` got a second folder | User name in `einstellungen.nix` changed. Blocked since 4.43. If it still happens: rescue stick → **Passwort retten** repairs the name and reinstalls (files stay). Older boot entries do **not** help here |
+| PC broken after an update | Boot menu → "NixOS – All configurations" → previous entry, then `system-zurueck` |
+| Disk password forgotten | Recovery key from Bitwarden / paper (`festplatte-notfallschluessel`) |
+| New machine / reinstall | Rescue stick → Firefox opens this repo → Code → Download ZIP → `anleitung/02-installation.md` |
+
+**Critical rules**
+1. Never unzip a new config over `~/nixos-config`. Save it to `Dokumente/NixOS-Configs` and run `config-uebernehmen`.
+2. Never change `benutzername` in `einstellungen.nix` (login name `nutzer`). The build fixes it automatically, but don't rely on it.
+3. `persoenlich.nix` is **not** on GitHub. Keep a copy (last ZIP, backup drive).
+4. Keep these ready: LUKS recovery key, emergency root password (Bitwarden), Ventoy stick with `NixOS-Rettung.iso` (`rettungsstick-bauen`).
+5. Windows updates may change the boot order. `F10` at power-on always shows the boot menu.
+6. Disk full → `system-aufraeumen`.
 
 ## 🛡️ Why it is hard to break
 

@@ -38,6 +38,8 @@ ZIP in  Dokumente/NixOS-Configs  speichern, dann nur:
       Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-zurueck
 
   NOTFALL – Passwort wird nicht angenommen:  siehe RETTUNG.md
+  rettungsstick-bauen     Baut deinen Rettungs-Stick (deutsche Tastatur, Firefox zeigt RETTUNG.md,
+                          Symbol "Passwort retten") und legt ihn auf den Ventoy-Stick.
   notfall-zugang          EINMAL ausführen: setzt ein Notfall-Passwort (root). Damit kannst du
                           bei Strg+Alt+F2 dein normales Passwort neu setzen, ohne USB-Stick.
 

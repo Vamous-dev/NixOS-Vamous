@@ -34,7 +34,8 @@ let
     pw_merker = os.path.expanduser("~/.local/state/nixos-config/brave-passwoerter-aus")
     startseite = ${builtins.toJSON (e.braveStartseite or "")}
     start_merker = os.path.expanduser("~/.local/state/nixos-config/brave-startseite-${builtins.substring 0 12 (builtins.hashString "sha256" (e.braveStartseite or ""))}")
-    if os.path.exists(merker) and os.path.exists(pw_merker) and (not startseite or os.path.exists(start_merker)):
+    spar_merker = os.path.expanduser("~/.local/state/nixos-config/brave-speichersparen")
+    if os.path.exists(merker) and os.path.exists(pw_merker) and os.path.exists(spar_merker) and (not startseite or os.path.exists(start_merker)):
         sys.exit(0)
     if subprocess.run(["${pkgs.procps}/bin/pgrep", "-x", "brave"], capture_output=True).returncode == 0:
         print("Brave läuft gerade, Lesezeichen kommen beim nächsten Anmelden.")
@@ -63,6 +64,24 @@ let
         os.replace(prefs_datei + ".neu", prefs_datei)
         open(start_merker, "w").close()
         print("Brave-Startseite gesetzt.")
+
+    # Einmalig: Speichersparmodus an. Tabs und Web-Apps im Hintergrund schlafen,
+    # bis du sie wieder anklickst. Läuft Brave nicht, braucht es nichts.
+    # In Brave änderbar: Einstellungen → System → Speicher sparen.
+    if not os.path.exists(spar_merker):
+        lokal_datei = os.path.join(os.path.dirname(profil), "Local State")
+        lokal = {}
+        if os.path.exists(lokal_datei):
+            with open(lokal_datei, encoding="utf-8") as f:
+                lokal = json.load(f)
+        tuning = lokal.setdefault("performance_tuning", {})
+        tuning.setdefault("high_efficiency_mode", {})["state"] = 2
+        lokal.setdefault("background_mode", {})["enabled"] = False
+        with open(lokal_datei + ".neu", "w", encoding="utf-8") as f:
+            json.dump(lokal, f)
+        os.replace(lokal_datei + ".neu", lokal_datei)
+        open(spar_merker, "w").close()
+        print("Brave-Speichersparmodus eingeschaltet.")
 
     if not os.path.exists(pw_merker):
         prefs_datei = os.path.join(profil, "Preferences")

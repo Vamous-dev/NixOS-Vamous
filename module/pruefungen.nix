@@ -11,7 +11,7 @@ let
   felder = {
     # gemeinsam
     benutzername = "string"; anzeigename = "string";
-    sprache = "string"; zweitsprache = "string"; tastatur = "string"; zeitzone = "string";
+    sprache = "string"; zweitsprache = "string"; tastatur = "string"; zeitzone = "string"; githubSeite = "string";
     brave = "bool"; mullvadBrowser = "bool"; torBrowser = "bool"; firefox = "bool";
     braveVergisstAlles = "bool"; lesezeichen = "list"; syncthing = "bool"; torrent = "bool"; backup = "bool"; bildschirmfoto = "bool";
     nextcloud = "bool"; videoschnitt = "bool"; razer = "bool";

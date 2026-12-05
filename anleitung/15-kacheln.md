@@ -46,3 +46,16 @@ COSMIC ist in NixOS 26.11 als stabile Version 1.x enthalten, aber noch jung: wen
 KDE/GNOME, und manche Helfer dieser Konfiguration (Weltuhren, Nachtlicht-Zeiten, Monitor-Profile,
 Tastenkürzel) gibt es dort noch nicht. Erst auf dem **Laptop 2** testen: in `geraete/laptop2.nix`
 `desktop = "cosmic";` → `system-anwenden` → neu starten. Zurück: wieder `"gnome"` oder `system-zurueck`.
+
+## Fenster füllen nicht den ganzen Bildschirm (KDE-Kachel-Raster)
+
+Auch wenn das automatische Kacheln aus ist, hat KDE ein eigenes Raster: Fenster mit
+**Umschalt gedrückt** ziehen, dann rastet es in ein Feld ein (blaue Fläche).
+Ist ein Feld zu klein oder bleibt eine Ecke leer, das Raster ändern:
+
+1. **Meta+T** drücken. Das Raster wird angezeigt.
+2. Mit der Maus auf das Feld, das zu klein ist / leer bleibt: kleines **Papierkorb**-Symbol
+   entfernt das Feld, der Nachbar wird größer. Trennlinien kann man auch einfach ziehen.
+3. **Esc** zum Beenden.
+
+Ein Fenster aus dem Raster lösen: einfach ohne Umschalt wegziehen.

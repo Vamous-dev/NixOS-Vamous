@@ -1,6 +1,6 @@
 # ──────────────────────────────────────────────────────────────────────
 # Mini-Übersetzer: Crow Translate, Symbol unten rechts im Systembereich.
-# Meta+T: markierten Text übersetzen (Fenster oben rechts, auch kopiert).
+# Meta+Y: markierten Text übersetzen (Fenster oben rechts, auch kopiert).
 # Foliate: E-Book-Leser mit Übersetzen beim Markieren.
 # Klick aufs Symbol → Text rein → Übersetzung kopieren.
 # Deutsch wird automatisch zu Englisch, Englisch zu Deutsch.

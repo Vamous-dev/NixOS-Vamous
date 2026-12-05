@@ -195,8 +195,8 @@ und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?
 
 ## Englisch lesen mit Übersetzung
 
-**Markieren + Meta+T (überall):** In einem PDF (Okular), in Brave oder sonst wo ein Wort oder
-einen Satz mit der Maus markieren, dann **Meta+T**. Oben rechts erscheint die deutsche Übersetzung
+**Markieren + Meta+Y (überall):** In einem PDF (Okular), in Brave oder sonst wo ein Wort oder
+einen Satz mit der Maus markieren, dann **Meta+Y**. Oben rechts erscheint die deutsche Übersetzung
 (15 Sekunden). Sie ist auch gleich kopiert.
 
 **E-Books (EPUB) mit Foliate:** EPUB-Dateien öffnen sich in **Foliate**. Wort markieren → im

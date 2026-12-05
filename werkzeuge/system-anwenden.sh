@@ -36,7 +36,7 @@ if baue_und_aktiviere; then
   echo "   Gefällt dir etwas nicht?  system-zurueck"
   # Wenn GitHub eingerichtet ist, Sicherung hochladen (Fehler sind egal).
   if git remote get-url origin >/dev/null 2>&1; then
-    if git push -q 2>/dev/null; then
+    if auf_github_laden "$beschreibung" 2>/dev/null; then
       gruen "☁️  Auch auf GitHub gesichert."
     else
       gelb "(GitHub-Sicherung übersprungen: später  system-sichern)"

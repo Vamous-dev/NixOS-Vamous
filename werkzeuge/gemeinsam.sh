@@ -51,7 +51,7 @@ baue_nur() {
   NEUES_SYSTEM="$PROTOKOLL_ORDNER/neues-system"
   info "Baue neues System (das kann ein paar Minuten dauern) ..."
   # nom = übersichtliche Fortschrittsanzeige statt Textwand
-  if ! nom build "$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel" \
+  if ! nom build "path:$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel" \
     -o "$NEUES_SYSTEM" 2>&1 | tee "$log"; then
     return 1
   fi
@@ -74,6 +74,24 @@ passwort_vorab() {
   ( while kill -0 "$$" 2>/dev/null; do sudo -n -v 2>/dev/null || exit 0; sleep 60; done ) &
   PASSWORT_HALTER=$!
   trap 'kill "$PASSWORT_HALTER" 2>/dev/null || true' EXIT
+}
+
+# Lädt den AKTUELLEN Stand auf GitHub (nur die Dateien, die git kennt; persoenlich.nix
+# bleibt privat). Es wird nie der lokale Verlauf hochgeladen, sondern immer ein neuer
+# Stand oben auf den von GitHub gesetzt. So kommt nichts Altes/Privates nach oben.
+auf_github_laden() {
+  git remote get-url origin >/dev/null 2>&1 || return 2
+  git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
+  git add -A
+  local baum eltern="" neu
+  baum="$(git write-tree)"
+  if git fetch -q origin main 2>/dev/null; then
+    [[ "$(git rev-parse "FETCH_HEAD^{tree}")" == "$baum" ]] && return 0
+    eltern="-p FETCH_HEAD"
+  fi
+  # shellcheck disable=SC2086
+  neu="$(git -c user.name=nixos -c user.email=nixos@localhost commit-tree "$baum" $eltern -m "${1:-Sicherung} ($(date '+%d.%m.%Y %H:%M'))")"
+  git push -q origin "$neu:refs/heads/main"
 }
 
 # Baut und aktiviert das System. Gibt 0 bei Erfolg zurück.

@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.46: Schlankes Dock, Rettungs-Stick, README-Notfallteil
+
+- Dock: nur noch 11 Symbole (Dateien, Terminal, Bitwarden, Brave, Claude, Sierra Chart,
+  Ironbeam, Ferdium, Thunderbird, Obsidian, Spectacle). Laufende Programme erscheinen
+  auf ihrem Symbol statt als zweites Symbol daneben.
+- Web-Apps sparsamer: Brave-Speichersparmodus an (Hintergrund-Tabs und Web-Apps schlafen).
+- `rettungsstick-bauen`: eigener Rettungs-Stick mit deutscher Tastatur, Firefox öffnet
+  RETTUNG.md auf GitHub, Symbol „Passwort retten“ (repariert auch einen geänderten Anmeldenamen).
+- README: Abschnitt „Rescue and critical points“. RETTUNG.md: Abschnitt „fremder Name“.
+- Neue Einstellung `githubSeite`.
+
 ## 2026-12-05 – Version 4.45: Config-ZIPs in Dokumente
 
 - Neuer Ordner `Dokumente/NixOS-Configs` (wird automatisch angelegt).

@@ -14,6 +14,8 @@ let
   frueher = map (d: "applications:${d}.desktop") [
     "signal" "threema-desktop" "vesktop" "zapzap" "org.telegram.desktop" "org.kde.konsole"
     "com.obsproject.Studio" "io.github.seadve.Kooha" "helium" "proton-pass" "org.keepassxc.KeePassXC" "proton-mail-desktop"
+    "arbeitsfenster" "proton-mail" "mullvad-browser" "webapp-loom" "webapp-kindle" "onlyoffice-desktopeditors"
+    "codium" "webapp-x" "io.freetubeapp.FreeTube"
   ];
   kennung = builtins.hashString "sha256" (builtins.toJSON liste);
 
@@ -37,6 +39,9 @@ let
           var liste = neu.slice();
           alt.forEach(function (n) { if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n); });
           w.writeConfig("launchers", liste);
+          // Laufende Programme auf ihrem Dock-Symbol zeigen, nicht als zweites Symbol daneben
+          w.writeConfig("separateLaunchers", false);
+          w.writeConfig("groupingStrategy", 1);
         });
       });' && mkdir -p "$(dirname "$merker")" && touch "$merker" \
       && echo '${builtins.toJSON (map (d: "applications:${d}") liste)}' > "$vorher_datei"

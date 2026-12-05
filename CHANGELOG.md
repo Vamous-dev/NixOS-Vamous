@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.45: Config-ZIPs in Dokumente
+
+- Neuer Ordner `Dokumente/NixOS-Configs` (wird automatisch angelegt).
+- Neuer Befehl `config-uebernehmen`: nimmt die neueste nixos-config.zip von dort
+  (oder aus Dokumente/Downloads), übernimmt sie und wendet sie an. Ein Befehl statt drei.
+
 ## 2026-12-05 – Version 4.44: Anmeldung sicher, Rettungs-Anleitung
 
 - Anmeldebildschirm: NumLock immer an, Tastatur fest Deutsch.

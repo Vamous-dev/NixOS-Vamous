@@ -47,6 +47,25 @@ pruefe_einrichtung() {
 baue_nur() {
   # Nix sieht nur Dateien, die git kennt → alles VOR dem Bauen vormerken.
   git add -A
+  # SCHUTZ: Dein Anmeldename muss in der Konfiguration stehen. Sonst würde das neue
+  # System dich als Benutzer entfernen und du kämst nicht mehr rein.
+  if [[ ! -f persoenlich.nix ]]; then
+    rot "❌ STOPP: persoenlich.nix fehlt in $(pwd). Ohne sie würde die Beispiel-Datei benutzt."
+    echo "   Lege sie wieder hin (aus der ZIP) und starte erneut."
+    return 1
+  fi
+  local ich soll
+  ich="$(id -un)"
+  soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
+  if [[ "$ich" != "root" && "$soll" != "$ich" ]]; then
+    rot "❌ STOPP: In einstellungen.nix steht  benutzername = \"$soll\"  , du bist aber als  $ich  angemeldet."
+    echo "   Das würde deine Anmeldung kaputt machen. Ich repariere das jetzt automatisch."
+    sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$ich\";/" einstellungen.nix
+    soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
+    [[ "$soll" == "$ich" ]] || { rot "❌ Konnte es nicht reparieren. Bitte Claude fragen."; return 1; }
+    gruen "✓ benutzername = \"$ich\" eingetragen."
+    git add -A
+  fi
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
   NEUES_SYSTEM="$PROTOKOLL_ORDNER/neues-system"
   info "Baue neues System (das kann ein paar Minuten dauern) ..."

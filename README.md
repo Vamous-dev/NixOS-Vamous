@@ -106,6 +106,7 @@ All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
 
 | Command | What it does |
 |---|---|
+| `config-uebernehmen` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` and apply it |
 | `system-anwenden` | Apply changes: asks for the password up front, checks, builds, switches, logs, backs up |
 | `system-testen` | Build only, show what would change |
 | `system-update` | Update all inputs and apply |

@@ -25,6 +25,7 @@ let
     (befehl "system-protokoll" ./system-protokoll.sh basis)
     (befehl "system-einstellungen" ./system-einstellungen.sh basis)
     (befehl "system-sichern" ./system-sichern.sh basis)
+    (befehl "github-verbinden" ./github-verbinden.sh (basis ++ [ pkgs.gh ]))
     (befehl "system-hilfe" ./system-hilfe.sh [ ])
     (befehl "festplatte-pruefen" ./festplatte-pruefen.sh platte)
     (befehl "festplatte-notfallschluessel" ./festplatte-notfallschluessel.sh platte)

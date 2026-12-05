@@ -110,6 +110,7 @@ All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
 | `system-testen` | Build only, show what would change |
 | `system-update` | Update all inputs and apply |
 | `system-zurueck` | Roll back to the previous system |
+| `github-verbinden URL` | One-time: connect to a GitHub repo and upload |
 | `system-sichern` | Upload a snapshot to GitHub (tracked files only) |
 | `system-hilfe` | Short overview |
 

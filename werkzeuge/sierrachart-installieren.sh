@@ -37,8 +37,15 @@ if [[ $# -ge 1 ]]; then
   cp -a "$QUELLE" "$ZIEL"
   protokoll "SIERRACHART: Ordner übernommen aus $QUELLE"
 else
-  # Offizieller Installer von sierrachart.com (fester Name, immer die neueste Version)
-  INSTALLER="$WINEPREFIX/SierraChartFileDownloader.exe"
+  # Halbfertige Installation (ohne Programmdatei) beiseite legen, damit neu begonnen wird
+  if [[ -d "$ZIEL" && ! -f "$ZIEL/SierraChart_64.exe" && ! -f "$ZIEL/SierraChart.exe" ]]; then
+    mv "$ZIEL" "$ZIEL.unvollstaendig-$(date +%Y%m%d-%H%M)"
+  fi
+  # Offizieller Installer von sierrachart.com (fester Name, immer die neueste Version).
+  # WICHTIG: Er liegt IN Laufwerk C:. Der Installer schlägt als Ziel "<Laufwerk>:\SierraChart"
+  # vor, und zwar auf dem Laufwerk, von dem er gestartet wurde. Lag er außerhalb,
+  # war das Z:\SierraChart (= Linux-Wurzel, nicht beschreibbar) → Abbruch bei 14 %.
+  INSTALLER="$WINEPREFIX/drive_c/SierraChartFileDownloader.exe"
   geladen=0
   for server in download2 download1 download3 www; do
     if curl -fsSL --retry 2 --max-time 300 -o "$INSTALLER" \
@@ -60,7 +67,20 @@ else
   notify-send -i office-chart-line "Sierra Chart wird installiert" \
     "Im Fenster des Installers den Ordner C:\\SierraChart lassen und bestätigen." || true
   protokoll "SIERRACHART: Installer gestartet ($INSTALLER)"
-  wine "$INSTALLER" || true
+  cd "$WINEPREFIX/drive_c"
+  wine 'C:\SierraChartFileDownloader.exe' || true
+  # Falls doch ein anderer Ordner gewählt wurde: dorthin verknüpfen, damit der Start klappt
+  if [[ ! -f "$ZIEL/SierraChart_64.exe" && ! -f "$ZIEL/SierraChart.exe" ]]; then
+    gefunden="$(find "$WINEPREFIX/drive_c" -maxdepth 4 \( -name SierraChart_64.exe -o -name SierraChart.exe \) -printf '%h\n' 2>/dev/null | head -n 1)"
+    if [[ -n "$gefunden" && "$gefunden" != "$ZIEL" ]]; then
+      rm -rf "$ZIEL"; ln -s "$gefunden" "$ZIEL"
+    fi
+  fi
+  if [[ ! -f "$ZIEL/SierraChart_64.exe" && ! -f "$ZIEL/SierraChart.exe" ]]; then
+    rot "Sierra Chart ist noch nicht vollständig installiert."
+    echo "   Einfach nochmal im Dock auf Sierra Chart klicken, es beginnt sauber von vorn."
+    exit 1
+  fi
 fi
 
 # (Startmenü- und Dock-Eintrag "Sierra Chart" liefert das System selbst.)

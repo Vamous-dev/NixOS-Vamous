@@ -32,6 +32,8 @@ ZIP nach "Downloads" speichern, dann nacheinander:
   system-gesundheit       PC prüfen (läuft auch jeden Sonntag von selbst).
   system-aufraeumen       Alte Systemstände löschen, Speicherplatz freigeben.
   system-sichern          Konfiguration auf GitHub sichern (sobald GitHub eingerichtet ist).
+  github-verbinden URL    Einmalig: mit deinem GitHub-Repository verbinden und hochladen.
+                          persoenlich.nix (private Lesezeichen) wird nie hochgeladen.
 
   NOTFALL – PC startet nicht richtig:
       Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-zurueck

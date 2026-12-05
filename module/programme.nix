@@ -95,7 +95,6 @@ in
     ++ wenn e.threema [ pkgs.threema-desktop ]
     ++ wenn e.discord [ pkgs.discord ]
     ++ wenn e.matrix ([ pkgs.element-desktop ] ++ lib.optional (e.desktop == "gnome") pkgs.fractal)
-    ++ wenn e.bildschirmvideo [ pkgs.kooha ]
     ++ wenn e.vesktop [ pkgs.vesktop ]
     ++ wenn e.thunderbird [ pkgs.thunderbird ]
     ++ wenn e.protonMailBridge [ pkgs.protonmail-bridge-gui ]

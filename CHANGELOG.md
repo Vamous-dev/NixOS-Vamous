@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.43: Schutz für die Anmeldung
+
+- `system-anwenden`/`-testen`/`-update` prüfen vor dem Bauen: Steht in einstellungen.nix ein
+  anderer `benutzername` als dein Anmeldename, wird er sofort richtiggestellt. So kann NixOS
+  deinen Benutzer (und damit sein Passwort) nie mehr entfernen.
+- Fehlt persoenlich.nix, wird abgebrochen statt still die Beispiel-Datei zu nehmen.
+- `zip-uebernehmen.sh` nimmt den Anmeldenamen vom angemeldeten Benutzer, nicht aus der Datei.
+
 ## 2026-12-05 – Version 4.42: Bereit für GitHub
 
 - README auf Englisch: komplette Beschreibung aller Programme und Einstellungen.

@@ -137,12 +137,23 @@ den Hauptbildschirm wählen und „Merken“ anhaken. Danach fragt es nicht mehr
 Die Aufnahmen landen im Ordner aus `obsAufnahmeOrdner`. Für die externe SSD dort z.B.
 `"/run/media/nutzer/SSD/OBS"` eintragen (den Namen der Platte zeigt der Dateimanager).
 
-## Kooha (Bildschirm aufnehmen)
+## Bildschirm aufnehmen (Spectacle)
 
-Kooha öffnet sich immer oben links auf dem Hauptbildschirm. Die Videos landen im Ordner **Videos**
-in deinem Benutzerordner. Kurz nach dem Aufnehmen werden sie automatisch umbenannt in
-`Tag.Monat.Jahr_Stunde:Minute_Kooha`, z. B. `4.12.26_20:41_Kooha.mp4`. Einen anderen Ordner stellst du in Kooha über das Menü (☰) →
-Einstellungen → „Speicherort“ ein.
+- **Meta+Umschalt+R**: Bereich mit der Maus aufziehen, Aufnahme startet.
+- **Meta+Alt+R**: ganzer Bildschirm.
+- **Stopp**: dieselbe Taste nochmal, oder das rote Symbol unten rechts anklicken.
+
+Videos landen in **Videos** als `Tag.Monat.Jahr_Stunde:Minute_Aufnahme.mp4`,
+z. B. `5.12.26_16:04_Aufnahme.mp4`. Spectacle ist auch im Dock.
+
+## Automatische Trade-Aufnahme
+
+Sobald in Sierra Chart eine Position offen ist, nimmt der PC den **Hauptmonitor** unsichtbar auf
+(mit Ton). Bist du wieder flat, stoppt die Aufnahme nach 5 Sekunden. Oben rechts kommt jeweils
+eine kurze Meldung. Videos: **Videos/Trades**, Name `5.12.26_16:04_Trade-1.mp4`
+(Nummer zählt pro Tag). Einmalige Einstellung in Sierra Chart: anleitung/06-sierra-chart.md.
+
+Ausschalten: in einstellungen.nix `tradeAufnahme = false;`, dann `system-anwenden`.
 
 ## Notizen im Terminal (wie in VS Code)
 

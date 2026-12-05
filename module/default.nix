@@ -30,6 +30,7 @@
     ./schreibtisch.nix
     ./uebersetzer.nix
     ./obsidian.nix
+    ./aufnahme.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

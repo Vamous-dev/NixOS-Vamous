@@ -79,3 +79,18 @@ Erst wenn alles passt, live handeln. Bis dahin ist **Windows per Dual-Boot dein 
 
 Mit neueren Wine-Versionen (ab 10.10) bleiben die Charts leer, wenn in Sierra Chart OpenGL an ist.
 Abhilfe: **Global Settings → Graphics Settings → OpenGL ausschalten**, dann Sierra Chart neu starten.
+
+## Automatische Trade-Aufnahme: Sierra Chart einmal einstellen
+
+Damit der PC weiß, wann ein Trade offen ist, fragt er Sierra Chart über die lokale
+„DTC“-Schnittstelle nach deinen Positionen. **Er liest nur, er sendet nie Orders.**
+
+Sierra Chart → **Global Settings → Sierra Chart Server Settings** → Reiter **DTC Protocol Server**:
+- Enable DTC Protocol Server: **Yes**
+- Listening Port: **11099**
+- Allow Trading: **Yes** (sonst gibt Sierra Chart keine Positionen heraus)
+- Allowed Incoming IPs: **Local Computer Only** (von außen nicht erreichbar)
+- Automatically Use JSON Compact Encoding: **No**
+
+OK, fertig. Beim nächsten Trade kommt oben rechts „Aufnahme läuft“.
+Kommt stattdessen „Sierra Chart nicht erreichbar“: Einstellungen oben nochmal prüfen.

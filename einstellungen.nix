@@ -95,7 +95,8 @@
   # OBS-Aufnahmen: Ordner. Für die externe SSD z.B. "/run/media/nutzer/SSD/OBS"
   # (Name der Platte steht im Dateimanager). Fehlt die Platte, nimmt OBS ~/Videos.
   obsAufnahmeOrdner = "~/Videos/OBS";
-  bildschirmvideo = true; # Kooha: Bildschirm mit einem Klick aufnehmen (Loom-Ersatz, Link per Proton Drive teilen)
+  bildschirmvideo = true; # Spectacle: Meta+Umschalt+R nimmt einen Bereich auf, Videos landen in Videos/
+  tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # VLC (einfacher Allrounder)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
@@ -268,8 +269,8 @@
   dockProgramme = [
     # Links: Dateien, Passwörter, Mail und Messenger (Ferdium)
     "org.kde.dolphin" "terminal-claude" "arbeitsfenster" "bitwarden" "thunderbird" "ferdium" "proton-mail"
-    # Mitte: Browser, KI, Aufnehmen (Kooha), Trading
-    "brave-browser" "mullvad-browser" "claude-desktop" "io.github.seadve.Kooha" "webapp-loom" "webapp-kindle" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
+    # Mitte: Browser, KI, Aufnehmen (Spectacle), Trading
+    "brave-browser" "mullvad-browser" "claude-desktop" "org.kde.spectacle" "webapp-loom" "webapp-kindle" "sierrachart" "ironbeam" "onlyoffice-desktopeditors"
     # Rechts: Programmieren
     "codium" "obsidian"
     # Ganz rechts: X und FreeTube. Messenger stecken in Ferdium (links).

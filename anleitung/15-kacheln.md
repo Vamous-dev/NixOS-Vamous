@@ -59,3 +59,9 @@ Ist ein Feld zu klein oder bleibt eine Ecke leer, das Raster ändern:
 3. **Esc** zum Beenden.
 
 Ein Fenster aus dem Raster lösen: einfach ohne Umschalt wegziehen.
+
+## Meta+G: Fenster fest anordnen (empfohlen)
+
+**Meta+G** drücken: Auf dem Samsung kommt Brave links in voller Höhe, Spotify rechts oben,
+die Konsole rechts unten. Andere Fenster bleiben, wo sie sind. Welche Programme wohin:
+`fensterAnordnung` in einstellungen.nix.

@@ -15,7 +15,7 @@ let
     brave = "bool"; mullvadBrowser = "bool"; torBrowser = "bool"; firefox = "bool";
     braveVergisstAlles = "bool"; lesezeichen = "list"; syncthing = "bool"; torrent = "bool"; backup = "bool"; bildschirmfoto = "bool";
     nextcloud = "bool"; videoschnitt = "bool"; razer = "bool";
-    mpvPlayer = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; browserStartseiten = "list"; weitereLesezeichenOrdner = "list"; dokumenteOrdner = "list"; webApps = "list"; matrix = "bool"; threema = "bool"; ferdium = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
+    mpvPlayer = "bool"; aufraeumen = "bool"; virenscanner = "bool"; snapshots = "bool"; usbStickWerkzeuge = "bool"; elgato = "bool"; vesktop = "bool"; ironbeam = "bool"; terminalWerkzeuge = "bool"; browserStartseiten = "list"; weitereLesezeichenOrdner = "list"; dokumenteOrdner = "list"; fensterAnordnung = "set"; webApps = "list"; matrix = "bool"; threema = "bool"; ferdium = "bool"; handelszeitVon = "string"; handelszeitBis = "string"; handelszeitZone = "string";
     handelszeitNichtStoeren = "bool"; autostart = "list"; sierraChartBildschirm = "int"; autoUpdates = "bool";
     hellDunkelAutomatisch = "bool"; weltuhren = "list"; zwischenablageEintraege = "int"; obsAufnahmeOrdner = "string"; newsWecker = "bool"; newsVorlaufMinuten = "int"; newsWaehrungen = "list"; newsWichtigkeit = "list"; sierraChartSicherung = "string"; tastenkuerzel = "list"; arbeitsflaechen = "list"; textbausteine = "bool"; fokusTimer = "bool"; aufgaben = "bool"; netzTest = "bool"; hintergrundDiashowMinuten = "int"; designs = "bool"; effekte = "bool"; wackelndeFenster = "bool"; bildschirmvideo = "bool"; tradeAufnahme = "bool"; nachtlicht = "bool"; nachtlichtAb = "int"; nachtlichtBis = "int"; wecker = "list"; ventoy = "bool";
     protonPass = "bool"; bitwarden = "bool";
@@ -67,6 +67,7 @@ let
     if typ == "string" then builtins.isString w
     else if typ == "bool" then builtins.isBool w
     else if typ == "list" then builtins.isList w
+    else if typ == "set" then builtins.isAttrs w
     else builtins.isInt w;
 
   namen = lib.attrNames felder;

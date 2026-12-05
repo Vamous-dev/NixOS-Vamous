@@ -3,6 +3,10 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.42: README für GitHub
+
+- README neu: Geräte, was drin ist, was bewusst nicht drin ist, wie man es anpasst.
+
 ## 2026-12-05 – Version 4.41: Brave-Startseite
 
 - Brave öffnet beim Start den Bitcoin-Chart von cointrader.pro, Haus-Knopf ebenso

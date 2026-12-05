@@ -195,7 +195,7 @@
     { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
     { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
     { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "arbeitsfenster"; }
-    { taste = "Meta+T"; name = "Markierung übersetzen"; befehl = "markierung-uebersetzen"; }
+    { taste = "Meta+Y"; name = "Markierung übersetzen"; befehl = "markierung-uebersetzen"; }
     { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }

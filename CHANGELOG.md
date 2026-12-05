@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.38: Übersetzen jetzt auf Meta+Y
+
+- Meta+T gehört in KDE dem Kachel-Raster-Editor und hat sich mit dem Übersetzen überschnitten.
+  Markierung übersetzen ist jetzt **Meta+Y**. Anleitung 15: Raster reparieren, wenn Platz leer bleibt.
+
 ## 2026-12-04 – Version 4.37: Englisch lesen mit Übersetzung
 
 - Meta+T übersetzt markierten Text überall (Okular, Brave, Foliate) ins Deutsche, Anzeige oben rechts.

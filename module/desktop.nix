@@ -17,7 +17,18 @@ in
   services.displayManager.sddm = lib.mkIf kde {
     enable = true;
     wayland.enable = true;
+    autoNumlock = true; # Ziffernblock beim Anmelden immer an
   };
+  # Anmeldebildschirm: fest deutsche Tastatur (sonst kann y/z oder ein Sonderzeichen
+  # im Passwort anders ankommen und das Passwort wird abgelehnt).
+  systemd.tmpfiles.rules = lib.mkIf kde [
+    "d /var/lib/sddm/.config 0755 sddm sddm -"
+    "L+ /var/lib/sddm/.config/kxkbrc - - - - ${pkgs.writeText "sddm-kxkbrc" ''
+      [Layout]
+      LayoutList=${e.tastatur}
+      Use=true
+    ''}"
+  ];
   services.desktopManager.plasma6.enable = kde;
   # Beim Anmelden NICHT alle Programme der letzten Sitzung wieder öffnen.
   # (Sonst gehen nach jedem Neustart Thunderbird, Messenger usw. von selbst auf.)

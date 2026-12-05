@@ -38,6 +38,10 @@ ZIP nach "Downloads" speichern, dann nacheinander:
   NOTFALL – PC startet nicht richtig:
       Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-zurueck
 
+  NOTFALL – Passwort wird nicht angenommen:  siehe RETTUNG.md
+  notfall-zugang          EINMAL ausführen: setzt ein Notfall-Passwort (root). Damit kannst du
+                          bei Strg+Alt+F2 dein normales Passwort neu setzen, ohne USB-Stick.
+
 
 3. FESTPLATTE
 -------------

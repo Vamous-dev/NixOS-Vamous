@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.39: Spectacle statt Kooha, automatische Trade-Aufnahme
+
+- Kooha raus. Aufnehmen von Hand mit Spectacle (Meta+Umschalt+R), Videos/Datum_Uhrzeit_Aufnahme.
+- Neu: automatische Trade-Aufnahme. Offene Position in Sierra Chart → unsichtbare Aufnahme des
+  Hauptmonitors (gpu-screen-recorder), flat → Stopp. Videos/Trades/Datum_Uhrzeit_Trade-N.mp4.
+  Sierra Chart einmal einstellen: anleitung/06.
+
 ## 2026-12-05 – Version 4.38: Übersetzen jetzt auf Meta+Y
 
 - Meta+T gehört in KDE dem Kachel-Raster-Editor und hat sich mit dem Übersetzen überschnitten.

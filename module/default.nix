@@ -31,6 +31,7 @@
     ./uebersetzer.nix
     ./obsidian.nix
     ./aufnahme.nix
+    ./fenster-anordnen.nix
     ./kacheln.nix
     ./dock.nix
     ./obs.nix

@@ -46,6 +46,8 @@ if [[ -n "$merken" ]]; then
     sed -i "s|^}$|$(printf '%s' "$zeile" | sed 's/[|&\\]/\\&/g')\n}|" "geraete/$GERAET.nix"
   done <<<"$merken"
 fi
+# persoenlich.nix ist privat: nicht mehr in Git (bleibt aber auf dem PC und wird benutzt)
+git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
 git add -A
 git -c user.name=nixos -c user.email=nixos@localhost commit -q -m "Neue Version aus ZIP übernommen" || true
 gruen "✅ Übernommen. Jetzt:  system-anwenden"

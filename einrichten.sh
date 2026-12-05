@@ -197,7 +197,7 @@ export NIX_CONFIG="experimental-features = nix-command flakes
 extra-substituters = https://cache.lantian.pub/lantian
 extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
 # Nur DEIN Gerät prüfen (die Testvarianten der anderen Geräte spielen hier keine Rolle)
-nix eval --raw ".#nixosConfigurations.$GERAET.config.system.build.toplevel.drvPath" >/dev/null \
+nix eval --raw "path:$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel.drvPath" >/dev/null \
   || abbruch "Die Konfiguration hat einen Fehler (siehe oben)."
 gruen "✓ Konfiguration in Ordnung."
 

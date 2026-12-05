@@ -62,4 +62,30 @@ lib.mkIf (e.uebersetzer or true) {
       printf '[General]\nStartMinimized=true\nTrayIconVisible=true\n' > "$ziel"
     '';
   };
+
+  # Vorlesen: Crow nimmt sonst "Piper" und zeigt bei jedem Start die Meldung
+  # "Piper Voice Models Not Found". Stattdessen Mozhi (online, ohne Download).
+  # Nur wenn du noch nichts gewählt hast. Deine Wahl in Crow bleibt erhalten.
+  systemd.user.services.uebersetzer-vorlesen = {
+    description = "Übersetzer: Vorlesen ohne Piper-Meldung";
+    wantedBy = [ "default.target" ];
+    after = [ "uebersetzer-vorlage.service" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ziel="$HOME/.config/crow-translate/crow-translate.conf"
+      mkdir -p "$(dirname "$ziel")"
+      touch "$ziel"
+      if ! ${pkgs.gawk}/bin/awk '/^\[/{t=($0=="[TTS]")} t&&/^Backend=/{f=1} END{exit !f}' "$ziel"; then
+        if ${pkgs.gnugrep}/bin/grep -qx '\[TTS\]' "$ziel"; then
+          ${pkgs.gnused}/bin/sed -i 's/^\[TTS\]$/[TTS]\nBackend=1/' "$ziel"
+        else
+          printf '\n[TTS]\nBackend=1\n' >> "$ziel"
+        fi
+      fi
+      # Piper ohne Stimmen = nur Fehlermeldung → auf Mozhi umstellen
+      if [ ! -d "$HOME/.local/share/piper-voices" ]; then
+        ${pkgs.gnused}/bin/sed -i '/^\[TTS\]$/,/^\[/ s/^Backend=3$/Backend=1/' "$ziel"
+      fi
+    '';
+  };
 }

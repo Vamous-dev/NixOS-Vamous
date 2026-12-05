@@ -86,6 +86,7 @@ ZIP nach "Downloads" speichern, dann nacheinander:
 ---------------
   Meta+B     Brave
   Meta+A     Arbeitsfenster
+  Meta+G     Fenster anordnen: Brave links, Spotify rechts oben, Konsole rechts unten
   Meta+Y     Markierten Text übersetzen (Englisch → Deutsch)
   Meta+S     Sierra Chart
   Meta+Esc   Nur Sierra Chart (alles andere minimieren)

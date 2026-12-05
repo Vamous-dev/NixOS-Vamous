@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.40: Meta+G ordnet Fenster an
+
+- Meta+G: Brave links volle Höhe, Spotify rechts oben, Konsole rechts unten (Hauptmonitor).
+  Anpassbar über `fensterAnordnung` in einstellungen.nix.
+
 ## 2026-12-05 – Version 4.39: Spectacle statt Kooha, automatische Trade-Aufnahme
 
 - Kooha raus. Aufnehmen von Hand mit Spectacle (Meta+Umschalt+R), Videos/Datum_Uhrzeit_Aufnahme.

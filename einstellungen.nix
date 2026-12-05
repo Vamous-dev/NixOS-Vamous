@@ -197,6 +197,7 @@
     { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
     { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "arbeitsfenster"; }
     { taste = "Meta+Y"; name = "Markierung übersetzen"; befehl = "markierung-uebersetzen"; }
+    { taste = "Meta+G"; name = "Fenster anordnen"; befehl = "fenster-anordnen"; }
     { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
@@ -205,6 +206,12 @@
   ];
   # Ordner, die in "Dokumente" immer da sein sollen (werden nur angelegt, nie gelöscht)
   dokumenteOrdner = [ "Books" "Whitepapers" ];
+  # Meta+G ordnet diese Programme auf dem Hauptmonitor an (Teil des Namens genügt)
+  fensterAnordnung = {
+    links = [ "brave" ]; # linke Hälfte, volle Höhe
+    rechtsOben = [ "spotify" ];
+    rechtsUnten = [ "konsole" ];
+  };
   # Arbeitsflächen (virtuelle Desktops), Wechsel mit Strg+Meta+Pfeil
   arbeitsflaechen = [ "Trading" "Privat" "Recherche" ];
 

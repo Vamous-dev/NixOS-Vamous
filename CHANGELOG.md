@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.41: Brave-Startseite
+
+- Brave öffnet beim Start den Bitcoin-Chart von cointrader.pro, Haus-Knopf ebenso
+  (`braveStartseite` in persoenlich.nix). Normale Einstellung, keine Richtlinie.
+
 ## 2026-12-05 – Version 4.40: Meta+G ordnet Fenster an
 
 - Meta+G: Brave links volle Höhe, Spotify rechts oben, Konsole rechts unten (Hauptmonitor).

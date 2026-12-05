@@ -32,7 +32,9 @@ let
     merker = os.path.expanduser("~/.local/state/nixos-config/brave-lesezeichen-${kennung}")
 
     pw_merker = os.path.expanduser("~/.local/state/nixos-config/brave-passwoerter-aus")
-    if os.path.exists(merker) and os.path.exists(pw_merker):
+    startseite = ${builtins.toJSON (e.braveStartseite or "")}
+    start_merker = os.path.expanduser("~/.local/state/nixos-config/brave-startseite-${builtins.substring 0 12 (builtins.hashString "sha256" (e.braveStartseite or ""))}")
+    if os.path.exists(merker) and os.path.exists(pw_merker) and (not startseite or os.path.exists(start_merker)):
         sys.exit(0)
     if subprocess.run(["${pkgs.procps}/bin/pgrep", "-x", "brave"], capture_output=True).returncode == 0:
         print("Brave läuft gerade, Lesezeichen kommen beim nächsten Anmelden.")
@@ -42,6 +44,26 @@ let
 
     # Einmalig: Brave soll keine Passwörter speichern (die gehören in Bitwarden).
     # Normale Einstellung, kein Zwang: unter Einstellungen → Passwörter änderbar.
+    # Einmalig (und wenn du die Startseite in persoenlich.nix änderst): Brave öffnet
+    # beim Start diese Seite, Haus-Knopf führt auch dorthin. In Brave änderbar.
+    if startseite and not os.path.exists(start_merker):
+        prefs_datei = os.path.join(profil, "Preferences")
+        prefs = {}
+        if os.path.exists(prefs_datei):
+            with open(prefs_datei, encoding="utf-8") as f:
+                prefs = json.load(f)
+        sitzung = prefs.setdefault("session", {})
+        sitzung["restore_on_startup"] = 4
+        sitzung["startup_urls"] = [startseite]
+        prefs["homepage"] = startseite
+        prefs["homepage_is_newtabpage"] = False
+        prefs.setdefault("browser", {})["show_home_button"] = True
+        with open(prefs_datei + ".neu", "w", encoding="utf-8") as f:
+            json.dump(prefs, f)
+        os.replace(prefs_datei + ".neu", prefs_datei)
+        open(start_merker, "w").close()
+        print("Brave-Startseite gesetzt.")
+
     if not os.path.exists(pw_merker):
         prefs_datei = os.path.join(profil, "Preferences")
         prefs = {}

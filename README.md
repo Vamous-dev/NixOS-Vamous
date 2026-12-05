@@ -113,6 +113,9 @@ All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
 | `github-verbinden URL` | One-time: connect to a GitHub repo and upload |
 | `system-sichern` | Upload a snapshot to GitHub (tracked files only) |
 | `system-hilfe` | Short overview |
+| `notfall-zugang` | One-time: set an emergency root password (rescue without USB stick) |
+
+🛟 **Emergency:** login fails, broken update, forgotten disk password: [`RETTUNG.md`](RETTUNG.md) (German, step by step).
 
 ## 🛡️ Why it is hard to break
 

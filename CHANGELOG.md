@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.44: Anmeldung sicher, Rettungs-Anleitung
+
+- Anmeldebildschirm: NumLock immer an, Tastatur fest Deutsch.
+- Neuer Befehl `notfall-zugang`: einmal ein Notfall-Passwort setzen. Damit lässt sich
+  bei Strg+Alt+F2 das normale Passwort neu setzen, ohne USB-Stick.
+- RETTUNG.md: alle Rettungswege Schritt für Schritt (Passwort, kaputtes Update,
+  Festplatten-Passwort, Konfiguration neu holen), auch auf GitHub.
+- Übersetzer: keine „Piper Voice Models Not Found“-Meldung mehr (Vorlesen über Mozhi).
+
 ## 2026-12-05 – Version 4.43: Schutz für die Anmeldung
 
 - `system-anwenden`/`-testen`/`-update` prüfen vor dem Bauen: Steht in einstellungen.nix ein

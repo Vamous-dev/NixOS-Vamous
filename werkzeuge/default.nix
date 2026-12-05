@@ -28,6 +28,7 @@ let
     (befehl "github-verbinden" ./github-verbinden.sh (basis ++ [ pkgs.gh ]))
     (befehl "system-hilfe" ./system-hilfe.sh [ ])
     (befehl "festplatte-pruefen" ./festplatte-pruefen.sh platte)
+    (befehl "notfall-zugang" ./notfall-zugang.sh basis)
     (befehl "festplatte-notfallschluessel" ./festplatte-notfallschluessel.sh platte)
   ];
 

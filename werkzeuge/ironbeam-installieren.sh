@@ -27,6 +27,7 @@ notify-send -i office-chart-line "Ironbeam wird installiert" "Im Fenster des Ins
 
 info "Starte Installer: $INSTALLER"
 protokoll "IRONBEAM: Installer gestartet ($INSTALLER)"
+cd "$WINEPREFIX/drive_c" # Installer sollen auf Laufwerk C: arbeiten, nicht Z:
 if [[ "$INSTALLER" == *.msi || "$INSTALLER" == *.MSI ]]; then
   wine msiexec /i "$INSTALLER" || true
 else

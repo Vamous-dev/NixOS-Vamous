@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
+## 2026-12-05 – Version 4.47: Sierra-Chart-Installation repariert
+
+- Der Installer schlug Z:\SierraChart vor (Linux-Wurzel, nicht beschreibbar) und brach bei 14 %
+  ab („Error saving downloaded files“). Er startet jetzt von Laufwerk C:, Ziel ist C:\SierraChart.
+- Halbfertige Installationen werden beiseite gelegt, der nächste Klick beginnt sauber.
+- Ironbeam-Installer startet ebenfalls von C:.
+
 ## 2026-12-05 – Version 4.46: Schlankes Dock, Rettungs-Stick, README-Notfallteil
 
 - Dock: nur noch 11 Symbole (Dateien, Terminal, Bitwarden, Brave, Claude, Sierra Chart,

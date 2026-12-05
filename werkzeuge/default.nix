@@ -29,6 +29,7 @@ let
     (befehl "system-hilfe" ./system-hilfe.sh [ ])
     (befehl "festplatte-pruefen" ./festplatte-pruefen.sh platte)
     (befehl "notfall-zugang" ./notfall-zugang.sh basis)
+    (befehl "config-uebernehmen" ./config-uebernehmen.sh (basis ++ (with pkgs; [ unzip findutils xdg-user-dirs bash ])))
     (befehl "festplatte-notfallschluessel" ./festplatte-notfallschluessel.sh platte)
   ];
 

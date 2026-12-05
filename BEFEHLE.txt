@@ -6,17 +6,16 @@ Kurzübersicht jederzeit:  system-hilfe
 
 1. NEUE CONFIG-VERSION ÜBERNEHMEN (ZIP von Claude)
 --------------------------------------------------
-ZIP nach "Downloads" speichern, dann nacheinander:
+ZIP in  Dokumente/NixOS-Configs  speichern, dann nur:
 
-  rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Downloads/nixos-config.zip -d /tmp/neu
-      Packt die ZIP in einen leeren Ordner aus.
+  config-uebernehmen
+      Nimmt die neueste nixos-config.zip (auch aus Dokumente oder Downloads),
+      übernimmt sie und baut das System neu. Danach einmal ab- und anmelden.
 
+  Von Hand (falls config-uebernehmen fehlt):
+  rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Dokumente/NixOS-Configs/nixos-config.zip -d /tmp/neu
   bash /tmp/neu/nixos-config/zip-uebernehmen.sh
-      Übernimmt die neuen Dateien in ~/nixos-config.
-
   system-anwenden
-      Baut das System neu und schaltet es ein. Danach einmal ab- und anmelden,
-      damit Dock, Hintergrund usw. neu geladen werden.
 
 
 2. SYSTEM

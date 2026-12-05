@@ -205,7 +205,7 @@
     { taste = "Alt+S"; name = "Bildschirmfoto (Bereich)"; befehl = "bildschirmfoto"; }
   ];
   # Ordner, die in "Dokumente" immer da sein sollen (werden nur angelegt, nie gelöscht)
-  dokumenteOrdner = [ "Books" "Whitepapers" ];
+  dokumenteOrdner = [ "Books" "Whitepapers" "NixOS-Configs" ];
   # Meta+G ordnet diese Programme auf dem Hauptmonitor an (Teil des Namens genügt)
   fensterAnordnung = {
     links = [ "brave" ]; # linke Hälfte, volle Höhe

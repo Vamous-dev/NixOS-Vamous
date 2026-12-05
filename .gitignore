@@ -1,3 +1,7 @@
 result
 result-*
 *.bak
+
+# Private Lesezeichen (Mega-Links, NexusFi-Profil) bleiben NUR auf deinem PC.
+# Öffentlich ist persoenlich-beispiel.nix. Gebaut wird trotzdem mit deiner Datei.
+persoenlich.nix

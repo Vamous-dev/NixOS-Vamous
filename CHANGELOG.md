@@ -3,9 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
 Git-Verlauf (`system-protokoll`).
 
-## 2026-12-05 – Version 4.42: README für GitHub
+## 2026-12-05 – Version 4.42: Bereit für GitHub
 
-- README neu: Geräte, was drin ist, was bewusst nicht drin ist, wie man es anpasst.
+- README auf Englisch: komplette Beschreibung aller Programme und Einstellungen.
+- persoenlich.nix ist privat (.gitignore). Gebaut wird trotzdem damit (path:-Flake).
+  Öffentlich ist persoenlich-beispiel.nix (gleiche Lesezeichen ohne Mega-Links und NexusFi-Profil).
+- `system-sichern` lädt nur einen Schnappschuss der Dateien hoch, nie den alten Verlauf.
 
 ## 2026-12-05 – Version 4.41: Brave-Startseite
 

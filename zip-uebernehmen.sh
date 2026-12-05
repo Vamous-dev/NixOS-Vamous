@@ -20,7 +20,11 @@ rot() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 GERAET="${GERAET:-$(cat /etc/nixos-geraet 2>/dev/null || true)}"
 
 # Werte, die einrichten.sh erkannt hat, aus der alten Version merken
-benutzer="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$ALT/einstellungen.nix")"
+# Anmeldename = der Benutzer, der dieses Skript gerade ausführt (sicherste Quelle)
+benutzer="$(id -un)"
+if [[ "$benutzer" == "root" || -z "$benutzer" ]]; then
+  benutzer="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$ALT/einstellungen.nix")"
+fi
 merken=""
 if [[ -n "$GERAET" && -f "$ALT/geraete/$GERAET.nix" ]]; then
   merken="$(grep -E '^  (grafikkarte|laptop) = |# von einrichten.sh' "$ALT/geraete/$GERAET.nix" || true)"

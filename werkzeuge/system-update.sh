@@ -31,7 +31,7 @@ if baue_und_aktiviere; then
   protokoll "UPDATE erfolgreich"
   gruen "✅ Update fertig. Manche Programme (z.B. Browser) erst nach Neustart aktuell."
   gelb "   Tipp: Neustart, wenn der Linux-Kern aktualisiert wurde. Probleme? → system-zurueck"
-  if git remote get-url origin >/dev/null 2>&1; then git push -q 2>/dev/null || true; fi
+  if git remote get-url origin >/dev/null 2>&1; then auf_github_laden "Update" 2>/dev/null || true; fi
 else
   cp "$PROTOKOLL_ORDNER/flake.lock.vorher" flake.lock
   protokoll "UPDATE FEHLGESCHLAGEN, alter Stand wiederhergestellt"

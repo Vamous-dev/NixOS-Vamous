@@ -98,6 +98,10 @@ Jede Änderung erzeugt einen neuen **Systemstand**. Die alten bleiben erhalten.
 
 ## Sicherung auf GitHub
 
+Einmalig: auf github.com/new ein **leeres** Repository anlegen (ohne README), dann im Terminal
+`github-verbinden https://github.com/DEINNAME/nixos-config`. Es wird nur der aktuelle Stand
+hochgeladen, nie `persoenlich.nix` (deine privaten Lesezeichen) und nie der alte Verlauf.
+
 Ist das Repository verbunden, lädt `system-anwenden` jede erfolgreiche Änderung automatisch
 hoch. Auf GitHub prüft dann ein Test, ob alles in Ordnung ist (grüner Haken ✅).
 

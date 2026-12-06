@@ -43,6 +43,8 @@ let
     "bildschirmfoto" = "screenshot";
     "arbeitsfenster" = "work-window";
     "terminal-mit-claude" = "terminal-claude";
+    # Long name for the one-command update
+    "nixos-config-update" = "config-update";
     # English name for the headset tray icon
     "headset-indicator" = "headset-anzeige";
   };

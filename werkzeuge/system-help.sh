@@ -1,34 +1,38 @@
-# system-help
+# system-help   (old name: system-hilfe)
 cat <<HILFE
 
-  Dieses Gerät: $GERAET
+  This machine: $GERAET    Config version: $(config_version)
   ╔════════════════════════════════════════════════════════════════╗
-  ║  DEINE NIXOS-BEFEHLE  (im Terminal tippen oder im Startmenü)   ║
+  ║  YOUR NIXOS COMMANDS  (type in the terminal or use the menu)   ║
   ╠════════════════════════════════════════════════════════════════╣
-  ║  system-settings  Einstellungen öffnen (Programme usw.)   ║
-  ║  system-apply       Geänderte Einstellungen übernehmen      ║
-  ║  system-update         Updates installieren                    ║
-  ║  system-test         Änderung probebauen, ohne umzuschalten  ║
-  ║  system-rollback        Letzte Änderung/Update rückgängig       ║
-  ║  system-discard      Noch nicht angewendete Änderung löschen ║
-  ║  system-log      Was wurde wann geändert?                ║
-  ║  system-health     PC prüfen (läuft auch jeden Sonntag)    ║
-  ║  system-cleanup     Speicherplatz freigeben                 ║
-  ║  system-backup        Auf GitHub sichern                      ║
-  ║  disk-check    Ist die Festplatte verschlüsselt?       ║
-  ║  disk-recovery-key  Wiederherstellungsschlüssel     ║
+  ║  config-update         Import the new ZIP from Claude + apply  ║
+  ║  system-settings       Open the settings (apps on/off etc.)    ║
+  ║  system-apply          Apply changed settings                  ║
+  ║  system-update         Install updates                         ║
+  ║  system-test           Trial build, without switching          ║
+  ║  system-rollback       Undo the last change/update             ║
+  ║  system-discard        Throw away changes not applied yet      ║
+  ║  system-log            What changed when?                      ║
+  ║  system-health         Check the PC (also runs every Sunday)   ║
+  ║  system-cleanup        Free disk space                         ║
+  ║  system-backup         Upload to GitHub (full history)         ║
+  ║  disk-check            Is the disk encrypted?                  ║
+  ║  disk-recovery-key     Create a disk recovery key              ║
   ║                                                                ║
-  ║  language-switch en / de   Englisch / Deutsch               ║
-  ║  sierrachart-install     Sierra Chart einrichten          ║
-  ║  ironbeam-install        Ironbeam-App einrichten          ║
-  ║  s-tui                        Temperatur & Takt live           ║
-  ║  claude-desktop-install    Claude-App installieren/updaten  ║
+  ║  sierrachart-start / -install   Sierra Chart                   ║
+  ║  ironbeam-start / -install      Ironbeam app                   ║
+  ║  note [name]                    Notes in the terminal          ║
+  ║  language-switch en / de        English / German desktop       ║
+  ║  claude-desktop-install         Install/update Claude app      ║
+  ║  s-tui                          Temperature & clock live       ║
   ╠════════════════════════════════════════════════════════════════╣
-  ║  NOTFALL: PC startet nicht mehr richtig?                       ║
-  ║  → Neustarten, im Startmenü einen ÄLTEREN Eintrag wählen.      ║
-  ║    Dann  system-rollback                                        ║
+  ║  EMERGENCY: PC doesn't start properly?                         ║
+  ║  → Restart, pick an OLDER entry in the boot menu.              ║
+  ║    Then  system-rollback                                       ║
+  ║  Password not accepted?  → RETTUNG.md                          ║
   ╚════════════════════════════════════════════════════════════════╝
-  Alle Befehle mit Erklärung: ~/nixos-config/BEFEHLE.txt
-  Anleitungen: ~/nixos-config/anleitung/
+  Old German names (system-anwenden, ...) still work.
+  All commands explained: ~/nixos-config/COMMANDS.md
+  Guides (German): ~/nixos-config/anleitung/
 
 HILFE

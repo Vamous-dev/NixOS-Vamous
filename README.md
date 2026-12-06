@@ -112,7 +112,7 @@ Old German names (`system-anwenden`, `config-uebernehmen`, ...) still work as al
 
 | Command | What it does |
 |---|---|
-| `config-update` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` (with its history) and apply it |
+| `config-update` / `nixos-config-update` | One command for a new version: finds the newest config ZIP in Documents/Downloads, imports it with its history, applies it and uploads to GitHub |
 | `system-apply` | Apply changes: asks for the password up front, checks, builds, switches, commits, uploads |
 | `system-test` | Build only, show what would change |
 | `system-update` | Update all inputs and apply |
@@ -144,7 +144,7 @@ Step-by-step German guide with every command: **[RETTUNG.md](RETTUNG.md)**.
 | New machine / reinstall | Rescue stick → Firefox opens this repo → Code → Download ZIP → `anleitung/02-installation.md` |
 
 **Critical rules**
-1. Never unzip a new config over `~/nixos-config`. Save it to `Dokumente/NixOS-Configs` and run `config-update`.
+1. Never unzip a new config over `~/nixos-config`. Save it in `Dokumente` and run `config-update`.
 2. Never change `benutzername` in `einstellungen.nix` (login name `puter`). The build fixes it automatically, but don't rely on it.
 3. `persoenlich.nix` is **not** on GitHub. Keep a copy (last ZIP, backup drive).
 4. Keep these ready: LUKS recovery key, emergency root password (Bitwarden), Ventoy stick with `NixOS-Rettung.iso` (`rescue-usb-build`).

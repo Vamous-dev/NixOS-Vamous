@@ -1,15 +1,15 @@
-# emergency-access
-# Setzt EINMAL ein Notfall-Passwort für den Verwalter (root).
-# Wird dein normales Passwort einmal nicht angenommen:
-#   Strg+Alt+F2 → login: root → Notfall-Passwort → passwd nutzer → Strg+Alt+F1
-# Das Passwort steht nirgends in der Konfiguration, nur verschlüsselt auf diesem PC.
-gelb "Du legst jetzt ein NOTFALL-Passwort an (Benutzer: root)."
-echo "  • Nimm etwas anderes als dein normales Passwort."
-echo "  • Nur Kleinbuchstaben (ohne y und z) und Ziffern aus der oberen Reihe,"
-echo "    dann geht es mit jeder Tastatur-Einstellung."
-echo "  • Sofort in Bitwarden speichern (Eintrag: \"PC Notfall-Zugang root\")."
+# emergency-access   (old name: notfall-zugang)
+# Sets an emergency password for the administrator (root) ONCE.
+# If your normal password is ever not accepted:
+#   Ctrl+Alt+F2 → login: root → emergency password → passwd nutzer → Ctrl+Alt+F1
+# The password is not in the configuration, only encrypted on this PC.
+gelb "You are now creating an EMERGENCY password (user: root)."
+echo "  • Use something different from your normal password."
+echo "  • Only lowercase letters (without y and z) and digits from the top row,"
+echo "    so it works with any keyboard layout."
+echo "  • Save it in Bitwarden right away (entry: \"PC emergency access root\")."
 echo
-echo "Benutzen im Notfall:  Strg+Alt+F2 → root → Notfall-Passwort → passwd $(id -un) → Strg+Alt+F1"
-frage "Jetzt anlegen?" || exit 0
+echo "Use in an emergency:  Ctrl+Alt+F2 → root → emergency password → passwd $(id -un) → Ctrl+Alt+F1"
+frage "Create it now?" || exit 0
 sudo passwd root
-gruen "✓ Notfall-Zugang eingerichtet. Anleitung: RETTUNG.md"
+gruen "✓ Emergency access set up. Guide: RETTUNG.md"

@@ -107,7 +107,7 @@ let
     name = "system-health";
     runtimeInputs = with pkgs; [ coreutils systemd ];
     text = ''
-      echo "Prüfe den PC (dauert ein paar Sekunden) ..."
+      echo "Checking the PC (takes a few seconds) ..."
       sudo systemctl start gesundheit.service
       cat ${bericht}
       ${melden}/bin/gesundheit-melden
@@ -148,11 +148,11 @@ in
     befehl
     (pkgs.makeDesktopItem {
       name = "nixos-gesundheit";
-      desktopName = "NixOS: Gesundheitscheck";
+      desktopName = "NixOS: Health check";
       exec = "${pkgs.writeShellScript "gesundheit-fenster" ''
         ${befehl}/bin/system-health
         echo
-        read -rp "Fertig. Enter drücken zum Schließen ... " _
+        read -rp "Done. Press Enter to close ... " _
       ''}";
       terminal = true;
       icon = "utilities-system-monitor";

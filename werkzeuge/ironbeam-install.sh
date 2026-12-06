@@ -1,39 +1,39 @@
-# ironbeam-install
-# Installiert die Ironbeam-Windows-App in einer EIGENEN Wine-Umgebung
-# (getrennt von Sierra Chart, damit sich beide nie gegenseitig stören).
+# ironbeam-install   (old name: ironbeam-installieren)
+# Installs the Ironbeam Windows app in its OWN Wine environment
+# (separate from Sierra Chart, so they never get in each other's way).
 export WINEPREFIX="$HOME/.local/share/wine-ironbeam"
 export WINEARCH=win64
 export WINEDEBUG=-all
 
 if [[ ! -d "$WINEPREFIX" ]]; then
-  info "Richte eigene Windows-Umgebung für Ironbeam ein (einmalig, 2–5 Minuten) ..."
+  info "Setting up a Windows environment for Ironbeam (once, 2–5 minutes) ..."
   wineboot --init
-  winetricks -q win10 corefonts tahoma || gelb "Schriften/Windows-Version nicht gesetzt (Internet?). Später nochmal ausführen."
-  protokoll "IRONBEAM: Wine-Umgebung angelegt"
+  winetricks -q win10 corefonts tahoma || gelb "Fonts/Windows version not set (internet?). Run again later."
+  protokoll "IRONBEAM: Wine environment created"
 fi
 
-# Offizieller Installer (Link von ironbeam.com/app, fester Name)
+# Official installer (link from ironbeam.com/app, fixed name)
 INSTALLER="$WINEPREFIX/Ironbeam.exe"
 if ! curl -fsSL --retry 2 --max-time 300 -o "$INSTALLER" "https://secure.ironbeam.com/downloads/Ironbeam.exe"; then
-  # Notlösung: selbst geladener Installer im Ordner Downloads
+  # Fallback: installer you downloaded yourself into Downloads
   INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 \( -iname '*ironbeam*.exe' -o -iname '*ironbeam*.msi' \) -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
 fi
 if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
-  rot "Der Ironbeam-Installer ließ sich nicht laden (Internet?)."
-  notify-send -u critical "Ironbeam" "Download ging nicht. Internet prüfen und nochmal im Dock anklicken." || true
+  rot "Couldn't download the Ironbeam installer (internet?)."
+  notify-send -u critical "Ironbeam" "Download failed. Check the internet and click it in the dock again." || true
   exit 1
 fi
-notify-send -i office-chart-line "Ironbeam wird installiert" "Im Fenster des Installers einfach bestätigen." || true
+notify-send -i office-chart-line "Installing Ironbeam" "Just confirm in the installer window." || true
 
-info "Starte Installer: $INSTALLER"
-protokoll "IRONBEAM: Installer gestartet ($INSTALLER)"
-cd "$WINEPREFIX/drive_c" # Installer sollen auf Laufwerk C: arbeiten, nicht Z:
+info "Starting installer: $INSTALLER"
+protokoll "IRONBEAM: installer started ($INSTALLER)"
+cd "$WINEPREFIX/drive_c" # installers should work on drive C:, not Z:
 if [[ "$INSTALLER" == *.msi || "$INSTALLER" == *.MSI ]]; then
   wine msiexec /i "$INSTALLER" || true
 else
   wine "$INSTALLER" || true
 fi
 
-# (Startmenü- und Dock-Eintrag "Ironbeam" liefert das System selbst.)
-gruen "✅ Fertig. Ironbeam steht im Startmenü."
-echo "   Notfall: Ironbeam gibt es auch im Browser (Web-Plattform, Link auf ironbeam.com)."
+# (The system provides the menu and dock entry "Ironbeam" itself.)
+gruen "✅ Done. Ironbeam is in the start menu."
+echo "   Emergency: Ironbeam also runs in the browser (web platform, link on ironbeam.com)."

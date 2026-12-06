@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.50: Webmail link private, safer config-update
+
+- The webmail bookmark is removed from the public example file and from the whole
+  GitHub history. It lives only in the private persoenlich.nix.
+- Privacy check before every upload also blocks webmail links.
+- `config-update` picks the ZIP with the HIGHEST version, not the newest file. An old
+  copy in Documents can no longer roll the system back. Older ZIP → nothing happens.
+- README: CI badge links to the workflow page, English overview of the German guides.
+
 ## 2026-12-06 – Version 4.49: One command for every new version
 
 - `config-update` (new long name `nixos-config-update`) does everything by itself: finds the

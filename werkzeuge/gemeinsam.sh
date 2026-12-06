@@ -1,9 +1,9 @@
-# ── Gemeinsame Hilfsfunktionen für alle system-* Befehle ──
+# ── Shared helpers for all system-* commands ──
 KONFIG="${NIXOS_KONFIG:-$HOME/nixos-config}"
 PROTOKOLL_ORDNER="$HOME/.local/state/nixos-config"
 PROTOKOLL="$PROTOKOLL_ORDNER/protokoll.log"
-# Welches Gerät ist das? (nuc, nitropad, latitude)
-GERAET="$(cat /etc/nixos-geraet 2>/dev/null || echo unbekannt)"
+# Which machine is this? (nuc, nitropad, latitude, surface)
+GERAET="$(cat /etc/nixos-geraet 2>/dev/null || echo unknown)"
 mkdir -p "$PROTOKOLL_ORDNER"
 
 gruen() { printf '\033[1;32m%s\033[0m\n' "$*"; }
@@ -11,20 +11,27 @@ rot() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 gelb() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 info() { printf '\033[1;34m▶ %s\033[0m\n' "$*"; }
 
-# Schreibt eine Zeile mit Datum ins Protokoll.
+# Writes a line with date and time to the log.
 protokoll() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$PROTOKOLL"; }
 
-# Fragt Ja/Nein. Standard ist Nein.
+# Asks yes/no. Default is no. (y or j both mean yes)
 frage() {
   local antwort
-  read -r -p "$1 [j/N] " antwort
+  read -r -p "$1 [y/N] " antwort
   [[ "$antwort" =~ ^[jJyY]$ ]]
+}
+
+# Version of the config (newest entry in CHANGELOG.md), e.g. 4.48
+config_version() {
+  local v
+  v="$(sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' "$KONFIG/CHANGELOG.md" 2>/dev/null | head -n 1)"
+  echo "${v:-?}"
 }
 
 zum_ordner() {
   if [[ ! -f "$KONFIG/flake.nix" ]]; then
-    rot "Den Konfigurations-Ordner $KONFIG gibt es nicht."
-    echo "Siehe anleitung/02-installation.md, Schritt 'Konfiguration holen'."
+    rot "The configuration folder $KONFIG doesn't exist."
+    echo "See anleitung/02-installation.md, step 'Konfiguration holen'."
     exit 1
   fi
   cd "$KONFIG"
@@ -32,94 +39,238 @@ zum_ordner() {
 
 pruefe_einrichtung() {
   if [[ ! -f "hardware/$GERAET/hardware-configuration.nix" ]]; then
-    rot "Unbekanntes Gerät '$GERAET'. Bitte einrichten.sh ausführen."
+    rot "Unknown machine '$GERAET'. Please run einrichten.sh."
     exit 1
   fi
   if grep -q "PLATZHALTER-HARDWARE" "hardware/$GERAET/hardware-configuration.nix"; then
-    rot "Die Ersteinrichtung fehlt noch. Bitte zuerst ausführen:"
+    rot "First-time setup is still missing. Please run first:"
     echo "   cd $KONFIG && ./einrichten.sh"
     exit 1
   fi
 }
 
-# Baut das neue System (ohne es einzuschalten) und zeigt, was sich ändert.
-# Ergebnis liegt danach in $NEUES_SYSTEM. Gibt 0 bei Erfolg zurück.
+# Builds the new system (without switching to it) and shows what changes.
+# The result is in $NEUES_SYSTEM afterwards. Returns 0 on success.
 baue_nur() {
-  # Nix sieht nur Dateien, die git kennt → alles VOR dem Bauen vormerken.
   git add -A
-  # SCHUTZ: Dein Anmeldename muss in der Konfiguration stehen. Sonst würde das neue
-  # System dich als Benutzer entfernen und du kämst nicht mehr rein.
+  # SAFETY: your login name must be in the configuration. Otherwise the new
+  # system would remove your user and you could no longer log in.
   if [[ ! -f persoenlich.nix ]]; then
-    rot "❌ STOPP: persoenlich.nix fehlt in $(pwd). Ohne sie würde die Beispiel-Datei benutzt."
-    echo "   Lege sie wieder hin (aus der ZIP) und starte erneut."
+    rot "❌ STOP: persoenlich.nix is missing in $(pwd). Without it the example file would be used."
+    echo "   Put it back (from the ZIP) and run this again."
     return 1
   fi
   local ich soll
   ich="$(id -un)"
   soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
   if [[ "$ich" != "root" && "$soll" != "$ich" ]]; then
-    rot "❌ STOPP: In einstellungen.nix steht  benutzername = \"$soll\"  , du bist aber als  $ich  angemeldet."
-    echo "   Das würde deine Anmeldung kaputt machen. Ich repariere das jetzt automatisch."
+    rot "❌ STOP: einstellungen.nix says  benutzername = \"$soll\"  but you are logged in as  $ich ."
+    echo "   That would break your login. Fixing it automatically now."
     sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$ich\";/" einstellungen.nix
     soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
-    [[ "$soll" == "$ich" ]] || { rot "❌ Konnte es nicht reparieren. Bitte Claude fragen."; return 1; }
-    gruen "✓ benutzername = \"$ich\" eingetragen."
+    [[ "$soll" == "$ich" ]] || { rot "❌ Couldn't fix it. Please ask Claude."; return 1; }
+    gruen "✓ benutzername = \"$ich\" set."
     git add -A
   fi
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
   NEUES_SYSTEM="$PROTOKOLL_ORDNER/neues-system"
-  info "Baue neues System (das kann ein paar Minuten dauern) ..."
-  # nom = übersichtliche Fortschrittsanzeige statt Textwand
+  info "Building the new system (this can take a few minutes) ..."
+  # nom = tidy progress display instead of a wall of text
   if ! nom build "path:$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel" \
     -o "$NEUES_SYSTEM" 2>&1 | tee "$log"; then
     return 1
   fi
   echo
-  info "Diese Programme ändern sich:"
+  info "These programs change:"
   nvd diff /run/current-system "$NEUES_SYSTEM" 2>&1 | tee -a "$log" | tee -a "$PROTOKOLL" || true
   return 0
 }
 
-# Fragt das Passwort GLEICH AM ANFANG ab und hält es gültig, solange der
-# Befehl läuft. So kannst du während des Bauens weggehen.
+# Asks for the password RIGHT AT THE START and keeps it valid while the
+# command runs. So you can walk away during the build.
 passwort_vorab() {
   [[ -n "${PASSWORT_HALTER:-}" ]] && return 0
-  info "Einmal dein Passwort, dann kannst du weggehen (Umschalten passiert am Ende von selbst):"
+  info "Your password once, then you can walk away (switching happens by itself at the end):"
   if ! sudo -v; then
-    rot "❌ Passwort nicht angenommen. Bitte nochmal starten."
+    rot "❌ Password not accepted. Please start again."
     return 1
   fi
-  # alle 60 Sekunden auffrischen, endet automatisch mit diesem Befehl
+  # refresh every 60 seconds, ends automatically with this command
   ( while kill -0 "$$" 2>/dev/null; do sudo -n -v 2>/dev/null || exit 0; sleep 60; done ) &
   PASSWORT_HALTER=$!
   trap 'kill "$PASSWORT_HALTER" 2>/dev/null || true' EXIT
 }
 
-# Lädt den AKTUELLEN Stand auf GitHub (nur die Dateien, die git kennt; persoenlich.nix
-# bleibt privat). Es wird nie der lokale Verlauf hochgeladen, sondern immer ein neuer
-# Stand oben auf den von GitHub gesetzt. So kommt nichts Altes/Privates nach oben.
-auf_github_laden() {
-  git remote get-url origin >/dev/null 2>&1 || return 2
-  git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
-  git add -A
-  local baum eltern="" neu
-  baum="$(git write-tree)"
-  if git fetch -q origin main 2>/dev/null; then
-    [[ "$(git rev-parse "FETCH_HEAD^{tree}")" == "$baum" ]] && return 0
-    eltern="-p FETCH_HEAD"
-  fi
-  # shellcheck disable=SC2086
-  neu="$(git -c user.name=nixos -c user.email=nixos@localhost commit-tree "$baum" $eltern -m "${1:-Sicherung} ($(date '+%d.%m.%Y %H:%M'))")"
-  git push -q origin "$neu:refs/heads/main"
+# ── GitHub ──────────────────────────────────────────────────────────────
+# Web address of the connected repository (for messages)
+github_seite() {
+  local u
+  u="$(git remote get-url origin 2>/dev/null || true)"
+  u="${u%.git}"
+  echo "${u/git@github.com:/https://github.com/}"
 }
 
-# Baut und aktiviert das System. Gibt 0 bei Erfolg zurück.
+# Commit author = your GitHub account, with GitHub's private noreply address.
+# So the commits count as your GitHub activity without showing an e-mail address.
+# Without GitHub sign-in it stays the neutral "nixos".
+git_autor_setzen() {
+  local login="" id=""
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    login="$(gh api user --jq .login 2>/dev/null || true)"
+    id="$(gh api user --jq .id 2>/dev/null || true)"
+  fi
+  if [[ -n "$login" && -n "$id" ]]; then
+    git config user.name "$login"
+    git config user.email "$id+$login@users.noreply.github.com"
+  elif [[ -z "$(git config user.email || true)" ]]; then
+    git config user.name nixos
+    git config user.email nixos@localhost
+  fi
+}
+
+# Commits that are NOT on GitHub yet and still carry the neutral author
+# (from Claude's ZIP) get your GitHub account as author. Date, content and
+# message stay the same. Only touches commits that were never uploaded.
+neue_commits_zuschreiben() {
+  local basis="$1" name email c neu p
+  name="$(git config user.name || true)"
+  email="$(git config user.email || true)"
+  [[ -n "$email" && "$email" != "nixos@localhost" ]] || return 0
+  local -A neu_von=()
+  local -a eltern bereich
+  if [[ -n "$basis" ]]; then bereich=(HEAD "^$basis"); else bereich=(HEAD); fi
+  local geaendert=0
+  while read -r c; do
+    eltern=()
+    for p in $(git log -1 --format=%P "$c"); do eltern+=(-p "${neu_von[$p]:-$p}"); done
+    local an="" ae="" cn="" ce=""
+    if [[ "$(git log -1 --format=%ae "$c")" == "nixos@localhost" ]]; then
+      an="$name"; ae="$email"; cn="$name"; ce="$email"; geaendert=1
+    else
+      an="$(git log -1 --format=%an "$c")"; ae="$(git log -1 --format=%ae "$c")"
+      cn="$(git log -1 --format=%cn "$c")"; ce="$(git log -1 --format=%ce "$c")"
+    fi
+    neu="$(git log -1 --format=%B "$c" | GIT_AUTHOR_NAME="$an" GIT_AUTHOR_EMAIL="$ae" \
+      GIT_AUTHOR_DATE="$(git log -1 --format=%aD "$c")" GIT_COMMITTER_NAME="$cn" \
+      GIT_COMMITTER_EMAIL="$ce" GIT_COMMITTER_DATE="$(git log -1 --format=%cD "$c")" \
+      git commit-tree "$(git rev-parse "$c^{tree}")" "${eltern[@]}")"
+    neu_von[$c]="$neu"
+  done < <(git rev-list --reverse --topo-order "${bereich[@]}")
+  if [[ "$geaendert" == 1 ]]; then
+    neu="${neu_von[$(git rev-parse HEAD)]}"
+    # same files, only the author changed → working folder stays as it is
+    [[ "$(git rev-parse "$neu^{tree}")" == "$(git rev-parse "HEAD^{tree}")" ]] \
+      && git update-ref -m "author = GitHub account" HEAD "$neu"
+  fi
+}
+
+# Privacy check before every upload: looks through EVERYTHING that would go to
+# GitHub (file contents and commit texts) for private data. Finds it → no upload.
+privat_pruefen() {
+  local basis="$1" muster treffer
+  local -a bereich
+  if [[ -n "$basis" ]]; then bereich=("$basis..HEAD"); else bereich=(HEAD); fi
+  # Mega links with key, forum member numbers, private e-mail addresses,
+  # Claude memory exports, notes and archives
+  muster='mega\.(nz|io)/|member\.php\?u=|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
+  treffer="$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iE "$muster" | head -n 5 || true)"
+  local dateien
+  dateien="$(git log --format= --name-only "${bereich[@]}" 2>/dev/null | sort -u \
+    | grep -iE '(^|/)persoenlich\.nix$|\.zip$|\.bundle$|gedaechtnis|memory\.md$|MEMORY\.md$|(^|/)Notizen/|(^|/)Obsidian/' || true)"
+  if [[ -n "$treffer$dateien" ]]; then
+    rot "❌ GitHub upload STOPPED: private data found in what would be uploaded:"
+    [[ -n "$treffer" ]] && echo "$treffer" | cut -c1-120 | sed 's/^/   /'
+    if [[ -n "$dateien" ]]; then while IFS= read -r d; do echo "   file: $d"; done <<<"$dateien"; fi
+    echo "   Nothing was uploaded. Ask Claude to remove it from the history."
+    protokoll "GITHUB upload stopped (private data)"
+    return 1
+  fi
+  return 0
+}
+
+# Uploads your history to GitHub: every change is its own commit.
+# persoenlich.nix is never uploaded (it is in .gitignore and is checked here again).
+# Says clearly whether it worked. Returns 0 = uploaded or already up to date.
+github_hochladen() {
+  # GitHub was paused while importing on an older system → connect again
+  local pausiert
+  pausiert="$(git config nixos.originPausiert 2>/dev/null || true)"
+  if [[ -n "$pausiert" ]] && ! git remote get-url origin >/dev/null 2>&1; then
+    git remote add origin "$pausiert" && git config --unset nixos.originPausiert
+  fi
+  git remote get-url origin >/dev/null 2>&1 || return 0
+  local seite fehler remote basis="" anzahl
+  local -a zusatz=()
+  seite="$(github_seite)"
+  fehler="$(mktemp)"
+  git_autor_setzen
+  if git ls-files --error-unmatch persoenlich.nix >/dev/null 2>&1; then
+    git rm -q --cached persoenlich.nix
+    git commit -q -m "Keep persoenlich.nix private" || true
+  fi
+  if [[ -n "$(git log --format=%h -1 HEAD -- persoenlich.nix)" ]]; then
+    rot "❌ GitHub upload STOPPED: persoenlich.nix is in the local history (private data)."
+    echo "   Import the newest config ZIP with  config-update , that cleans the history."
+    protokoll "GITHUB upload stopped (persoenlich.nix in history)"
+    return 1
+  fi
+  if ! remote="$(git ls-remote origin refs/heads/main 2>"$fehler")"; then
+    rot "❌ GitHub upload FAILED: GitHub not reachable or not signed in."
+    sed 's/^/   /' "$fehler" | tail -n 5
+    echo "   Try again later:  system-backup"
+    protokoll "GITHUB upload failed (not reachable)"
+    return 1
+  fi
+  remote="$(echo "$remote" | cut -f1)"
+  if [[ -n "$remote" ]]; then
+    git fetch -q origin main 2>/dev/null || true
+    if git merge-base --is-ancestor "$remote" HEAD 2>/dev/null; then
+      basis="$remote"
+    elif ! git merge-base HEAD "$remote" >/dev/null 2>&1 \
+      && git cat-file -e "$remote:flake.nix" 2>/dev/null \
+      && git cat-file -e "$remote:einstellungen.nix" 2>/dev/null; then
+      # GitHub still has the old one-commit snapshot of this config:
+      # replace it once with the full history (old state stays as a local tag).
+      git tag -f "github-alt-$(date +%Y%m%d-%H%M)" "$remote" >/dev/null
+      info "Replacing the old GitHub snapshot with your full history ..."
+      zusatz=(--force-with-lease="refs/heads/main:$remote")
+    else
+      rot "❌ GitHub upload STOPPED: GitHub has changes this PC doesn't have."
+      echo "   (Edited on github.com?) Nothing was overwritten. Ask Claude what to do."
+      protokoll "GITHUB upload stopped (diverged)"
+      return 1
+    fi
+  fi
+  privat_pruefen "$basis" || return 1
+  neue_commits_zuschreiben "$basis"
+  if [[ "$remote" == "$(git rev-parse HEAD)" ]]; then
+    gruen "☁️  GitHub is already up to date: $(git log -1 --format='%h %s')"
+    echo "   $seite"
+    return 0
+  fi
+  if [[ -n "$basis" ]]; then anzahl="$(git rev-list --count "$basis..HEAD")"; else anzahl="$(git rev-list --count HEAD)"; fi
+  info "Uploading $anzahl commit(s) to GitHub ..."
+  if git push "${zusatz[@]}" origin HEAD:refs/heads/main >"$fehler" 2>&1 \
+    && [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$(git rev-parse HEAD)" ]]; then
+    gruen "☁️  Uploaded to GitHub: $anzahl commit(s) → $seite"
+    echo "   Latest: $(git log -1 --format='%h %s')"
+    protokoll "GITHUB uploaded $anzahl commit(s), now $(git rev-parse --short HEAD)"
+    return 0
+  fi
+  rot "❌ GitHub upload FAILED. Your PC is fine, only the upload is missing."
+  sed 's/^/   /' "$fehler" | tail -n 8
+  echo "   Try again:  system-backup"
+  protokoll "GITHUB upload failed"
+  return 1
+}
+
+# Builds and switches to the system. Returns 0 on success.
 baue_und_aktiviere() {
   passwort_vorab || return 1
   baue_nur || return 1
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
-  info "Schalte auf das neue System um ..."
-  # Das eben gebaute System direkt einschalten (kein zweites Bauen als root)
+  info "Switching to the new system ..."
+  # Switch to the system just built (no second build as root)
   local ziel
   ziel="$(readlink -f "$NEUES_SYSTEM")"
   if sudo nix-env -p /nix/var/nix/profiles/system --set "$ziel" 2>&1 | tee -a "$log" \
@@ -132,21 +283,21 @@ baue_und_aktiviere() {
 fehler_hilfe() {
   echo
   rot "══════════════════════════════════════════════════════════════"
-  rot " Das hat nicht geklappt. Dein laufendes System ist UNVERÄNDERT."
+  rot " That didn't work. Your running system is UNCHANGED."
   rot "══════════════════════════════════════════════════════════════"
   echo
-  echo "Die wichtigste Fehlermeldung steht meistens oben mit ❌ oder 'error:'."
-  echo "Komplette Ausgabe:  $PROTOKOLL_ORDNER/letzter-lauf.log"
+  echo "The important error is usually at the top, marked ❌ or 'error:'."
+  echo "Full output:  $PROTOKOLL_ORDNER/letzter-lauf.log"
   echo
-  echo "Was du jetzt tun kannst:"
-  echo "  • Tippfehler in einstellungen.nix / geraete/$GERAET.nix beheben, dann  system-apply"
-  echo "  • Deine letzte Änderung wegwerfen:                     system-discard"
+  echo "What you can do now:"
+  echo "  • Fix the typo in einstellungen.nix / geraete/$GERAET.nix, then  system-apply"
+  echo "  • Throw your last change away:                          system-discard"
   if grep -qE '^[[:space:]]*kernel[[:space:]]*=[[:space:]]*"cachyos"' "$KONFIG/geraete/$GERAET.nix" 2>/dev/null \
     && grep -qi "cachyos" "$PROTOKOLL_ORDNER/letzter-lauf.log" 2>/dev/null; then
     echo
-    gelb "  ⚠ Der Fehler hat mit dem CachyOS-Kernel zu tun. Plan B:"
-    echo "    In geraete/$GERAET.nix  kernel = \"zen\";  und  cpuScheduler = \"lavd\";  setzen,"
-    echo "    dann erneut  system-apply  (bzw. system-update)."
+    gelb "  ⚠ The error is about the CachyOS kernel. Plan B:"
+    echo "    In geraete/$GERAET.nix set  kernel = \"zen\";  and  cpuScheduler = \"lavd\";"
+    echo "    then run  system-apply  (or system-update) again."
   fi
-  echo "  • Hilfe:  anleitung/05-probleme-loesen.md"
+  echo "  • Help:  anleitung/05-probleme-loesen.md"
 }

@@ -1,41 +1,37 @@
 # system-update
-# Holt die neuesten Programmversionen und Sicherheitsupdates.
+# Gets the newest program versions and security updates.
 zum_ordner
 pruefe_einrichtung
 
 if ! git diff --quiet HEAD -- einstellungen.nix geraete/; then
-  gelb "Du hast Änderungen an den Einstellungen, die noch nicht angewendet sind."
-  gelb "Bitte zuerst  system-apply  oder  system-discard."
+  gelb "You have changed settings that are not applied yet."
+  gelb "Please run  system-apply  or  system-discard  first."
   exit 1
 fi
 
-if git remote get-url origin >/dev/null 2>&1; then
-  info "Hole Änderungen von GitHub ..."
-  git pull -q --ff-only || gelb "GitHub nicht erreichbar, mache lokal weiter."
-fi
-
-protokoll "UPDATE gestartet"
-info "Suche nach Updates ..."
+protokoll "UPDATE started"
+info "Looking for updates ..."
 cp flake.lock "$PROTOKOLL_ORDNER/flake.lock.vorher"
 nix flake update --flake "$KONFIG"
 
 if git diff --quiet -- flake.lock; then
-  gruen "✅ Alles ist schon aktuell."
-  protokoll "UPDATE: nichts zu tun"
+  gruen "✅ Everything is already up to date."
+  protokoll "UPDATE: nothing to do"
   exit 0
 fi
 
 if baue_und_aktiviere; then
+  git_autor_setzen
   git add -A
-  git commit -q -m "Update ($(date '+%d.%m.%Y %H:%M'))"
-  protokoll "UPDATE erfolgreich"
-  gruen "✅ Update fertig. Manche Programme (z.B. Browser) erst nach Neustart aktuell."
-  gelb "   Tipp: Neustart, wenn der Linux-Kern aktualisiert wurde. Probleme? → system-rollback"
-  if git remote get-url origin >/dev/null 2>&1; then auf_github_laden "Update" 2>/dev/null || true; fi
+  git commit -q -m "Update packages ($(date '+%Y-%m-%d'))"
+  protokoll "UPDATE done"
+  gruen "✅ Update done. Some programs (e.g. browsers) are current after a restart."
+  gelb "   Tip: restart if the Linux kernel was updated. Problems? → system-rollback"
+  github_hochladen || true
 else
   cp "$PROTOKOLL_ORDNER/flake.lock.vorher" flake.lock
-  protokoll "UPDATE FEHLGESCHLAGEN, alter Stand wiederhergestellt"
+  protokoll "UPDATE FAILED, old state restored"
   fehler_hilfe
-  echo "  • Updates sind manchmal kurz kaputt. Einfach morgen nochmal versuchen."
+  echo "  • Updates are sometimes broken for a day. Just try again tomorrow."
   exit 1
 fi

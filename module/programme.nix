@@ -18,7 +18,7 @@ let
 
   # Notfall, wenn FreeTube nichts mehr abspielt: sofort neueste Version holen und neu starten
   freetubeReparieren = pkgs.writeShellApplication {
-    name = "freetube-reparieren";
+    name = "freetube-repair";
     runtimeInputs = with pkgs; [ flatpak procps libnotify coreutils ];
     text = ''
       echo "Hole die neueste FreeTube-Version ..."

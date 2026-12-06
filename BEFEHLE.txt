@@ -1,63 +1,63 @@
 DEINE BEFEHLE (NixOS)
 =====================
 Alle Befehle tippst du ins Terminal (Dock: "Terminal + Claude" oder "Arbeitsfenster").
-Kurzübersicht jederzeit:  system-hilfe
+Kurzübersicht jederzeit:  system-help
 
 
 1. NEUE CONFIG-VERSION ÜBERNEHMEN (ZIP von Claude)
 --------------------------------------------------
 ZIP in  Dokumente/NixOS-Configs  speichern, dann nur:
 
-  config-uebernehmen
+  config-update
       Nimmt die neueste nixos-config.zip (auch aus Dokumente oder Downloads),
       übernimmt sie und baut das System neu. Danach einmal ab- und anmelden.
 
-  Von Hand (falls config-uebernehmen fehlt):
+  Von Hand (falls config-update fehlt):
   rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Dokumente/NixOS-Configs/nixos-config.zip -d /tmp/neu
   bash /tmp/neu/nixos-config/zip-uebernehmen.sh
-  system-anwenden
+  system-apply
 
 
 2. SYSTEM
 ---------
-  system-hilfe            Zeigt die Kurzübersicht aller Befehle.
-  system-einstellungen    Öffnet die Einstellungen (Programme an/aus usw.).
-  system-anwenden         Geänderte Einstellungen übernehmen.
-  system-testen           Änderung nur probebauen, ohne umzuschalten.
+  system-help            Zeigt die Kurzübersicht aller Befehle.
+  system-settings    Öffnet die Einstellungen (Programme an/aus usw.).
+  system-apply         Geänderte Einstellungen übernehmen.
+  system-test           Änderung nur probebauen, ohne umzuschalten.
   system-update           Updates installieren (läuft auch automatisch am Wochenende nachts).
-  system-zurueck          Letzte Änderung oder letztes Update rückgängig machen.
-  system-verwerfen        Noch nicht angewendete Änderungen wegwerfen.
-  system-protokoll        Was wurde wann geändert?
-  system-gesundheit       PC prüfen (läuft auch jeden Sonntag von selbst).
-  system-aufraeumen       Alte Systemstände löschen, Speicherplatz freigeben.
-  system-sichern          Konfiguration auf GitHub sichern (sobald GitHub eingerichtet ist).
-  github-verbinden URL    Einmalig: mit deinem GitHub-Repository verbinden und hochladen.
+  system-rollback          Letzte Änderung oder letztes Update rückgängig machen.
+  system-discard        Noch nicht angewendete Änderungen wegwerfen.
+  system-log        Was wurde wann geändert?
+  system-health       PC prüfen (läuft auch jeden Sonntag von selbst).
+  system-cleanup       Alte Systemstände löschen, Speicherplatz freigeben.
+  system-backup          Konfiguration auf GitHub sichern (sobald GitHub eingerichtet ist).
+  github-connect URL    Einmalig: mit deinem GitHub-Repository verbinden und hochladen.
                           persoenlich.nix (private Lesezeichen) wird nie hochgeladen.
 
   NOTFALL – PC startet nicht richtig:
-      Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-zurueck
+      Neu starten, im Startmenü einen ÄLTEREN Eintrag wählen, dann  system-rollback
 
   NOTFALL – Passwort wird nicht angenommen:  siehe RETTUNG.md
-  rettungsstick-bauen     Baut deinen Rettungs-Stick (deutsche Tastatur, Firefox zeigt RETTUNG.md,
+  rescue-usb-build     Baut deinen Rettungs-Stick (deutsche Tastatur, Firefox zeigt RETTUNG.md,
                           Symbol "Passwort retten") und legt ihn auf den Ventoy-Stick.
-  notfall-zugang          EINMAL ausführen: setzt ein Notfall-Passwort (root). Damit kannst du
+  emergency-access          EINMAL ausführen: setzt ein Notfall-Passwort (root). Damit kannst du
                           bei Strg+Alt+F2 dein normales Passwort neu setzen, ohne USB-Stick.
 
 
 3. FESTPLATTE
 -------------
-  festplatte-pruefen              Zeigt, ob die Festplatte verschlüsselt ist.
-  festplatte-notfallschluessel    Erzeugt einen Wiederherstellungsschlüssel
+  disk-check              Zeigt, ob die Festplatte verschlüsselt ist.
+  disk-recovery-key    Erzeugt einen Wiederherstellungsschlüssel
                                   (wie der BitLocker-Schlüssel bei Windows).
 
 
 4. TRADING
 ----------
-  sierrachart-starten        Startet Sierra Chart (beim ersten Mal installiert es sich selbst).
-  sierrachart-installieren   Sierra Chart (neu) einrichten.
-  ironbeam-starten           Startet die Ironbeam-App (installiert sich beim ersten Mal selbst).
-  ironbeam-installieren      Ironbeam-App (neu) einrichten.
-  nur-sierrachart            Alle Fenster außer Sierra Chart minimieren (auch: Meta+Esc).
+  sierrachart-start        Startet Sierra Chart (beim ersten Mal installiert es sich selbst).
+  sierrachart-install   Sierra Chart (neu) einrichten.
+  ironbeam-start           Startet die Ironbeam-App (installiert sich beim ersten Mal selbst).
+  ironbeam-install      Ironbeam-App (neu) einrichten.
+  sierrachart-only            Alle Fenster außer Sierra Chart minimieren (auch: Meta+Esc).
 
 
 5. NOTIZEN, TERMINAL, CLAUDE
@@ -69,19 +69,19 @@ ZIP in  Dokumente/NixOS-Configs  speichern, dann nur:
   arbeitsfenster        Ein Brave-Fenster mit Tabs: Terminal, Claude, Notizen, X (auch: Meta+A).
                         Wechseln mit Strg+1 bis Strg+4. Einfügen: Strg+Umschalt+V.
   claude                Claude im Terminal starten.
-  claude-desktop-einrichten   Claude-App installieren oder aktualisieren.
-  claude-gedaechtnis    Claude im Obsidian-Tresor starten: kennt dann alle Chats und Notizen.
-  claude-export-uebernehmen   Neueste ZIP aus Downloads (Claude-Export oder Gedächtnis)
+  claude-desktop-install   Claude-App installieren oder aktualisieren.
+  claude-memory    Claude im Obsidian-Tresor starten: kennt dann alle Chats und Notizen.
+  claude-export-import   Neueste ZIP aus Downloads (Claude-Export oder Gedächtnis)
                         als Notizen in Obsidian übernehmen.
 
 
 6. PROGRAMME UND HELFER
 -----------------------
   systemctl --user status trade-aufnahme   Läuft die automatische Trade-Aufnahme?
-  freetube-reparieren   Wenn FreeTube nichts mehr abspielt: aktualisiert und startet neu.
+  freetube-repair   Wenn FreeTube nichts mehr abspielt: aktualisiert und startet neu.
   bildschirmfoto        Bildschirmfoto eines Bereichs (auch: Alt+S).
-  sprache-umschalten en / de    System auf Englisch oder Deutsch umstellen.
-  markierung-uebersetzen   Markierten Text übersetzen (besser: Meta+Y drücken).
+  language-switch en / de    System auf Englisch oder Deutsch umstellen.
+  translate-selection   Markierten Text übersetzen (besser: Meta+Y drücken).
   foliate               E-Book-Leser (EPUB), Wort markieren → Übersetzen.
   crow                  Übersetzer öffnen (Symbol unten rechts, Deutsch <-> Englisch).
   headset-anzeige       Headset-Symbol (Headset) wieder starten, falls es weg ist.

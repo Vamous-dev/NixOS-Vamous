@@ -1,4 +1,4 @@
-# system-zurueck
+# system-rollback
 # Geht zum vorherigen Systemstand zurück (wie Windows-Systemwiederherstellung).
 zum_ordner
 echo "Die letzten Systemstände:"
@@ -10,7 +10,7 @@ frage "Wirklich zurück?" || { echo "Abgebrochen. Nichts verändert."; exit 0; }
 protokoll "ZURÜCK gestartet"
 if sudo nixos-rebuild switch --rollback; then
   # Auch die Einstellungsdatei auf den vorherigen Stand bringen, damit beim
-  # nächsten system-anwenden nicht der kaputte Stand zurückkommt.
+  # nächsten system-apply nicht der kaputte Stand zurückkommt.
   if git log -1 --pretty=%s | grep -qE '\((.*[0-9]{2}:[0-9]{2})\)$'; then
     if git revert --no-edit HEAD >/dev/null; then
       git commit -q --amend -m "Zurückgesetzt ($(date '+%d.%m.%Y %H:%M'))"

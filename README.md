@@ -40,7 +40,7 @@ Everything a user may change lives in three files. Everything else is plumbing.
 
 Builds use `path:` flake references, so the git-ignored `persoenlich.nix` is still used locally.
 Without it (e.g. in a fresh clone or in CI) the example file is used.
-`system-sichern` only ever uploads a snapshot of tracked files, never local history.
+`system-backup` only ever uploads a snapshot of tracked files, never local history.
 
 ## 📦 What's inside
 
@@ -107,16 +107,16 @@ All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
 
 | Command | What it does |
 |---|---|
-| `config-uebernehmen` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` and apply it |
-| `system-anwenden` | Apply changes: asks for the password up front, checks, builds, switches, logs, backs up |
-| `system-testen` | Build only, show what would change |
+| `config-update` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` and apply it |
+| `system-apply` | Apply changes: asks for the password up front, checks, builds, switches, logs, backs up |
+| `system-test` | Build only, show what would change |
 | `system-update` | Update all inputs and apply |
-| `system-zurueck` | Roll back to the previous system |
-| `github-verbinden URL` | One-time: connect to a GitHub repo and upload |
-| `system-sichern` | Upload a snapshot to GitHub (tracked files only) |
-| `system-hilfe` | Short overview |
-| `notfall-zugang` | One-time: set an emergency root password (rescue without USB stick) |
-| `rettungsstick-bauen` | Build your own rescue stick (German keyboard, Firefox opens RETTUNG.md, "Passwort retten" button) and copy it to the Ventoy stick |
+| `system-rollback` | Roll back to the previous system |
+| `github-connect URL` | One-time: connect to a GitHub repo and upload |
+| `system-backup` | Upload a snapshot to GitHub (tracked files only) |
+| `system-help` | Short overview |
+| `emergency-access` | One-time: set an emergency root password (rescue without USB stick) |
+| `rescue-usb-build` | Build your own rescue stick (German keyboard, Firefox opens RETTUNG.md, "Passwort retten" button) and copy it to the Ventoy stick |
 
 🛟 **Emergency:** login fails, broken update, forgotten disk password: [`RETTUNG.md`](RETTUNG.md) (German, step by step).
 
@@ -126,25 +126,25 @@ Step-by-step German guide with every command: **[RETTUNG.md](RETTUNG.md)**.
 
 | Situation | What to do |
 |---|---|
-| Password rejected at login | Check NumLock / keyboard (eye icon shows what you type). Then `Ctrl+Alt+F2` → log in as `nutzer`. Still no: emergency root login (`notfall-zugang`), else rescue stick → **Passwort retten** |
+| Password rejected at login | Check NumLock / keyboard (eye icon shows what you type). Then `Ctrl+Alt+F2` → log in as `nutzer`. Still no: emergency root login (`emergency-access`), else rescue stick → **Passwort retten** |
 | Login screen shows a different user, `/home` got a second folder | User name in `einstellungen.nix` changed. Blocked since 4.43. If it still happens: rescue stick → **Passwort retten** repairs the name and reinstalls (files stay). Older boot entries do **not** help here |
-| PC broken after an update | Boot menu → "NixOS – All configurations" → previous entry, then `system-zurueck` |
-| Disk password forgotten | Recovery key from Bitwarden / paper (`festplatte-notfallschluessel`) |
+| PC broken after an update | Boot menu → "NixOS – All configurations" → previous entry, then `system-rollback` |
+| Disk password forgotten | Recovery key from Bitwarden / paper (`disk-recovery-key`) |
 | New machine / reinstall | Rescue stick → Firefox opens this repo → Code → Download ZIP → `anleitung/02-installation.md` |
 
 **Critical rules**
-1. Never unzip a new config over `~/nixos-config`. Save it to `Dokumente/NixOS-Configs` and run `config-uebernehmen`.
+1. Never unzip a new config over `~/nixos-config`. Save it to `Dokumente/NixOS-Configs` and run `config-update`.
 2. Never change `benutzername` in `einstellungen.nix` (login name `nutzer`). The build fixes it automatically, but don't rely on it.
 3. `persoenlich.nix` is **not** on GitHub. Keep a copy (last ZIP, backup drive).
-4. Keep these ready: LUKS recovery key, emergency root password (Bitwarden), Ventoy stick with `NixOS-Rettung.iso` (`rettungsstick-bauen`).
+4. Keep these ready: LUKS recovery key, emergency root password (Bitwarden), Ventoy stick with `NixOS-Rettung.iso` (`rescue-usb-build`).
 5. Windows updates may change the boot order. `F10` at power-on always shows the boot menu.
-6. Disk full → `system-aufraeumen`.
+6. Disk full → `system-cleanup`.
 
 ## 🛡️ Why it is hard to break
 
 1. **Validation before every build.** Wrong types, typos and unknown switches stop with a German message that names the line.
 2. **All or nothing.** If a build fails, the running system stays as it is.
-3. **Time travel.** Every generation stays bootable; `system-zurueck` or pick an older entry at boot.
+3. **Time travel.** Every generation stays bootable; `system-rollback` or pick an older entry at boot.
 4. **Full log.** Every change is committed locally with date and description.
 5. **CI.** GitHub Actions evaluates every machine plus edge-case combinations and lints every script.
 

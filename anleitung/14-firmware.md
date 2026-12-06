@@ -45,4 +45,4 @@ Heads prüft bei jedem Start, ob jemand `/boot` verändert hat. Dafür muss `/bo
 Ohne passendes Gerät lässt sich nur prüfen, dass die Konfiguration fehlerfrei zusammenpasst
 (das ist automatisch getestet). Ob Libreboot, Skulls oder Heads das Startmenü wirklich finden,
 zeigt erst der erste Start. Geht es schief: Startmenü des Installers nehmen oder vom Stick starten
-und `system-zurueck` ausführen.
+und `system-rollback` ausführen.

@@ -18,7 +18,7 @@ Am PC gilt: Benutzer **nutzer**, verschlüsselte Festplatte **/dev/nvme0n1pX**.
 2. `nutzer` eingeben, dann das Passwort.
 3. Geht es dort, ist nur der Anmeldebildschirm schuld. Dann `passwd` eingeben (neues Passwort setzen), danach mit `Strg + Alt + F1` zurück.
 
-**c) Mit dem Notfall-Zugang** (nur wenn vorher einmal `notfall-zugang` ausgeführt wurde)
+**c) Mit dem Notfall-Zugang** (nur wenn vorher einmal `emergency-access` ausgeführt wurde)
 1. `Strg + Alt + F2`, bei „login:“ `root` eingeben, dann das Notfall-Passwort aus Bitwarden.
 2. `passwd nutzer` eingeben und zweimal ein neues Passwort setzen.
 3. `exit`, dann `Strg + Alt + F1` und normal anmelden.
@@ -31,7 +31,7 @@ Am PC gilt: Benutzer **nutzer**, verschlüsselte Festplatte **/dev/nvme0n1pX**.
 5. Stick abziehen, neu starten, normal anmelden.
 
 Tastatur und Sprache sind dort schon deutsch, Firefox zeigt diese Anleitung.
-Den Stick baust du einmal am PC mit `rettungsstick-bauen`.
+Den Stick baust du einmal am PC mit `rescue-usb-build`.
 
 **e) Mit dem normalen NixOS-Stick, von Hand** (falls der Rettungs-Stick fehlt)
 1. Ventoy-Stick mit NixOS-ISO in den PC stecken. Beim Einschalten **F10** drücken, dann **„UEFI: USB, Partition 2“** wählen.
@@ -62,7 +62,7 @@ Das passiert, wenn in `einstellungen.nix` ein anderer `benutzername` stand als d
 Anmeldename (z. B. `nutzer` statt `nutzer`). NixOS legt dann einen neuen Benutzer an.
 Deine Dateien in `/home/nutzer` bleiben, aber dein Passwort gehört zum alten Namen.
 
-- **Seit Version 4.43 verhindert:** `system-anwenden` prüft vor jedem Bauen, ob der Name stimmt,
+- **Seit Version 4.43 verhindert:** `system-apply` prüft vor jedem Bauen, ob der Name stimmt,
   und stellt ihn automatisch richtig.
 - **Falls es trotzdem passiert:** Rettungs-Stick starten → **„Passwort retten“**. Das Programm
   erkennt den falschen Namen, stellt ihn auf `nutzer` zurück, installiert das System neu
@@ -77,14 +77,14 @@ Deine Dateien in `/home/nutzer` bleiben, aber dein Passwort gehört zum alten Na
 ## 2. Nach einem Update startet der PC nicht richtig oder etwas ist kaputt
 
 1. Neu starten. Im Startmenü **„NixOS – All configurations“** wählen und den **vorletzten** Eintrag nehmen.
-2. Anmelden und `system-zurueck` eingeben. Damit wird dieser Stand der neue Normalzustand.
+2. Anmelden und `system-rollback` eingeben. Damit wird dieser Stand der neue Normalzustand.
 
 ---
 
 ## 3. Festplatten-Passwort vergessen
 
 Den Wiederherstellungsschlüssel aus Bitwarden oder vom Papier statt des Passworts eingeben.
-Noch keinen? Jetzt anlegen: `festplatte-notfallschluessel`.
+Noch keinen? Jetzt anlegen: `disk-recovery-key`.
 
 ---
 
@@ -99,7 +99,7 @@ Die private `persoenlich.nix` ist nicht auf GitHub. Sie liegt in der Sicherung b
 
 ## Einmal vorsorgen (15 Minuten)
 
-- `rettungsstick-bauen`: deinen Rettungs-Stick auf den Ventoy-Stick legen.
-- `notfall-zugang`: Notfall-Passwort setzen und in Bitwarden speichern.
-- `festplatte-notfallschluessel`: Wiederherstellungsschlüssel aufschreiben.
+- `rescue-usb-build`: deinen Rettungs-Stick auf den Ventoy-Stick legen.
+- `emergency-access`: Notfall-Passwort setzen und in Bitwarden speichern.
+- `disk-recovery-key`: Wiederherstellungsschlüssel aufschreiben.
 - Ventoy-Stick mit NixOS-ISO griffbereit halten.

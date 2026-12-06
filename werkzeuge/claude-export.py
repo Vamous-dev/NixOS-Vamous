@@ -74,7 +74,7 @@ def projekte(daten, ziel):
 
 def main():
     if len(sys.argv) != 3:
-        sys.exit("Aufruf: claude-export-uebernehmen DATEI.zip")
+        sys.exit("Aufruf: claude-export-import DATEI.zip")
     quelle, ziel = sys.argv[1], sys.argv[2]
     gefunden = {"Chats": 0, "Projekte": 0, "Gedächtnis-Notizen": 0}
     with zipfile.ZipFile(quelle) as z:

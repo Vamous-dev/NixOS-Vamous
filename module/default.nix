@@ -43,5 +43,6 @@
     ./datenschutz.nix
     ./hintergrundbilder.nix
     ./hilfsbefehle.nix
+    ./alte-befehle.nix
   ];
 }

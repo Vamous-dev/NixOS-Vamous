@@ -25,7 +25,7 @@ let
   };
 
   notiz = pkgs.writeShellApplication {
-    name = "notiz";
+    name = "note";
     runtimeInputs = with pkgs; [ micro coreutils ];
     text = ''
       mkdir -p "$HOME/Notizen"
@@ -42,7 +42,7 @@ let
     title: Claude;; workdir: ~;; command: bash -lc "claude; exec bash -l"
   '');
   terminalStarten = pkgs.writeShellApplication {
-    name = "terminal-mit-claude";
+    name = "terminal-claude";
     runtimeInputs = [ pkgs.kdePackages.konsole ];
     text = ''exec konsole --tabs-from-file ${reiter}'';
   };
@@ -55,7 +55,7 @@ in
         name = "terminal-claude";
         desktopName = "Terminal + Claude";
         comment = "Terminal mit zwei Reitern: normal und Claude";
-        exec = "terminal-mit-claude";
+        exec = "terminal-claude";
         icon = "utilities-terminal";
         categories = [ "System" "TerminalEmulator" ];
         startupWMClass = "konsole";

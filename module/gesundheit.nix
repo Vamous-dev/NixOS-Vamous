@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────────────
-# Wöchentlicher Gesundheitscheck (Sonntag 12 Uhr) + Befehl system-gesundheit.
+# Wöchentlicher Gesundheitscheck (Sonntag 12 Uhr) + Befehl system-health.
 # Prüft Festplatte (SMART), Temperatur/Drosselung, Speicherplatz, Dienste,
 # Updates, Sicherung. Ergebnis: Meldung + Bericht in ~/Gesundheitsbericht.txt
 # HIER MUSST DU NICHTS ÄNDERN.
@@ -47,7 +47,7 @@ let
       titel "Speicherplatz"
       while read -r ziel prozent; do
         p="''${prozent%\%}"
-        if (( p >= 90 )); then problem "$ziel ist zu $prozent voll → system-aufraeumen"
+        if (( p >= 90 )); then problem "$ziel ist zu $prozent voll → system-cleanup"
         else ok "$ziel: $prozent belegt"; fi
       done < <(df --output=target,pcent / /home /boot 2>/dev/null | tail -n +2 | sort -u)
 
@@ -104,7 +104,7 @@ let
   };
 
   befehl = pkgs.writeShellApplication {
-    name = "system-gesundheit";
+    name = "system-health";
     runtimeInputs = with pkgs; [ coreutils systemd ];
     text = ''
       echo "Prüfe den PC (dauert ein paar Sekunden) ..."
@@ -150,7 +150,7 @@ in
       name = "nixos-gesundheit";
       desktopName = "NixOS: Gesundheitscheck";
       exec = "${pkgs.writeShellScript "gesundheit-fenster" ''
-        ${befehl}/bin/system-gesundheit
+        ${befehl}/bin/system-health
         echo
         read -rp "Fertig. Enter drücken zum Schließen ... " _
       ''}";

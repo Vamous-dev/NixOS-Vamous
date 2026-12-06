@@ -1,4 +1,4 @@
-# rettungsstick-bauen
+# rescue-usb-build
 # Baut deinen eigenen Rettungs-Stick (NixOS live mit deutscher Tastatur,
 # Firefox öffnet deine Anleitung auf GitHub, Symbol "Passwort retten")
 # und legt ihn auf deinen Ventoy-Stick. Alte ISOs auf dem Stick bleiben.

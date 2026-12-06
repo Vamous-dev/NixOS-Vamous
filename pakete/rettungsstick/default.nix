@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────────────
-# Dein eigener Rettungs-Stick (NixOS live, GNOME), gebaut mit:  rettungsstick-bauen
+# Dein eigener Rettungs-Stick (NixOS live, GNOME), gebaut mit:  rescue-usb-build
 #  • Deutsche Tastatur und Sprache von Anfang an
 #  • Firefox öffnet deine Rettungs-Anleitung auf GitHub
 #  • Befehl / Symbol "Passwort retten": Festplatte öffnen, Passwort neu setzen

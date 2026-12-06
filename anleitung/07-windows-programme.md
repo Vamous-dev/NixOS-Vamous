@@ -16,7 +16,7 @@
 | Taschenrechner | KCalc | immer dabei |
 | 7-Zip / WinRAR | Ark | immer dabei |
 | Microsoft Store | Discover | `appStore = true;` |
-| Systemwiederherstellung | `system-zurueck` | immer dabei |
+| Systemwiederherstellung | `system-rollback` | immer dabei |
 | Windows Update | `system-update` | immer dabei |
 | VLC | VLC | `videoPlayer = true;` |
 | KeePass | Bitwarden | Passwörter von KeePass in Bitwarden importieren |

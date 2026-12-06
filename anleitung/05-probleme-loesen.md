@@ -2,8 +2,8 @@
 
 ## Allgemeine Regel
 
-1. **Nichts kaputtmachen kann man mit `system-anwenden`.** Schlägt es fehl, läuft das alte System weiter.
-2. Ist etwas nach einer Änderung komisch: `system-zurueck`.
+1. **Nichts kaputtmachen kann man mit `system-apply`.** Schlägt es fehl, läuft das alte System weiter.
+2. Ist etwas nach einer Änderung komisch: `system-rollback`.
 3. Startet der PC nicht richtig: beim Hochfahren im Menü einen **älteren Eintrag** wählen.
 
 ## Häufige Meldungen
@@ -15,7 +15,7 @@
 | `❌ Diese Programme … gibt es nicht` | Programmname falsch | Auf https://search.nixos.org/packages den genauen Namen suchen |
 | `❌ grafikkarte = … kenne ich nicht` | Tippfehler | genau `"intel"`, `"amd"` oder `"nvidia"` |
 | `Die Ersteinrichtung fehlt noch` | `einrichten.sh` lief noch nicht | `cd ~/nixos-config && nix-shell -p git --run ./einrichten.sh` |
-| `No space left on device` | Festplatte voll | `system-aufraeumen` |
+| `No space left on device` | Festplatte voll | `system-cleanup` |
 | `unable to download` | kein Internet | WLAN/LAN prüfen, später nochmal |
 
 ## Hardware
@@ -33,13 +33,13 @@
 
 ## Festplatten-Passwort vergessen
 
-Beim Start statt des Passworts den **Notfallschlüssel** eingeben (`festplatte-notfallschluessel`).
+Beim Start statt des Passworts den **Notfallschlüssel** eingeben (`disk-recovery-key`).
 Ohne beides sind die Daten verloren – das ist der Sinn der Verschlüsselung.
 
 ## Programm-Firewall nervt / blockiert etwas
 
 Portmaster (nur wenn eingeschaltet): in seiner Oberfläche das Programm erlauben.
-Ganz ausschalten: `programmFirewall = "aus";` → `system-anwenden` (das ist der Standard).
+Ganz ausschalten: `programmFirewall = "aus";` → `system-apply` (das ist der Standard).
 
 ## Sierra Chart
 
@@ -57,9 +57,9 @@ Diese Dateien kannst du Claude schicken. Dann ist das Problem meist schnell gefu
 
 Das Projekt hinter dem CachyOS-Kernel ist von Freiwilligen gemacht und kann ausfallen. Dein System läuft weiter:
 
-1. Öffne `geraete/pc.nix` (Befehl `system-einstellungen`).
+1. Öffne `geraete/pc.nix` (Befehl `system-settings`).
 2. Ändere `kernel = "cachyos";` in `kernel = "zen";` und `cpuScheduler = "bore";` in `cpuScheduler = "lavd";`.
-3. Speichern und dann `system-anwenden`.
+3. Speichern und dann `system-apply`.
 
 Der Zen-Kernel kommt direkt von NixOS und ist fast genauso schnell. Zurückwechseln geht später genauso.
 
@@ -85,5 +85,5 @@ danach bei jeder Anmeldung von selbst.
 ## FreeTube spielt nichts mehr ab
 
 YouTube ändert öfter etwas. FreeTube aktualisiert sich zwar täglich selbst, aber im Notfall sofort:
-Terminal → `freetube-reparieren`. Das holt die neueste Version und startet FreeTube neu.
+Terminal → `freetube-repair`. Das holt die neueste Version und startet FreeTube neu.
 Hilft das nicht: in FreeTube Einstellungen → Allgemein → „Bevorzugte API“ auf **Invidious** stellen.

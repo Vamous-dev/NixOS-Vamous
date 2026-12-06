@@ -12,19 +12,19 @@ Alles andere erledigen die Befehle unten. Jeder Befehl steht auch im Startmenü 
 
 | Ich will … | Befehl |
 |---|---|
-| Einstellungen öffnen | `system-einstellungen` |
-| Änderungen übernehmen | `system-anwenden` |
+| Einstellungen öffnen | `system-settings` |
+| Änderungen übernehmen | `system-apply` |
 | Updates installieren | `system-update` (1× pro Woche, z.B. am Wochenende) |
-| Letzte Änderung rückgängig | `system-zurueck` |
-| Noch nicht übernommene Änderung wegwerfen | `system-verwerfen` |
-| Sehen, was wann geändert wurde | `system-protokoll` |
-| Speicherplatz freigeben | `system-aufraeumen` |
-| Auf GitHub sichern | `system-sichern` |
-| Hilfe | `system-hilfe` |
+| Letzte Änderung rückgängig | `system-rollback` |
+| Noch nicht übernommene Änderung wegwerfen | `system-discard` |
+| Sehen, was wann geändert wurde | `system-log` |
+| Speicherplatz freigeben | `system-cleanup` |
+| Auf GitHub sichern | `system-backup` |
+| Hilfe | `system-help` |
 
 ## Ein Programm installieren
 
-1. `system-einstellungen` (öffnet die Datei im Editor)
+1. `system-settings` (öffnet die Datei im Editor)
 2. Für häufige Programme: Schalter auf `true` setzen, z.B. `discord = true;`
 3. Für alle anderen: Namen auf https://search.nixos.org/packages suchen und in die Liste schreiben:
    ```nix
@@ -33,7 +33,7 @@ Alles andere erledigen die Befehle unten. Jeder Befehl steht auch im Startmenü 
      "vscode"
    ];
    ```
-4. Speichern (Strg+S), dann `system-anwenden`.
+4. Speichern (Strg+S), dann `system-apply`.
 
 Tippfehler sind ungefährlich: Es wird eine verständliche Meldung angezeigt und **nichts** verändert.
 
@@ -60,7 +60,7 @@ Bücher und Recherche-Seiten), **AI** (Perplexity, Z.ai, Lumo) und **Personal** 
 
 ## Ein Programm entfernen
 
-Schalter auf `false` oder Namen aus der Liste löschen → `system-anwenden`.
+Schalter auf `false` oder Namen aus der Liste löschen → `system-apply`.
 
 ## Neue Version aus einer ZIP übernehmen (ohne GitHub)
 
@@ -69,40 +69,40 @@ Neue `nixos-config.zip` auf den Stick, einstecken, im Dateimanager einmal anklic
 ```bash
 nix-shell -p unzip --run 'unzip -oq "$(ls /run/media/$USER/*/nixos-config.zip | head -n 1)" -d /tmp/neu'
 bash /tmp/neu/nixos-config/zip-uebernehmen.sh
-system-anwenden
+system-apply
 ```
 
 Deine Hardware-Dateien, dein Anmeldename und alles, was `einrichten.sh` erkannt hat, bleiben erhalten.
 Eigene Änderungen an `einstellungen.nix` oder `persoenlich.nix` werden durch die neue Version ersetzt
-(in der Versionsgeschichte sind sie noch da: `system-protokoll`).
+(in der Versionsgeschichte sind sie noch da: `system-log`).
 
 ## Updates
 
 `system-update` holt neue Versionen und Sicherheits-Updates. Klappt etwas nicht, bleibt
-das alte System einfach bestehen. Gefällt dir das Update nicht: `system-zurueck`.
+das alte System einfach bestehen. Gefällt dir das Update nicht: `system-rollback`.
 
 Tipp fürs Trading: **Keine Updates kurz vor Marktöffnung.** Am besten Freitagabend/Wochenende.
 
 ## Zeitreise: Wie NixOS dich schützt
 
 Jede Änderung erzeugt einen neuen **Systemstand**. Die alten bleiben erhalten.
-- Im Betrieb: `system-zurueck`
+- Im Betrieb: `system-rollback`
 - Wenn der PC gar nicht mehr richtig startet: Beim Hochfahren erscheint 5 Sekunden lang ein
-  Menü. Mit den Pfeiltasten einen **älteren Eintrag** wählen, Enter. Dann `system-zurueck`.
+  Menü. Mit den Pfeiltasten einen **älteren Eintrag** wählen, Enter. Dann `system-rollback`.
 
 ## Protokoll
 
-- `system-protokoll` zeigt die letzten Änderungen mit Datum.
+- `system-log` zeigt die letzten Änderungen mit Datum.
 - Ausführliche Ausgabe des letzten Laufs: `~/.local/state/nixos-config/letzter-lauf.log`
 - Auf GitHub siehst du jede Änderung als „Commit“ mit Datum.
 
 ## Sicherung auf GitHub
 
 Einmalig: auf github.com/new ein **leeres** Repository anlegen (ohne README), dann im Terminal
-`github-verbinden https://github.com/DEINNAME/nixos-config`. Es wird nur der aktuelle Stand
+`github-connect https://github.com/DEINNAME/nixos-config`. Es wird nur der aktuelle Stand
 hochgeladen, nie `persoenlich.nix` (deine privaten Lesezeichen) und nie der alte Verlauf.
 
-Ist das Repository verbunden, lädt `system-anwenden` jede erfolgreiche Änderung automatisch
+Ist das Repository verbunden, lädt `system-apply` jede erfolgreiche Änderung automatisch
 hoch. Auf GitHub prüft dann ein Test, ob alles in Ordnung ist (grüner Haken ✅).
 
 ## Windows-Laufwerk öffnen (Dual-Boot)
@@ -113,9 +113,9 @@ Dateimanager **Dolphin** → links unter „Geräte“ auf die Windows-Partition
 
 Im Internet liest du oft `nix-env -i ...` oder `nix profile install ...`. **Bitte nicht benutzen.**
 Solche Programme stehen nicht in deiner Konfiguration und sind nach einer Neuinstallation weg.
-Stattdessen: Name in `weitereProgramme` eintragen (oder Flatpak über den App-Store) und `system-anwenden`.
+Stattdessen: Name in `weitereProgramme` eintragen (oder Flatpak über den App-Store) und `system-apply`.
 
-Wenn du unsicher bist, ob eine Änderung klappt: erst `system-testen`. Das baut alles probeweise
+Wenn du unsicher bist, ob eine Änderung klappt: erst `system-test`. Das baut alles probeweise
 und zeigt, welche Programme sich ändern, ohne etwas umzuschalten.
 
 Gute Hilfe im Netz: das offizielle Wiki [wiki.nixos.org](https://wiki.nixos.org) (nicht das alte nixos.wiki).
@@ -131,7 +131,7 @@ Gute Hilfe im Netz: das offizielle Wiki [wiki.nixos.org](https://wiki.nixos.org)
 | Tastenkürzel | `tastenkuerzel` (Meta = Windows-Taste). **Meta+Esc** zeigt nur noch Sierra Chart |
 | Bildschirmfoto | **Alt+S**, dann Bereich mit der Maus aufziehen. KDE: Spectacle (danach markieren, kopieren, speichern). GNOME: eingebautes Werkzeug (auch Druck-Taste). Alt+S gehört dann immer dem Bildschirmfoto, auch in Programmen |
 | Sicherung Sierra Chart | `sierraChartSicherung` (Ordner auf der externen SSD) |
-| Gesundheitscheck | läuft jeden Sonntag 12 Uhr, von Hand: `system-gesundheit` |
+| Gesundheitscheck | läuft jeden Sonntag 12 Uhr, von Hand: `system-health` |
 
 ## OBS beim ersten Start
 
@@ -157,7 +157,7 @@ Sobald in Sierra Chart eine Position offen ist, nimmt der PC den **Hauptmonitor*
 eine kurze Meldung. Videos: **Videos/Trades**, Name `5.12.26_16:04_Trade-1.mp4`
 (Nummer zählt pro Tag). Einmalige Einstellung in Sierra Chart: anleitung/06-sierra-chart.md.
 
-Ausschalten: in einstellungen.nix `tradeAufnahme = false;`, dann `system-anwenden`.
+Ausschalten: in einstellungen.nix `tradeAufnahme = false;`, dann `system-apply`.
 
 ## Notizen im Terminal (wie in VS Code)
 

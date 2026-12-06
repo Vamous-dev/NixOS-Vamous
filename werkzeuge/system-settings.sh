@@ -1,7 +1,7 @@
-# system-einstellungen
+# system-settings
 # Öffnet die Einstellungen (alle Geräte + dieses Gerät) im Texteditor.
 zum_ordner
-info "Öffne einstellungen.nix, persoenlich.nix und geraete/$GERAET.nix. Nach dem Speichern: system-anwenden"
+info "Öffne einstellungen.nix, persoenlich.nix und geraete/$GERAET.nix. Nach dem Speichern: system-apply"
 for editor in kate gnome-text-editor; do
   if command -v "$editor" >/dev/null; then
     "$editor" "$KONFIG/einstellungen.nix" "$KONFIG/persoenlich.nix" "$KONFIG/geraete/$GERAET.nix" >/dev/null 2>&1 &

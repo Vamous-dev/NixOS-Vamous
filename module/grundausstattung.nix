@@ -51,7 +51,7 @@ in
     ++ (if kde then with pkgs.kdePackages; [ okular gwenview ark partitionmanager spectacle ]
         else with pkgs; [ papers loupe file-roller gnome-calculator ])
     ++ lib.optionals e.mpvPlayer [ pkgs.mpv ]
-    # (Timeshift absichtlich nicht: passt nicht zu NixOS. Zurück geht mit system-zurueck,
+    # (Timeshift absichtlich nicht: passt nicht zu NixOS. Zurück geht mit system-rollback,
     #  Dateien mit den btrfs-Schnappschüssen im btrfs-assistant.)
     ++ lib.optionals (e.snapshots && hatBtrfsHome) [ pkgs.btrfs-assistant ];
 

@@ -22,7 +22,7 @@ let
   # Markiertes Wort/Satz übersetzen: Taste drücken → kleines Fenster mit Übersetzung.
   # Funktioniert überall, wo man Text markieren kann (Okular-PDF, Brave, Foliate ...).
   markierung = pkgs.writeShellApplication {
-    name = "markierung-uebersetzen";
+    name = "translate-selection";
     runtimeInputs = with pkgs; [ wl-clipboard crow-translate libnotify coreutils ];
     text = ''
       text="$(wl-paste --primary --no-newline 2>/dev/null || true)"

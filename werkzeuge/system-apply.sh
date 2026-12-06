@@ -1,4 +1,4 @@
-# system-anwenden [Beschreibung]
+# system-apply [Beschreibung]
 # Wendet die Änderungen aus einstellungen.nix an und merkt sie sich.
 zum_ordner
 pruefe_einrichtung
@@ -33,13 +33,13 @@ if baue_und_aktiviere; then
   protokoll "ANWENDEN erfolgreich: $beschreibung"
   echo
   gruen "✅ Fertig! Dein System ist auf dem neuen Stand."
-  echo "   Gefällt dir etwas nicht?  system-zurueck"
+  echo "   Gefällt dir etwas nicht?  system-rollback"
   # Wenn GitHub eingerichtet ist, Sicherung hochladen (Fehler sind egal).
   if git remote get-url origin >/dev/null 2>&1; then
     if auf_github_laden "$beschreibung" 2>/dev/null; then
       gruen "☁️  Auch auf GitHub gesichert."
     else
-      gelb "(GitHub-Sicherung übersprungen: später  system-sichern)"
+      gelb "(GitHub-Sicherung übersprungen: später  system-backup)"
     fi
   fi
 else

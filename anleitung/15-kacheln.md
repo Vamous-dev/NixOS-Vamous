@@ -37,7 +37,7 @@ Fenster mit Umschalt hineinziehen). Das funktioniert weiter. Die alten KDE-Taste
 
 - **Kurz:** Super + Y (alles schwebt wieder wie unter Windows), nochmal Super + Y = zurück.
 - **Ein Programm nie kacheln:** Fenster anklicken, Super + G.
-- **Dauerhaft aus:** `fensterKacheln = false;` → `system-anwenden`.
+- **Dauerhaft aus:** `fensterKacheln = false;` → `system-apply`.
 - KDE sofort ohne Neubau: Systemeinstellungen → Fensterverwaltung → KWin-Skripte → Krohnkite aus.
 
 ## COSMIC ausprobieren
@@ -45,7 +45,7 @@ Fenster mit Umschalt hineinziehen). Das funktioniert weiter. Die alten KDE-Taste
 COSMIC ist in NixOS 26.11 als stabile Version 1.x enthalten, aber noch jung: weniger Einstellungen als
 KDE/GNOME, und manche Helfer dieser Konfiguration (Weltuhren, Nachtlicht-Zeiten, Monitor-Profile,
 Tastenkürzel) gibt es dort noch nicht. Erst auf dem **Laptop 2** testen: in `geraete/laptop2.nix`
-`desktop = "cosmic";` → `system-anwenden` → neu starten. Zurück: wieder `"gnome"` oder `system-zurueck`.
+`desktop = "cosmic";` → `system-apply` → neu starten. Zurück: wieder `"gnome"` oder `system-rollback`.
 
 ## Fenster füllen nicht den ganzen Bildschirm (KDE-Kachel-Raster)
 

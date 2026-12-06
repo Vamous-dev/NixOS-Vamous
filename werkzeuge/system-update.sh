@@ -5,7 +5,7 @@ pruefe_einrichtung
 
 if ! git diff --quiet HEAD -- einstellungen.nix geraete/; then
   gelb "Du hast Änderungen an den Einstellungen, die noch nicht angewendet sind."
-  gelb "Bitte zuerst  system-anwenden  oder  system-verwerfen."
+  gelb "Bitte zuerst  system-apply  oder  system-discard."
   exit 1
 fi
 
@@ -30,7 +30,7 @@ if baue_und_aktiviere; then
   git commit -q -m "Update ($(date '+%d.%m.%Y %H:%M'))"
   protokoll "UPDATE erfolgreich"
   gruen "✅ Update fertig. Manche Programme (z.B. Browser) erst nach Neustart aktuell."
-  gelb "   Tipp: Neustart, wenn der Linux-Kern aktualisiert wurde. Probleme? → system-zurueck"
+  gelb "   Tipp: Neustart, wenn der Linux-Kern aktualisiert wurde. Probleme? → system-rollback"
   if git remote get-url origin >/dev/null 2>&1; then auf_github_laden "Update" 2>/dev/null || true; fi
 else
   cp "$PROTOKOLL_ORDNER/flake.lock.vorher" flake.lock

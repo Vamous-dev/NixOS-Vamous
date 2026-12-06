@@ -21,7 +21,7 @@ in
         name = "sierrachart";
         desktopName = "Sierra Chart";
         comment = "Trading-Plattform (läuft über Wine)";
-        exec = "sierrachart-starten";
+        exec = "sierrachart-start";
         icon = "office-chart-line";
         categories = [ "Office" "Finance" ];
         startupWMClass = "sierrachart_64.exe";
@@ -32,7 +32,7 @@ in
         name = "ironbeam";
         desktopName = "Ironbeam";
         comment = "Ironbeam Trading (läuft über Wine)";
-        exec = "ironbeam-starten";
+        exec = "ironbeam-start";
         icon = "office-chart-line";
         categories = [ "Office" "Finance" ];
       })

@@ -1,4 +1,4 @@
-# festplatte-pruefen
+# disk-check
 # Zeigt, ob die Systemfestplatte verschlüsselt ist.
 info "Laufwerke und Verschlüsselung:"
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS

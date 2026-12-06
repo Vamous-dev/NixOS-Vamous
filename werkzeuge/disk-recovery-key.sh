@@ -1,9 +1,9 @@
-# festplatte-notfallschluessel
+# disk-recovery-key
 # Erzeugt einen zusätzlichen Wiederherstellungsschlüssel für die verschlüsselte
 # Festplatte (wie der BitLocker-Schlüssel bei Windows). Dein Passwort bleibt gültig.
 mapfile -t partitionen < <(lsblk -rno PATH,FSTYPE | awk '$2=="crypto_LUKS"{print $1}')
 if [[ ${#partitionen[@]} -eq 0 ]]; then
-  rot "Keine verschlüsselte Partition gefunden.  festplatte-pruefen"
+  rot "Keine verschlüsselte Partition gefunden.  disk-check"
   exit 1
 fi
 gelb "Gleich erscheint ein langer Schlüssel. Diesen:"

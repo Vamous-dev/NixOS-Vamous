@@ -1,4 +1,4 @@
-# system-verwerfen
+# system-discard
 # Wirft Änderungen weg, die noch NICHT angewendet wurden.
 zum_ordner
 if git diff --quiet HEAD -- .; then

@@ -95,7 +95,7 @@ in
     }
     {
       assertion = fehlend == [ ];
-      message = "\n❌ In ${datei} fehlt: ${lib.concatStringsSep ", " fehlend}\n   Tipp: system-verwerfen stellt den letzten funktionierenden Stand her.";
+      message = "\n❌ In ${datei} fehlt: ${lib.concatStringsSep ", " fehlend}\n   Tipp: system-discard stellt den letzten funktionierenden Stand her.";
     }
     {
       assertion = falscherTyp == [ ];

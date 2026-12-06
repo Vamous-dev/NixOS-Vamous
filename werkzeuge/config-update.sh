@@ -1,4 +1,4 @@
-# config-uebernehmen
+# config-update
 # Neue Config-Version von Claude übernehmen, alles in einem Schritt:
 # sucht die neueste nixos-config*.zip (Dokumente/NixOS-Configs, Dokumente, Downloads),
 # packt sie aus, übernimmt sie (Hardware und Anmeldename bleiben) und wendet sie an.
@@ -17,4 +17,4 @@ rm -rf /tmp/neu && mkdir -p /tmp/neu
 unzip -q "$zip" -d /tmp/neu
 [[ -f /tmp/neu/nixos-config/zip-uebernehmen.sh ]] || { rot "❌ Die ZIP sieht nicht nach einer Config aus."; exit 1; }
 bash /tmp/neu/nixos-config/zip-uebernehmen.sh
-exec /run/current-system/sw/bin/system-anwenden
+exec /run/current-system/sw/bin/system-apply

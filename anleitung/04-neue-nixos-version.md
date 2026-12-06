@@ -11,6 +11,6 @@ nach jeder neuen Version solltest du wechseln. Die alte Version bekommt ca. 7 Mo
 2. `system-update`
 3. Neu starten.
 
-Geht etwas schief: `system-zurueck` und die Zahl wieder zurückändern.
+Geht etwas schief: `system-rollback` und die Zahl wieder zurückändern.
 
 > Lass das am besten Claude machen. Dann wird vorher geprüft, ob Optionen umbenannt wurden.

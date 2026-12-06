@@ -3,7 +3,7 @@
 # ║  zip-uebernehmen.sh – neue Version aus einer ZIP übernehmen, OHNE     ║
 # ║  GitHub und ohne deine Einrichtung zu verlieren.                      ║
 # ║  Behält: Hardware-Dateien, Anmeldename, erkannte Grafikkarte/Laptop/  ║
-# ║  Firmware und die Versionsgeschichte. Danach: system-anwenden         ║
+# ║  Firmware und die Versionsgeschichte. Danach: system-apply         ║
 # ║                                                                      ║
 # ║  So benutzen (Stick mit der neuen nixos-config.zip eingesteckt):      ║
 # ║    nix-shell -p unzip --run 'unzip -oq "$(ls /run/media/$USER/*/nixos-config.zip | head -n 1)" -d /tmp/neu'
@@ -54,4 +54,4 @@ fi
 git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
 git add -A
 git -c user.name=nixos -c user.email=nixos@localhost commit -q -m "Neue Version aus ZIP übernommen" || true
-gruen "✅ Übernommen. Jetzt:  system-anwenden"
+gruen "✅ Übernommen. Jetzt:  system-apply"

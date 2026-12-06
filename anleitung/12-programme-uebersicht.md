@@ -38,7 +38,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Programm | Weg | Grund |
 |---|---|---|
 | Cursor, VSCodium, OnlyOffice, Obsidian, Calibre, Planify, Solanum, Espanso | Nativ | |
-| Claude Desktop | Nativ (offizielles Paket von Anthropic) | wird mit `claude-desktop-einrichten` geladen und jeden Montag aktualisiert |
+| Claude Desktop | Nativ (offizielles Paket von Anthropic) | wird mit `claude-desktop-install` geladen und jeden Montag aktualisiert |
 | Claude Code, Handy (Diktieren) | Nativ | |
 | Perplexity, Z.ai, DeepL | Start-Tabs in Brave | Webseiten |
 

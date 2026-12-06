@@ -57,7 +57,7 @@ nix-shell -p unzip --run 'unzip -q "$(ls /run/media/$USER/*/nixos-config.zip | h
 
 Danach gibt es den Ordner `~/nixos-config`. Prüfen: `ls ~/nixos-config` zeigt `einrichten.sh`.
 Ein GitHub-Konto brauchst du dafür nicht. `einrichten.sh` legt die Versionsgeschichte
-(für `system-zurueck`) selbst an.
+(für `system-rollback`) selbst an.
 
 **Weg B** (später, sobald dein GitHub-Konto steht; `DEIN-NAME` ersetzen):
 
@@ -88,14 +88,14 @@ Was danach noch anzuklicken ist, steht in [Erste Schritte](13-erste-schritte.md)
 4. **Neu starten.**
 5. **Notfallschlüssel für die Festplatte erzeugen** (wie der BitLocker-Schlüssel):
    ```bash
-   festplatte-notfallschluessel
+   disk-recovery-key
    ```
    Den angezeigten Schlüssel auf Papier schreiben UND in Bitwarden speichern.
 6. Fertig! 🎉
 
 ## E. Nach dem Neustart
 
-- In der Konsole `system-hilfe` eingeben: zeigt alle Befehle.
+- In der Konsole `system-help` eingeben: zeigt alle Befehle.
 - Beim ersten Anmelden richten sich im Hintergrund die Debian-, Fedora- und Arch-Box ein
   (Meldung oben rechts). Das dauert ein paar Minuten.
 - Monitore anordnen: **Systemeinstellungen → Anzeige und Monitor**. Die drei Bildschirme

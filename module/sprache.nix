@@ -8,14 +8,14 @@ let
   kurz = l: builtins.head (lib.splitString "." l); # "de_DE.UTF-8" → "de_DE"
 
   umschalten = pkgs.writeShellApplication {
-    name = "sprache-umschalten";
+    name = "language-switch";
     runtimeInputs = with pkgs; [ coreutils glib systemd libnotify ];
     text = ''
-      # sprache-umschalten de|en
+      # language-switch de|en
       case "''${1:-}" in
         de) LOC="${e.sprache}"; TXT="Deutsch – bitte ab- und wieder anmelden." ;;
         en) LOC="${e.zweitsprache}"; TXT="English – please log out and back in." ;;
-        *) echo "Benutzung: sprache-umschalten de|en"; exit 1 ;;
+        *) echo "Benutzung: language-switch de|en"; exit 1 ;;
       esac
       SPR="$(echo "$LOC" | cut -d. -f1)"
       # Für alle Desktops: Umgebung der nächsten Anmeldung
@@ -35,7 +35,7 @@ let
   eintrag = code: titel: pkgs.makeDesktopItem {
     name = "sprache-${code}";
     desktopName = titel;
-    exec = "sprache-umschalten ${code}";
+    exec = "language-switch ${code}";
     icon = "preferences-desktop-locale";
     categories = [ "Settings" ];
   };

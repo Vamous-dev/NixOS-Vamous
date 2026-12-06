@@ -1,4 +1,4 @@
-# notfall-zugang
+# emergency-access
 # Setzt EINMAL ein Notfall-Passwort für den Verwalter (root).
 # Wird dein normales Passwort einmal nicht angenommen:
 #   Strg+Alt+F2 → login: root → Notfall-Passwort → passwd puter → Strg+Alt+F1

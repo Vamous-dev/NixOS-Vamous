@@ -12,7 +12,7 @@ let
   sierraOrdner = "%h/.local/share/wine-sierrachart/drive_c/SierraChart";
 
   # Notfall-Taste: alle Fenster außer Sierra Chart minimieren (KWin-Skript)
-  nurSierraJs = pkgs.writeText "nur-sierrachart.js" ''
+  nurSierraJs = pkgs.writeText "sierrachart-only.js" ''
     workspace.windowList().forEach(function (w) {
       if (w.normalWindow && w.resourceClass.toLowerCase().indexOf("sierrachart") < 0) {
         w.minimized = true;
@@ -20,11 +20,11 @@ let
     });
   '';
   nurSierra = pkgs.writeShellApplication {
-    name = "nur-sierrachart";
+    name = "sierrachart-only";
     runtimeInputs = [ pkgs.kdePackages.qttools ];
     text = ''
-      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript nur-sierrachart >/dev/null 2>&1 || true
-      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript ${nurSierraJs} nur-sierrachart >/dev/null
+      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript sierrachart-only >/dev/null 2>&1 || true
+      qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript ${nurSierraJs} sierrachart-only >/dev/null
       qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
     '';
   };
@@ -46,11 +46,11 @@ let
     in lib.concatMapStrings mod (lib.init teile) + t;
 
   # Alt+S: Bildschirmfoto von einem Bereich (Bereich mit der Maus aufziehen)
-  istFoto = t: t.befehl == "bildschirmfoto";
+  istFoto = t: t.befehl == "screenshot" || t.befehl == "bildschirmfoto";
   gnomeKuerzel = builtins.filter (t: !(istFoto t)) e.tastenkuerzel;
   fotoTasten = map (t: gnomeTaste t.taste) (builtins.filter istFoto e.tastenkuerzel);
   bildschirmfoto = pkgs.writeShellApplication {
-    name = "bildschirmfoto";
+    name = "screenshot";
     runtimeInputs = [ pkgs.libnotify ];
     text = ''
       case "''${XDG_CURRENT_DESKTOP:-}" in
@@ -62,7 +62,7 @@ let
   };
 
   sicherung = pkgs.writeShellApplication {
-    name = "sierrachart-sichern";
+    name = "sierrachart-backup";
     runtimeInputs = with pkgs; [ rsync coreutils libnotify util-linux ];
     text = ''
       quelle="$HOME/.local/share/wine-sierrachart/drive_c/SierraChart/"
@@ -119,17 +119,17 @@ in
     after = [ "graphical-session.target" ];
     unitConfig.ConditionPathExists = sierraOrdner;
     serviceConfig = {
-      ExecStart = "/run/current-system/sw/bin/sierrachart-starten";
+      ExecStart = "/run/current-system/sw/bin/sierrachart-start";
       Restart = "on-failure"; # nur bei Absturz, nicht beim normalen Schließen
       RestartSec = 10;
     };
   };
 
-  systemd.user.services.sierrachart-sichern = lib.mkIf (e.sierraChartSicherung != "") {
+  systemd.user.services.sierrachart-backup = lib.mkIf (e.sierraChartSicherung != "") {
     description = "Sierra Chart sichern";
-    serviceConfig = { Type = "oneshot"; ExecStart = "${sicherung}/bin/sierrachart-sichern"; };
+    serviceConfig = { Type = "oneshot"; ExecStart = "${sicherung}/bin/sierrachart-backup"; };
   };
-  systemd.user.timers.sierrachart-sichern = lib.mkIf (e.sierraChartSicherung != "") {
+  systemd.user.timers.sierrachart-backup = lib.mkIf (e.sierraChartSicherung != "") {
     wantedBy = [ "timers.target" ];
     timerConfig = { OnCalendar = "*-*-* 23:30"; Persistent = true; };
   };

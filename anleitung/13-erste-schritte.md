@@ -31,7 +31,7 @@ Darum bleiben diese Klicks. Die Reihenfolge ist so gewählt, dass jeder Schritt 
 - [ ] **Proton Mail**: anmelden.
 
 ### Nach dem Neustart
-- [ ] Wenn verlangt: **Festplatten-Notfallschlüssel** im Terminal: `festplatte-notfallschluessel` und aufschreiben.
+- [ ] Wenn verlangt: **Festplatten-Notfallschlüssel** im Terminal: `disk-recovery-key` und aufschreiben.
 - [ ] Lesezeichen sind in Brave schon drin (Ordner „Meine Lesezeichen“ und „Start“). Erweiterungen nach Wunsch: anleitung/08-programme.md.
 - [ ] In Brave anmelden (Brave merkt sich alles): Ironbeam, X, YouTube, Gmail, Proton, Lichess, Volland, Perplexity, Z.ai.
 - [ ] **Sierra Chart**: im Dock anklicken, es installiert sich beim ersten Mal selbst. Deine Sicherung von der T5: anleitung/06-sierra-chart.md, Variante A.

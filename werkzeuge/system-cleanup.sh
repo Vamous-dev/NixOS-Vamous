@@ -1,4 +1,4 @@
-# system-aufraeumen
+# system-cleanup
 # Löscht alte Systemstände und gibt Speicherplatz frei.
 info "Lösche Systemstände älter als ${AUFRAEUMEN_TAGE} Tage ..."
 protokoll "AUFRÄUMEN gestartet"

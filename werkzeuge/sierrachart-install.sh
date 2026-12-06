@@ -1,43 +1,43 @@
-# sierrachart-install [ORDNER]
+# sierrachart-install [FOLDER]   (old name: sierrachart-installieren)
 #
 #   sierrachart-install
-#       → lädt den offiziellen Sierra-Chart-Installer selbst und startet ihn.
-#         (Passiert auch automatisch beim ersten Klick auf Sierra Chart im Dock.)
+#       → downloads the official Sierra Chart installer and starts it.
+#         (Also happens automatically on the first click on Sierra Chart in the dock.)
 #   sierrachart-install "/run/media/nutzer/Windows/SierraChart"
-#       → übernimmt deinen KOMPLETTEN Sierra-Chart-Ordner von Windows
-#         (Chartbooks, Einstellungen, Tastenkürzel, Daten).
+#       → takes over your COMPLETE Sierra Chart folder from Windows
+#         (chartbooks, settings, hotkeys, data).
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEARCH=win64
 export WINEDEBUG=-all
 ZIEL="$WINEPREFIX/drive_c/SierraChart"
 
 if [[ ! -d "$WINEPREFIX" ]]; then
-  info "Richte eine eigene Windows-Umgebung für Sierra Chart ein (einmalig, ca. 2–5 Minuten) ..."
-  protokoll "SIERRACHART: Wine-Umgebung angelegt"
+  info "Setting up a Windows environment for Sierra Chart (once, about 2–5 minutes) ..."
+  protokoll "SIERRACHART: Wine environment created"
   wineboot --init
-  winetricks -q win10 || gelb "Windows-Version konnte nicht gesetzt werden (meist unkritisch)."
-  winetricks -q corefonts tahoma || gelb "Schriften konnten nicht geladen werden (Internet?). Später nochmal ausführen."
+  winetricks -q win10 || gelb "Couldn't set the Windows version (usually harmless)."
+  winetricks -q corefonts tahoma || gelb "Couldn't download fonts (internet?). Run again later."
 fi
 
 if [[ $# -ge 1 ]]; then
   QUELLE="$1"
   if [[ ! -d "$QUELLE" ]]; then
-    rot "Den Ordner '$QUELLE' gibt es nicht."
-    echo "Tipp: Windows-Laufwerk im Dateimanager (Dolphin) links anklicken, dann den"
-    echo "Ordner SierraChart ins Terminal ziehen – der Pfad wird automatisch eingefügt."
+    rot "The folder '$QUELLE' doesn't exist."
+    echo "Tip: click the Windows drive on the left in the file manager (Dolphin), then drag"
+    echo "the SierraChart folder into the terminal – the path is pasted automatically."
     exit 1
   fi
   if [[ -d "$ZIEL" ]]; then
-    gelb "Es gibt schon eine Sierra-Chart-Installation. Sie wird gesichert nach:"
+    gelb "There is already a Sierra Chart installation. It will be saved to:"
     echo "   $ZIEL.alt-$(date +%Y%m%d-%H%M)"
-    frage "Weitermachen?" || exit 0
+    frage "Continue?" || exit 0
     mv "$ZIEL" "$ZIEL.alt-$(date +%Y%m%d-%H%M)"
   fi
-  info "Kopiere Sierra Chart von '$QUELLE' ... (kann bei vielen Daten dauern)"
+  info "Copying Sierra Chart from '$QUELLE' ... (can take a while with lots of data)"
   cp -a "$QUELLE" "$ZIEL"
-  protokoll "SIERRACHART: Ordner übernommen aus $QUELLE"
+  protokoll "SIERRACHART: folder taken over from $QUELLE"
 else
-  # Halbfertige Installation (ohne Programmdatei) beiseite legen, damit neu begonnen wird
+  # Move a half-finished install (no program file) aside so it starts fresh
   if [[ -d "$ZIEL" && ! -f "$ZIEL/SierraChart_64.exe" && ! -f "$ZIEL/SierraChart.exe" ]]; then
     mv "$ZIEL" "$ZIEL.unvollstaendig-$(date +%Y%m%d-%H%M)"
   fi
@@ -58,15 +58,15 @@ else
     INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 -iname '*sierra*.exe' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
   fi
   if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
-    rot "Der Sierra-Chart-Installer ließ sich nicht laden (Internet?)."
-    notify-send -u critical "Sierra Chart" "Download ging nicht. Internet prüfen und nochmal im Dock anklicken." || true
+    rot "Couldn't download the Sierra Chart installer (internet?)."
+    notify-send -u critical "Sierra Chart" "Download failed. Check the internet and click it in the dock again." || true
     exit 1
   fi
-  info "Starte Installer: $INSTALLER"
-  echo "Im Installer einfach den vorgeschlagenen Ordner C:\\SierraChart lassen."
-  notify-send -i office-chart-line "Sierra Chart wird installiert" \
-    "Im Fenster des Installers den Ordner C:\\SierraChart lassen und bestätigen." || true
-  protokoll "SIERRACHART: Installer gestartet ($INSTALLER)"
+  info "Starting installer: $INSTALLER"
+  echo "In the installer just keep the suggested folder C:\\SierraChart."
+  notify-send -i office-chart-line "Installing Sierra Chart" \
+    "In the installer window keep the folder C:\\SierraChart and confirm." || true
+  protokoll "SIERRACHART: installer started ($INSTALLER)"
   cd "$WINEPREFIX/drive_c"
   wine 'C:\SierraChartFileDownloader.exe' || true
   # Falls doch ein anderer Ordner gewählt wurde: dorthin verknüpfen, damit der Start klappt
@@ -77,12 +77,12 @@ else
     fi
   fi
   if [[ ! -f "$ZIEL/SierraChart_64.exe" && ! -f "$ZIEL/SierraChart.exe" ]]; then
-    rot "Sierra Chart ist noch nicht vollständig installiert."
-    echo "   Einfach nochmal im Dock auf Sierra Chart klicken, es beginnt sauber von vorn."
+    rot "Sierra Chart is not fully installed yet."
+    echo "   Just click Sierra Chart in the dock again, it starts cleanly from scratch."
     exit 1
   fi
 fi
 
-# (Startmenü- und Dock-Eintrag "Sierra Chart" liefert das System selbst.)
-gruen "✅ Fertig. Sierra Chart findest du im Startmenü (Suche: 'Sierra')."
-echo "   Mehr Tipps: ~/nixos-config/anleitung/06-sierra-chart.md"
+# (The system provides the menu and dock entry "Sierra Chart" itself.)
+gruen "✅ Done. Sierra Chart is in the start menu (search: 'Sierra')."
+echo "   More tips: ~/nixos-config/anleitung/06-sierra-chart.md"

@@ -1,4 +1,4 @@
-# sierrachart-start
+# sierrachart-start   (old name: sierrachart-starten)
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEDEBUG=-all
 ORDNER="$WINEPREFIX/drive_c/SierraChart"
@@ -7,18 +7,18 @@ for kandidat in SierraChart_64.exe SierraChart.exe; do
   if [[ -f "$ORDNER/$kandidat" ]]; then EXE="$ORDNER/$kandidat"; break; fi
 done
 if [[ -z "$EXE" ]]; then
-  # Erster Klick: Sierra Chart selbst laden und installieren, danach starten
-  notify-send -i office-chart-line "Sierra Chart wird eingerichtet" \
-    "Einmalig, dauert ein paar Minuten. Danach startet es von selbst." || true
+  # First click: download and install Sierra Chart, then start it
+  notify-send -i office-chart-line "Setting up Sierra Chart" \
+    "Only once, takes a few minutes. Then it starts by itself." || true
   sierrachart-install || exit 1
   for kandidat in SierraChart_64.exe SierraChart.exe; do
     if [[ -f "$ORDNER/$kandidat" ]]; then EXE="$ORDNER/$kandidat"; break; fi
   done
   if [[ -z "$EXE" ]]; then
-    notify-send -u critical "Sierra Chart" "Installation nicht abgeschlossen. Nochmal im Dock anklicken." || true
+    notify-send -u critical "Sierra Chart" "Installation not finished. Click it in the dock again." || true
     exit 1
   fi
 fi
-protokoll "SIERRACHART gestartet"
+protokoll "SIERRACHART started"
 cd "$ORDNER"
 exec wine "$EXE"

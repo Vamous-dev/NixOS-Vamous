@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-06 – Version 4.49: One command for every new version
+
+- `config-update` (new long name `nixos-config-update`) does everything by itself: finds the
+  newest config ZIP anywhere in Documents or Downloads (also subfolders and names like
+  `nixos-config (2).zip`), imports it, applies it and uploads to GitHub. No yes/no question,
+  only the password. It only asks if the ZIP is older than the installed version.
+- New versions from Claude now build directly on top of the GitHub history (no merge commits).
+
 ## 2026-12-06 – Version 4.48: English commands, Volland, full GitHub history
 
 - **All commands have English names**, e.g. `system-anwenden` → `system-apply`,

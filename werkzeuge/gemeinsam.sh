@@ -170,9 +170,10 @@ privat_pruefen() {
   local basis="$1" muster treffer
   local -a bereich
   if [[ -n "$basis" ]]; then bereich=("$basis..HEAD"); else bereich=(HEAD); fi
-  # Mega links with key, forum member numbers, private e-mail addresses,
+  # Mega links with key, forum member numbers, webmail links,
+  # private e-mail addresses,
   # Claude memory exports, notes and archives
-  muster='mega\.(nz|io)/|member\.php\?u=|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
+  muster='mega\.(nz|io)/|member\.php\?u=|webmail\.|://mail\.[a-z0-9.-]+/mail/|/mail/INBO[X]|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
   treffer="$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iE "$muster" | head -n 5 || true)"
   local dateien
   dateien="$(git log --format= --name-only "${bereich[@]}" 2>/dev/null | sort -u \

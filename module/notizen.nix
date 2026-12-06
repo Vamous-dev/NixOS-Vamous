@@ -1,8 +1,8 @@
 # ──────────────────────────────────────────────────────────────────────
 # Notizen im Terminal (Editor "micro", Tasten wie in VS Code) und
 # Terminal im Dock mit zwei Reitern: links normal, rechts Claude.
-#   notiz            → öffnet ~/Notizen/Notizen.md
-#   notiz trading    → öffnet ~/Notizen/trading.md
+#   note             → öffnet ~/Notizen/Notizen.md
+#   note trading     → öffnet ~/Notizen/trading.md
 # Tasten in micro: Strg+S speichern, Strg+Q schließen, Strg+Z rückgängig,
 #   Strg+C/Strg+V kopieren/einfügen, Strg+F suchen. Maus geht auch.
 # HIER MUSST DU NICHTS ÄNDERN.

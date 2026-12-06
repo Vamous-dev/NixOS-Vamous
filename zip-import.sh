@@ -73,12 +73,22 @@ fi
 git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
 git add -A
 
+# Do commits that exist only on this PC contain private data? (e.g. because Claude
+# cleaned the GitHub history and this PC still has the old commits)
+lokal_privat() {
+  # shellcheck disable=SC1091
+  ( source "$NEU/werkzeuge/gemeinsam.sh" >/dev/null 2>&1
+    cd "$ALT" && ! privat_pruefen refs/claude/main >/dev/null 2>&1 )
+}
+
 if [[ -f "$NEU/.history.bundle" ]]; then
   git fetch -q "$NEU/.history.bundle" "+main:refs/claude/main"
   if [[ -n "$(git log -1 --format=%h HEAD -- persoenlich.nix 2>/dev/null)" ]] \
-    || ! git merge-base HEAD refs/claude/main >/dev/null 2>&1; then
-    # First time: start from Claude's clean history. The old local history
-    # (it contains persoenlich.nix) stays on this PC as a branch and is never uploaded.
+    || ! git merge-base HEAD refs/claude/main >/dev/null 2>&1 \
+    || lokal_privat; then
+    # Start from Claude's clean history (first time, or after Claude removed private
+    # data from the history). Your files stay exactly as they are. The old local
+    # history stays on this PC as a branch and is never uploaded.
     alt="local-before-$(date +%Y%m%d-%H%M)"
     git branch -f "$alt" HEAD
     git reset -q --soft refs/claude/main

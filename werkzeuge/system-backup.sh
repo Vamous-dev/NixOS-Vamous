@@ -1,4 +1,4 @@
-# system-sichern
+# system-backup
 # Lädt deine Konfiguration auf GitHub hoch (Sicherung).
 zum_ordner
 if ! git remote get-url origin >/dev/null 2>&1; then

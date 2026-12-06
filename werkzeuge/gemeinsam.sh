@@ -139,14 +139,14 @@ fehler_hilfe() {
   echo "Komplette Ausgabe:  $PROTOKOLL_ORDNER/letzter-lauf.log"
   echo
   echo "Was du jetzt tun kannst:"
-  echo "  • Tippfehler in einstellungen.nix / geraete/$GERAET.nix beheben, dann  system-anwenden"
-  echo "  • Deine letzte Änderung wegwerfen:                     system-verwerfen"
+  echo "  • Tippfehler in einstellungen.nix / geraete/$GERAET.nix beheben, dann  system-apply"
+  echo "  • Deine letzte Änderung wegwerfen:                     system-discard"
   if grep -qE '^[[:space:]]*kernel[[:space:]]*=[[:space:]]*"cachyos"' "$KONFIG/geraete/$GERAET.nix" 2>/dev/null \
     && grep -qi "cachyos" "$PROTOKOLL_ORDNER/letzter-lauf.log" 2>/dev/null; then
     echo
     gelb "  ⚠ Der Fehler hat mit dem CachyOS-Kernel zu tun. Plan B:"
     echo "    In geraete/$GERAET.nix  kernel = \"zen\";  und  cpuScheduler = \"lavd\";  setzen,"
-    echo "    dann erneut  system-anwenden  (bzw. system-update)."
+    echo "    dann erneut  system-apply  (bzw. system-update)."
   fi
   echo "  • Hilfe:  anleitung/05-probleme-loesen.md"
 }

@@ -170,7 +170,7 @@ in
     unitConfig.ConditionPathExists = "!%h/.local/share/claude-desktop/VERSION";
     path = [ pkgs.libnotify ];
     script = ''
-      ${claude.installieren}/bin/claude-desktop-einrichten
+      ${claude.installieren}/bin/claude-desktop-install
       notify-send -i claude-desktop "Claude ist installiert" "Start über das Startmenü: Claude"
     '';
     serviceConfig = { Type = "oneshot"; Restart = "on-failure"; RestartSec = 60; };

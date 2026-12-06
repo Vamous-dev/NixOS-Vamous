@@ -8,7 +8,7 @@ Die Konfiguration legt **nichts fest verdrahtet** an. Neue Geräte werden automa
 | **Bluetooth-Maus/Tastatur/Kopfhörer** | Bluetooth-Symbol → „Gerät hinzufügen“. Akkustand wird angezeigt. |
 | **Logitech (Unifying/Bolt)** | Programm **Solaar** |
 | **Gaming-Maus (Logitech G, Steelseries, Roccat ...)** | Programm **Piper** (Tasten, DPI, Licht) |
-| **Razer** | In `geraete/<gerät>.nix` `razer = true;` → `system-anwenden` → Programm **Polychromatic** |
+| **Razer** | In `geraete/<gerät>.nix` `razer = true;` → `system-apply` → Programm **Polychromatic** |
 | **Grafiktablett (Wacom ...)** | Einstecken, Einstellungen → Grafiktablett |
 | **Drucker/Scanner** | Einstecken oder im WLAN einschalten. Einstellungen → Drucker → Hinzufügen. Fast alle Hersteller sind dabei. |
 | **Gamepad** | Einstecken oder per Bluetooth koppeln |

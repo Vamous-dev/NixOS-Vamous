@@ -23,7 +23,7 @@ So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten e
 1. externe SSD anstecken (oder bei Dual-Boot die Windows-Partition in Dolphin öffnen).
 2. Konsole öffnen und eintippen (noch **nicht** Enter drücken):
    ```
-   sierrachart-installieren 
+   sierrachart-install 
    ```
    (mit Leerzeichen am Ende)
 3. Den Ordner **SierraChart** aus Dolphin **in die Konsole ziehen**. Der Pfad wird eingefügt.
@@ -31,12 +31,12 @@ So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten e
 
 ## Variante B: Neu installieren
 
-`sierrachart-installieren` lädt den offiziellen Installer selbst und startet ihn.
+`sierrachart-install` lädt den offiziellen Installer selbst und startet ihn.
 Im Installer den Ordner `C:\SierraChart` lassen.
 
 ## Starten
 
-Dock oder Startmenü → **Sierra Chart** (oder Befehl `sierrachart-starten`).
+Dock oder Startmenü → **Sierra Chart** (oder Befehl `sierrachart-start`).
 
 ## Erster Test (wichtig, bevor du echt handelst!)
 
@@ -67,7 +67,7 @@ Erst wenn alles passt, live handeln. Bis dahin ist **Windows per Dual-Boot dein 
 | Problem | Lösung |
 |---|---|
 | Schriften fehlen/sehen komisch aus | `WINEPREFIX=~/.local/share/wine-sierrachart winetricks corefonts tahoma` |
-| Sierra Chart startet nicht mehr nach Update von NixOS | `system-zurueck`, dann Claude Bescheid geben |
+| Sierra Chart startet nicht mehr nach Update von NixOS | `system-rollback`, dann Claude Bescheid geben |
 | Fenster flackern auf einem Monitor | In KDE abmelden, beim Anmelden unten links die Sitzung „Plasma (X11)“ wählen, falls vorhanden |
 | Alles kaputt | Ordner `~/.local/share/wine-sierrachart` umbenennen, Variante A nochmal ausführen. Deine Daten auf der externen SSD sind ja gesichert. |
 

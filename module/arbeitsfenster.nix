@@ -29,7 +29,7 @@ let
     titel() { printf '\033]0;%s\007' "$1"; }
     case "''${1:-}" in
       claude) titel Claude; exec bash -lc 'claude; exec bash -l' ;;
-      notiz)  titel Notizen; exec bash -lc 'notiz; exec bash -l' ;;
+      notiz)  titel Notizen; exec bash -lc 'note; exec bash -l' ;;
       *)      titel Terminal; exec bash -l ;;
     esac
   '';
@@ -47,7 +47,7 @@ let
   '';
 
   oeffnen = pkgs.writeShellApplication {
-    name = "arbeitsfenster";
+    name = "work-window";
     runtimeInputs = with pkgs; [ coreutils curl systemd ];
     text = ''
       ${passwortSicherstellen}
@@ -70,7 +70,7 @@ lib.mkIf e.brave {
       name = "arbeitsfenster";
       desktopName = "Arbeitsfenster";
       comment = "Terminal, Claude, Notizen und X in einem Fenster";
-      exec = "arbeitsfenster";
+      exec = "work-window";
       icon = "utilities-terminal";
       categories = [ "Utility" ];
     })

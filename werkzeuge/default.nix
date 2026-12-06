@@ -16,32 +16,32 @@ let
   platte = with pkgs; [ coreutils gawk gnugrep util-linux cryptsetup systemd ];
 
   system = [
-    (befehl "system-anwenden" ./system-anwenden.sh basis)
+    (befehl "system-apply" ./system-apply.sh basis)
     (befehl "system-update" ./system-update.sh basis)
-    (befehl "system-testen" ./system-testen.sh basis)
-    (befehl "system-zurueck" ./system-zurueck.sh basis)
-    (befehl "system-verwerfen" ./system-verwerfen.sh basis)
-    (befehl "system-aufraeumen" ./system-aufraeumen.sh basis)
-    (befehl "system-protokoll" ./system-protokoll.sh basis)
-    (befehl "system-einstellungen" ./system-einstellungen.sh basis)
-    (befehl "system-sichern" ./system-sichern.sh basis)
-    (befehl "github-verbinden" ./github-verbinden.sh (basis ++ [ pkgs.gh ]))
-    (befehl "system-hilfe" ./system-hilfe.sh [ ])
-    (befehl "festplatte-pruefen" ./festplatte-pruefen.sh platte)
-    (befehl "notfall-zugang" ./notfall-zugang.sh basis)
-    (befehl "rettungsstick-bauen" ./rettungsstick-bauen.sh (basis ++ (with pkgs; [ udisks findutils ])))
-    (befehl "config-uebernehmen" ./config-uebernehmen.sh (basis ++ (with pkgs; [ unzip findutils xdg-user-dirs bash ])))
-    (befehl "festplatte-notfallschluessel" ./festplatte-notfallschluessel.sh platte)
+    (befehl "system-test" ./system-test.sh basis)
+    (befehl "system-rollback" ./system-rollback.sh basis)
+    (befehl "system-discard" ./system-discard.sh basis)
+    (befehl "system-cleanup" ./system-cleanup.sh basis)
+    (befehl "system-log" ./system-log.sh basis)
+    (befehl "system-settings" ./system-settings.sh basis)
+    (befehl "system-backup" ./system-backup.sh basis)
+    (befehl "github-connect" ./github-connect.sh (basis ++ [ pkgs.gh ]))
+    (befehl "system-help" ./system-help.sh [ ])
+    (befehl "disk-check" ./disk-check.sh platte)
+    (befehl "emergency-access" ./emergency-access.sh basis)
+    (befehl "rescue-usb-build" ./rescue-usb-build.sh (basis ++ (with pkgs; [ udisks findutils ])))
+    (befehl "config-update" ./config-update.sh (basis ++ (with pkgs; [ unzip findutils xdg-user-dirs bash ])))
+    (befehl "disk-recovery-key" ./disk-recovery-key.sh platte)
   ];
 
   wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils gnugrep xdg-utils curl libnotify ];
   sierrachart = [
-    (befehl "sierrachart-installieren" ./sierrachart-installieren.sh wine)
-    (befehl "sierrachart-starten" ./sierrachart-starten.sh wine)
+    (befehl "sierrachart-install" ./sierrachart-install.sh wine)
+    (befehl "sierrachart-start" ./sierrachart-start.sh wine)
   ];
   ironbeam = [
-    (befehl "ironbeam-installieren" ./ironbeam-installieren.sh wine)
-    (befehl "ironbeam-starten" ./ironbeam-starten.sh wine)
+    (befehl "ironbeam-install" ./ironbeam-install.sh wine)
+    (befehl "ironbeam-start" ./ironbeam-start.sh wine)
   ];
 
 in

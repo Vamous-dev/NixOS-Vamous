@@ -1,4 +1,4 @@
-# ironbeam-installieren
+# ironbeam-install
 # Installiert die Ironbeam-Windows-App in einer EIGENEN Wine-Umgebung
 # (getrennt von Sierra Chart, damit sich beide nie gegenseitig stören).
 export WINEPREFIX="$HOME/.local/share/wine-ironbeam"

@@ -31,7 +31,7 @@ let
 
   # "Design wechseln": Liste aller installierten Designs, Auswahl per Klick
   wechseln = pkgs.writeShellApplication {
-    name = "design-wechseln";
+    name = "theme-switch";
     runtimeInputs = with pkgs; [ coreutils gnugrep gnused findutils glib ]
       ++ (if kde then [ pkgs.kdePackages.kdialog pkgs.kdePackages.plasma-workspace ] else [ pkgs.zenity ]);
     text = if kde then ''
@@ -87,9 +87,9 @@ in
     ++ lib.optionals e.designs (gtkDesigns ++ icons ++ zeiger ++ [
       wechseln
       (pkgs.makeDesktopItem {
-        name = "design-wechseln";
+        name = "theme-switch";
         desktopName = "Design wechseln";
-        exec = "design-wechseln";
+        exec = "theme-switch";
         icon = "preferences-desktop-theme";
         categories = [ "Settings" ];
       })

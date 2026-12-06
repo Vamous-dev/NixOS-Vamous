@@ -11,9 +11,9 @@
 # ║   • Jede Zeile endet mit einem Semikolon  ;                          ║
 # ║   • Alles hinter einem  #  ist nur ein Kommentar für dich.           ║
 # ║                                                                      ║
-# ║  Nach dem Speichern im Terminal:   system-anwenden                   ║
-# ║  Wenn etwas kaputt ist:            system-zurueck                    ║
-# ║  Alle Befehle:                     system-hilfe                      ║
+# ║  Nach dem Speichern im Terminal:   system-apply                   ║
+# ║  Wenn etwas kaputt ist:            system-rollback                    ║
+# ║  Alle Befehle:                     system-help                      ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 {
   # ─── 1. ÜBER DICH ────────────────────────────────────────────────────
@@ -79,7 +79,7 @@
 
   # ─── 8. TRADING ──────────────────────────────────────────────────────
   tradingview = true;
-  ironbeam = true; # Ironbeam-App (Windows, eigene Wine-Umgebung). Befehl: ironbeam-installieren
+  ironbeam = true; # Ironbeam-App (Windows, eigene Wine-Umgebung). Befehl: ironbeam-install
   # Sierra Chart wird pro Gerät eingeschaltet (geraete/<name>.nix)
 
   # ─── 8b. BITCOIN & KRYPTO ───────────────────────────────────────────
@@ -102,7 +102,7 @@
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # VLC (einfacher Allrounder)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
-  freetube = true; # YouTube ohne Google-Tracking (als Flatpak: täglich aktuell). Notfall: freetube-reparieren
+  freetube = true; # YouTube ohne Google-Tracking (als Flatpak: täglich aktuell). Notfall: freetube-repair
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
@@ -136,7 +136,7 @@
   aufraeumen = true; # BleachBit (Datenmüll), Metadata Cleaner (Metadaten aus Fotos/PDFs entfernen)
   virenscanner = true; # ClamAV + ClamTk (zum Prüfen von Downloads/USB-Sticks)
   # Sicherungspunkte deiner DATEIEN: Timeshift + automatische Schnappschüsse von /home
-  # (stündlich, mit btrfs). Das SYSTEM selbst setzt du mit  system-zurueck  zurück.
+  # (stündlich, mit btrfs). Das SYSTEM selbst setzt du mit  system-rollback  zurück.
   snapshots = true;
   usbStickWerkzeuge = true; # Impression: ISO-Dateien auf USB-Sticks schreiben
   # Ventoy: Multi-Boot-USB-Stick. ACHTUNG: enthält vorkompilierte Teile, die NixOS
@@ -195,16 +195,16 @@
 
   # Tastenkürzel ("Meta" = Windows-Taste). Befehl = Name aus dem Startmenü bzw. Terminal.
   tastenkuerzel = [
-    { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-starten"; }
+    { taste = "Meta+S"; name = "Sierra Chart"; befehl = "sierrachart-start"; }
     { taste = "Meta+B"; name = "Brave"; befehl = "brave"; }
-    { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "arbeitsfenster"; }
-    { taste = "Meta+Y"; name = "Markierung übersetzen"; befehl = "markierung-uebersetzen"; }
-    { taste = "Meta+G"; name = "Fenster anordnen"; befehl = "fenster-anordnen"; }
+    { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "work-window"; }
+    { taste = "Meta+Y"; name = "Markierung übersetzen"; befehl = "translate-selection"; }
+    { taste = "Meta+G"; name = "Fenster anordnen"; befehl = "arrange-windows"; }
     { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
-    { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "nur-sierrachart"; }
+    { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "sierrachart-only"; }
     # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)
-    { taste = "Alt+S"; name = "Bildschirmfoto (Bereich)"; befehl = "bildschirmfoto"; }
+    { taste = "Alt+S"; name = "Bildschirmfoto (Bereich)"; befehl = "screenshot"; }
   ];
   # Ordner, die in "Dokumente" immer da sein sollen (werden nur angelegt, nie gelöscht)
   dokumenteOrdner = [ "Books" "Whitepapers" "NixOS-Configs" ];

@@ -84,7 +84,7 @@ if [[ -f "$NEU/.history.bundle" ]]; then
     git reset -q --soft refs/claude/main
     git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
     git add -A
-    git commit -q -m "Device setup: ${GERAET:-this PC} (hardware, login name)" || true
+    git commit -q -m "Device setup: ${GERAET:-this PC} (hardware, login name)" >/dev/null || true
     gruen "✓ Clean history taken over: $(git rev-list --count HEAD) commits."
     echo "  (Old local history kept as branch $alt, it is never uploaded.)"
   elif git merge-base --is-ancestor HEAD refs/claude/main; then
@@ -93,10 +93,10 @@ if [[ -f "$NEU/.history.bundle" ]]; then
     git reset -q --soft refs/claude/main
     git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
     git add -A
-    git commit -q -m "Device settings: ${GERAET:-this PC}" || true
+    git commit -q -m "Device settings: ${GERAET:-this PC}" >/dev/null || true
     gruen "✓ $(git rev-list --count "$vorher..refs/claude/main") new commit(s) from Claude taken over."
   elif git merge-base --is-ancestor refs/claude/main HEAD; then
-    git commit -q -m "Import config ${version:-from ZIP}" || true
+    git commit -q -m "Import config ${version:-from ZIP}" >/dev/null || true
   else
     # Claude's new commits + your own changes on this PC → one merge commit
     neu="$(git commit-tree "$(git write-tree)" -p HEAD -p refs/claude/main -m "Import config ${version:-from ZIP}")"
@@ -104,7 +104,7 @@ if [[ -f "$NEU/.history.bundle" ]]; then
     gruen "✓ $(git rev-list --count HEAD^1..refs/claude/main) new commit(s) from Claude taken over."
   fi
 else
-  git commit -q -m "Import config ${version:-from ZIP}" || true
+  git commit -q -m "Import config ${version:-from ZIP}" >/dev/null || true
 fi
 
 gruen "✅ Version ${version:-?} imported."

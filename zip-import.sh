@@ -87,6 +87,14 @@ if [[ -f "$NEU/.history.bundle" ]]; then
     git commit -q -m "Device setup: ${GERAET:-this PC} (hardware, login name)" || true
     gruen "✓ Clean history taken over: $(git rev-list --count HEAD) commits."
     echo "  (Old local history kept as branch $alt, it is never uploaded.)"
+  elif git merge-base --is-ancestor HEAD refs/claude/main; then
+    # Normal case: Claude built on top of your GitHub state → just move forward
+    vorher="$(git rev-parse HEAD)"
+    git reset -q --soft refs/claude/main
+    git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
+    git add -A
+    git commit -q -m "Device settings: ${GERAET:-this PC}" || true
+    gruen "✓ $(git rev-list --count "$vorher..refs/claude/main") new commit(s) from Claude taken over."
   elif git merge-base --is-ancestor refs/claude/main HEAD; then
     git commit -q -m "Import config ${version:-from ZIP}" || true
   else
@@ -100,8 +108,10 @@ else
 fi
 
 gruen "✅ Version ${version:-?} imported."
-if [[ -x /run/current-system/sw/bin/system-apply ]]; then
-  echo "   Now:  system-apply"
+if [[ -n "${CONFIG_UPDATE:-}" ]]; then
+  :   # config-update continues with system-apply by itself
+elif [[ -x /run/current-system/sw/bin/system-apply ]]; then
+  echo "   Now:  system-apply   (next time simply:  config-update)"
 else
   # Older system (before 4.48): it doesn't know the history upload yet.
   # Pause GitHub until the new system runs, so the old command doesn't upload a snapshot.

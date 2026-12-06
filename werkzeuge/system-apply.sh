@@ -1,49 +1,46 @@
-# system-apply [Beschreibung]
-# Wendet die Änderungen aus einstellungen.nix an und merkt sie sich.
+# system-apply [description]
+# Applies your changes (einstellungen.nix, persoenlich.nix, geraete/) and remembers them.
+# Old name: system-anwenden
 zum_ordner
 pruefe_einrichtung
 
-beschreibung="${1:-Einstellungen geändert}"
+beschreibung="${1:-Update settings}"
+info "Config version: $(config_version)   Machine: $GERAET"
 
-# Schnelltest: Ist einstellungen.nix richtig geschrieben (Semikolon, Anführungszeichen ...)?
+# Quick check: is every settings file written correctly (semicolons, quotes ...)?
 for datei in einstellungen.nix persoenlich.nix "geraete/$GERAET.nix"; do
 if ! fehler="$(nix-instantiate --eval --strict "$datei" 2>&1 >/dev/null)"; then
-  rot "❌ Schreibfehler in $datei:"
-  echo "$fehler" | grep -E "error:|at .*einstellungen.nix|^ +[0-9]+\||\^" || echo "$fehler"
+  rot "❌ Typo in $datei:"
+  echo "$fehler" | grep -E "error:|at .*\.nix|^ +[0-9]+\||\^" || echo "$fehler"
   echo
-  echo "Typische Ursachen: fehlendes ; am Zeilenende, fehlendes \" oder"
-  echo "ja/nein statt true/false. Die Zeilennummer steht oben bei '$datei:ZEILE'."
-  protokoll "ANWENDEN abgebrochen: Schreibfehler in $datei"
+  echo "Common causes: missing ; at the end of a line, missing \" or"
+  echo "ja/nein instead of true/false. The line number is shown above as '$datei:LINE'."
+  protokoll "APPLY aborted: typo in $datei"
   exit 1
 fi
 done
 
 if git diff --quiet HEAD -- . 2>/dev/null && [[ -z "$(git ls-files --others --exclude-standard)" ]]; then
-  gelb "Keine Änderungen gefunden. Ich wende den aktuellen Stand trotzdem nochmal an."
+  gelb "No changes found. Applying the current state again anyway."
+  echo "   Downloaded a new ZIP from Claude? Then run  config-update  instead."
 else
-  info "Das hast du geändert:"
+  info "What you changed:"
   git --no-pager diff --stat HEAD -- . || true
   git --no-pager diff HEAD -- einstellungen.nix geraete/ || true
 fi
 
-protokoll "ANWENDEN gestartet: $beschreibung"
+protokoll "APPLY started: $beschreibung"
 if baue_und_aktiviere; then
+  git_autor_setzen
   git add -A
-  git commit -q -m "$beschreibung ($(date '+%d.%m.%Y %H:%M'))" || true
-  protokoll "ANWENDEN erfolgreich: $beschreibung"
+  git commit -q -m "$beschreibung" || true
+  protokoll "APPLY done: $beschreibung"
   echo
-  gruen "✅ Fertig! Dein System ist auf dem neuen Stand."
-  echo "   Gefällt dir etwas nicht?  system-rollback"
-  # Wenn GitHub eingerichtet ist, Sicherung hochladen (Fehler sind egal).
-  if git remote get-url origin >/dev/null 2>&1; then
-    if auf_github_laden "$beschreibung" 2>/dev/null; then
-      gruen "☁️  Auch auf GitHub gesichert."
-    else
-      gelb "(GitHub-Sicherung übersprungen: später  system-backup)"
-    fi
-  fi
+  gruen "✅ Done! Your system is up to date (config version $(config_version))."
+  echo "   Don't like something?  system-rollback"
+  github_hochladen
 else
-  protokoll "ANWENDEN FEHLGESCHLAGEN: $beschreibung"
+  protokoll "APPLY FAILED: $beschreibung"
   fehler_hilfe
   exit 1
 fi

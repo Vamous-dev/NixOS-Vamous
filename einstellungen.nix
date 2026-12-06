@@ -18,7 +18,7 @@
 {
   # ─── 1. ÜBER DICH ────────────────────────────────────────────────────
   # Login-Name (klein, ohne Leerzeichen). Das Einrichtungs-Skript prüft ihn.
-  benutzername = "nutzer"; # neutral, ohne echten Namen (Datenschutz)
+  benutzername = "puter"; # neutral, ohne echten Namen (Datenschutz)
   anzeigename = "Nutzer";
 
   # ─── 2. SPRACHE UND REGION ───────────────────────────────────────────
@@ -94,7 +94,7 @@
 
   # ─── 9. MEDIEN ───────────────────────────────────────────────────────
   aufnahme = true; # OBS Studio + HandBrake
-  # OBS-Aufnahmen: Ordner. Für die Samsung T5 z.B. "/run/media/nutzer/T5/OBS"
+  # OBS-Aufnahmen: Ordner. Für die Samsung T5 z.B. "/run/media/puter/T5/OBS"
   # (Name der Platte steht im Dateimanager). Fehlt die Platte, nimmt OBS ~/Videos.
   obsAufnahmeOrdner = "~/Videos/OBS";
   bildschirmvideo = true; # Spectacle: Meta+Umschalt+R nimmt einen Bereich auf, Videos landen in Videos/
@@ -191,7 +191,7 @@
   sierraChartBildschirm = 0;
   # Tägliche Sicherung der Sierra-Chart-Daten (23:30), nur wenn die Platte angeschlossen ist.
   # Ordner auf der Samsung T5 (Name der Platte steht im Dateimanager). "" = aus.
-  sierraChartSicherung = "/run/media/nutzer/T5/SierraChart-Sicherung";
+  sierraChartSicherung = "/run/media/puter/T5/SierraChart-Sicherung";
 
   # Tastenkürzel ("Meta" = Windows-Taste). Befehl = Name aus dem Startmenü bzw. Terminal.
   tastenkuerzel = [

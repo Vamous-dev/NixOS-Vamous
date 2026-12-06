@@ -11,9 +11,7 @@
   desktop = "kde";
 
   # ─── Hardware ───
-  grafikkarte = "intel"; # "intel", "amd" oder "nvidia" (wird bei der Einrichtung erkannt)
   surface = false; # Microsoft Surface? (Touch-Treiber)
-  laptop = false;
   intelKuehlung = true; # gegen Überhitzung (der NUC wird sehr heiß)
   bluetooth = true; # Kopfhörer usw. (BlueBuilt-Maus läuft per USB-Empfänger/Kabel, ohne Koppeln)
   logitech = true; # MX Keys Mini (Solaar)
@@ -77,4 +75,6 @@
   hackerTools = false; # Sicherheits-Werkzeuge wie Kali
   ventoy = false; # enthält ungeprüfte Teile
   ivpn = false; # Proton VPN und Mullvad bleiben
+  grafikkarte = "intel"; # "intel", "amd" oder "nvidia" (wird bei der Einrichtung erkannt)
+  laptop = false;
 }

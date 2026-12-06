@@ -1,7 +1,8 @@
 # config-update   (also: nixos-config-update, old name: config-uebernehmen)
 # ONE command for a new config version from Claude. Just save the ZIP somewhere
 # in Documents (or Downloads), then type  config-update . It does everything:
-#   1. finds the newest nixos-config*.zip (also in subfolders, also "nixos-config (2).zip")
+#   1. finds the config ZIP with the highest version (also in subfolders,
+#      also "nixos-config (2).zip"); old copies are ignored
 #   2. imports it (hardware, login name and your own changes stay)
 #   3. builds and switches to the new system (system-apply)
 #   4. uploads every new commit to GitHub (system-backup)
@@ -11,11 +12,17 @@ orte=()
 for o in "$dok" "$HOME/Dokumente" "$HOME/Documents" "$HOME/Downloads"; do
   [[ -d "$o" ]] && orte+=("$o")
 done
-zip=""
+# Every config ZIP with its version; the HIGHEST version wins (an old copy can never
+# win just because it was saved later). Same version: the newest file wins.
+liste="$(mktemp)"
 if [[ ${#orte[@]} -gt 0 ]]; then
-  zip="$(find "${orte[@]}" -maxdepth 4 -type f -iname 'nixos-config*.zip' ! -iname '*github*' \
-          -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -n 1 | cut -f2-)"
+  while IFS= read -r -d '' z; do
+    v="$(unzip -p "$z" nixos-config/CHANGELOG.md 2>/dev/null | sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' | head -n 1 || true)"
+    if [[ -n "$v" ]]; then printf '%s\t%s\t%s\n' "$v" "$(stat -c %Y "$z")" "$z" >>"$liste"; fi
+  done < <(find "${orte[@]}" -maxdepth 4 -type f -iname 'nixos-config*.zip' ! -iname '*github*' -print0 2>/dev/null)
 fi
+zip="$(sort -t $'\t' -k1,1V -k2,2n "$liste" | tail -n 1 | cut -f3-)"
+rm -f "$liste"
 if [[ -z "$zip" ]]; then
   rot "❌ No nixos-config.zip found in Documents or Downloads."
   echo "   Save Claude's ZIP in  $dok  and run this again."
@@ -32,12 +39,12 @@ fi
 alt_version="$(config_version)"
 neu_version="$(sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' /tmp/neu/nixos-config/CHANGELOG.md | head -n 1)"
 info "Installed: $alt_version   →   ZIP: ${neu_version:-?}"
-# Only ask if the ZIP is OLDER than what is installed (e.g. an old download)
-if [[ -n "$neu_version" && "$alt_version" != "?" ]] \
-  && [[ "$(printf '%s\n%s\n' "$neu_version" "$alt_version" | sort -V | head -n 1)" == "$neu_version" ]] \
-  && [[ "$neu_version" != "$alt_version" ]]; then
-  gelb "⚠ The ZIP is OLDER than your system."
-  frage "Install the older version anyway?" || exit 0
+# Never go back to an older version by accident
+if [[ -n "$neu_version" && "$alt_version" != "?" && "$neu_version" != "$alt_version" ]] \
+  && [[ "$(printf '%s\n%s\n' "$neu_version" "$alt_version" | sort -V | head -n 1)" == "$neu_version" ]]; then
+  gelb "Nothing to do: the newest ZIP ($neu_version) is older than your system ($alt_version)."
+  echo "   Save the new ZIP from Claude in Documents and run this again."
+  exit 0
 fi
 protokoll "CONFIG-UPDATE: $zip (${neu_version:-?})"
 export CONFIG_UPDATE=1

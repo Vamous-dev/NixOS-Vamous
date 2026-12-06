@@ -2,6 +2,15 @@ result
 result-*
 *.bak
 
-# Private Lesezeichen (Mega-Links, NexusFi-Profil) bleiben NUR auf deinem PC.
-# Öffentlich ist persoenlich-beispiel.nix. Gebaut wird trotzdem mit deiner Datei.
+# Private bookmarks (Mega links, NexusFi profile) stay ONLY on your PC.
+# Public is persoenlich-beispiel.nix. Your PC still builds with your own file.
 persoenlich.nix
+
+# Never upload: archives, Claude memory/exports, notes
+*.zip
+*.bundle
+*gedaechtnis*
+*memory*.md
+MEMORY.md
+Notizen/
+Obsidian/

@@ -1,4 +1,5 @@
-# Baut die Hilfsbefehle aus den .sh-Dateien in diesem Ordner.
+# Builds the helper commands from the .sh files in this folder (English names;
+# the old German names are aliases in module/alte-befehle.nix).
 # HIER MUSST DU NICHTS ÄNDERN.
 { pkgs, einstellungen }:
 let
@@ -12,7 +13,7 @@ let
       '' + builtins.readFile ./gemeinsam.sh + "\n" + builtins.readFile datei;
     };
 
-  basis = with pkgs; [ git coreutils gnugrep gnused gawk nix nixos-rebuild-ng util-linux nix-output-monitor nvd ];
+  basis = with pkgs; [ git gh coreutils gnugrep gnused gawk nix nixos-rebuild-ng util-linux nix-output-monitor nvd ];
   platte = with pkgs; [ coreutils gawk gnugrep util-linux cryptsetup systemd ];
 
   system = [
@@ -25,7 +26,7 @@ let
     (befehl "system-log" ./system-log.sh basis)
     (befehl "system-settings" ./system-settings.sh basis)
     (befehl "system-backup" ./system-backup.sh basis)
-    (befehl "github-connect" ./github-connect.sh (basis ++ [ pkgs.gh ]))
+    (befehl "github-connect" ./github-connect.sh basis)
     (befehl "system-help" ./system-help.sh [ ])
     (befehl "disk-check" ./disk-check.sh platte)
     (befehl "emergency-access" ./emergency-access.sh basis)

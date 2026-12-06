@@ -1,0 +1,171 @@
+# Commands
+
+Every command is typed in the terminal (dock: **Terminal + Claude**, or the work window `Meta+A`).
+Short overview at any time: `system-help`
+
+> **Old German names still work.** `system-anwenden` starts `system-apply`, `config-uebernehmen`
+> starts `config-update`, and so on (full list at the bottom). Nothing you wrote down breaks.
+
+---
+
+## 1. Take over a new config version (ZIP from Claude)
+
+Save the ZIP in `Dokumente/NixOS-Configs`, then only:
+
+| Command | What it does |
+|---|---|
+| `config-update` | Takes the newest `nixos-config.zip` (also from Documents or Downloads), shows old → new version, imports it with Claude's full version history, builds the system and uploads every new commit to GitHub. Afterwards log out and back in once. |
+
+By hand (if `config-update` is missing, e.g. on a version older than 4.45):
+
+```bash
+rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Dokumente/NixOS-Configs/nixos-config.zip -d /tmp/neu
+bash /tmp/neu/nixos-config/zip-import.sh
+system-apply        # on an older system: system-anwenden, then system-backup
+```
+
+## 2. System
+
+| Command | What it does |
+|---|---|
+| `system-help` | Short overview of all commands, this machine and the config version |
+| `system-settings` | Opens the settings (apps on/off etc.) in the editor |
+| `system-apply [text]` | Applies changed settings: password once, check, build, switch, commit, upload to GitHub. Optional text = commit message |
+| `system-test` | Trial build only, shows what would change, changes nothing |
+| `system-update` | Installs updates (also runs automatically on weekend nights) |
+| `system-rollback` | Undoes the last change or update (like Windows System Restore) |
+| `system-discard` | Throws away changes that were not applied yet |
+| `system-log` | What changed when? Version, commits, system states, GitHub link |
+| `system-health` | Checks the PC (also runs every Sunday by itself) |
+| `system-cleanup` | Deletes old system states, frees disk space |
+
+## 3. GitHub
+
+| Command | What it does |
+|---|---|
+| `github-connect URL` | One time: connect to your GitHub repository and upload the full history |
+| `system-backup` | Upload now. Every change is its own commit, authored by your GitHub account |
+
+After every upload you see one of these lines:
+
+- `☁️ Uploaded to GitHub: N commit(s) → https://github.com/...` worked
+- `☁️ GitHub is already up to date` nothing new to upload
+- `❌ GitHub upload FAILED` / `STOPPED` with the reason. Your PC is fine, only the upload is missing. Try again with `system-backup`.
+
+**Privacy:** `persoenlich.nix` (private bookmarks) is never uploaded. Before every upload all new
+commits are checked for private data (Mega links, forum member numbers, private e-mail addresses,
+Claude memory exports, archives, notes). If something is found, nothing is uploaded.
+
+## 4. Emergency
+
+| Command | What it does |
+|---|---|
+| `emergency-access` | Run ONCE: sets an emergency password (root). With it you can reset your normal password at `Ctrl+Alt+F2`, without a USB stick |
+| `rescue-usb-build` | Builds your rescue stick (German keyboard, Firefox shows RETTUNG.md, icon "Passwort retten") and puts it on the Ventoy stick |
+
+PC doesn't start properly: restart, pick an OLDER entry in the boot menu, then `system-rollback`.
+Password not accepted: see [RETTUNG.md](RETTUNG.md).
+
+## 5. Disk
+
+| Command | What it does |
+|---|---|
+| `disk-check` | Shows whether the disk is encrypted |
+| `disk-recovery-key` | Creates a recovery key (like the BitLocker key on Windows) |
+
+## 6. Trading
+
+| Command | What it does |
+|---|---|
+| `sierrachart-start` | Starts Sierra Chart (installs itself the first time) |
+| `sierrachart-install [folder]` | (Re)installs Sierra Chart, or takes over your Windows Sierra Chart folder |
+| `sierrachart-only` | Minimises every window except Sierra Chart (also `Meta+Esc`) |
+| `ironbeam-start` | Starts the Ironbeam app (installs itself the first time) |
+| `ironbeam-install` | (Re)installs the Ironbeam app |
+| `systemctl --user status trade-aufnahme` | Is the automatic trade recording running? |
+
+**Volland** (options analysis) has no desktop app. It sits in the dock as a web app with its own window.
+
+## 7. Notes, terminal, Claude
+
+| Command | What it does |
+|---|---|
+| `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
+| `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
+| `terminal-claude` | Terminal with two tabs: normal and Claude |
+| `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |
+| `claude` | Claude in the terminal |
+| `claude-desktop-install` | Installs or updates the Claude app |
+| `claude-memory` | Starts Claude in the Obsidian vault (knows all chats and notes) |
+| `claude-export-import` | Turns the newest claude.ai export or memory ZIP from Downloads into Obsidian notes (stays on the PC, never on GitHub) |
+
+## 8. Programs and helpers
+
+| Command | What it does |
+|---|---|
+| `screenshot` | Screenshot of an area (also `Alt+S`) |
+| `translate-selection` | Translates selected text (easier: `Meta+Y`) |
+| `arrange-windows` | Brave left, Spotify top right, terminal bottom right (also `Meta+G`) |
+| `language-switch en` / `de` | Switches the desktop to English or German |
+| `theme-switch` | Switches the desktop theme |
+| `freetube-repair` | If FreeTube stops playing: updates and restarts it |
+| `headset-indicator` | Restarts the headset tray icon (Headset) |
+| `headsetcontrol -b` | Headset battery in the terminal |
+| `foliate` | E-book reader (EPUB), select a word to translate |
+| `crow` | Translator (tray icon, German ↔ English) |
+| `s-tui` | Temperature and clock speed live |
+
+## 9. Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| `Meta+B` | Brave |
+| `Meta+A` | Work window |
+| `Meta+G` | Arrange windows |
+| `Meta+Y` | Translate selected text (English → German) |
+| `Meta+S` | Sierra Chart |
+| `Meta+Esc` | Only Sierra Chart (minimise everything else) |
+| `Meta+H` | Dictation on/off |
+| `Alt+S` | Screenshot (area) |
+| `Meta+Shift+R` | Screen video (area), press again to stop |
+| `Meta+Alt+R` | Screen video (whole screen) |
+| `Ctrl+Meta+Arrow` | Switch workspace |
+
+## Old names → new names
+
+| Old (still works) | New |
+|---|---|
+| `config-uebernehmen` | `config-update` |
+| `system-anwenden` | `system-apply` |
+| `system-testen` | `system-test` |
+| `system-zurueck` | `system-rollback` |
+| `system-verwerfen` | `system-discard` |
+| `system-aufraeumen` | `system-cleanup` |
+| `system-protokoll` | `system-log` |
+| `system-einstellungen` | `system-settings` |
+| `system-sichern` | `system-backup` |
+| `system-hilfe` | `system-help` |
+| `system-gesundheit` | `system-health` |
+| `github-verbinden` | `github-connect` |
+| `festplatte-pruefen` | `disk-check` |
+| `festplatte-notfallschluessel` | `disk-recovery-key` |
+| `notfall-zugang` | `emergency-access` |
+| `rettungsstick-bauen` | `rescue-usb-build` |
+| `sierrachart-starten` / `-installieren` | `sierrachart-start` / `-install` |
+| `nur-sierrachart` | `sierrachart-only` |
+| `ironbeam-starten` / `-installieren` | `ironbeam-start` / `-install` |
+| `notiz` | `note` |
+| `terminal-mit-claude` | `terminal-claude` |
+| `arbeitsfenster` | `work-window` |
+| `bildschirmfoto` | `screenshot` |
+| `markierung-uebersetzen` | `translate-selection` |
+| `fenster-anordnen` | `arrange-windows` |
+| `sprache-umschalten` | `language-switch` |
+| `design-wechseln` | `theme-switch` |
+| `freetube-reparieren` | `freetube-repair` |
+| `claude-gedaechtnis` | `claude-memory` |
+| `claude-export-uebernehmen` | `claude-export-import` |
+| `claude-desktop-einrichten` | `claude-desktop-install` |
+| `zip-uebernehmen.sh` | `zip-import.sh` |
+
+Detailed guides (German): [`anleitung/`](anleitung/)

@@ -10,7 +10,7 @@ One flake, four machines, zero Nix knowledge needed for daily use.
 | 🎮 **Nobara-style gaming** | Steam with Proton-GE, Gamescope session, GameMode, MangoHud, Lutris, Heroic, ProtonPlus, ntsync. |
 | 🛟 **Idiot-proof** | Every change is type-checked with plain-language errors before anything is touched. Failed builds leave the running system untouched; every state can be rolled back with one command. |
 
-![check](../../actions/workflows/pruefung.yml/badge.svg)
+[![check](../../actions/workflows/pruefung.yml/badge.svg)](../../actions/workflows/pruefung.yml)
 
 **Every command:** [COMMANDS.md](COMMANDS.md) · **Rescue:** [RETTUNG.md](RETTUNG.md) · **History:** [CHANGELOG.md](CHANGELOG.md)
 
@@ -185,6 +185,26 @@ hardware/<machine>/      generated on the machine
 flake.nix, flake.lock    inputs (nixos-26.11)
 CHANGELOG.md             every change
 ```
+
+## 📚 Guides (German) in short
+
+| Guide | What it covers |
+|---|---|
+| [01 Prepare Windows](anleitung/01-vorbereitung-windows.md) | BitLocker key, backup, USB stick and BIOS settings before installing |
+| [02 Installation](anleitung/02-installation.md) | Installing NixOS next to Windows, disk layout, encryption, `einrichten.sh` |
+| [03 Everyday use](anleitung/03-alltag.md) | Changing settings, updates, rollback, notes, GitHub backup |
+| [04 New NixOS release](anleitung/04-neue-nixos-version.md) | Moving to the next NixOS version twice a year |
+| [05 Troubleshooting](anleitung/05-probleme-loesen.md) | Typical errors and how to fix them |
+| [06 Sierra Chart](anleitung/06-sierra-chart.md) | Install, move over from Windows, DTC server for trade recording |
+| [07 Windows programs](anleitung/07-windows-programme.md) | Running other Windows apps with Wine/Bottles |
+| [08 Programs](anleitung/08-programme.md) | Setting up the apps: browser, Ferdium, Obsidian, Loom and more |
+| [09 Speed and gaming](anleitung/09-geschwindigkeit-und-gaming.md) | CachyOS kernel, schedulers, Steam, Proton-GE, Gamescope |
+| [10 Wallpapers](anleitung/10-hintergrundbilder.md) | Wallpaper collection and rotation |
+| [11 New machines](anleitung/11-neue-geraete.md) | Adding another computer to the flake |
+| [12 Program overview](anleitung/12-programme-uebersicht.md) | Every app and where it comes from (nixpkgs, Flatpak, AppImage, web) |
+| [13 First steps](anleitung/13-erste-schritte.md) | Checklist after the first login (sign-ins, 2FA, sync) |
+| [14 Firmware](anleitung/14-firmware.md) | UEFI/BIOS updates and Dasharo |
+| [15 Tiling](anleitung/15-kacheln.md) | Automatic window tiling on KDE, GNOME and COSMIC |
 
 ## Getting started
 

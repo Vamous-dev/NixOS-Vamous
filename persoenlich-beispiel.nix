@@ -85,6 +85,7 @@
   webApps = [
     { name = "Lichess"; url = "https://lichess.org"; }
     { name = "Lumo (Proton KI)"; url = "https://lumo.proton.me"; }
+    # Volland (Options-Analyse) hat keine Desktop-App: eigenes Fenster, liegt im Dock.
     { name = "Volland"; url = "https://vol.land/"; }
     { name = "X"; url = "https://x.com"; }
     { name = "Gmail"; url = "https://mail.google.com"; }

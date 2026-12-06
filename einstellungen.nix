@@ -280,8 +280,8 @@
   dockProgramme = [
     # Links: Dateien, Terminal mit Claude, Passwörter
     "org.kde.dolphin" "terminal-claude" "bitwarden"
-    # Mitte: Browser, KI, Trading
-    "brave-browser" "claude-desktop" "sierrachart" "ironbeam"
+    # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
+    "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
     # Rechts: Nachrichten, Mail, Notizen, Aufnehmen
     "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
   ];

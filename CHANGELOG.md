@@ -1,7 +1,23 @@
 # Änderungsprotokoll
 
-Größere Änderungen. Jede kleine Änderung per `system-anwenden` steht automatisch im
-Git-Verlauf (`system-protokoll`).
+Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
+Git-Verlauf (`system-log`) und auf GitHub.
+
+## 2026-12-06 – Version 4.48: English commands, Volland, full GitHub history
+
+- **All commands have English names**, e.g. `system-anwenden` → `system-apply`,
+  `config-uebernehmen` → `config-update`, `system-zurueck` → `system-rollback`.
+  The old German names keep working. Full list: COMMANDS.md.
+- Command output, help (`system-help`) and menu entries are in English.
+- **Volland** in the dock as a web app (no desktop app exists).
+- **GitHub shows every step:** the ZIP carries the version history, `config-update` takes it over
+  and every change is uploaded as its own commit (authored by the GitHub account, noreply address).
+  The old one-commit snapshot on GitHub is replaced once.
+- **Privacy check before every upload:** Mega links, forum member numbers, private e-mail
+  addresses, Claude memory exports, archives and notes stop the upload. persoenlich.nix stays private.
+- Every upload ends with a clear line: uploaded (with link), already up to date, or failed with the reason.
+- `system-apply` shows the config version and hints at `config-update` when nothing changed.
+- COMMANDS.md replaces BEFEHLE.txt.
 
 ## 2026-12-05 – Version 4.47: Sierra-Chart-Installation repariert
 

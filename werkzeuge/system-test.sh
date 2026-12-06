@@ -1,24 +1,25 @@
 # system-test
-# Baut deine Änderungen probeweise, OHNE sie einzuschalten.
-# So siehst du gefahrlos, ob alles passt und welche Programme sich ändern.
+# Builds your changes as a trial WITHOUT switching to them.
+# Safe way to see whether everything works and which programs change.
+# Old name: system-testen
 zum_ordner
 pruefe_einrichtung
 
 for datei in einstellungen.nix persoenlich.nix "geraete/$GERAET.nix"; do
   if ! nix-instantiate --eval --strict "$datei" >/dev/null 2>&1; then
-    rot "❌ Schreibfehler in $datei – Details zeigt  system-apply"
+    rot "❌ Typo in $datei – system-apply shows the details"
     exit 1
   fi
 done
 
-protokoll "TESTEN gestartet"
+protokoll "TEST started"
 if baue_nur; then
-  protokoll "TESTEN erfolgreich"
+  protokoll "TEST passed"
   echo
-  gruen "✅ Test bestanden. Es wurde NICHTS am System geändert."
-  echo "   Einschalten mit:  system-apply"
+  gruen "✅ Test passed. NOTHING on your system was changed."
+  echo "   Switch to it with:  system-apply"
 else
-  protokoll "TESTEN FEHLGESCHLAGEN"
+  protokoll "TEST FAILED"
   fehler_hilfe
   exit 1
 fi

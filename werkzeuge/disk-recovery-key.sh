@@ -1,24 +1,24 @@
-# disk-recovery-key
-# Erzeugt einen zusätzlichen Wiederherstellungsschlüssel für die verschlüsselte
-# Festplatte (wie der BitLocker-Schlüssel bei Windows). Dein Passwort bleibt gültig.
+# disk-recovery-key   (old name: festplatte-notfallschluessel)
+# Creates an extra recovery key for the encrypted disk
+# (like the BitLocker key on Windows). Your password stays valid.
 mapfile -t partitionen < <(lsblk -rno PATH,FSTYPE | awk '$2=="crypto_LUKS"{print $1}')
 if [[ ${#partitionen[@]} -eq 0 ]]; then
-  rot "Keine verschlüsselte Partition gefunden.  disk-check"
+  rot "No encrypted partition found.  disk-check"
   exit 1
 fi
-gelb "Gleich erscheint ein langer Schlüssel. Diesen:"
-echo "  1. auf PAPIER schreiben und sicher aufbewahren"
-echo "  2. zusätzlich in Proton Pass / Bitwarden speichern"
-echo "Damit kommst du an deine Daten, falls du das Festplatten-Passwort vergisst."
-frage "Jetzt erzeugen?" || exit 0
+gelb "A long key will appear in a moment. Please:"
+echo "  1. write it down on PAPER and keep it safe"
+echo "  2. also save it in Bitwarden"
+echo "With it you get to your data if you forget the disk password."
+frage "Create it now?" || exit 0
 for p in "${partitionen[@]}"; do
   v="$(sudo cryptsetup luksDump "$p" | awk '/^Version:/{print $2}')"
   if [[ "$v" != "2" ]]; then
-    gelb "$p ist LUKS$v. Wiederherstellungsschlüssel braucht LUKS2, übersprungen."
+    gelb "$p is LUKS$v. A recovery key needs LUKS2, skipped."
     continue
   fi
-  info "Partition $p – du wirst nach deinem Festplatten-Passwort gefragt:"
+  info "Partition $p – you will be asked for your disk password:"
   sudo systemd-cryptenroll --recovery-key "$p"
-  protokoll "NOTFALLSCHLÜSSEL erzeugt für $p"
+  protokoll "RECOVERY KEY created for $p"
 done
-gruen "✅ Fertig. Schlüssel gut aufbewahren!"
+gruen "✅ Done. Keep the key safe!"

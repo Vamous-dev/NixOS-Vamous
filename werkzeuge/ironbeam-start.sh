@@ -1,18 +1,18 @@
-# ironbeam-start
+# ironbeam-start   (old name: ironbeam-starten)
 export WINEPREFIX="$HOME/.local/share/wine-ironbeam"
 export WINEDEBUG=-all
 EXE="$(find "$WINEPREFIX/drive_c" -iname '*ironbeam*.exe' -not -iname '*unins*' -not -iname '*setup*' -not -iname '*update*' 2>/dev/null | head -n 1)"
 if [[ -z "$EXE" ]]; then
-  # Erster Klick: Ironbeam selbst laden und installieren, danach starten
-  notify-send -i office-chart-line "Ironbeam wird eingerichtet" \
-    "Einmalig, dauert ein paar Minuten. Danach startet es von selbst." || true
+  # First click: download and install Ironbeam, then start it
+  notify-send -i office-chart-line "Setting up Ironbeam" \
+    "Only once, takes a few minutes. Then it starts by itself." || true
   ironbeam-install || exit 1
   EXE="$(find "$WINEPREFIX/drive_c" -iname '*ironbeam*.exe' -not -iname '*unins*' -not -iname '*setup*' -not -iname '*update*' 2>/dev/null | head -n 1)"
   if [[ -z "$EXE" ]]; then
-    notify-send -u critical "Ironbeam" "Installation nicht abgeschlossen. Nochmal im Dock anklicken." || true
+    notify-send -u critical "Ironbeam" "Installation not finished. Click it in the dock again." || true
     exit 1
   fi
 fi
-protokoll "IRONBEAM gestartet"
+protokoll "IRONBEAM started"
 cd "$(dirname "$EXE")"
 exec wine "$EXE"

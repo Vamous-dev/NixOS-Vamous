@@ -196,14 +196,14 @@ CHANGELOG.md             every change
 | [04 New NixOS release](anleitung/04-neue-nixos-version.md) | Moving to the next NixOS version twice a year |
 | [05 Troubleshooting](anleitung/05-probleme-loesen.md) | Typical errors and how to fix them |
 | [06 Sierra Chart](anleitung/06-sierra-chart.md) | Install, move over from Windows, DTC server for trade recording |
-| [07 Windows programs](anleitung/07-windows-programme.md) | Running other Windows apps with Wine/Bottles |
-| [08 Programs](anleitung/08-programme.md) | Setting up the apps: browser, Ferdium, Obsidian, Loom and more |
+| [07 Windows programs](anleitung/07-windows-programme.md) | Windows programs and their Linux counterparts |
+| [08 Programs](anleitung/08-programme.md) | What is installed and why, plus setup tips (browser, Ferdium, Obsidian, Loom ...) |
 | [09 Speed and gaming](anleitung/09-geschwindigkeit-und-gaming.md) | CachyOS kernel, schedulers, Steam, Proton-GE, Gamescope |
-| [10 Wallpapers](anleitung/10-hintergrundbilder.md) | Wallpaper collection and rotation |
-| [11 New machines](anleitung/11-neue-geraete.md) | Adding another computer to the flake |
+| [10 Wallpapers](anleitung/10-hintergrundbilder.md) | Wallpaper sources and licenses |
+| [11 New devices](anleitung/11-neue-geraete.md) | Connecting monitors, mice, keyboards, printers |
 | [12 Program overview](anleitung/12-programme-uebersicht.md) | Every app and where it comes from (nixpkgs, Flatpak, AppImage, web) |
 | [13 First steps](anleitung/13-erste-schritte.md) | Checklist after the first login (sign-ins, 2FA, sync) |
-| [14 Firmware](anleitung/14-firmware.md) | UEFI/BIOS updates and Dasharo |
+| [14 Firmware](anleitung/14-firmware.md) | UEFI, Dasharo, Libreboot, Heads and firmware updates |
 | [15 Tiling](anleitung/15-kacheln.md) | Automatic window tiling on KDE, GNOME and COSMIC |
 
 ## Getting started

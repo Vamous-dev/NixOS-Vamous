@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.51: Cleaned history is taken over automatically
+
+- When Claude removes private data from the GitHub history, the next `config-update`
+  switches this PC to the clean history by itself (files stay, the old local history is kept
+  as a branch and never uploaded). Before, the upload stopped with "private data found".
+
 ## 2026-12-07 – Version 4.50: Webmail link private, safer config-update
 
 - The webmail bookmark is removed from the public example file and from the whole

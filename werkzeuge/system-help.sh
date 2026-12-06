@@ -5,7 +5,7 @@ cat <<HILFE
   ╔════════════════════════════════════════════════════════════════╗
   ║  YOUR NIXOS COMMANDS  (type in the terminal or use the menu)   ║
   ╠════════════════════════════════════════════════════════════════╣
-  ║  config-update         Import the new ZIP from Claude + apply  ║
+  ║  config-update         New ZIP from Claude: import+apply+upload║
   ║  system-settings       Open the settings (apps on/off etc.)    ║
   ║  system-apply          Apply changed settings                  ║
   ║  system-update         Install updates                         ║

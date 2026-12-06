@@ -10,11 +10,11 @@ Short overview at any time: `system-help`
 
 ## 1. Take over a new config version (ZIP from Claude)
 
-Save the ZIP in `Dokumente/NixOS-Configs`, then only:
+Save the ZIP anywhere in **Dokumente** (or Downloads), then type only:
 
 | Command | What it does |
 |---|---|
-| `config-update` | Takes the newest `nixos-config.zip` (also from Documents or Downloads), shows old → new version, imports it with Claude's full version history, builds the system and uploads every new commit to GitHub. Afterwards log out and back in once. |
+| `config-update` (or `nixos-config-update`) | Does everything by itself: finds the newest `nixos-config*.zip` (also in subfolders and with names like `nixos-config (2).zip`), shows old → new version, imports it with Claude's version history, builds and switches the system, and uploads every new commit to GitHub. Only asks for your password. Afterwards log out and back in once. |
 
 By hand (if `config-update` is missing, e.g. on a version older than 4.45):
 
@@ -135,7 +135,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 
 | Old (still works) | New |
 |---|---|
-| `config-uebernehmen` | `config-update` |
+| `config-uebernehmen` | `config-update` (also `nixos-config-update`) |
 | `system-anwenden` | `system-apply` |
 | `system-testen` | `system-test` |
 | `system-zurueck` | `system-rollback` |

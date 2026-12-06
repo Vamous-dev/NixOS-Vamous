@@ -12,8 +12,10 @@ One flake, four machines, zero Nix knowledge needed for daily use.
 
 ![check](../../actions/workflows/pruefung.yml/badge.svg)
 
+**Every command:** [COMMANDS.md](COMMANDS.md) · **Rescue:** [RETTUNG.md](RETTUNG.md) · **History:** [CHANGELOG.md](CHANGELOG.md)
+
 > Configuration files, comments and the user manuals in `anleitung/` are in **German** (the owner's language).
-> This README is the English overview.
+> This README and [COMMANDS.md](COMMANDS.md) are the English overview. All helper commands have English names.
 
 ---
 
@@ -40,7 +42,7 @@ Everything a user may change lives in three files. Everything else is plumbing.
 
 Builds use `path:` flake references, so the git-ignored `persoenlich.nix` is still used locally.
 Without it (e.g. in a fresh clone or in CI) the example file is used.
-`system-backup` only ever uploads a snapshot of tracked files, never local history.
+`system-backup` uploads the version history commit by commit. `persoenlich.nix` is never tracked, and every upload is checked for private data first (see [GitHub and privacy](#-github-and-privacy)).
 
 ## 📦 What's inside
 
@@ -49,19 +51,20 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - Sierra Chart autostarts and is pinned maximised to a fixed monitor (KWin rule). `Meta+Esc` minimises everything else.
 - **Automatic trade recording:** reads open positions from Sierra Chart's local DTC server (read-only, never sends orders). While a position is open, `gpu-screen-recorder` records the main monitor with sound, without any window or prompt. Files: `Videos/Trades/5.12.26_16:04_Trade-1.mp4`.
 - Economic news alarm before high-impact events, "do not disturb" during trading hours, world clocks.
-- TradingView, NexusFi, Volland, ForexFactory, Bloomberg, FinancialJuice as bookmarks or web apps.
+- **Volland** (options analysis, no desktop app) in the dock as a web app with its own window.
+- TradingView, NexusFi, ForexFactory, Bloomberg, FinancialJuice as bookmarks or web apps.
 
 ### Browsers and communication
 - **Brave** as main browser, deliberately with **no enterprise policies**. Bookmarks are seeded as normal bookmarks: missing ones are added, nothing is ever overwritten or re-added after deletion. Password saving is switched off once (Bitwarden handles passwords).
 - **Mullvad Browser** and **Tor Browser**.
 - **Ferdium** (WhatsApp, Telegram, Matrix, forums in one window), Signal, Threema, Vesktop (Discord), Thunderbird.
-- Web apps (own window and icon via Brave): Proton Mail, X, Loom, Kindle and more. They share the already running Brave (no extra browser engine), and Brave's memory saver puts background tabs and web apps to sleep.
-- Slim dock (11 daily apps). Everything else: `Meta` + first letters + Enter.
+- Web apps (own window and icon via Brave): Proton Mail, Volland, X, Loom, Kindle and more. They share the already running Brave (no extra browser engine), and Brave's memory saver puts background tabs and web apps to sleep.
+- Slim dock (12 daily apps). Everything else: `Meta` + first letters + Enter.
 
 ### Work, notes and learning
 - **Claude** desktop app and Claude Code in the terminal. Terminal opens with a second Claude tab.
 - **Work window** (`Meta+A`): one Brave window with tabs for terminal, Claude, notes and X, using a local `ttyd` bound to 127.0.0.1 with a random password and origin check.
-- `notiz`: notes in the terminal with **micro** (VS Code keys, autosave).
+- `note`: notes in the terminal with **micro** (VS Code keys, autosave).
 - **Obsidian** vault with a converter that turns a claude.ai data export into one note per chat.
 - OnlyOffice, VSCodium, Cursor, Calibre, **Foliate** (EPUB reader with translate-on-select).
 - **Crow Translate** in the tray, plus `Meta+Y`: translate any selected text (PDF, browser, e-book) to German in a notification.
@@ -94,7 +97,8 @@ Full list with where each app comes from: [`anleitung/12-programme-uebersicht.md
 ## 🚫 Deliberately NOT included
 
 - **No secrets:** no passwords, e-mail addresses, 2FA codes or keys. Logins happen once inside the apps.
-- **No real names:** user and hosts are neutral (`pc`, `laptop1`, `laptop2`, `studio`), commit author is `nixos`.
+- **No real names:** user and hosts are neutral (`pc`, `laptop1`, `laptop2`, `studio`). Commits carry only the GitHub account name and its private noreply address.
+- **No personal notes or Claude memory:** archives, memory exports, `Notizen/` and `Obsidian/` are git-ignored and blocked by the upload check.
 - **No hardware IDs:** `hardware/<machine>/` is filled on the machine during setup.
 - **No browser policies or forced extensions.**
 - **No nagging security tools** (no OpenSnitch). Security must not get in the way of trading.
@@ -103,20 +107,27 @@ Full list with where each app comes from: [`anleitung/12-programme-uebersicht.md
 
 ## 🧰 Commands
 
-All commands with explanations: [`BEFEHLE.txt`](BEFEHLE.txt) (German).
+Full list with every command, shortcut and the old German names: **[COMMANDS.md](COMMANDS.md)**.
+Old German names (`system-anwenden`, `config-uebernehmen`, ...) still work as aliases.
 
 | Command | What it does |
 |---|---|
-| `config-update` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` and apply it |
-| `system-apply` | Apply changes: asks for the password up front, checks, builds, switches, logs, backs up |
+| `config-update` | Take over the newest `nixos-config.zip` from `Dokumente/NixOS-Configs` (with its history) and apply it |
+| `system-apply` | Apply changes: asks for the password up front, checks, builds, switches, commits, uploads |
 | `system-test` | Build only, show what would change |
 | `system-update` | Update all inputs and apply |
 | `system-rollback` | Roll back to the previous system |
-| `github-connect URL` | One-time: connect to a GitHub repo and upload |
-| `system-backup` | Upload a snapshot to GitHub (tracked files only) |
-| `system-help` | Short overview |
+| `system-discard` | Throw away changes that were not applied yet |
+| `system-log` | Version, recent commits, system states, GitHub link |
+| `system-health` / `system-cleanup` | Check the PC / free disk space |
+| `github-connect URL` | One-time: connect to a GitHub repo and upload the full history |
+| `system-backup` | Upload to GitHub now (every change is its own commit) |
+| `system-help` | Short overview in the terminal |
+| `disk-check` / `disk-recovery-key` | Disk encryption status / create a recovery key |
 | `emergency-access` | One-time: set an emergency root password (rescue without USB stick) |
-| `rescue-usb-build` | Build your own rescue stick (German keyboard, Firefox opens RETTUNG.md, "Passwort retten" button) and copy it to the Ventoy stick |
+| `rescue-usb-build` | Build your own rescue stick and copy it to the Ventoy stick |
+| `sierrachart-start` / `ironbeam-start` | Start the trading apps (they install themselves on first start) |
+| `note`, `work-window`, `terminal-claude` | Notes, work window, terminal with Claude tab |
 
 🛟 **Emergency:** login fails, broken update, forgotten disk password: [`RETTUNG.md`](RETTUNG.md) (German, step by step).
 
@@ -140,12 +151,20 @@ Step-by-step German guide with every command: **[RETTUNG.md](RETTUNG.md)**.
 5. Windows updates may change the boot order. `F10` at power-on always shows the boot menu.
 6. Disk full → `system-cleanup`.
 
+## ☁️ GitHub and privacy
+
+- Every change is its own commit with an English message, so the history shows every step.
+- Commits are authored by the GitHub account through its private `noreply` address (counts as activity, shows no e-mail).
+- `persoenlich.nix` (private bookmarks) is git-ignored and checked again before each upload.
+- Before every upload all new commits are scanned for private data: Mega links, forum member numbers, private e-mail addresses, Claude memory exports, archives and notes. A hit stops the upload, nothing is sent.
+- Every upload ends with a clear line: uploaded (with link), already up to date, or failed with the reason.
+
 ## 🛡️ Why it is hard to break
 
 1. **Validation before every build.** Wrong types, typos and unknown switches stop with a German message that names the line.
 2. **All or nothing.** If a build fails, the running system stays as it is.
 3. **Time travel.** Every generation stays bootable; `system-rollback` or pick an older entry at boot.
-4. **Full log.** Every change is committed locally with date and description.
+4. **Full log.** Every change is committed with a description (`system-log`) and uploaded to GitHub.
 5. **CI.** GitHub Actions evaluates every machine plus edge-case combinations and lints every script.
 
 ## 📁 Layout
@@ -155,10 +174,12 @@ einstellungen.nix        switches for all machines
 persoenlich.nix          private bookmarks (git-ignored)
 persoenlich-beispiel.nix public template
 geraete/*.nix            one file per machine
-BEFEHLE.txt              all commands explained (German)
+COMMANDS.md              all commands explained
+RETTUNG.md               rescue guide (German)
 anleitung/               user manuals (German)
 module/                  NixOS modules (one topic each)
-werkzeuge/               helper commands and scripts
+werkzeuge/               helper commands (English names) and scripts
+zip-import.sh            imports a new config ZIP with its history
 pakete/                  own packages (AppImages, tray apps, icons)
 hardware/<machine>/      generated on the machine
 flake.nix, flake.lock    inputs (nixos-26.11)

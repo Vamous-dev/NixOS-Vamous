@@ -5,6 +5,10 @@ Deine Dateien gehen dabei **nie** verloren.
 
 Am PC gilt: Benutzer **nutzer**, verschlüsselte Festplatte **/dev/nvme0n1pX**.
 
+> **Befehlsnamen:** Seit 4.48 heißen die Befehle englisch (`system-rollback`, `system-apply`, ...).
+> Startest du einen **älteren** Eintrag aus dem Startmenü, gibt es dort nur die alten Namen:
+> `system-zurueck`, `system-anwenden`, `notfall-zugang`. Im neuen System gehen beide.
+
 ---
 
 ## 1. Passwort wird beim Anmelden nicht angenommen

@@ -161,8 +161,8 @@ Ausschalten: in einstellungen.nix `tradeAufnahme = false;`, dann `system-apply`.
 
 ## Notizen im Terminal (wie in VS Code)
 
-Im Terminal `notiz` eingeben. Das öffnet deine Notizdatei `~/Notizen/Notizen.md` im Editor **micro**.
-`notiz trading` öffnet stattdessen `~/Notizen/trading.md` (so viele Dateien, wie du willst).
+Im Terminal `note` eingeben. Das öffnet deine Notizdatei `~/Notizen/Notizen.md` im Editor **micro**.
+`note trading` öffnet stattdessen `~/Notizen/trading.md` (so viele Dateien, wie du willst).
 
 | Taste | Was passiert |
 |---|---|

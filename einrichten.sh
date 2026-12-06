@@ -183,12 +183,16 @@ gruen "✓ Benutzername: $USER"
 # Git-Verzeichnis angelegt. Es merkt sich jede Änderung (system-rollback).
 if [[ ! -d .git ]]; then
   git init -q -b main
+  # Versionsgeschichte von Claude übernehmen (jede Änderung ein eigener Commit)
+  if [[ -f .history.bundle ]] && git fetch -q .history.bundle "+main:refs/claude/main" 2>/dev/null; then
+    git reset -q --soft refs/claude/main
+  fi
   info "Lokales Git-Verzeichnis angelegt (ohne GitHub)."
 fi
 # Neutrale Angaben – nirgends dein echter Name
 git config user.name >/dev/null || git config user.name "nixos"
 git config user.email >/dev/null || git config user.email "nixos@localhost"
-git rev-parse -q --verify HEAD >/dev/null || { git add -A; git commit -q -m "Konfiguration aus ZIP übernommen"; }
+git rev-parse -q --verify HEAD >/dev/null || { git add -A; git commit -q -m "Import config from ZIP"; }
 
 info "Prüfe die Konfiguration ..."
 git add -A
@@ -228,7 +232,7 @@ sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "path:$KONFIG#$GERA
 rm -f "$SCHNELL"
 
 git add -A
-git commit -q -m "Ersteinrichtung $GERAET ($(date '+%d.%m.%Y %H:%M'))"
+git commit -q -m "Device setup: $GERAET (first install)"
 printf '%s  EINRICHTUNG erfolgreich\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$PROTOKOLL_ORDNER/protokoll.log"
 
 echo

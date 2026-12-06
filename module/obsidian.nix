@@ -1,9 +1,9 @@
 # ──────────────────────────────────────────────────────────────────────
 # Obsidian mit deinem Tresor "Obsidian" in Dokumente.
 # Darin: Claude-Gedächtnis, Claude-Chats, Claude-Projekte.
-#   claude-export-uebernehmen            → nimmt die neueste ZIP aus Downloads
-#   claude-export-uebernehmen DATEI.zip  → nimmt genau diese ZIP
-# Claude im Terminal liest den Tresor:  claude-gedaechtnis
+#   claude-export-import            → nimmt die neueste ZIP aus Downloads
+#   claude-export-import DATEI.zip  → nimmt genau diese ZIP
+# Claude im Terminal liest den Tresor:  claude-memory
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -32,7 +32,7 @@ let
   '';
 
   uebernehmen = pkgs.writeShellApplication {
-    name = "claude-export-uebernehmen";
+    name = "claude-export-import";
     runtimeInputs = with pkgs; [ coreutils findutils xdg-user-dirs umwandeln ];
     text = ''
       ${tresorFinden}
@@ -53,7 +53,7 @@ let
   };
 
   gedaechtnis = pkgs.writeShellApplication {
-    name = "claude-gedaechtnis";
+    name = "claude-memory";
     runtimeInputs = with pkgs; [ coreutils xdg-user-dirs ];
     text = ''
       ${tresorFinden}

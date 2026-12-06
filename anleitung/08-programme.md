@@ -173,16 +173,16 @@ Obsidian (im Dock) öffnet deinen Tresor **Dokumente/Obsidian**. Darin:
 - **Claude-Chats**: deine alten Chats von claude.ai, eine Notiz pro Chat.
 - **Claude-Projekte**: deine Projekte mit Anweisungen und Dateien.
 
-**Gedächtnis übernehmen:** Die Datei `claude-gedaechtnis.zip` von Claude nach Downloads laden,
-dann im Terminal `claude-export-uebernehmen` eingeben.
+**Gedächtnis übernehmen:** Die Datei `claude-memory.zip` von Claude nach Downloads laden,
+dann im Terminal `claude-export-import` eingeben.
 
 **Alle Chats übernehmen:**
 1. claude.ai → Einstellungen → Datenschutz → **Daten exportieren**. Du bekommst eine E-Mail mit Link.
 2. Die ZIP aus der E-Mail nach Downloads laden.
-3. Im Terminal: `claude-export-uebernehmen`. Fertig, die Chats sind in Obsidian.
+3. Im Terminal: `claude-export-import`. Fertig, die Chats sind in Obsidian.
    Später nochmal machen geht jederzeit: Vorhandene Notizen werden aktualisiert, deine bleiben.
 
-**Claude mit diesem Gedächtnis fragen:** im Terminal `claude-gedaechtnis`. Claude startet im Tresor
+**Claude mit diesem Gedächtnis fragen:** im Terminal `claude-memory`. Claude startet im Tresor
 und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?“).
 
 ### NexusFi in Ferdium

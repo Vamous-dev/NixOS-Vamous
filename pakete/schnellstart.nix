@@ -44,7 +44,7 @@ pkgs.writeShellApplication {
 
     # 2. Claude: die echte App, sonst claude.ai im Browser
     ${lib.optionalString e.claudeDesktop ''
-      if ${claude.installieren}/bin/claude-desktop-einrichten; then
+      if ${claude.installieren}/bin/claude-desktop-install; then
         starte ${claude.starten}/bin/claude-desktop-starten
       else
         echo "Claude-App ging gerade nicht, ich öffne claude.ai im Browser."

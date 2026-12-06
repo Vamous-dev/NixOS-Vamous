@@ -180,7 +180,7 @@ gruen "✓ Benutzername: $USER"
 
 # ─── 3. Git vorbereiten ───
 # Aus der ZIP-Datei entpackt (ohne GitHub)? Dann wird hier ein lokales
-# Git-Verzeichnis angelegt. Es merkt sich jede Änderung (system-zurueck).
+# Git-Verzeichnis angelegt. Es merkt sich jede Änderung (system-rollback).
 if [[ ! -d .git ]]; then
   git init -q -b main
   info "Lokales Git-Verzeichnis angelegt (ohne GitHub)."
@@ -235,5 +235,5 @@ echo
 gruen "══════════════════════════════════════════════════════════════"
 gruen " ✅ Fertig! Bitte jetzt den PC NEU STARTEN."
 gruen "══════════════════════════════════════════════════════════════"
-echo " Danach im Terminal  system-hilfe  eingeben, um alle Befehle zu sehen."
-echo " Wichtig: danach  festplatte-notfallschluessel  ausführen und den Schlüssel aufschreiben!"
+echo " Danach im Terminal  system-help  eingeben, um alle Befehle zu sehen."
+echo " Wichtig: danach  disk-recovery-key  ausführen und den Schlüssel aufschreiben!"

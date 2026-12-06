@@ -17,7 +17,7 @@ gleich schnell im Betrieb.
 **NitroPad:** Absichtlich Langzeit-Kernel ohne Tuning. Beim Handeln zählt Stabilität.
 **Latitude:** neuester normaler Kernel.
 
-Probleme nach einem Kernel-Update? Beim Start einen älteren Eintrag wählen, dann `system-zurueck`.
+Probleme nach einem Kernel-Update? Beim Start einen älteren Eintrag wählen, dann `system-rollback`.
 Oder in `geraete/nuc.nix` `kernel = "zen";` setzen.
 
 ### Was `cachyosOptimierungen` alles einschaltet

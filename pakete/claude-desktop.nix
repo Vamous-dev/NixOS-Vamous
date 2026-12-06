@@ -24,7 +24,7 @@ let
   };
 
   installieren = pkgs.writeShellApplication {
-    name = "claude-desktop-einrichten";
+    name = "claude-desktop-install";
     runtimeInputs = with pkgs; [ curl gnupg dpkg coreutils gnugrep gnused gawk gzip findutils ];
     text = ''
       ordner="${ordner}"
@@ -124,7 +124,7 @@ let
       ordner="${ordner}"
       programm="$(find "$ordner/usr/bin" "$ordner/usr/lib" "$ordner/opt" -maxdepth 3 -type f -name 'claude-desktop' -perm -u+x 2>/dev/null | head -n 1 || true)"
       if [[ -z "$programm" ]]; then
-        notify-send "Claude ist noch nicht installiert" "Einmal im Terminal:  claude-desktop-einrichten"
+        notify-send "Claude ist noch nicht installiert" "Einmal im Terminal:  claude-desktop-install"
         exit 0
       fi
       exec ${umgebung}/bin/claude-umgebung -c "exec \"$programm\" --ozone-platform-hint=auto \"\$@\"" claude "$@"

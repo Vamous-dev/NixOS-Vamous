@@ -13,7 +13,7 @@ let
   haupt = lib.findFirst (m: (m.prioritaet or 0) == 1) null (e.monitore or [ ]);
   modell = if haupt == null then "" else haupt.name;
 
-  skript = pkgs.writeText "fenster-anordnen.js" ''
+  skript = pkgs.writeText "arrange-windows.js" ''
     var ANORDNUNG = ${builtins.toJSON a};
     var MODELL = ${builtins.toJSON modell};
     var bild = null;
@@ -49,7 +49,7 @@ let
   '';
 
   befehl = pkgs.writeShellApplication {
-    name = "fenster-anordnen";
+    name = "arrange-windows";
     runtimeInputs = [ pkgs.kdePackages.qttools ];
     text = ''
       name="fenster-anordnen-$$"

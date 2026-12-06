@@ -82,7 +82,7 @@ let
   autostartBefehl = {
     claude = "claude-desktop-starten";
     brave = "brave";
-    ironbeam = "ironbeam-starten";
+    ironbeam = "ironbeam-start";
     obs = "obs";
     signal = "signal-desktop";
     thunderbird = "thunderbird";

@@ -1,10 +1,10 @@
-# github-verbinden https://github.com/NAME/REPO
+# github-connect https://github.com/NAME/REPO
 # Verbindet deine Konfiguration einmalig mit deinem GitHub-Repository und lädt sie hoch.
 # persoenlich.nix bleibt privat, der alte Verlauf bleibt auf dem PC.
 zum_ordner
 adresse="${1:-}"
 if [[ ! "$adresse" =~ ^https://github\.com/[^/]+/[^/]+$ ]]; then
-  rot "Bitte so aufrufen:  github-verbinden https://github.com/DEINNAME/nixos-config"
+  rot "Bitte so aufrufen:  github-connect https://github.com/DEINNAME/nixos-config"
   exit 1
 fi
 adresse="${adresse%.git}.git"
@@ -20,7 +20,7 @@ else
 fi
 if auf_github_laden "Konfiguration hochgeladen"; then
   protokoll "GITHUB verbunden: $adresse"
-  gruen "✅ Verbunden und hochgeladen. Ab jetzt sichert  system-anwenden  automatisch."
+  gruen "✅ Verbunden und hochgeladen. Ab jetzt sichert  system-apply  automatisch."
 else
   rot "Hochladen fehlgeschlagen. Gibt es das Repository schon (leer anlegen auf github.com/new)?"
   exit 1

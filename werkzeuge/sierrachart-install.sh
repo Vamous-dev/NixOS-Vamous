@@ -1,9 +1,9 @@
-# sierrachart-installieren [ORDNER]
+# sierrachart-install [ORDNER]
 #
-#   sierrachart-installieren
+#   sierrachart-install
 #       → lädt den offiziellen Sierra-Chart-Installer selbst und startet ihn.
 #         (Passiert auch automatisch beim ersten Klick auf Sierra Chart im Dock.)
-#   sierrachart-installieren "/run/media/nutzer/Windows/SierraChart"
+#   sierrachart-install "/run/media/nutzer/Windows/SierraChart"
 #       → übernimmt deinen KOMPLETTEN Sierra-Chart-Ordner von Windows
 #         (Chartbooks, Einstellungen, Tastenkürzel, Daten).
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"

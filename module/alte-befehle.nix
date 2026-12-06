@@ -1,0 +1,60 @@
+# ──────────────────────────────────────────────────────────────────────
+# Old (German) command names keep working.
+# All commands now have English names (e.g. system-anwenden → system-apply).
+# The old names below simply start the new command, so nothing breaks:
+# notes, shortcuts and muscle memory keep working.
+# HIER MUSST DU NICHTS ÄNDERN.
+# ──────────────────────────────────────────────────────────────────────
+{ pkgs, lib, ... }:
+let
+  # alter Name = neuer Name
+  alteNamen = {
+    "system-anwenden" = "system-apply";
+    "system-testen" = "system-test";
+    "system-zurueck" = "system-rollback";
+    "system-verwerfen" = "system-discard";
+    "system-aufraeumen" = "system-cleanup";
+    "system-protokoll" = "system-log";
+    "system-einstellungen" = "system-settings";
+    "system-sichern" = "system-backup";
+    "system-hilfe" = "system-help";
+    "system-gesundheit" = "system-health";
+    "github-verbinden" = "github-connect";
+    "config-uebernehmen" = "config-update";
+    "festplatte-pruefen" = "disk-check";
+    "festplatte-notfallschluessel" = "disk-recovery-key";
+    "notfall-zugang" = "emergency-access";
+    "rettungsstick-bauen" = "rescue-usb-build";
+    "sierrachart-installieren" = "sierrachart-install";
+    "sierrachart-starten" = "sierrachart-start";
+    "sierrachart-sichern" = "sierrachart-backup";
+    "nur-sierrachart" = "sierrachart-only";
+    "ironbeam-installieren" = "ironbeam-install";
+    "ironbeam-starten" = "ironbeam-start";
+    "claude-gedaechtnis" = "claude-memory";
+    "claude-export-uebernehmen" = "claude-export-import";
+    "claude-desktop-einrichten" = "claude-desktop-install";
+    "freetube-reparieren" = "freetube-repair";
+    "sprache-umschalten" = "language-switch";
+    "markierung-uebersetzen" = "translate-selection";
+    "fenster-anordnen" = "arrange-windows";
+    "design-wechseln" = "theme-switch";
+    "notiz" = "note";
+    "bildschirmfoto" = "screenshot";
+    "arbeitsfenster" = "work-window";
+    "terminal-mit-claude" = "terminal-claude";
+    # English name for the headset tray icon
+    "headset-indicator" = "headset-anzeige";
+  };
+
+  alias = alt: neu: pkgs.writeShellScriptBin alt ''
+    if ! command -v ${neu} >/dev/null 2>&1; then
+      echo "'${neu}' is not installed on this machine (old name: ${alt})." >&2
+      exit 127
+    fi
+    exec ${neu} "$@"
+  '';
+in
+{
+  environment.systemPackages = lib.mapAttrsToList alias alteNamen;
+}

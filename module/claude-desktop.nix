@@ -31,7 +31,7 @@ lib.mkIf e.claudeDesktop {
   # Jeden Montag 10 Uhr nach Updates schauen (still, nur Protokoll)
   systemd.user.services.claude-desktop-update = {
     description = "Claude Desktop aktualisieren";
-    serviceConfig = { Type = "oneshot"; ExecStart = "${installieren}/bin/claude-desktop-einrichten"; };
+    serviceConfig = { Type = "oneshot"; ExecStart = "${installieren}/bin/claude-desktop-install"; };
   };
   systemd.user.timers.claude-desktop-update = {
     wantedBy = [ "timers.target" ];

@@ -121,7 +121,7 @@
         };
     in
     {
-      # Deine Systeme. Angewendet wird automatisch das richtige mit:  system-anwenden
+      # Deine Systeme. Angewendet wird automatisch das richtige mit:  system-apply
       nixosConfigurations = lib.genAttrs geraete (name: baueSystem name (einstellungenFuer name));
 
       # Stufe 1 der Einrichtung: Claude, Bitwarden, Messenger sofort starten,
@@ -133,7 +133,7 @@
           einstellungen = einstellungenFuer name;
         })) geraete)
         // {
-          # Eigener Rettungs-Stick (ISO), gebaut mit:  rettungsstick-bauen
+          # Eigener Rettungs-Stick (ISO), gebaut mit:  rescue-usb-build
           rettungsstick = (lib.nixosSystem {
             inherit system;
             specialArgs = { einstellungen = einstellungenFuer "nuc"; };

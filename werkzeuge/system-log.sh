@@ -1,4 +1,4 @@
-# system-protokoll
+# system-log
 # Zeigt, was wann am System geändert wurde.
 zum_ordner
 info "Deine letzten Änderungen (neueste zuerst):"

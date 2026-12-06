@@ -13,7 +13,7 @@ let
   nvidia = e.grafikkarte == "nvidia" || e.grafikkarte == "nvidia-alt";
 
   # Wie CachyOS "game-performance": Programm mit Höchstleistung starten,
-  # Bildschirmschoner/Standby solange aus. Beispiel:  game-performance sierrachart-starten
+  # Bildschirmschoner/Standby solange aus. Beispiel:  game-performance sierrachart-start
   # Steam: Rechtsklick → Eigenschaften → Startoptionen:  game-performance %command%
   gamePerformance = pkgs.writeShellApplication {
     name = "game-performance";

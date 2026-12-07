@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.54: Dynamic wallpapers
+
+- **Wallpaper follows the sun** (KDE): bright in the morning, dark at night, smooth
+  transitions, same picture on all screens. Uses the KDE plugin "Dynamic" (zzag), pinned.
+- 12 wallpapers: Mojave, BigSur, BigSur-Grafik, Fuji, Pangong-See, Restaurant, Haus,
+  Illustration-38/40/42/43 (Fedora day/night pairs) and Dynamic. Sun position from the time zone.
+- Switch: `dynamischerHintergrund = "Mojave";` in einstellungen.nix (`""` = off, back to the
+  collection with rotation). Try one right away: `wallpaper-dynamic Fuji`, list: `wallpaper-dynamic list`.
+- While it is on, the 30-minute rotation and the slideshow are off.
+
 ## 2026-12-07 – Version 4.53: Desktop clocks and "PC anpassen (Claude)"
 
 - New desktop icon **PC anpassen (Claude)** (also in the start menu, command `pc-customize`,

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.09: Notes tab: one click to connect the phone, faster sync
+
+- Not logged in to Standard Notes yet: the blue status bar of the Notes tab now says
+  "Nicht mit dem Handy verbunden · hier klicken". A click opens the login
+  (notes-connect) in a terminal; after that the sync starts by itself.
+- The hint under the tabs says whether the notes also go to the phone.
+- Changes are sent 3 seconds after typing (was 20). A click on the status syncs now,
+  or shows the error message if the last sync failed.
+
 ## 2026-12-07 – Version 5.08: desktop clocks without a gap
 
 - The remaining clocks (New York, London, Panama) are set once more evenly and centred, also

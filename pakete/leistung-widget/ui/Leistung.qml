@@ -126,7 +126,7 @@ Item {
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right
-                    text: tl.gb ? lw.komma(modelData[1]) + " GB" : modelData[1] + tl.einheit
+                    text: (tl.gb || modelData[1] < 10 ? lw.komma(modelData[1]) : Math.round(modelData[1])) + (tl.gb ? " GB" : tl.einheit)
                     color: lw.blass; font.pixelSize: 10
                 }
             }
@@ -166,10 +166,10 @@ Item {
                     model: lw.l.jeKern || []
                     delegate: Rectangle {
                         width: Math.max(4, Math.min(24, (inhalt.width - 2 * (lw.l.jeKern.length - 1)) / lw.l.jeKern.length))
-                        height: 24; radius: 2; color: "#18FFFFFF"
+                        height: 24; radius: 2; color: "#26FFFFFF"
                         Rectangle {
                             anchors.bottom: parent.bottom; width: parent.width; radius: 2
-                            height: Math.max(1, parent.height * modelData[1] / 100)
+                            height: Math.max(2, parent.height * modelData[1] / 100)
                             color: modelData[2] === "E" ? lw.eFarbe : lw.pFarbe
                             opacity: 0.5 + 0.5 * modelData[1] / 100
                         }
@@ -180,11 +180,17 @@ Item {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.top: saeulen.bottom; anchors.topMargin: 1
                 textFormat: Text.StyledText
-                text: lw.l.pAnzahl ? "jeder Kern einzeln:  <font color='" + lw.pFarbe + "'>■</font> P-Kerne (schnell)   <font color='" + lw.eFarbe + "'>■</font> E-Kerne (sparsam)" : "jeder Kern einzeln"
+                text: (lw.l.jeKern && lw.l.jeKern.length ? "stärkster Kern " + Math.max.apply(null, lw.l.jeKern.map(function (k) { return k[1]; })) + " %  ·  " : "")
+                    + (lw.l.pAnzahl ? "  <font color='" + lw.pFarbe + "'>■</font> P schnell  <font color='" + lw.eFarbe + "'>■</font> E sparsam" : "")
                 color: lw.blass; font.pixelSize: 9
             }
         }
-        TopListe { eintraege: lw.l.cpuTop || [] }
+        TopListe { eintraege: lw.l.cpuTop || []; voll: Math.max(5, eintraege.length ? eintraege[0][1] : 5) }
+        Text {
+            visible: lw.frisch && lw.l.cpuTop !== undefined && lw.l.cpuTop.length === 0
+            text: "Gerade rechnet kein Programm nennenswert."
+            color: lw.blass; font.pixelSize: 10
+        }
 
         Wertzeile {
             name: "RAM"; spalte: 5

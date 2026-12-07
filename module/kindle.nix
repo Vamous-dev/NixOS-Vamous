@@ -60,7 +60,7 @@ let
 
   setup = pkgs.writeShellApplication {
     name = "kindle-setup";
-    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux wl-clipboard xdg-utils libnotify waydroid waydroidScript lzip sqlite ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux wl-clipboard xdg-utils libnotify waydroid waydroidScript lzip sqlite androidFix ];
     text = gemeinsam + ''
       echo "=== kindle-setup $(date '+%d.%m.%Y %H:%M:%S') ===" >>"$PROTOKOLL"
       echo
@@ -143,6 +143,11 @@ let
         gruen "Schritt 2/3: Bei Google schon angemeldet."
       fi
 
+      # Bildschirmtastatur aus, deutsche Tastatur, Deutsch
+      if [[ ! -e "$HOME/.local/state/nixos-config/android-fix-1" ]]; then
+        android-fix || true
+      fi
+
       # ── 3. Kindle installieren ──
       if ! kindle_installiert; then
         info "Schritt 3/3: Kindle installieren"
@@ -182,11 +187,15 @@ let
   # Startet Kindle. Erster Klick: Einrichtung im Terminal.
   start = pkgs.writeShellApplication {
     name = "kindle";
-    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid setup ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid setup androidFix ];
     text = gemeinsam + ''
       if [[ ! -e "${merker}" ]]; then
         if [[ -t 0 ]]; then exec kindle-setup; fi
         exec konsole -e kindle-setup
+      fi
+      # Einmalig nach dem Update: Tastatur und Sprache in Android einstellen
+      if [[ ! -e "$HOME/.local/state/nixos-config/android-fix-1" ]]; then
+        if [[ -t 0 ]]; then android-fix || true; else konsole -e android-fix || true; fi
       fi
       if ! android_bereit; then
         notify-send -i accessories-dictionary "Kindle startet" "Nach dem Hochfahren dauert der erste Start ca. 20 Sekunden." || true
@@ -259,6 +268,115 @@ let
     '';
   };
 
+
+  # Android alltagstauglich machen (einmalig, braucht dein PC-Passwort):
+  # Bildschirmtastatur aus, deutsche Tastatur, Android auf Deutsch.
+  androidFix = pkgs.writeShellApplication {
+    name = "android-fix";
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux waydroid ];
+    text = gemeinsam + ''
+      echo "=== android-fix $(date '+%d.%m.%Y %H:%M:%S') ===" >>"$PROTOKOLL"
+      gruen "Android einstellen: echte Tastatur, deutsches Layout, Deutsch"
+      echo "Fragt gleich nach deinem PC-Passwort."
+      if ! android_starten; then
+        rot "Android startet nicht. PC neu starten und android-fix nochmal eingeben."
+        exit 1
+      fi
+      sh_android() { sudo ${waydroid}/bin/waydroid shell -- /system/bin/sh -c "$1" 2>&1 | tee -a "$PROTOKOLL" >/dev/null; }
+
+      info "Bildschirmtastatur aus (deine echte Tastatur reicht)"
+      sh_android "settings put secure show_ime_with_hard_keyboard 0" || true
+
+      info "Deutsche Tastatur (Y/Z, Umlaute, Sonderzeichen wie am PC)"
+      # Android merkt sich das Layout je Tastatur. Die Waydroid-Tastatur ist
+      # immer "vendor:1,product:1" (Android-Quelltext, InputManagerService).
+      xml="<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+      <input-manager-state>
+        <input-devices>
+          <input-device descriptor=\"vendor:1,product:1\">
+            <keyboard-layout descriptor=\"com.android.inputdevices/com.android.inputdevices.InputDeviceReceiver/keyboard_layout_german\" current=\"true\" />
+          </input-device>
+        </input-devices>
+      </input-manager-state>"
+      daten="$(printf '%s\n' "$xml" | base64 -w0)"
+      f=/data/system/input-manager-state.xml
+      sh_android "echo $daten | base64 -d > $f.tmp && chown 1000:1000 $f.tmp && chmod 600 $f.tmp && rm -f $f.bak $f.new && mv $f.tmp $f && (restorecon $f 2>/dev/null; true)" || true
+
+      info "Android auf Deutsch"
+      sh_android "setprop persist.sys.locale de-DE" || true
+
+      info "Android neu starten"
+      android_neustart || true
+
+      # Zwischenablage: läuft der Abgleich mit dem PC?
+      if grep -q "missing pyclip" /var/lib/waydroid/waydroid.log 2>/dev/null; then
+        gelb "Hinweis: Der Zwischenablage-Abgleich meldet einen Fehler. Nimm Meta+Strg+V."
+      fi
+      touch "$HOME/.local/state/nixos-config/android-fix-1"
+      gruen "Fertig."
+      echo "Passwörter: Strg+V geht jetzt in Android-Apps. Falls nicht: Meta+Strg+V tippt die"
+      echo "Zwischenablage direkt ins Android-Feld. Noch bequemer: Bitwarden in Android, siehe anleitung/17-kindle.md"
+    '';
+  };
+
+  # Meta+Strg+V: tippt die Zwischenablage (z.B. Passwort aus Bitwarden) ins
+  # gerade angeklickte Feld einer Android-App. Geht auch, wenn Strg+V dort nicht geht.
+  androidPaste = pkgs.writeShellApplication {
+    name = "android-paste";
+    runtimeInputs = with pkgs; [ coreutils gnused wl-clipboard libnotify android-tools waydroid ];
+    text = ''
+      text="$(wl-paste --no-newline 2>/dev/null || true)"
+      if [[ -z "$text" ]]; then
+        notify-send -a Android "Zwischenablage ist leer" "Erst in Bitwarden kopieren, dann ins Android-Feld klicken, dann Meta+Strg+V." || true
+        exit 0
+      fi
+      ip="$(waydroid status 2>/dev/null | sed -n 's/^IP address:[[:space:]]*//p' | head -n 1)"
+      if [[ -z "$ip" || "$ip" == "UNKNOWN" ]]; then
+        notify-send -a Android "Android läuft nicht" "Erst die Android-App öffnen." || true
+        exit 1
+      fi
+      adb connect "$ip:5555" >/dev/null 2>&1 || true
+      # Für Androids "input text": Leerzeichen als %s, ' für die Android-Shell maskieren
+      esc="''${text//\'/\'\\\'\'}"
+      esc="''${esc// /%s}"
+      if ! adb -s "$ip:5555" shell "input text '$esc'" >/dev/null 2>&1; then
+        notify-send -a Android "Eintippen ging nicht" "In Android einmal 'USB-Debugging zulassen' bestätigen (Immer zulassen), dann nochmal." || true
+        exit 1
+      fi
+    '';
+  };
+
+  # APK-Datei installieren (Doppelklick in Dolphin oder: android-install datei.apk)
+  androidInstall = pkgs.writeShellApplication {
+    name = "android-install";
+    runtimeInputs = with pkgs; [ coreutils libnotify waydroid ];
+    text = gemeinsam + ''
+      if [[ $# -lt 1 || ! -f "$1" ]]; then
+        echo "So geht's: android-install Datei.apk"
+        exit 1
+      fi
+      if ! android_starten; then
+        notify-send -u critical -a Android "Android startet nicht" "PC neu starten und nochmal versuchen." || true
+        exit 1
+      fi
+      if waydroid app install "$1" >>"$PROTOKOLL" 2>&1; then
+        notify-send -a Android "Installiert" "$(basename "$1") ist jetzt im Startmenü." || true
+      else
+        notify-send -u critical -a Android "Installieren ging nicht" "$(basename "$1")" || true
+        exit 1
+      fi
+    '';
+  };
+
+  apkEintrag = pkgs.makeDesktopItem {
+    name = "android-install";
+    desktopName = "Android-App installieren";
+    exec = "android-install %f";
+    icon = "android-studio";
+    mimeTypes = [ "application/vnd.android.package-archive" ];
+    noDisplay = true;
+  };
+
   eintrag = pkgs.makeDesktopItem {
     name = "kindle-app";
     desktopName = "Kindle (mit PDFs)";
@@ -279,5 +397,7 @@ let
 in
 lib.mkIf e.kindleApp {
   virtualisation.waydroid.enable = true;
-  environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard ];
+  environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
+    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools ];
+  xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";
 }

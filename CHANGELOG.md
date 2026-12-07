@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.82: Android apps: keyboard, passwords, more apps
+
+- New `android-fix` (runs once by itself on the next Kindle click): on-screen keyboard off,
+  German layout for the real keyboard (Y/Z and symbols were US before, so passwords came out
+  wrong), Android in German.
+- New `Meta+Ctrl+V` / `android-paste`: types the clipboard (e.g. a Bitwarden password) into the
+  Android field you clicked, for when Ctrl+V doesn't reach Android.
+- New `android-install file.apk`, and double-clicking an APK in Dolphin installs it. Apps from
+  the Play Store appear in the start menu by themselves.
+- anleitung/17-kindle.md: more Android apps, Bitwarden autofill inside Android, comparison with
+  other distributions (they all use Waydroid too).
+
 ## 2026-12-07 – Version 4.81: Sierra Chart installs without the installer window
 
 - The Sierra Chart installer failed under Wine ("Failed to open the file …

@@ -3,6 +3,19 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.07: safe updates, no crash messages at login
+
+- `config-update`, `system-apply` and `system-update` keep running when the terminal window
+  closes or crashes (it happened in Wave after 9 s): the build ignores the hang-up signal and
+  all output also goes to ~/.local/state/nixos-config/letzter-befehl.log.
+- Git safety net (werkzeuge/git-hooks, installed by every update): no commit can contain
+  persoenlich.nix, geraete/, hardware/ or your login name (einstellungen.nix always stays at
+  "nutzer"), and no upload starts if private words are in the commits. Older versions of
+  system-apply wrote your login name into einstellungen.nix; that can no longer reach GitHub.
+- Monitors: the monitor setup waits for KDE, only sends settings that really change and no
+  longer produces "service crashed" messages from kscreen-doctor at login.
+- Espanso no longer shows "Espanso is running!" at every login.
+
 ## 2026-12-07 – Version 5.06: Audible in the dock
 
 - New dock icon "Audible" and command `audible`: the Android Audible app. First click opens

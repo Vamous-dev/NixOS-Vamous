@@ -98,8 +98,9 @@ def gesucht(s, namen):
 
 def lesen():
     gruppen, reihenfolge, aktuell = {}, [], None
-    for zeile in DATEI.read_text(encoding="utf-8").splitlines():
-        if zeile.startswith("[") and zeile.endswith("]"):
+    for zeile in DATEI.read_text(encoding="utf-8", errors="replace").splitlines():
+        if zeile.strip().startswith("[") and zeile.strip().endswith("]"):
+            zeile = zeile.strip()
             aktuell = zeile
             if aktuell not in gruppen:
                 gruppen[aktuell] = []
@@ -134,13 +135,34 @@ def setzen(zeilen, schluessel, liste):
 
 
 def systray_gruppen(gruppen):
-    """[Containments][N][General] aller Systembereiche."""
+    """Einstellungs-Gruppen ([...][General]) aller Systembereiche.
+
+    Plasma 6.8: Der Symbolbereich ist selbst ein Miniprogramm in der Leiste,
+    [Containments][P][Applets][A] mit plugin=org.kde.plasma.systemtray; seine
+    Einstellungen stehen in [Containments][P][Applets][A][General], seine eigenen
+    Miniprogramme in [Containments][P][Applets][A][Applets][N].
+    Ältere Plasma-Versionen: eigener Bereich [Containments][N] mit
+    plugin=org.kde.plasma.private.systemtray."""
     ergebnis = []
     for g, zeilen in gruppen.items():
-        m = re.fullmatch(r"\[Containments\]\[(\d+)\]", g)
-        if m and "plugin=org.kde.plasma.private.systemtray" in zeilen:
-            ergebnis.append(f"[Containments][{m.group(1)}][General]")
+        if not g.startswith("[Containments]"):
+            continue
+        plug = {z.strip().replace(" ", "") for z in zeilen}
+        if "plugin=org.kde.plasma.systemtray" in plug and re.fullmatch(r"\[Containments\]\[\d+\]\[Applets\]\[\d+\]", g):
+            ergebnis.append(g + "[General]")
+        elif "plugin=org.kde.plasma.private.systemtray" in plug and re.fullmatch(r"\[Containments\]\[\d+\]", g):
+            ergebnis.append(g + "[General]")
     return ergebnis
+
+
+def aufbau(gruppen):
+    """Nur zur Fehlersuche: Gruppen und plugin=-Zeilen, nichts Persönliches."""
+    zeilen = []
+    for g, inhalt in gruppen.items():
+        if g.startswith("[Containments]") and g.count("][") <= 5:
+            plug = [z for z in inhalt if z.strip().startswith("plugin=")]
+            zeilen.append(f"   {g} {' '.join(plug)}")
+    return "\n".join(zeilen[:60])
 
 
 def anwenden(plan, gruppen, reihenfolge):
@@ -173,11 +195,12 @@ def anwenden(plan, gruppen, reihenfolge):
                 setzen(z, k, neu[k])
                 geaendert = True
         # eingebettete Miniprogramme, die raus sollen, ganz entfernen
-        for a in [x for x in list(gruppen) if x.startswith(g.replace("[General]", "[Applets]["))]:
-            m = re.match(re.escape(g.replace("[General]", "[Applets][")) + r"(\d+)\]$", a)
-            if a in gruppen and m and any(ist_raus(p[len("plugin="):]) for p in gruppen[a] if p.startswith("plugin=")):
+        basis = g[: -len("[General]")]
+        for a in [x for x in list(gruppen) if x.startswith(basis + "[Applets][")]:
+            m = re.match(re.escape(basis + "[Applets][") + r"(\d+)\]$", a)
+            if a in gruppen and m and any(ist_raus(p.strip()[len("plugin="):]) for p in gruppen[a] if p.strip().startswith("plugin=")):
                 nummer = m.group(1)
-                vorne = g.replace("[General]", f"[Applets][{nummer}]")
+                vorne = f"{basis}[Applets][{nummer}]"
                 for x in [x for x in list(gruppen) if x == vorne or x.startswith(vorne + "[")]:
                     del gruppen[x]
                     reihenfolge.remove(x)
@@ -210,7 +233,7 @@ def main():
             n = gesucht(s, namen)
             if n:
                 abschalten.append(s["id"])
-                gefunden.append(s["titel"] or s["programm"] or s["id"])
+                gefunden.append(s["id"])
         # Miniprogramme (org.kde.plasma.battery ...) ins Pfeil-Menü
         verstecken = [n for n in namen if "." in n]
         plan = {"verstecken": verstecken, "abschalten": abschalten, "raus": raus}
@@ -227,7 +250,8 @@ def main():
         gruppen, reihenfolge = lesen()
         anzahl = len(systray_gruppen(gruppen))
         if anzahl == 0:
-            print(f"Kein Systembereich in {DATEI} gefunden")
+            print(f"Kein Systembereich in {DATEI} gefunden. Aufbau der Datei:")
+            print(aufbau(gruppen))
             print("FEHLER")
             return
         print("AENDERUNG" if anwenden(plan, gruppen, reihenfolge) else "GLEICH")

@@ -191,7 +191,7 @@ let
             else
               echo "✅ Symbole neben der Uhr: schon aufgeräumt"
             fi ;;
-          *) echo "⚠️  Symbole neben der Uhr: $ausgabe" ;;
+          *) echo "⚠️  Symbole neben der Uhr: nicht aufgeräumt (Grund steht oben)" ;;
         esac
         rm -f "$plan"
       }

@@ -1,0 +1,283 @@
+# ──────────────────────────────────────────────────────────────────────
+# Kindle mit ALLEN Inhalten, auch deinen eigenen PDFs ("An Kindle senden").
+#
+# Warum nicht die Web-App? Amazons Kindle für Web (read.amazon.de) zeigt nur
+# gekaufte Bücher und Kindle+, keine eigenen Dokumente. Kindle für PC gibt es
+# seit Juni 2026 nicht mehr, und die neue Windows-App läuft nicht unter Wine.
+# Darum läuft hier die echte Android-Kindle-App in Waydroid (Android in einem
+# Fenster). Sie zeigt Bücher UND Dokumente, genau wie dein Kindle.
+#
+#   kindle        Startet Kindle. Beim ersten Mal richtet es sich selbst ein
+#                 (ca. 15 Minuten, einmal Google-Konto, einmal Amazon-Konto).
+#   kindle-setup  Die Einrichtung von Hand (nochmal) starten.
+#   kindle-usb    Holt die PDFs direkt vom angesteckten Kindle (USB-Kabel)
+#                 nach Dokumente/Kindle-Dokumente. Geht sofort, ganz ohne Konto.
+#
+# Keine Kopierschutz-Umgehung: gekaufte Bücher bleiben in der Kindle-App.
+# HIER MUSST DU NICHTS ÄNDERN. Ein/aus: kindleApp in einstellungen.nix
+# ──────────────────────────────────────────────────────────────────────
+{ config, pkgs, lib, einstellungen, ... }:
+let
+  e = einstellungen;
+  waydroidScript = pkgs.python3Packages.callPackage ../pakete/waydroid-script { };
+  waydroid = config.virtualisation.waydroid.package;
+  paket = "com.amazon.kindle";
+  merker = "$HOME/.local/state/nixos-config/kindle-eingerichtet";
+
+  # Gemeinsame Teile der drei Befehle
+  gemeinsam = ''
+    gruen() { printf '\033[1;32m%s\033[0m\n' "$*"; }
+    rot() { printf '\033[1;31m%s\033[0m\n' "$*"; }
+    gelb() { printf '\033[1;33m%s\033[0m\n' "$*"; }
+    info() { printf '\033[1;34m▶ %s\033[0m\n' "$*"; }
+    weiter() { read -r -p "$1 (Enter drücken) " _; }
+    mkdir -p "$HOME/.local/state/nixos-config"
+    PROTOKOLL="$HOME/.local/state/nixos-config/kindle.log"
+
+    # Android-Sitzung starten (falls nicht schon läuft) und warten, bis sie bereit ist.
+    android_bereit() {
+      [[ "$(waydroid prop get sys.boot_completed 2>/dev/null | tail -n 1)" == "1" ]]
+    }
+    android_starten() {
+      if ! android_bereit; then
+        setsid waydroid session start >>"$PROTOKOLL" 2>&1 < /dev/null &
+        for _ in $(seq 1 120); do
+          android_bereit && break
+          sleep 1
+        done
+      fi
+      android_bereit
+    }
+    android_neustart() {
+      waydroid session stop >>"$PROTOKOLL" 2>&1 || true
+      sleep 3
+      android_starten
+    }
+    kindle_installiert() {
+      waydroid app list 2>/dev/null | grep -q "packageName: ${paket}"
+    }
+  '';
+
+  setup = pkgs.writeShellApplication {
+    name = "kindle-setup";
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux wl-clipboard xdg-utils libnotify waydroid waydroidScript lzip sqlite ];
+    text = gemeinsam + ''
+      echo "=== kindle-setup $(date '+%d.%m.%Y %H:%M:%S') ===" >>"$PROTOKOLL"
+      echo
+      gruen "Kindle mit allen Büchern UND deinen PDFs einrichten"
+      echo
+      echo "Das passiert einmalig (ca. 15 Minuten):"
+      echo "  1. Android für Kindle herunterladen (ca. 1 GB)"
+      echo "  2. Dieses Android einmal bei Google anmelden (für den Play Store)"
+      echo "  3. Kindle aus dem Play Store installieren und mit Amazon anmelden"
+      echo
+      echo "Zwischendurch fragt es nach deinem PC-Passwort."
+      echo
+
+      if [[ "''${XDG_SESSION_TYPE:-}" != "wayland" ]]; then
+        rot "Das geht nur in der normalen Plasma-Sitzung (Wayland)."
+        echo "Abmelden, unten links beim Anmelden \"Plasma (Wayland)\" wählen, nochmal versuchen."
+        exit 1
+      fi
+
+      # ── 1. Android herunterladen ──
+      if [[ ! -f /var/lib/waydroid/waydroid.cfg ]]; then
+        info "Schritt 1/3: Android herunterladen (ca. 1 GB, je nach Internet 2 bis 10 Minuten)"
+        sudo env PATH="$PATH" ${waydroid}/bin/waydroid init -s GAPPS -f
+        sudo systemctl restart waydroid-container
+      else
+        gruen "Schritt 1/3: Android ist schon da."
+      fi
+
+      # ARM-Übersetzung (Intel-Variante), ohne sie startet die Kindle-App nicht
+      if [[ ! -e /var/lib/waydroid/overlay/system/lib64/libhoudini.so ]]; then
+        info "Übersetzer für Android-Apps einbauen (libhoudini)"
+        waydroid session stop >>"$PROTOKOLL" 2>&1 || true
+        sudo env PATH="$PATH" ${waydroidScript}/bin/waydroid-script install libhoudini
+        sudo systemctl restart waydroid-container
+      fi
+
+      info "Android starten (beim ersten Mal bis zu 2 Minuten)"
+      if ! android_starten; then
+        rot "Android startet nicht. Bitte PC neu starten und kindle-setup nochmal eingeben."
+        echo "Für Claude: das Protokoll steht in $PROTOKOLL"
+        exit 1
+      fi
+      # Jede Android-App im eigenen Fenster statt in einem großen Handy-Bildschirm
+      if [[ "$(waydroid prop get persist.waydroid.multi_windows 2>/dev/null | tail -n 1)" != "true" ]]; then
+        waydroid prop set persist.waydroid.multi_windows true >>"$PROTOKOLL" 2>&1 || true
+        android_neustart || true
+      fi
+
+      # ── 2. Bei Google anmelden ──
+      if [[ ! -e "$HOME/.local/state/nixos-config/kindle-google-registriert" ]]; then
+        info "Schritt 2/3: Dieses Android bei Google anmelden"
+        id=""
+        for _ in $(seq 1 30); do
+          id="$(sudo env PATH="$PATH" ${waydroidScript}/bin/waydroid-script certified 2>/dev/null | grep -Eo '^[0-9]{6,}' | head -n 1 || true)"
+          [[ -n "$id" ]] && break
+          sleep 4
+        done
+        if [[ -z "$id" ]]; then
+          rot "Die Geräte-Nummer kam nicht. kindle-setup bitte nochmal eingeben."
+          exit 1
+        fi
+        printf '%s' "$id" | wl-copy
+        echo
+        echo "Deine Android-Nummer ist kopiert: $id"
+        echo "Gleich öffnet sich eine Google-Seite. Dort:"
+        echo "  1. Mit deinem Google-Konto anmelden"
+        echo "  2. Ins Feld \"Google Services Framework Android ID\" klicken, Strg+V"
+        echo "  3. \"Ich bin kein Roboter\" anklicken, dann \"Registrieren\""
+        echo
+        weiter "Bereit?"
+        xdg-open "https://www.google.com/android/uncertified" >/dev/null 2>&1 || true
+        weiter "Registriert?"
+        touch "$HOME/.local/state/nixos-config/kindle-google-registriert"
+        echo
+        gelb "Google braucht jetzt oft 5 bis 20 Minuten, bis der Play Store geht."
+        echo "Kurz Kaffee holen. Ich starte Android danach neu."
+        weiter "Nach ca. 10 Minuten:"
+        android_neustart || true
+      else
+        gruen "Schritt 2/3: Bei Google schon angemeldet."
+      fi
+
+      # ── 3. Kindle installieren ──
+      if ! kindle_installiert; then
+        info "Schritt 3/3: Kindle installieren"
+        echo "Gleich öffnet sich der Play Store bei der Kindle-App:"
+        echo "  1. Mit deinem Google-Konto anmelden (wie eben)"
+        echo "  2. \"Installieren\" klicken und warten"
+        echo "Steht dort \"Gerät nicht zertifiziert\" oder geht nichts: Fenster offen lassen,"
+        echo "10 Minuten warten, dann kindle-setup nochmal eingeben."
+        weiter "Bereit?"
+        waydroid app intent android.intent.action.VIEW "market://details?id=${paket}" >>"$PROTOKOLL" 2>&1 \
+          || waydroid app launch com.android.vending >>"$PROTOKOLL" 2>&1 || true
+        echo
+        echo "Ich warte, bis Kindle installiert ist (höchstens 30 Minuten) ..."
+        for _ in $(seq 1 180); do
+          kindle_installiert && break
+          sleep 10
+        done
+      fi
+
+      if ! kindle_installiert; then
+        rot "Kindle ist noch nicht installiert."
+        echo "Später einfach nochmal kindle-setup eingeben. Erledigte Schritte werden übersprungen."
+        exit 1
+      fi
+
+      touch "${merker}"
+      echo
+      gruen "Fertig! Kindle startet jetzt."
+      echo "  1. Mit deinem Amazon-Konto anmelden"
+      echo "  2. Unten auf \"Bibliothek\", dann oben \"Filter\" > \"Dokumente\": da sind deine PDFs"
+      echo "Ab jetzt: Kindle im Startmenü oder Dock anklicken."
+      waydroid app launch ${paket} >>"$PROTOKOLL" 2>&1 || true
+      weiter "Fenster schließen:"
+    '';
+  };
+
+  # Startet Kindle. Erster Klick: Einrichtung im Terminal.
+  start = pkgs.writeShellApplication {
+    name = "kindle";
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid setup ];
+    text = gemeinsam + ''
+      if [[ ! -e "${merker}" ]]; then
+        if [[ -t 0 ]]; then exec kindle-setup; fi
+        exec konsole -e kindle-setup
+      fi
+      if ! android_bereit; then
+        notify-send -i accessories-dictionary "Kindle startet" "Nach dem Hochfahren dauert der erste Start ca. 20 Sekunden." || true
+        if ! android_starten; then
+          notify-send -u critical "Kindle" "Startet nicht. Im Terminal kindle-setup eingeben." || true
+          exit 1
+        fi
+      fi
+      # Kindle-Logo fürs Startmenü/Dock übernehmen (einmalig)
+      logo="$HOME/.local/share/waydroid/data/icons/${paket}.png"
+      ziel="$HOME/.local/share/icons/hicolor/256x256/apps/kindle-app.png"
+      if [[ -s "$logo" && ! -s "$ziel" ]]; then
+        mkdir -p "$(dirname "$ziel")"
+        cp "$logo" "$ziel" || true
+      fi
+      exec waydroid app launch ${paket}
+    '';
+  };
+
+  # Holt die eigenen Dokumente vom angesteckten Kindle (USB).
+  usb = pkgs.writeShellApplication {
+    name = "kindle-usb";
+    runtimeInputs = with pkgs; [ coreutils findutils gnugrep util-linux go-mtpfs xdg-utils libnotify ];
+    text = gemeinsam + ''
+      ziel="$HOME/Dokumente/Kindle-Dokumente"
+      mkdir -p "$ziel"
+      quelle=""
+      mtp=""
+      aufraeumen() {
+        if [[ -n "$mtp" ]]; then
+          fusermount -u "$mtp" 2>/dev/null || true
+          rmdir "$mtp" 2>/dev/null || true
+        fi
+      }
+      trap aufraeumen EXIT
+
+      # Ältere Kindles: erscheinen als USB-Laufwerk
+      for d in /run/media/"$USER"/*; do
+        if [[ -d "$d/documents" ]]; then quelle="$d/documents"; break; fi
+      done
+      # Neuere Kindles (ab 2024): MTP wie ein Handy
+      if [[ -z "$quelle" ]]; then
+        mtp="$(mktemp -d)"
+        go-mtpfs -android=false "$mtp" >>"$PROTOKOLL" 2>&1 &
+        for _ in $(seq 1 15); do
+          mountpoint -q "$mtp" && break
+          sleep 1
+        done
+        if mountpoint -q "$mtp"; then
+          quelle="$(find "$mtp" -maxdepth 2 -type d -iname documents 2>/dev/null | head -n 1 || true)"
+        fi
+      fi
+      if [[ -z "$quelle" ]]; then
+        rot "Kein Kindle gefunden."
+        echo "Kindle per USB-Kabel anstecken, entsperren, und Dolphin schließen. Dann nochmal kindle-usb."
+        exit 1
+      fi
+
+      info "Kopiere deine Dokumente von $quelle"
+      anzahl=0
+      while IFS= read -r -d "" datei; do
+        name="$(basename "$datei")"
+        if [[ ! -e "$ziel/$name" ]]; then
+          cp "$datei" "$ziel/$name" && anzahl=$((anzahl + 1))
+        fi
+      done < <(find "$quelle" -type f \( -iname '*.pdf' -o -iname '*.epub' -o -iname '*.docx' -o -iname '*.txt' -o -iname '*.azw3' -o -iname '*.mobi' \) -not -path '*.sdr/*' -print0)
+      gruen "$anzahl neue Datei(en) in Dokumente/Kindle-Dokumente."
+      echo "Hinweis: Nur was auf dem Kindle heruntergeladen ist, kann kopiert werden."
+      xdg-open "$ziel" >/dev/null 2>&1 || true
+    '';
+  };
+
+  eintrag = pkgs.makeDesktopItem {
+    name = "kindle-app";
+    desktopName = "Kindle (mit PDFs)";
+    genericName = "Bücher und eigene Dokumente lesen";
+    exec = "kindle";
+    icon = "kindle-app";
+    categories = [ "Office" "Viewer" ];
+    keywords = [ "kindle" "amazon" "ebook" "pdf" "buch" ];
+  };
+
+  usbEintrag = pkgs.makeDesktopItem {
+    name = "kindle-usb";
+    desktopName = "Kindle-PDFs per USB holen";
+    exec = "konsole --hold -e kindle-usb";
+    icon = "drive-removable-media-usb";
+    categories = [ "Office" ];
+  };
+in
+lib.mkIf e.kindleApp {
+  virtualisation.waydroid.enable = true;
+  environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard ];
+}

@@ -132,6 +132,9 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `headset-indicator` | Restarts the headset tray icon (Headset) |
 | `headsetcontrol -b` | Headset battery in the terminal |
 | `foliate` | E-book reader (EPUB), select a word to translate |
+| `kindle` | Real Kindle app with all books AND your own PDFs (sets itself up the first time, see anleitung/17-kindle.md) |
+| `kindle-setup` | Runs the Kindle setup again (finished steps are skipped) |
+| `kindle-usb` | Copies the PDFs from your Kindle (USB cable) to Dokumente/Kindle-Dokumente |
 | `crow` | Translator (tray icon, German ↔ English) |
 | `s-tui` | Temperature and clock speed live |
 

@@ -16,6 +16,11 @@ Einstellungen über Umgebungsvariablen (alle optional):
 
 Dateiname: Tag.Monat.Jahr_Stunde:Minute_Trade-Nr, z. B. 1.4.26_20:41_Trade-1.mp4
 (Startzeit des Trades, Nummer zählt pro Tag ab 1).
+
+Trade-Tagebuch: pro abgeschlossenem Trade eine Zeile JSON in ORDNER/trades.jsonl
+(Symbol, Long/Short, Menge, Einstieg/Ausstieg mit Zeit, Dauer, Ticks, $, bester und
+schlechtester Moment, Video-Pfad). Die Befehls-Notiz zeigt das im Tab "Trades".
+Bleibt nur auf diesem PC (nicht im Config-Repo).
 """
 import json
 import os
@@ -139,6 +144,130 @@ class DTC:
                 yield json.loads(roh)
 
 
+# ── Trade-Tagebuch ─────────────────────────────────────────────────────────────
+class Tagebuch:
+    """Sammelt pro Position Einstieg, Ausführungen und Extremwerte und schreibt beim
+    Schließen eine Zeile nach ORDNER/trades.jsonl. Nur lesen, nie handeln."""
+
+    def __init__(self):
+        self.laufend = {}     # (Konto, Symbol, ID) -> Daten des offenen Trades
+        self.fertig = []      # geschlossen, wartet auf den Video-Pfad
+        self.fills = set()    # schon gezählte Ausführungen
+        self.kontrakt = {}    # Symbol -> (Tick-Größe, $ pro Tick)
+        self.anfragen = {}    # RequestID -> Symbol
+        self.naechste = 100000
+        self.datei = os.path.join(ORDNER, "trades.jsonl")
+
+    def position(self, schluessel, m, dtc):
+        menge = float(m.get("Quantity", 0))
+        t = self.laufend.get(schluessel)
+        if abs(menge) > 1e-9:
+            if t is None:
+                t = self.laufend[schluessel] = {
+                    "konto": schluessel[0], "symbol": schluessel[1], "start": time.time(),
+                    "richtung": 1 if menge > 0 else -1, "menge": 0.0, "einstieg": None,
+                    "hoch": None, "tief": None, "gv": None, "ausf": [], "rein": []}
+                symbol = schluessel[1]
+                if symbol not in self.kontrakt and dtc is not None:
+                    self.naechste += 1
+                    nr = self.naechste
+                    self.anfragen[nr] = symbol
+                    dtc.senden({"Type": 506, "RequestID": nr, "Symbol": symbol,
+                                "Exchange": m.get("Exchange", "")})
+            t["menge"] = max(t["menge"], abs(menge))
+            if m.get("AveragePrice"):
+                t["einstieg"] = float(m["AveragePrice"])
+            for feld, ziel in (("HighPriceDuringPosition", "hoch"), ("LowPriceDuringPosition", "tief")):
+                if m.get(feld):
+                    t[ziel] = float(m[feld])
+            if m.get("OpenProfitLoss") is not None:
+                t["gv"] = float(m["OpenProfitLoss"])
+        elif t is not None:
+            self.schliessen(schluessel)
+
+    def abgleichen(self, positionen):
+        """Trades schließen, die in der vollständigen Abfrage nicht mehr offen sind."""
+        for schluessel in list(self.laufend):
+            if abs(positionen.get(schluessel, 0.0)) < 1e-9:
+                self.schliessen(schluessel)
+
+    def ausfuehrung(self, m):
+        """OrderUpdate (301) mit Ausführung: für Ausstiegspreis und Zeit."""
+        if m.get("OrderUpdateReason") not in (4, 5) or not m.get("LastFillQuantity"):
+            return
+        kennung = m.get("LastFillExecutionID") or (m.get("ServerOrderID"), m.get("LastFillDateTime"), m.get("FilledQuantity"))
+        if kennung in self.fills:
+            return
+        self.fills.add(kennung)
+        seite = 1 if m.get("BuySell") == 1 else -1
+        for (konto, symbol, _), t in self.laufend.items():
+            if symbol == m.get("Symbol") and (not m.get("TradeAccount") or konto == m.get("TradeAccount")):
+                ziel = "rein" if seite == t["richtung"] else "ausf"
+                t[ziel].append((float(m.get("LastFillPrice", 0)), float(m["LastFillQuantity"]), time.time()))
+                break
+
+    def kontraktdaten(self, m):
+        symbol = self.anfragen.pop(m.get("RequestID"), m.get("Symbol"))
+        tick, wert = m.get("MinPriceIncrement"), m.get("CurrencyValuePerIncrement")
+        if symbol and tick and wert:
+            self.kontrakt[symbol] = (float(tick), float(wert))
+
+    def schliessen(self, schluessel):
+        t = self.laufend.pop(schluessel)
+        ende = time.time()
+        r, ein = t["richtung"], t["einstieg"]
+        tick, wert = self.kontrakt.get(t["symbol"], (None, None))
+        zeile = {
+            "id": f"{int(t['start'])}-{t['symbol']}", "konto": t["konto"], "symbol": t["symbol"],
+            "richtung": "Long" if r > 0 else "Short", "menge": t["menge"],
+            "start": int(t["start"]), "ende": int(ende), "dauer": int(ende - t["start"]),
+            "einstieg": ein, "ausstieg": None, "ticks": None, "dollar": None,
+            "besterTicks": None, "schlechtesterTicks": None, "video": "",
+        }
+        if t["ausf"]:
+            menge = sum(q for _, q, _ in t["ausf"])
+            zeile["ausstieg"] = round(sum(p * q for p, q, _ in t["ausf"]) / menge, 6)
+            zeile["ende"] = int(t["ausf"][-1][2])
+            zeile["dauer"] = int(zeile["ende"] - t["start"])
+        if ein is not None and tick:
+            if t["ausf"]:
+                # Ticks pro Kontrakt (Durchschnitt), $ über alle Teil-Ausstiege
+                zeile["ticks"] = round((zeile["ausstieg"] - ein) * r / tick, 1)
+                zeile["dollar"] = round(sum((p - ein) * r * q for p, q, _ in t["ausf"]) / tick * wert, 2)
+            if t["hoch"] is not None and t["tief"] is not None:
+                beste, schlechteste = (t["hoch"], t["tief"]) if r > 0 else (t["tief"], t["hoch"])
+                zeile["besterTicks"] = round((beste - ein) * r / tick, 1)
+                zeile["schlechtesterTicks"] = round((schlechteste - ein) * r / tick, 1)
+        if zeile["dollar"] is None and t["gv"] is not None:
+            zeile["dollar"] = round(t["gv"], 2)  # letzter offener Gewinn als Näherung
+        self.fertig.append(zeile)
+
+    def speichern(self, video):
+        """Fertige Trades mit Video-Pfad ins Tagebuch schreiben."""
+        if not self.fertig:
+            return
+        os.makedirs(ORDNER, exist_ok=True)
+        heute = time.strftime("%Y-%m-%d")
+        nr = 0
+        try:
+            with open(self.datei) as f:
+                for z in f:
+                    try:
+                        if time.strftime("%Y-%m-%d", time.localtime(json.loads(z)["start"])) == heute:
+                            nr += 1
+                    except (ValueError, KeyError, TypeError):
+                        pass
+        except OSError:
+            pass
+        with open(self.datei, "a") as f:
+            for zeile in self.fertig:
+                nr += 1
+                zeile["nr"], zeile["video"] = nr, video or ""
+                f.write(json.dumps(zeile, ensure_ascii=False) + "\n")
+        log(f"Tagebuch: {len(self.fertig)} Trade(s) gespeichert")
+        self.fertig = []
+
+
 def dateiname(start, endung, ordner):
     """1.4.26_20:41_Trade-1 – Trade-Nummer zählt pro Tag (aus vorhandenen Dateien)."""
     t = time.localtime(start)
@@ -158,6 +287,7 @@ def zaehlt(konto):
 
 def main():
     obs = Aufnahme()
+    buch = Tagebuch()
     positionen = {}       # (Konto, Symbol, ID) -> Menge
     schnappschuss = {}    # wird bei vollständiger Abfrage aufgebaut
     aufnahme_seit = None
@@ -192,14 +322,21 @@ def main():
                 if typ == 307:
                     raise ConnectionError(f"Positionsabfrage abgelehnt: {m.get('RejectText')} "
                                           "(Sierra Chart: DTC-Server 'Allow Trading' an?)")
+                if typ == 301:
+                    buch.ausfuehrung(m)
+                if typ == 507:
+                    buch.kontraktdaten(m)
                 if typ != 306:
                     continue
+                schluessel = (m.get("TradeAccount", ""), m.get("Symbol", ""), m.get("PositionIdentifier", ""))
+                if not m.get("NoPositions") and zaehlt(schluessel[0]):
+                    buch.position(schluessel, m, dtc)
                 if m.get("RequestID") == anfrage_nr and not m.get("Unsolicited"):
                     if not m.get("NoPositions"):
-                        schnappschuss[(m.get("TradeAccount", ""), m.get("Symbol", ""),
-                                       m.get("PositionIdentifier", ""))] = float(m.get("Quantity", 0))
+                        schnappschuss[schluessel] = float(m.get("Quantity", 0))
                     if m.get("NoPositions") or m.get("MessageNumber", 1) >= m.get("TotalNumberMessages", 1):
                         positionen = schnappschuss
+                        buch.abgleichen(positionen)
                 elif not m.get("NoPositions"):
                     positionen[(m.get("TradeAccount", ""), m.get("Symbol", ""),
                                 m.get("PositionIdentifier", ""))] = float(m.get("Quantity", 0))
@@ -235,7 +372,10 @@ def main():
                             ziel = os.path.join(os.path.dirname(ziel), os.path.basename(ziel).replace(":", "."))
                             os.rename(pfad, ziel)
                         pfad = ziel
+                    buch.speichern(pfad)
                     melden("Flat – Aufnahme gespeichert", pfad or "(Pfad unbekannt)")
+            elif buch.fertig and not buch.laufend:
+                buch.speichern("")  # Trade ohne Video (Aufnahme ging nicht)
         except (OSError, ConnectionError, RuntimeError) as fehler:
             melden("Trade-Aufnahme: Aufnahme-Problem", str(fehler), dringend=True)
             time.sleep(3)

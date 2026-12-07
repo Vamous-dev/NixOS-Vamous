@@ -19,48 +19,118 @@ let
   # tab = 1 → Abschnitt steht im Tab "Shortcuts" statt "Befehle"
   abschnitte = [
     {
-      titel = "Befehle";
+      titel = "Update und System";
       hinweis = "im Terminal";
       eintraege = [
         { befehl = "config-update"; text = "neue Version holen (von GitHub), bauen und anwenden"; }
+        { befehl = "system-apply"; text = "eigene Änderung an den Einstellungen anwenden"; }
+        { befehl = "system-settings"; text = "Einstellungen im Editor öffnen"; }
+        { befehl = "system-test"; text = "Änderung nur zur Probe bauen"; }
+        { befehl = "system-discard"; text = "nicht angewendete Änderung wegwerfen"; }
         { befehl = "system-rollback"; text = "zurück zur letzten Version"; }
+        { befehl = "system-update"; text = "neueste Programme und Sicherheits-Updates"; }
         { befehl = "system-help"; text = "alle Befehle"; }
         { befehl = "system-health"; text = "Gesundheitscheck"; }
         { befehl = "system-log"; text = "was zuletzt geändert wurde"; }
+        { befehl = "system-backup"; text = "Sicherung auf GitHub"; }
+        { befehl = "system-cleanup"; text = "Platz schaffen"; }
+        { befehl = "zip-cleanup"; text = "alte ZIPs weg"; }
+        { befehl = "folders"; text = "was liegt wo"; }
+        { befehl = "scripts-folder"; text = "Dokumente/Skripte: jedes Skript mit Erklärung"; }
+        { befehl = "desktop-switch"; text = "Oberfläche wechseln: plasma / gnome / cosmic"; }
+        { befehl = "language-switch"; text = "Schreibtisch auf Englisch oder Deutsch"; }
+      ];
+    }
+    {
+      titel = "Trading";
+      eintraege = [
+        { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
+        { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
+        { befehl = "sierrachart-only"; text = "alle Fenster außer Sierra Chart minimieren"; }
+        { befehl = "sierrachart-backup"; text = "Chartbooks und Einstellungen sichern"; }
+        { befehl = "ironbeam-start"; text = "Ironbeam starten"; }
+        { befehl = "ironbeam-stop"; text = "Ironbeam hängt: ganz beenden"; }
+        { befehl = "trading-icons"; text = "echte Symbole für Sierra Chart und Ironbeam holen"; }
+        { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
+        { befehl = "trade-sound choose"; text = "Ton der Trade-Videos: Ausgang wählen"; }
+        { befehl = "cme-liquidity"; text = "CME Liquidity Tool live (ES, 100, Cost To Trade)"; }
+        { befehl = "cme-refresh"; text = "CME-Werte fürs Widget jetzt holen"; }
+      ];
+    }
+    {
+      titel = "Schreibtisch, Dock und Widgets";
+      eintraege = [
+        { befehl = "desktop-save-layout"; text = "Anordnung der Miniprogramme merken (je Monitor), kommt bei jeder Anmeldung wieder"; }
+        { befehl = "desktop-restore-layout"; text = "Miniprogramme zurück an die gemerkte Stelle"; }
+        { befehl = "desktop-show-layout"; text = "welcher Monitor hängt wo, was ist gemerkt"; }
+        { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
+        { befehl = "dock-reset"; text = "Dock sofort in die feste Reihenfolge bringen"; }
+        { befehl = "widgets-reload"; text = "Leiste und Miniprogramme neu laden"; }
+        { befehl = "wallpaper-dynamic list"; text = "Hintergründe, die dem Sonnenstand folgen"; }
+        { befehl = "wallpaper-mode chart"; text = "Hintergrund: BTC-Chart, rotate = Bilder im Wechsel, next = nächstes"; }
+        { befehl = "wallpaper-shuffle"; text = "zufälliges Bild auf allen Bildschirmen"; }
+        { befehl = "theme-switch"; text = "Design wechseln"; }
+        { befehl = "spotify-login"; text = "Spotify-Menü einmal anmelden (spielt dann ohne Fenster)"; }
+        { befehl = "calendar-link"; text = "nur GNOME: Proton-Kalender-Link eintragen"; }
+        { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
+      ];
+    }
+    {
+      titel = "Hitze, Leistung und Netz";
+      eintraege = [
+        { befehl = "heat-watch"; text = "CPU-Temperatur als Kurve (Wave-Knopf „Hitze“)"; }
+        { befehl = "heat-report"; text = "PC heiß? Bericht für Claude (kopiert), auch Klick auf die Meldung"; }
+        { befehl = "heat-week"; text = "Hitze-Woche: Bericht der letzten 7 Tage (kopiert)"; }
+        { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
+        { befehl = "game-performance "; text = "Programm dahinter: startet es mit Höchstleistung"; }
+      ];
+    }
+    {
+      titel = "Notizen, Claude und KI";
+      eintraege = [
+        { befehl = "note"; text = "Notizen im Editor"; }
+        { befehl = "notes-connect"; text = "Notizen-Tab einmal mit Standard Notes verbinden (Handy)"; }
+        { befehl = "notes-sync status"; text = "Stand des Abgleichs mit Standard Notes zeigen"; }
         { befehl = "claude"; text = "Claude nur in Dokumente (+ Sierra-Ordner)"; }
         { befehl = "terminal-claude"; text = "Claude im eigenen Terminal, ebenso nur Dokumente"; }
         { befehl = "pc-customize"; text = "Claude passt den PC an"; }
-        { befehl = "folders"; text = "was liegt wo"; }
-        { befehl = "dock-reset"; text = "Dock sofort in die feste Reihenfolge bringen"; }
+        { befehl = "claude-memory"; text = "Claude im Obsidian-Tresor (kennt alle Chats)"; }
+        { befehl = "claude-export-import"; text = "neuesten Claude-Export zu Obsidian-Notizen machen"; }
         { text = "<b>Dokumente/Obsidian</b> – alle Claude-Chats, Projekte, Gedächtnis, Artefakte"; }
-        { befehl = "zip-cleanup"; text = "alte ZIPs weg"; }
-        { befehl = "freetube-repair"; text = "FreeTube spielt nichts ab"; }
-        { befehl = "video "; text = "Link dahinter einfügen – Video in mpv"; }
-        { befehl = "translator-repair"; text = "Übersetzer meldet „rate limited“"; }
-        { befehl = "system-backup"; text = "Sicherung"; }
-        { befehl = "system-cleanup"; text = "Platz schaffen"; }
-        { befehl = "disk-check"; text = "Festplatte prüfen"; }
-        { befehl = "emergency-access"; text = "Notfall-Passwort"; }
-        { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
-        { befehl = "heat-watch"; text = "CPU-Temperatur als Kurve (Wave-Knopf „Hitze“)"; }
-        { befehl = "heat-week"; text = "Hitze-Woche: Bericht der letzten 7 Tage (kopiert)"; }
-        { befehl = "heat-report"; text = "PC heiß? Bericht für Claude (kopiert), auch Klick auf die Meldung"; }
-        { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
-        { befehl = "calendar-link"; text = "nur GNOME: Proton-Kalender-Link eintragen"; }
-        { befehl = "spotify-login"; text = "Spotify-Menü einmal anmelden (spielt dann ohne Fenster)"; }
-        { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
-        { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
-        { befehl = "ironbeam-start"; text = "Ironbeam starten"; }
-        { befehl = "cme-liquidity"; text = "CME Liquidity Tool live (ES, 100, Cost To Trade)"; }
-        { befehl = "cme-refresh"; text = "CME-Werte fürs Widget jetzt holen"; }
-        { befehl = "wave-log"; text = "Wave-Fehler sammeln"; }
+        { befehl = "ai-app list"; text = "KI-Assistenten des KI-Menüs zeigen, öffnen: ai-app open grok"; }
+      ];
+    }
+    {
+      titel = "Programme und Helfer";
+      eintraege = [
+        { befehl = "work-window"; text = "Arbeitsfenster (Terminal, Claude, Notizen, X)"; }
+        { befehl = "arrange-windows"; text = "Fenster anordnen"; }
         { befehl = "terminal-original"; text = "Konsole"; }
-        { befehl = "note"; text = "Notizen"; }
-        { befehl = "wallpaper-dynamic list"; text = "Hintergründe"; }
-        { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
-        { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
-        { befehl = "desktop-save-layout"; text = "Anordnung der Miniprogramme merken (je Monitor), wird bei jeder Anmeldung wiederhergestellt"; }
-        { befehl = "desktop-switch"; text = "Oberfläche wechseln: plasma / gnome / cosmic"; }
+        { befehl = "wave-log"; text = "Wave-Fehler sammeln"; }
+        { befehl = "youtube-window"; text = "YouTube im eigenen Fenster, Werbung geblockt (Link dahinter möglich)"; }
+        { befehl = "video "; text = "Link dahinter einfügen – Video in mpv"; }
+        { befehl = "freetube-repair"; text = "FreeTube neu holen und Cache leeren (YouTube sperrt FreeTube oft, dann youtube-window)"; }
+        { befehl = "translator-repair"; text = "Übersetzer meldet „rate limited“"; }
+      ];
+    }
+    {
+      titel = "Android und Kindle";
+      eintraege = [
+        { befehl = "kindle"; text = "Kindle-App mit Büchern und PDFs"; }
+        { befehl = "kindle-usb"; text = "PDFs vom angesteckten Kindle kopieren"; }
+        { befehl = "android-apps"; text = "installierte Android-Apps zeigen und starten"; }
+        { befehl = "android-install "; text = "APK-Datei dahinter: Android-App installieren"; }
+        { befehl = "android-paste"; text = "Zwischenablage in die Android-App tippen"; }
+        { befehl = "android-fix"; text = "Android-Tastatur und Sprache richten"; }
+      ];
+    }
+    {
+      titel = "Festplatte und Rettung";
+      eintraege = [
+        { befehl = "disk-check"; text = "ist die Festplatte verschlüsselt"; }
+        { befehl = "disk-recovery-key"; text = "zusätzlichen Notfallschlüssel anlegen"; }
+        { befehl = "emergency-access"; text = "Notfall-Passwort"; }
+        { befehl = "rescue-usb-build"; text = "Rettungs-Stick bauen"; }
       ];
     }
     # ── Tab "Shortcuts" (tab = 1) ──

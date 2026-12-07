@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.40 (vorläufig): command note complete and sorted, English names everywhere
+
+- The command note on the desktop now lists all commands, sorted into sections (update and
+  system, trading, desktop and widgets, heat and network, notes and AI, programs, Android,
+  disk and rescue). New in the note among others: `system-apply`, `system-update`,
+  `scripts-folder`, `desktop-restore-layout`, `desktop-show-layout`, `widgets-reload`,
+  `trade-sound choose`, `ironbeam-stop`, `notes-connect`, `youtube-window`, `kindle`.
+- English names for the last German ones: `ai-app`, `ai-window`, `proton-window`,
+  `youtube-window`, `wallpaper-shuffle`, `first-steps`, `notes-sync`. The German names keep
+  working.
+- `COMMANDS.md`: `config-update` is described as it works now (fetches from GitHub).
+
 ## 2026-12-07 – Version 5.39 (vorläufig): desktop arrangement is fixed per monitor
 
 - The arrangement of the desktop widgets is now tied to the **monitor itself** (its name and

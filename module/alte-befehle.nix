@@ -49,6 +49,15 @@ let
     "headset-indicator" = "headset-anzeige";
     # German name for the AI chat on the desktop
     "pc-anpassen" = "pc-customize";
+    # English names for commands that still have a German name inside the config.
+    # The note on the desktop and COMMANDS.md show only the English ones.
+    "ai-app" = "ki-app";
+    "ai-window" = "ki-fenster";
+    "proton-window" = "proton-fenster";
+    "youtube-window" = "youtube-fenster";
+    "wallpaper-shuffle" = "hintergrund-wechseln";
+    "first-steps" = "erste-schritte";
+    "notes-sync" = "notizen-abgleich";
   };
 
   alias = alt: neu: pkgs.writeShellScriptBin alt ''

@@ -144,6 +144,13 @@ in
     dockerCompat = true;
   };
 
+  # Videos öffnen mit Haruna (Doppelklick in Dolphin, Aufnahmen von Spectacle/Kooha)
+  xdg.mime.defaultApplications = lib.mkIf e.videoPlayer (lib.genAttrs [
+    "video/mp4" "video/x-matroska" "video/webm" "video/quicktime" "video/x-msvideo"
+    "video/mpeg" "video/ogg" "video/x-flv" "video/3gpp" "video/x-ms-wmv" "video/mp2t"
+    "audio/mpeg" "audio/flac" "audio/ogg" "audio/x-wav" "audio/mp4"
+  ] (_: "org.kde.haruna.desktop"));
+
   environment.systemPackages =
     # Browser
     wenn e.brave [ pkgs.brave ]
@@ -180,7 +187,7 @@ in
     ++ wenn e.tradingview [ pkgs.tradingview ]
     # Medien
     ++ wenn e.aufnahme [ pkgs.handbrake ]
-    ++ wenn e.videoPlayer [ pkgs.vlc ]
+    ++ wenn e.videoPlayer [ pkgs.haruna ] # KDE-Videoplayer (mpv-Technik), ersetzt VLC
     ++ wenn e.freetube [ freetubeReparieren ]
     ++ wenn e.mpvPlayer [ video ]
     ++ wenn e.bildbearbeitung (with pkgs; [ gimp krita pinta inkscape darktable rawtherapee scribus ])

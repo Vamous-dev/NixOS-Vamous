@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.20: Spotify menu without a window, tidier Android menu
+## 2026-12-07 – Version 5.20: Spotify without a window, dock fix, temperature curve, trade recording on the backup PC, YouTube in Brave
 
 **Spotify menu plays without any window**
 
@@ -34,12 +34,10 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - Claude: the open Claude window now sits on its dock icon instead of a second Claude
   icon at the far right.
 
-**- Next to the clock: power management (performance profile), the built-in media player**
+- Next to the clock: power management (performance profile), the built-in media player
   (double with the Spotify menu) and Claude's star are moved into the small arrow menu
   (^). List `leisteAusblenden` in einstellungen.nix; right-click → "Always show" brings
   one back. `dock-reset` also lists which programs have an icon there.
-
-**CPU temperature as a curve (desktop, GNOME bar, Wave)**
 
 **CPU temperature as a curve (desktop, GNOME bar, Wave) and a heat week**
 
@@ -49,19 +47,32 @@ Git-Verlauf (`system-log`) und auf GitHub.
   most. A click copies the heat report for Claude (same as `heat-report`).
 - GNOME: the temperature sits in the top bar, a click shows the same curve.
 - Wave: new button **Hitze** = `heat-watch`, the curve in the terminal (also usable anywhere).
-- **Heat week:** the PC watcher now also keeps a long-term record, one line per minute:
+- Costs almost nothing: the PC watcher already reads the temperature; it now writes it every
+  5 seconds into a tiny file in memory (no SSD writes). Switch: `temperaturWidget`.
+- **Heat week:** the PC watcher also keeps a long-term record, one line per minute:
   temperature, load of the performance (P) and efficiency (E) cores, throttling, the biggest
   CPU users and whether an update, Sierra Chart, Android or the web widgets were running.
-  Every Sunday from 18:00 (or the next time the PC is on, e.g. Monday) a compact report (per
-  day, per time of day, what ran when it was hot, the 5 hottest minutes) is saved by itself
+  Every Sunday from 18:00 (or the next time the PC is on) a compact report is saved by itself
   as `Dokumente/Berichte/JJJJ-MM-TT_hitze-woche.txt`, with a short message. `heat-week` makes
-  one any time and also copies it to the clipboard.
+  one any time and also copies it to the clipboard. About 1.5 MB per week, days older than
+  14 days are deleted. Switch: `hitzeAufzeichnung`.
 - **Own folder for reports:** `Dokumente/Berichte`. Heat reports (click on the message or
-  `heat-report`) now land there too, with date and time in the name; old reports stay. Uses the measurement the watcher does anyway; about 1.5 MB
-  per week, days older than 14 days are deleted. Switch: `hitzeAufzeichnung`.
-- Costs almost nothing: the PC watcher already reads the temperature; it now writes it every
-  5 seconds into a tiny file in memory (no SSD writes). Widget, GNOME bar and Wave only read
-  that file, nothing measures twice. Switch: `temperaturWidget`.
+  `heat-report`) now land there too, with date and time in the name; old reports stay.
+
+**Trade recording on the backup PC**
+
+- The trading PC tells the home network when a trade opens and when it is flat. The backup
+  PC (Windows with OBS + Elgato, set up by double-click from the `windows/` folder, or a
+  NixOS PC) records the trade, with 30 seconds before the entry. If the backup PC is off,
+  the trading PC records itself as before. Switches: `tradeAufnahmeOrt` ("backup-pc",
+  "trading-pc" or "beide"), `tradeAufnahmeRueckfall`, `tradeAufnahmeEmpfaenger`.
+  Guide: anleitung/19. The Trades tab shows "Video auf Backup-PC".
+
+**YouTube in Brave**
+
+- YouTube sits directly in Brave's bookmarks bar (next to GitHub), for entertainment in
+  the browser. FreeTube stays as the ad-free app. Added once; delete it in Brave and it
+  stays gone.
 
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 

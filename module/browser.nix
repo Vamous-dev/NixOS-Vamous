@@ -10,9 +10,8 @@
 let
   e = einstellungen;
 
-  ordner = [
-    { name = "Meine Lesezeichen"; children = e.lesezeichen; }
-  ] ++ (e.weitereLesezeichenOrdner or [ ])
+  ordner = lib.optional (e.lesezeichen != [ ]) { name = "Meine Lesezeichen"; children = e.lesezeichen; }
+  ++ (e.weitereLesezeichenOrdner or [ ])
   # Ordner "CME": Liquidity Tool + CME-Doku auf Atlassian (gehört zu cmeLiquiditaet).
   # Gibt es den Ordner schon, kommen nur die fehlenden Links dazu.
   ++ lib.optional (e.cmeLiquiditaet or true) {
@@ -24,7 +23,8 @@ let
       { name = "CME Liquidity Tool Datasets (Atlassian)"; url = "https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/pages/457223773/CME+Liquidity+Tool+Datasets"; }
     ];
   }
-  ++ lib.optional (e.browserStartseiten != [ ]) {
+  # Ordner "Start" mit den Startseiten (aus: braveStartOrdner = false;)
+  ++ lib.optional (e.browserStartseiten != [ ] && (e.braveStartOrdner or true)) {
     name = "Start";
     children = map (u: { name = lib.removePrefix "www." (builtins.elemAt (lib.splitString "/" u) 2); url = u; }) e.browserStartseiten;
   }
@@ -32,7 +32,10 @@ let
   ++ (e.leistenLinks or [ ])
   # YouTube für Unterhaltung, immer direkt in der Leiste (zusätzlich zu FreeTube).
   # Nur einmal eingetragen: löschst du es in Brave, kommt es nicht wieder.
-  ++ [ { name = "YouTube"; url = "https://www.youtube.com/"; } ];
+  ++ lib.optional (e.youtubeInLeiste or true) { name = "YouTube"; url = "https://www.youtube.com/"; };
+  # Einmal umsortieren (persoenlich.nix: lesezeichenUmsortieren = { aufloesen = { ... }; reihenfolge = [ ... ]; loseLinks = "Ordner"; };)
+  umsortieren = e.lesezeichenUmsortieren or { };
+  umsortierenKennung = builtins.substring 0 12 (builtins.hashString "sha256" (builtins.toJSON umsortieren));
   daten = pkgs.writeText "brave-lesezeichen.json" (builtins.toJSON ordner);
   kennung = builtins.substring 0 12 (builtins.hashString "sha256" (builtins.toJSON ordner));
 
@@ -54,7 +57,11 @@ let
     spar_merker = os.path.expanduser("~/.local/state/nixos-config/brave-speichersparen")
     # Einmal aufräumen: doppelte Links und doppelte gleichnamige Ordner (Version 1)
     putz_merker = os.path.expanduser("~/.local/state/nixos-config/brave-aufraeumen-v1")
-    if os.path.exists(merker) and os.path.exists(putz_merker) and os.path.exists(pw_merker) and os.path.exists(spar_merker) and (not startseite or os.path.exists(start_merker)):
+    plan = json.loads(${builtins.toJSON (builtins.toJSON umsortieren)})
+    plan_merker = os.path.expanduser("~/.local/state/nixos-config/brave-umsortieren-${umsortierenKennung}")
+    if not plan:
+        plan_merker = putz_merker
+    if os.path.exists(merker) and os.path.exists(putz_merker) and os.path.exists(plan_merker) and os.path.exists(pw_merker) and os.path.exists(spar_merker) and (not startseite or os.path.exists(start_merker)):
         sys.exit(0)
     if "--nur-pruefen" in sys.argv:
         sys.exit(1)  # es gibt noch etwas einzutragen
@@ -132,7 +139,7 @@ let
         os.replace(prefs_datei + ".neu", prefs_datei)
         open(pw_merker, "w").close()
         print("Passwort-Speichern in Brave ausgeschaltet.")
-    if os.path.exists(merker) and os.path.exists(putz_merker):
+    if os.path.exists(merker) and os.path.exists(putz_merker) and os.path.exists(plan_merker):
         sys.exit(0)
 
     jetzt = str(int((time.time() + 11644473600) * 1000000))
@@ -257,6 +264,120 @@ let
             weg += vorher - len(erste["Start"]["children"])
         print(f"Brave aufgeräumt: {weg} doppelte Einträge entfernt (Sicherung: Bookmarks.vor-aufraeumen).")
 
+    # ── Einmal umsortieren (nur wenn persoenlich.nix einen Plan hat) ──
+    # Verschiebt, löscht nie einen Link: aufgelöste Ordner wandern in ihren Zielordner,
+    # jeder Link aus der Config wandert in seinen Config-Ordner (doppelte fallen weg),
+    # dann die Ordner in die gewünschte Reihenfolge. Sicherung: Bookmarks.vor-umsortieren
+    if plan and not os.path.exists(plan_merker):
+        if os.path.exists(datei):
+            with open(datei, encoding="utf-8") as f, open(datei + ".vor-umsortieren", "w", encoding="utf-8") as g:
+                g.write(f.read())
+        bar = wurzeln["bookmark_bar"].setdefault("children", [])
+        reihe = plan.get("reihenfolge", [])
+
+        def oben(name, anlegen=True):
+            for k in bar:
+                if k.get("type") == "folder" and k.get("name") == name:
+                    return k
+            if not anlegen:
+                return None
+            neu_o = ordner(name)
+            neu_o["id"] = str(naechste_id[0])
+            neu_o["guid"] = str(uuid.uuid4())
+            naechste_id[0] += 1
+            bar.append(neu_o)
+            return neu_o
+
+        def unterordner(ziel, name):
+            for k in ziel.setdefault("children", []):
+                if k.get("type") == "folder" and k.get("name") == name:
+                    return k
+            neu_o = ordner(name)
+            neu_o["id"] = str(naechste_id[0])
+            neu_o["guid"] = str(uuid.uuid4())
+            naechste_id[0] += 1
+            ziel["children"].append(neu_o)
+            return neu_o
+
+        def verschmelzen(ziel, kinder, ebene0=False):
+            da = {norm(k["url"]) for k in ziel.setdefault("children", []) if "url" in k}
+            for k in kinder:
+                if "url" in k:
+                    if norm(k["url"]) not in da:
+                        ziel["children"].append(k)
+                        da.add(norm(k["url"]))
+                elif k.get("type") == "folder":
+                    # Unterordner wie "Trading" in "Meine Lesezeichen" → zum gleichnamigen Ordner oben
+                    if ebene0 and (k.get("name") in reihe or oben(k.get("name"), False)):
+                        verschmelzen(oben(k["name"]), k.get("children", []))
+                    else:
+                        verschmelzen(unterordner(ziel, k.get("name", "")), k.get("children", []))
+
+        for muster, zielname in plan.get("aufloesen", {}).items():
+            z = oben(zielname)
+            for k in list(bar):
+                n = k.get("name", "")
+                if k is z or k.get("type") != "folder":
+                    continue
+                if n == muster or (muster.endswith("*") and n.startswith(muster[:-1])):
+                    bar.remove(k)
+                    verschmelzen(z, k.get("children", []), ebene0=True)
+
+        # Wohin gehört welcher Link laut Config?
+        with open("${daten}", encoding="utf-8") as f:
+            plan_daten = json.load(f)
+        ziel_von = {}
+        rang = {}
+
+        def ziele(eintraege, ordner_knoten):
+            for e in eintraege:
+                if "children" in e:
+                    ziele(e["children"], unterordner(ordner_knoten, e["name"]))
+                elif norm(e["url"]) not in ziel_von:
+                    ziel_von[norm(e["url"])] = ordner_knoten
+                    rang[norm(e["url"])] = len(rang)
+
+        for o in plan_daten:
+            if "children" in o:
+                ziele(o["children"], oben(o["name"]))
+
+        # Alle Link-Knoten in der Leiste einsammeln (mit Eltern) und an ihren Platz bringen
+        funde = []
+
+        def sammeln(knoten):
+            for k in knoten.get("children", []):
+                if "url" in k:
+                    funde.append((knoten, k))
+                else:
+                    sammeln(k)
+
+        sammeln(wurzeln["bookmark_bar"])
+        bewegt = 0
+        for eltern, k in funde:
+            z = ziel_von.get(norm(k["url"]))
+            if z is None and eltern is wurzeln["bookmark_bar"] and plan.get("loseLinks"):
+                z = oben(plan["loseLinks"])  # einzelne Links direkt in der Leiste
+            if z is None or eltern is z:
+                continue
+            eltern["children"].remove(k)
+            if not any(norm(x.get("url", "")) == norm(k["url"]) for x in z["children"] if "url" in x):
+                z["children"].append(k)
+                bewegt += 1
+
+        # Leer gewordene Unterordner (nicht oben) entfernen
+        def leere_weg(knoten):
+            knoten["children"] = [k for k in knoten.get("children", []) if "url" in k or (leere_weg(k) or k.get("children"))]
+            return False
+
+        for k in bar:
+            if k.get("type") == "folder":
+                leere_weg(k)
+        # In jedem Config-Ordner: Links in der Reihenfolge der Config, eigene dahinter
+        for z in {id(z): z for z in ziel_von.values()}.values():
+            z["children"].sort(key=lambda k: (0, rang[norm(k["url"])]) if "url" in k and norm(k["url"]) in rang else (1, 0))
+        bar.sort(key=lambda k: reihe.index(k.get("name")) if k.get("type") == "folder" and k.get("name") in reihe else len(reihe))
+        print(f"Brave umsortiert: {bewegt} Links verschoben (Sicherung: Bookmarks.vor-umsortieren).")
+
     in_brave = set()
     for w in wurzeln.values():
         if isinstance(w, dict):
@@ -314,6 +435,7 @@ let
     os.makedirs(os.path.dirname(merker), exist_ok=True)
     open(merker, "w").close()
     open(putz_merker, "w").close()
+    open(plan_merker, "w").close()
     print("Lesezeichen in Brave eingetragen.")
   '';
 in

@@ -52,10 +52,10 @@ PlasmoidItem {
             anchors.centerIn: parent
             Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter
                 text: root.zwei(root.jetzt.getHours()) + ":" + root.zwei(root.jetzt.getMinutes())
-                color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.50); font.weight: Font.DemiBold; lineHeight: 0.85 }
+                color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.48); font.weight: Font.DemiBold; lineHeight: 0.8 }
             Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.jetzt, "dd.MM.yy")
-                color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.32); lineHeight: 0.85 }
+                color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.40); font.weight: Font.Medium; lineHeight: 0.8 }
         }
     }
 

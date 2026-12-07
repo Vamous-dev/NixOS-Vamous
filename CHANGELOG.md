@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.58: Wave stays as you set it up
+
+- Your own Wave setup (tabs, terminal, X and Claude blocks, buttons) is never changed by
+  `config-update`. Only telemetry and auto-update stay off.
+- Fresh installs only: Wave starts plain. No Wave AI button (it would send terminal content
+  to a cloud service), right bar with just terminal, X and Claude, web blocks open X,
+  search via DuckDuckGo.
+
 ## 2026-12-07 – Version 4.57: Zelda emulators
 
 - New switch `spieleEmulatoren` (per device, on for the PC): **Cemu** (Wii U, Breath of the Wild),

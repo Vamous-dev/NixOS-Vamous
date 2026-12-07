@@ -148,10 +148,83 @@ let
         || { pkill -u "$(id -u)" -x plasmashell; sleep 1; setsid plasmashell >/dev/null 2>&1 < /dev/null & }
     '';
   };
+
+  # ── Versuch: Notizen-Tab ↔ Standard Notes (Schalter notizenAbgleich) ──
+  # Der Tab "Notizen" gleicht sich im Hintergrund mit EINER Notiz in Standard Notes
+  # ab (Titel "PC-Notizblock"), damit sie auch auf dem Handy steht. Andere Notizen
+  # werden nie angefasst, gelöscht wird nie. Einschalten: notes-sync-on, dann einmal
+  # notes-connect (Anmeldung). Ausschalten: notes-sync-off.
+  abgleichAn = e.notizenAbgleich or false;
+  snCli = pkgs.callPackage ../pakete/sn-cli.nix { };
+  abgleich = pkgs.writers.writePython3Bin "notizen-abgleich" { flakeIgnore = [ "E501" "W503" ]; }
+    (builtins.replaceStrings [ ''"NOTIZEN_SN", "sn")'' ] [ ''"NOTIZEN_SN", "${snCli}/bin/sn")'' ]
+      (builtins.readFile ../werkzeuge/notizen-abgleich.py));
+  verbinden = pkgs.writeShellApplication {
+    name = "notes-connect";
+    runtimeInputs = [ snCli pkgs.coreutils ];
+    text = ''
+      datei="$HOME/.config/nixos-config/standardnotes-session"
+      mkdir -p "$(dirname "$datei")"
+      umask 077
+      if [ "''${1:-}" = "--remove" ]; then
+        sn --session-file "$datei" session --remove || true
+        rm -f "$datei"
+        echo "Abgemeldet. Der Notizen-Tab gleicht nicht mehr ab."
+        exit 0
+      fi
+      echo "Anmeldung bei Standard Notes für den Notizen-Tab."
+      echo "Gib die E-Mail und das Passwort deines Standard-Notes-Kontos ein."
+      echo "Die Anmeldung bleibt nur auf diesem PC ($datei)."
+      echo
+      sn --session-file "$datei" session --add
+      chmod 600 "$datei" 2>/dev/null || true
+      echo
+      if sn --session-file "$datei" session --status; then
+        echo
+        echo "Fertig. Öffne den Tab Notizen. Unten in der blauen Leiste steht dann"
+        echo "\"Standard Notes ✓\" und in Standard Notes erscheint die Notiz \"PC-Notizblock\"."
+      else
+        echo "Die Anmeldung hat nicht geklappt. Bitte die Meldung oben an Claude schicken."
+        exit 1
+      fi
+    '';
+  };
+  # Schaltet den Versuch ein oder aus (ändert nur die Zeile notizenAbgleich in
+  # einstellungen.nix und wendet an). Scheitert das Einschalten, wird zurückgestellt.
+  schalter = name: wert: pkgs.writeShellApplication {
+    inherit name;
+    runtimeInputs = with pkgs; [ gnused gnugrep coreutils ];
+    text = ''
+      datei="''${NIXOS_KONFIG:-$HOME/nixos-config}/einstellungen.nix"
+      if ! grep -qE '^\s*notizenAbgleich = (true|false);' "$datei"; then
+        echo "In $datei fehlt die Zeile notizenAbgleich. Bitte Claude Bescheid geben."
+        exit 1
+      fi
+      sed -i -E 's/^(\s*notizenAbgleich = )(true|false);/\1${wert};/' "$datei"
+      if system-apply "Notes sync with Standard Notes: ${wert}"; then
+        ${if wert == "true" then ''
+        echo
+        echo "Eingeschaltet. Jetzt einmal anmelden mit:  notes-connect"
+        '' else ''
+        echo
+        echo "Ausgeschaltet. Deine Notizen im Tab und in Standard Notes bleiben, wie sie sind."
+        ''}
+      else
+        ${lib.optionalString (wert == "true") ''
+        sed -i -E 's/^(\s*notizenAbgleich = )(true|false);/\1false;/' "$datei"
+        echo
+        echo "Das Einschalten hat nicht geklappt, ich habe es wieder ausgeschaltet."
+        echo "Dein System ist unverändert. Bitte die Fehlermeldung oben an Claude schicken."
+        ''}
+        exit 1
+      fi
+    '';
+  };
 in
 lib.mkIf (e.desktop == "kde") {
   # Name des Widgets: org.nixosconfig.befehle (module/schreibtisch.nix legt es an)
-  environment.systemPackages = [ widget neuLaden ];
+  environment.systemPackages = [ widget neuLaden (schalter "notes-sync-on" "true") (schalter "notes-sync-off" "false") ]
+    ++ lib.optionals abgleichAn [ snCli abgleich verbinden ];
 
   systemd.user.services.widgets-stand-merken = {
     description = "Stand der eigenen Schreibtisch-Widgets merken";

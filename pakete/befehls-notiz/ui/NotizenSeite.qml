@@ -6,6 +6,7 @@ Rectangle {
     id: seite
     property string text: ""           // gespeicherter Text (von außen)
     signal aendern(string text)        // neuer Text zum Speichern
+    property string abgleich: ""       // Stand des Abgleichs mit Standard Notes ("" = aus)
 
     color: "#1E1E1E"
     readonly property string mono: "monospace"
@@ -17,7 +18,19 @@ Rectangle {
     Component.onCompleted: editor.text = seite.text
     // Tab gewechselt: ungespeicherten Text sofort sichern
     Component.onDestruction: if (!seite.gespeichert) seite.aendern(editor.text)
-    onTextChanged: if (!editor.activeFocus && editor.text !== seite.text) editor.text = seite.text
+    // Text von außen (z. B. vom Handy über Standard Notes): übernehmen. Tippst du
+    // gerade und es ist noch nicht gespeichert, bleibt beides stehen (untereinander).
+    onTextChanged: {
+        if (editor.text === seite.text) return;
+        var stelle = editor.cursorPosition;
+        if (seite.gespeichert) {
+            editor.text = seite.text;
+        } else {
+            // wird gleich wie getippter Text automatisch gespeichert
+            editor.text = editor.text.replace(/\n+$/, "") + "\n\n----- vom Handy -----\n" + seite.text;
+        }
+        editor.cursorPosition = Math.min(stelle, editor.length);
+    }
 
     Timer {
         id: speichern
@@ -151,13 +164,14 @@ Rectangle {
         Rectangle { width: parent.width; height: 12; color: parent.color }
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
+            visible: seite.abgleich === "" || seite.width > 420
             text: "Zeile " + (aktuelleZeile.zeile + 1) + ", Spalte " + (editor.cursorPosition - editor.text.lastIndexOf("\n", editor.cursorPosition - 1))
             color: "white"; font.pixelSize: 12
         }
         Text {
             anchors.right: parent.right; anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
-            text: (seite.gespeichert ? "gespeichert" : "…") + "   " + editor.lineCount + " Zeilen"
+            text: (seite.abgleich !== "" ? seite.abgleich + "   " : "") + (seite.gespeichert ? "gespeichert" : "…") + "   " + editor.lineCount + " Zeilen"
             color: "white"; font.pixelSize: 12
         }
     }

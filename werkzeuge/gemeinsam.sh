@@ -318,3 +318,46 @@ fehler_hilfe() {
   fi
   echo "  • Help:  anleitung/05-probleme-loesen.md"
 }
+
+# Trading-Befehle: jeden Schritt in <name>-trace.log mitschreiben und bei einem
+# Abbruch eine sichtbare Meldung zeigen (statt still zu verschwinden).
+spur_an() {
+  local name="$1"
+  exec 9>>"$PROTOKOLL_ORDNER/$name-trace.log"
+  BASH_XTRACEFD=9
+  printf '\n=== %s %s ===\n' "$name" "$(date '+%d.%m.%Y %H:%M:%S')" >&9
+  set -E -x
+  # shellcheck disable=SC2154
+  trap 'rc=$?; set +x; rot "Stopped: $BASH_COMMAND (line $LINENO, code $rc)"; echo "Please run trading-log and send the result to Claude."; notify-send -u critical "'"$name"'" "Stopped: $BASH_COMMAND (code $rc). Run trading-log." 2>/dev/null || true' ERR
+}
+
+# Echtes Programm-Symbol aus der .exe holen und für Dock/Startmenü verwenden
+# (eigener Starter in ~/.local/share/applications mit diesem Bild). Nur einmal.
+symbol_holen() {
+  local exe="$1" id="$2" ordner png starter
+  ordner="$HOME/.local/share/icons/trading"
+  png="$ordner/$id.png"
+  starter="$HOME/.local/share/applications/$id.desktop"
+  [[ -s "$png" && -e "$starter" ]] && return 0
+  command -v wrestool >/dev/null || return 0
+  mkdir -p "$ordner" "$(dirname "$starter")"
+  local tmp; tmp="$(mktemp -d)"
+  if wrestool -x -t 14 "$exe" -o "$tmp" 2>/dev/null; then
+    local ico groesste
+    for ico in "$tmp"/*.ico; do
+      [[ -e "$ico" ]] || continue
+      icotool -x -o "$tmp" "$ico" 2>/dev/null || true
+    done
+    groesste="$( { ls -S "$tmp"/*.png 2>/dev/null || true; } | head -n 1)"
+    if [[ -n "$groesste" ]]; then
+      cp -f "$groesste" "$png"
+      local system="/run/current-system/sw/share/applications/$id.desktop"
+      if [[ -f "$system" ]]; then
+        sed "s|^Icon=.*|Icon=$png|" "$system" > "$starter"
+        update-desktop-database "$(dirname "$starter")" 2>/dev/null || true
+      fi
+    fi
+  fi
+  rm -rf "$tmp"
+  return 0
+}

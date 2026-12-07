@@ -35,7 +35,7 @@ let
     (befehl "disk-recovery-key" ./disk-recovery-key.sh platte)
   ];
 
-  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils gnugrep xdg-utils curl libnotify ];
+  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils gnugrep gnused xdg-utils curl libnotify icoutils desktop-file-utils ];
   sierrachart = [
     (befehl "sierrachart-install" ./sierrachart-install.sh wine)
     (befehl "sierrachart-start" ./sierrachart-start.sh wine)

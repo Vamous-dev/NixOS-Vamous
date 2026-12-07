@@ -140,6 +140,9 @@
   leistungWidget = true; # "PC Performance" im Dock (Klick klappt auf, zweiter Klick zu): CPU (P-/E-Kerne), RAM, Grafik, Temperatur mit kleinen Kurven (GNOME: im Temperatur-Menü)
   temperaturWidget = true; # CPU-Temperatur als Kurve: Widget auf dem Schreibtisch (GNOME: oben in der Leiste), Wave-Knopf "Hitze", Befehl heat-watch
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
+  # Claude (KI) kann Sierra Chart LESEN (Charts, Studien, Zeichnungen, Daten), nie Orders senden.
+  # Open-Source "Sierra Chart MCP". Nach dem Einschalten einmal: sierra-mcp-install (anleitung/21).
+  sierraKiMcp = true;
   ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   # Wo die Trade-Videos aufgenommen werden (anleitung/19):

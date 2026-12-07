@@ -67,6 +67,7 @@ in
         };
       })
     ] ++ weitereInstanzen)
+    ++ lib.optionals (e.sierraChart && (e.sierraKiMcp or false)) werkzeuge.sierraMcp
     ++ lib.optionals e.ironbeam (werkzeuge.ironbeam ++ [
       (pkgs.makeDesktopItem {
         name = "ironbeam";

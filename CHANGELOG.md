@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.56: Claude can read Sierra Chart (AI, read-only)
+
+- New switch `sierraKiMcp` (on) and command `sierra-mcp-install`: sets up the open-source
+  "Sierra Chart MCP" (MIT). Claude (terminal and desktop) can read chartbooks, charts, studies,
+  drawings and data. It has no order, position or account functions; the bridge is installed
+  read-only ("Allow Configuration Changes" = No). Fixed, reviewed version, built on your PC
+  without npm install scripts. Guide: `anleitung/21-sierra-ki-mcp.md`.
+- Not used: RiskCells (Windows-only, subscription, closed source).
+
 ## 2026-12-07 – Version 5.55: dock programs on the right, they pop up like the Wi-Fi menu
 
 - AI menu, Proton, PC Performance, US News, alarm, Android and Spotify now sit as their own

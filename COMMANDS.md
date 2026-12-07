@@ -72,6 +72,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `sierrachart-stop` | Closes Sierra Chart completely (also invisible, hanging parts). Use it when no window appears, then click Sierra Chart again |
 | `trading-icons` | Puts the real Sierra Chart (globe) and Ironbeam icons on the dock icons. Runs by itself with system-apply and dock-reset |
 | `ironbeam-stop` | Closes Ironbeam completely (also when it hangs or shows an error). Then click Ironbeam again |
+| `sierra-mcp-install` | Lets Claude READ Sierra Chart (charts, studies, data; never orders). `--remove` takes it out again. Guide: anleitung/21 |
 | `sierrachart-only` | Minimises every window except Sierra Chart (also `Meta+Esc`) |
 | `ironbeam-start` | Starts the Ironbeam app (installs itself the first time) |
 | `ironbeam-install` | (Re)installs the Ironbeam app |

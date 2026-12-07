@@ -44,6 +44,21 @@ let
     (befehl "sierrachart-stop" ./sierrachart-stop.sh wine)
     (befehl "trading-icons" ./trading-icons.sh wine)
   ];
+  # KI-Anbindung an Sierra Chart (Open-Source Sierra Chart MCP, nur lesen). Schalter sierraKiMcp.
+  sierraMcp = [
+    (befehl "sierra-mcp-install" ./sierra-mcp-install.sh (with pkgs; [ git nodejs zig jq coreutils gnugrep gnused findutils ]))
+    (pkgs.writeShellScriptBin "sierra-mcp-server" ''
+      # Startet den Sierra-Chart-MCP-Server für Claude (stdio). Eingerichtet von sierra-mcp-install.
+      export SIERRA_MCP_ROOT="''${SIERRA_MCP_ROOT:-$HOME/.local/share/wine-sierrachart/drive_c/SierraChart/Data/SierraMCP}"
+      export SIERRA_MCP_REQUEST_TIMEOUT_MS="''${SIERRA_MCP_REQUEST_TIMEOUT_MS:-120000}"
+      server="$HOME/.local/share/sierra-mcp/src/server/dist/server.js"
+      if [ ! -f "$server" ]; then
+        echo "Sierra Chart MCP is not set up yet. Run: sierra-mcp-install" >&2
+        exit 1
+      fi
+      exec ${pkgs.nodejs}/bin/node "$server"
+    '')
+  ];
   ironbeam = [
     (befehl "ironbeam-install" ./ironbeam-install.sh wine)
     (befehl "ironbeam-start" ./ironbeam-start.sh wine)
@@ -53,6 +68,6 @@ let
 
 in
 {
-  inherit system sierrachart ironbeam;
+  inherit system sierrachart ironbeam sierraMcp;
   alle = system ++ sierrachart ++ ironbeam;
 }

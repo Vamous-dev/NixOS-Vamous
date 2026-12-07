@@ -16,6 +16,7 @@
     ./browser.nix
     ./webapps.nix
     ./kindle.nix
+    ./kooha.nix
     ./nachtlicht-wecker.nix
     ./alltag.nix
     ./news-wecker.nix

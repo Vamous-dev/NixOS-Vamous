@@ -13,7 +13,7 @@ let
   # Einträge, die frühere Versionen ins Dock gelegt haben (für den ersten Lauf)
   frueher = map (d: "applications:${d}.desktop") [
     "signal" "threema-desktop" "vesktop" "zapzap" "org.telegram.desktop" "org.kde.konsole"
-    "com.obsproject.Studio" "io.github.seadve.Kooha" "helium" "proton-pass" "org.keepassxc.KeePassXC" "proton-mail-desktop"
+    "com.obsproject.Studio" "helium" "proton-pass" "org.keepassxc.KeePassXC" "proton-mail-desktop"
     "arbeitsfenster" "proton-mail" "mullvad-browser" "webapp-loom" "webapp-kindle" "onlyoffice-desktopeditors"
     "codium" "webapp-x" "io.freetubeapp.FreeTube"
   ];

@@ -214,6 +214,8 @@ CHANGELOG.md             every change
 | [15 Tiling](anleitung/15-kacheln.md) | Automatic window tiling on KDE, GNOME and COSMIC |
 | [16 Emulators](anleitung/16-emulatoren.md) | Cemu (Wii U) and Ryubing/Eden (Switch) for Zelda, where your own game files go |
 | [17 Kindle](anleitung/17-kindle.md) | Kindle with all books AND your own PDFs (Android app), or PDFs straight from the Kindle via USB |
+| [18 Ironbeam on two PCs](anleitung/18-ironbeam-zweiter-pc.md) | Warning when Ironbeam is open on the backup PC too |
+| [19 Trade recording on the backup PC](anleitung/19-trade-aufnahme-backup-pc.md) | The backup PC records each trade through the Elgato (OBS), with automatic fallback |
 
 ## Getting started
 

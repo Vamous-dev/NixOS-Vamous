@@ -8,6 +8,8 @@ import QtQuick
 
 Item {
     id: lw
+    // Größer oder kleiner gezogen: die Hülle (main.qml) vergrößert alles gleichmäßig.
+    property real zoom: 1
     implicitWidth: 360
     implicitHeight: 530
 
@@ -63,9 +65,9 @@ Item {
         readonly property color farbe: temp ? lw.tempFarbe(wert) : lw.stufe(wert)
         width: parent ? parent.width : 0
         height: 46
-        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: z.name; color: lw.blass; font.pixelSize: 12; y: 2 }
-        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 48; y: -3; text: z.gross; color: z.farbe; font.pixelSize: 18; font.bold: true }
-        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 0; y: 24; width: z.width * 0.6 - 8; text: z.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight }
+        Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: z.name; color: lw.blass; font.pixelSize: 12; y: 2 }
+        Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; x: 48; y: -3; text: z.gross; color: z.farbe; font.pixelSize: 18; font.bold: true }
+        Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; x: 0; y: 24; width: z.width * 0.6 - 8; text: z.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight }
         Rectangle {
             x: 0; y: 40; width: z.width * 0.6 - 8; height: 4; radius: 2; color: "#22FFFFFF"
             Rectangle {
@@ -75,14 +77,17 @@ Item {
             }
         }
         Canvas {
-            x: z.width * 0.6; y: 2; width: z.width * 0.4; height: 42
+            x: z.width * 0.6; y: 2; width: z.width * 0.4 * lw.zoom; height: 42 * lw.zoom
+            scale: 1 / lw.zoom; transformOrigin: Item.TopLeft
+            onWidthChanged: requestPaint()
             renderStrategy: Canvas.Cooperative
             property var punkte: lw.frisch ? lw.d.punkte : []
             onPunkteChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d");
                 c.reset();
-                var p = punkte, i = z.spalte, w = width, h = height;
+                c.scale(lw.zoom, lw.zoom);
+                var p = punkte, i = z.spalte, w = width / lw.zoom, h = height / lw.zoom;
                 c.fillStyle = "rgba(255,255,255,0.04)"; c.fillRect(0, 0, w, h);
                 if (!p || p.length < 2) return;
                 var ende = p[p.length - 1][0];
@@ -118,13 +123,13 @@ Item {
             model: tl.eintraege
             delegate: Item {
                 width: tl.width; height: 14
-                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; width: tl.width * 0.6 - 8; text: modelData[0]; color: lw.text; font.pixelSize: 10; elide: Text.ElideRight; opacity: 0.85 }
+                Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; width: tl.width * 0.6 - 8; text: modelData[0]; color: lw.text; font.pixelSize: 10; elide: Text.ElideRight; opacity: 0.85 }
                 Rectangle {
                     x: tl.width * 0.6; y: 5; width: tl.width * 0.28; height: 4; radius: 2; color: "#18FFFFFF"
                     Rectangle { width: parent.width * Math.min(1, modelData[1] / tl.voll); height: 4; radius: 2; color: "#93C5FD" }
                 }
                 Text {
-                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                    renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right
                     text: (tl.gb || modelData[1] < 10 ? lw.komma(modelData[1]) : Math.round(modelData[1])) + (tl.gb ? " GB" : tl.einheit)
                     color: lw.blass; font.pixelSize: 10
@@ -141,9 +146,9 @@ Item {
         spacing: 6
         Item {
             width: parent.width; height: 20
-            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "PC Performance"; color: lw.text; font.pixelSize: 15; font.bold: true }
+            Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: "PC Performance"; color: lw.text; font.pixelSize: 15; font.bold: true }
             Text {
-                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 text: !lw.frisch ? "PC-Wächter läuft nicht" : maus.containsMouse ? "Klick: Systemmonitor" : "letzte 10 min"
                 color: lw.blass; font.pixelSize: 10
@@ -177,7 +182,7 @@ Item {
                 }
             }
             Text {
-                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
                 anchors.top: saeulen.bottom; anchors.topMargin: 1
                 textFormat: Text.StyledText
                 text: (lw.l.jeKern && lw.l.jeKern.length ? "stärkster Kern " + Math.max.apply(null, lw.l.jeKern.map(function (k) { return k[1]; })) + " %  ·  " : "")
@@ -187,7 +192,7 @@ Item {
         }
         TopListe { eintraege: lw.l.cpuTop || []; voll: Math.max(5, eintraege.length ? eintraege[0][1] : 5) }
         Text {
-            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+            renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
             visible: lw.frisch && lw.l.cpuTop !== undefined && lw.l.cpuTop.length === 0
             text: "Gerade rechnet kein Programm nennenswert."
             color: lw.blass; font.pixelSize: 10
@@ -225,8 +230,8 @@ Item {
                 ]
                 delegate: Column {
                     width: (inhalt.width - 10) / 2
-                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: modelData[0]; color: lw.blass; font.pixelSize: 10 }
-                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: modelData[1]; color: lw.text; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
+                    Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: modelData[0]; color: lw.blass; font.pixelSize: 10 }
+                    Text { renderType: (lw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: modelData[1]; color: lw.text; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
                 }
             }
         }

@@ -5,6 +5,8 @@ import QtQuick
 
 Item {
     id: tw
+    // Größer oder kleiner gezogen: die Hülle (main.qml) vergrößert alles gleichmäßig.
+    property real zoom: 1
     implicitWidth: 320
     implicitHeight: 210
 
@@ -52,9 +54,9 @@ Item {
             width: parent.width; height: gross.height
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "CPU-Temperatur"; color: tw.text; font.pixelSize: 15; font.bold: true }
+                Text { renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: "CPU-Temperatur"; color: tw.text; font.pixelSize: 15; font.bold: true }
                 Text {
-                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                    renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
                     text: !tw.frisch ? "PC-Wächter läuft nicht"
                         : tw.d.update ? "NixOS-Update läuft – Hitze normal"
                         : "CPU-Last " + tw.d.cpu + " %"
@@ -62,7 +64,7 @@ Item {
                 }
             }
             Text {
-                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
                 id: gross
                 anchors.right: parent.right
                 text: tw.jetzt === null ? "–" : tw.jetzt + "°"
@@ -71,7 +73,7 @@ Item {
             }
         }
         Text {
-            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+            renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
             width: parent.width
             visible: tw.frisch && tw.d.top !== ""
             text: tw.frisch ? "Am meisten: " + tw.d.top : ""
@@ -79,16 +81,21 @@ Item {
         }
     }
 
+    Item {
+        anchors { left: parent.left; right: parent.right; top: kopf.bottom; bottom: fuss.top; margins: 14; topMargin: 6; bottomMargin: 4 }
     Canvas {
         id: kurve
-        anchors { left: parent.left; right: parent.right; top: kopf.bottom; bottom: fuss.top; margins: 14; topMargin: 6; bottomMargin: 4 }
+        // in echter Pixelgröße gezeichnet, damit die Kurve auch vergrößert scharf bleibt
+        width: parent.width * tw.zoom; height: parent.height * tw.zoom
+        scale: 1 / tw.zoom; transformOrigin: Item.TopLeft
         renderStrategy: Canvas.Cooperative
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onPaint: {
             var c = getContext("2d");
             c.reset();
-            var w = width, h = height, unten = 30, oben = 105;
+            c.scale(tw.zoom, tw.zoom);
+            var w = width / tw.zoom, h = height / tw.zoom, unten = 30, oben = 105;
             function y(t) { return h - (Math.max(unten, Math.min(oben, t)) - unten) / (oben - unten) * h; }
             // Hilfslinien 50 / 70 / 90
             c.font = "10px sans-serif";
@@ -131,14 +138,15 @@ Item {
             }
         }
     }
+    }
 
     Item {
         id: fuss
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14; bottomMargin: 10 }
         height: 16
-        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "vor 10 min"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
+        Text { renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; text: "vor 10 min"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
         Text {
-            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+            renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering
             anchors.centerIn: parent
             text: tw.berichtStand === 1 ? "Bericht wird erstellt …"
                 : tw.berichtStand === 2 ? "✓ Bericht kopiert – bei Claude einfügen"
@@ -146,7 +154,7 @@ Item {
                 : maus.containsMouse ? "Klick: Bericht für Claude kopieren" : ""
             color: tw.berichtStand === 2 ? "#4ADE80" : tw.blass; font.pixelSize: 10
         }
-        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.right: parent.right; text: "jetzt"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
+        Text { renderType: (tw.zoom !== 1 || Screen.devicePixelRatio % 1 !== 0) ? Text.QtRendering : Text.NativeRendering; anchors.right: parent.right; text: "jetzt"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
     }
 
     MouseArea {

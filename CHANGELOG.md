@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.55: Bookmark for this repository
+
+- Brave bookmark "Meine NixOS-Config (GitHub)" in "Meine Lesezeichen" points to this repository.
+  Added once, existing bookmarks stay untouched.
+
 ## 2026-12-07 – Version 4.54: Dynamic wallpapers
 
 - **Wallpaper follows the sun** (KDE): bright in the morning, dark at night, smooth

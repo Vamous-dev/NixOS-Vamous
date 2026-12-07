@@ -75,8 +75,9 @@ android-fix
 2. In der Android-App ins Passwortfeld klicken.
 3. `Strg+V`. Ein kleiner Dienst (`android-zwischenablage`) legt jeden Text, den du am PC
    kopierst, sofort auch in Androids Zwischenablage.
-4. Geht `Strg+V` trotzdem nicht: **`Meta+Strg+V`**, das tippt die Zwischenablage direkt ins Feld.
-   Beim allerersten Mal fragt Android "USB-Debugging zulassen?": "Immer zulassen" anhaken, OK.
+4. Nimmt das Feld `Strg+V` nicht an (z.B. die Kindle-/Amazon-Anmeldung): **`Meta+Strg+V`**.
+   Das tippt die Zwischenablage Taste für Taste ins Feld, wie deine echte Tastatur.
+   Geht in jedem Android-Feld. Kurz die Tasten loslassen, dann tippt es von selbst.
 
 Prüfen, ob Android dieselbe Zwischenablage hat wie der PC (eine Android-App muss offen sein):
 

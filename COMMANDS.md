@@ -142,7 +142,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `kindle` | Real Kindle app with all books AND your own PDFs (sets itself up the first time, see anleitung/17-kindle.md) |
 | `kindle-setup` | Runs the Kindle setup again (finished steps are skipped) |
 | `android-fix` | Android apps: on-screen keyboard off, German keyboard layout, Android in German (runs once by itself) |
-| `android-paste` | Types the clipboard (e.g. a Bitwarden password) into the Android field you clicked (also `Meta+Ctrl+V`) |
+| `android-paste` | Types the clipboard (e.g. a Bitwarden password) key by key into the Android field you clicked, works where Ctrl+V is refused (also `Meta+Ctrl+V`) |
 | `android-clipboard-push --test` | Checks that Android has the same clipboard as the PC (an Android app must be open) |
 | `audible` | Audible (Android app). First time: opens the Play Store to install it |
 | `android-start package.name` | Starts any installed Android app (starts Android first if needed) |

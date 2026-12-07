@@ -325,26 +325,10 @@ let
   # gerade angeklickte Feld einer Android-App. Geht auch, wenn Strg+V dort nicht geht.
   androidPaste = pkgs.writeShellApplication {
     name = "android-paste";
-    runtimeInputs = with pkgs; [ coreutils gnused wl-clipboard libnotify android-tools waydroid ];
+    # Tippt wie die echte Tastatur (ydotool), geht in jedem Android-Feld
+    runtimeInputs = with pkgs; [ coreutils wl-clipboard libnotify ydotool ];
     text = ''
-      text="$(wl-paste --no-newline 2>/dev/null || true)"
-      if [[ -z "$text" ]]; then
-        notify-send -a Android "Zwischenablage ist leer" "Erst in Bitwarden kopieren, dann ins Android-Feld klicken, dann Meta+Strg+V." || true
-        exit 0
-      fi
-      ip="$(waydroid status 2>/dev/null | sed -n 's/^IP address:[[:space:]]*//p' | head -n 1)"
-      if [[ -z "$ip" || "$ip" == "UNKNOWN" ]]; then
-        notify-send -a Android "Android läuft nicht" "Erst die Android-App öffnen." || true
-        exit 1
-      fi
-      adb connect "$ip:5555" >/dev/null 2>&1 || true
-      # Für Androids "input text": Leerzeichen als %s, ' für die Android-Shell maskieren
-      esc="''${text//\'/\'\\\'\'}"
-      esc="''${esc// /%s}"
-      if ! adb -s "$ip:5555" shell "input text '$esc'" >/dev/null 2>&1; then
-        notify-send -a Android "Eintippen ging nicht" "In Android einmal 'USB-Debugging zulassen' bestätigen (Immer zulassen), dann nochmal." || true
-        exit 1
-      fi
+      exec ${pkgs.python3}/bin/python3 -I ${../werkzeuge/android-paste.py}
     '';
   };
 
@@ -522,6 +506,9 @@ let
 in
 lib.mkIf e.kindleApp {
   virtualisation.waydroid.enable = true;
+  # Für Meta+Strg+V: Tastendrücke wie die echte Tastatur (auch vom Übersetzer genutzt)
+  programs.ydotool.enable = true;
+  users.users.${e.benutzername}.extraGroups = [ "ydotool" ];
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
     androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart ]
     ++ androidEintraege ++ androidBefehle ++ [ androidSymbole ];

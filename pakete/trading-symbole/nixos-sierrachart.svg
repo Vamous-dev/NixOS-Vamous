@@ -1,28 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ersatz-Symbol für Sierra Chart (Weltkugel, eigene Zeichnung). Sobald Sierra Chart
+       installiert ist, wird das echte Symbol aus der .exe verwendet. -->
   <defs>
-    <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e4fa3"/>
-      <stop offset="1" stop-color="#0b1f4a"/>
-    </linearGradient>
-    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    <radialGradient id="meer" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#9FE3FF"/>
+      <stop offset="0.55" stop-color="#2D8FD8"/>
+      <stop offset="1" stop-color="#0D3F80"/>
+    </radialGradient>
+    <radialGradient id="glanz" cx="0.35" cy="0.25" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect x="3" y="3" width="58" height="58" rx="13" fill="url(#hg)"/>
-  <rect x="3" y="3" width="58" height="29" rx="13" fill="url(#gl)"/>
-  <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="1">
-    <line x1="10" y1="20" x2="54" y2="20"/><line x1="10" y1="32" x2="54" y2="32"/><line x1="10" y1="44" x2="54" y2="44"/>
+  <circle cx="32" cy="32" r="28" fill="url(#meer)"/>
+  <g fill="#5DBB3F" stroke="#2F7D22" stroke-width="0.8">
+    <path d="M14 14 C20 10 28 12 30 17 C32 22 26 24 27 29 C28 33 22 36 19 33 C16 30 12 31 9 27 C8 21 10 17 14 14 Z"/>
+    <path d="M24 37 C29 36 32 40 31 45 C30 50 27 56 24 57 C22 52 20 48 21 43 C21 40 22 38 24 37 Z"/>
+    <path d="M36 15 C42 13 50 15 54 21 C57 26 55 30 50 30 C47 30 46 34 42 33 C38 32 39 27 36 25 C33 22 33 17 36 15 Z"/>
+    <path d="M42 38 C47 36 53 38 54 43 C55 48 50 51 46 50 C42 49 40 42 42 38 Z"/>
   </g>
-  <g stroke-width="2" stroke-linecap="round">
-    <line x1="16" y1="30" x2="16" y2="50" stroke="#ff5a5f"/>
-    <line x1="27" y1="24" x2="27" y2="46" stroke="#2ee59d"/>
-    <line x1="38" y1="28" x2="38" y2="44" stroke="#ff5a5f"/>
-    <line x1="49" y1="12" x2="49" y2="36" stroke="#2ee59d"/>
-  </g>
-  <rect x="12.5" y="34" width="7" height="12" rx="1.5" fill="#ff5a5f"/>
-  <rect x="23.5" y="28" width="7" height="13" rx="1.5" fill="#2ee59d"/>
-  <rect x="34.5" y="31" width="7" height="9" rx="1.5" fill="#ff5a5f"/>
-  <rect x="45.5" y="16" width="7" height="16" rx="1.5" fill="#2ee59d"/>
-  <polyline points="12,44 27,34 38,37 52,18" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="28" fill="url(#glanz)"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#0B3466" stroke-width="1.2"/>
 </svg>

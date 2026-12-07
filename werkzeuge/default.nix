@@ -42,6 +42,7 @@ let
     (befehl "sierrachart-install" ./sierrachart-install.sh wine)
     (befehl "sierrachart-start" ./sierrachart-start.sh wine)
     (befehl "sierrachart-stop" ./sierrachart-stop.sh wine)
+    (befehl "trading-icons" ./trading-icons.sh wine)
   ];
   ironbeam = [
     (befehl "ironbeam-install" ./ironbeam-install.sh wine)

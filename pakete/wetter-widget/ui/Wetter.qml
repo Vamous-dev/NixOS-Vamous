@@ -1,5 +1,6 @@
 // Wetter-Widget ohne Ortsanzeige (zum Streamen geeignet).
-// Zeigt nur: Symbol, Temperatur, gefühlt, Wind, Luftfeuchte, 7 Tage.
+// Zeigt: Symbol, Temperatur, gefühlt, Wind, Luftfeuchte und darunter umschaltbar
+// "Heute" (Mittag, Nachmittag, Abend), "3 Tage" (je Mittag/Nachmittag/Abend) oder "7 Tage".
 // Der Ort wird einmal im Widget eingerichtet, auf 0,1 Grad gerundet (etwa 10 km)
 // gespeichert und danach nie wieder angezeigt. Daten: Open-Meteo, ohne Konto.
 // Nur QtQuick. Eine Abfrage alle 30 Minuten, sonst läuft nichts.
@@ -13,6 +14,8 @@ Item {
     property string lage: ""                 // "52.5,13.4" oder leer
     property string gespeicherteDaten: ""    // letzte Antwort (JSON)
     property bool automatisch: true          // false nur für Tests
+    property int ansicht: 0                  // 0 Heute, 1 drei Tage, 2 sieben Tage
+    signal ansichtAendern(int ansicht)
     signal lageAendern(string lage)
     signal datenSpeichern(string json)
 
@@ -21,6 +24,9 @@ Item {
     property bool einrichten: lage === ""
     property var treffer: []
     property string suchStatus: ""
+    property int stundeJetzt: new Date().getHours()
+    // Tageszeiten für "Heute" und "3 Tage": Name, Uhrzeit
+    readonly property var zeiten: [ { name: "Mittag", kurz: "Mittag", h: 12 }, { name: "Nachmittag", kurz: "Nachm.", h: 16 }, { name: "Abend", kurz: "Abend", h: 20 } ]
 
     readonly property color grund: "#E61B2230"
     readonly property color text: "#F2F4F8"
@@ -37,7 +43,7 @@ Item {
         interval: 30 * 60 * 1000
         running: wetter.automatisch && wetter.lage !== ""
         repeat: true
-        onTriggered: wetter.laden()
+        onTriggered: { wetter.stundeJetzt = new Date().getHours(); wetter.laden(); }
     }
     Timer { id: nochmal; interval: 5 * 60 * 1000; onTriggered: wetter.laden() }
 
@@ -46,6 +52,7 @@ Item {
         if (teile.length !== 2) return;
         var url = "https://api.open-meteo.com/v1/forecast?latitude=" + teile[0] + "&longitude=" + teile[1]
             + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day"
+            + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
             + "&timezone=auto&forecast_days=7";
         var x = new XMLHttpRequest();
@@ -57,6 +64,14 @@ Item {
                     if (!neu.current || !neu.daily) throw "unvollständig";
                     // nur das Nötige behalten (ohne Koordinaten und Zeitzonen-Namen)
                     var klein = { current: neu.current, daily: neu.daily, stand: Date.now() };
+                    if (neu.hourly && neu.hourly.time) {
+                        // Stunden nur für 3 Tage behalten (hält die gespeicherten Daten klein)
+                        klein.hourly = {};
+                        ["temperature_2m", "weather_code", "precipitation_probability", "is_day"].forEach(function (k) {
+                            if (neu.hourly[k]) klein.hourly[k] = neu.hourly[k].slice(0, 72);
+                        });
+                    }
+                    wetter.stundeJetzt = new Date().getHours();
                     wetter.d = klein;
                     wetter.fehler = "";
                     wetter.datenSpeichern(JSON.stringify(klein));
@@ -116,6 +131,22 @@ Item {
             95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Gewitter mit Hagel" };
         return t[code] || "Wetter";
     }
+    // Wetter zu einer Uhrzeit: tag 0 = heute, 1 = morgen, 2 = übermorgen
+    function stunde(tag, h) {
+        if (!d || !d.hourly || !d.hourly.temperature_2m) return null;
+        var i = tag * 24 + h;
+        if (i >= d.hourly.temperature_2m.length || d.hourly.temperature_2m[i] === null) return null;
+        return { t: d.hourly.temperature_2m[i], c: d.hourly.weather_code[i],
+            p: d.hourly.precipitation_probability ? d.hourly.precipitation_probability[i] : null,
+            hell: d.hourly.is_day ? d.hourly.is_day[i] !== 0 : (h >= 7 && h < 19) };
+    }
+    // "Heute" zeigt ab 21 Uhr schon morgen
+    readonly property int heuteTag: stundeJetzt >= 21 ? 1 : 0
+    function tagName(i) {
+        if (i === 0) return "Heute";
+        if (i === 1) return "Morgen";
+        return d && d.daily.time[i] ? wochentag(d.daily.time[i], i) : "";
+    }
     function richtung(grad) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(grad / 45) % 8]; }
     function rund(x) { var r = Math.round(x); return (r < 0 ? "−" + (-r) : String(r === 0 ? 0 : r)) + "°"; }
     function wochentag(datum, i) {
@@ -150,10 +181,10 @@ Item {
             Item {
                 id: oben
                 visible: wetter.d !== null
-                width: parent.width; height: 118
+                width: parent.width; height: 100
                 WetterSymbol {
                     id: gross
-                    width: 92; height: 92
+                    width: 76; height: 76
                     art: wetter.d ? wetter.art(wetter.d.current.weather_code, wetter.d.current.is_day !== 0) : "wolke"
                 }
                 Text {
@@ -161,7 +192,7 @@ Item {
                     anchors.left: gross.right; anchors.leftMargin: 10
                     y: 0
                     text: wetter.d ? wetter.rund(wetter.d.current.temperature_2m) : ""
-                    color: wetter.text; font.pixelSize: 54; font.weight: Font.Light
+                    color: wetter.text; font.pixelSize: 46; font.weight: Font.Light
                 }
                 Text {
                     anchors.left: temperatur.left; anchors.top: temperatur.bottom; anchors.topMargin: -4
@@ -178,13 +209,117 @@ Item {
                     color: blass; font.pixelSize: 12; elide: Text.ElideRight
                 }
             }
-            Rectangle { id: trenner; visible: wetter.d !== null; anchors.top: oben.bottom; anchors.topMargin: 10; width: parent.width; height: 1; color: linie }
+            Rectangle { id: trenner; visible: wetter.d !== null; anchors.top: oben.bottom; anchors.topMargin: 8; width: parent.width; height: 1; color: linie }
+
+            // Umschalter Heute / 3 Tage / 7 Tage
+            Row {
+                id: schalter
+                visible: wetter.d !== null
+                anchors.top: trenner.bottom; anchors.topMargin: 8
+                z: 2
+                spacing: 4
+                Repeater {
+                    model: ["Heute", "3 Tage", "7 Tage"]
+                    delegate: Rectangle {
+                        required property int index
+                        required property string modelData
+                        width: st.implicitWidth + 16; height: 22; radius: 11
+                        color: wetter.ansicht === index ? "#40FFFFFF" : sm.containsMouse ? "#22FFFFFF" : "transparent"
+                        Text { id: st; anchors.centerIn: parent; text: index === 0 && wetter.heuteTag === 1 ? "Morgen" : modelData
+                            color: wetter.ansicht === index ? wetter.text : blass; font.pixelSize: 12; font.bold: wetter.ansicht === index }
+                        MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { wetter.ansicht = index; wetter.ansichtAendern(index); } }
+                    }
+                }
+            }
+
+            // Heute: Mittag, Nachmittag, Abend
+            Row {
+                id: heute
+                visible: wetter.d !== null && wetter.ansicht === 0
+                anchors.top: schalter.bottom; anchors.topMargin: 8
+                anchors.bottom: fuss.top; anchors.bottomMargin: 6
+                width: parent.width
+                Repeater {
+                    model: wetter.zeiten
+                    delegate: Item {
+                        required property var modelData
+                        property var w: wetter.stunde(wetter.heuteTag, modelData.h)
+                        property bool vorbei: wetter.heuteTag === 0 && wetter.stundeJetzt > modelData.h + 1
+                        width: heute.width / 3; height: heute.height
+                        opacity: vorbei ? 0.45 : 1
+                        Column {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: 3
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: wetter.text; font.pixelSize: 13; font.bold: true }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h + " Uhr"; color: blass; font.pixelSize: 11 }
+                            WetterSymbol { anchors.horizontalCenter: parent.horizontalCenter; width: 34; height: 34
+                                art: w ? wetter.art(w.c, w.hell) : "wolke"; opacity: w ? 1 : 0.3 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 20 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter
+                                text: w && w.p !== null && w.p >= 20 ? w.p + " % Regen" : " "; color: "#6CB4EE"; font.pixelSize: 11 }
+                        }
+                    }
+                }
+            }
+
+            // 3 Tage: je Zeile ein Tag mit Mittag, Nachmittag, Abend
+            Column {
+                id: drei
+                visible: wetter.d !== null && wetter.ansicht === 1
+                anchors.top: schalter.bottom; anchors.topMargin: 6
+                anchors.bottom: fuss.top; anchors.bottomMargin: 6
+                width: parent.width
+                Row {
+                    width: parent.width; height: 16
+                    Item { width: drei.width * 0.22; height: 1 }
+                    Repeater {
+                        model: wetter.zeiten
+                        delegate: Text { required property var modelData; width: drei.width * 0.26; horizontalAlignment: Text.AlignHCenter
+                            text: modelData.kurz; color: blass; font.pixelSize: 11 }
+                    }
+                }
+                Repeater {
+                    model: 3
+                    delegate: Row {
+                        id: zeile
+                        required property int index
+                        width: drei.width; height: (drei.height - 16) / 3
+                        Column {
+                            width: drei.width * 0.22; anchors.verticalCenter: parent.verticalCenter
+                            Text { text: wetter.tagName(zeile.index); color: wetter.text; font.pixelSize: 13; font.bold: zeile.index === 0 }
+                            Text { text: wetter.d && wetter.d.daily.time[zeile.index] !== undefined
+                                    ? wetter.rund(wetter.d.daily.temperature_2m_max[zeile.index]) + " / " + wetter.rund(wetter.d.daily.temperature_2m_min[zeile.index]) : ""
+                                color: blass; font.pixelSize: 11 }
+                        }
+                        Repeater {
+                            model: wetter.zeiten
+                            delegate: Item {
+                                required property var modelData
+                                property var w: wetter.stunde(zeile.index, modelData.h)
+                                width: drei.width * 0.26; height: zeile.height
+                                opacity: zeile.index === 0 && wetter.stundeJetzt > modelData.h + 1 ? 0.45 : 1
+                                Row {
+                                    anchors.centerIn: parent; spacing: 4
+                                    WetterSymbol { width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter
+                                        art: w ? wetter.art(w.c, w.hell) : "wolke"; opacity: w ? 1 : 0.3 }
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Text { text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 15 }
+                                        Text { visible: text !== ""; text: w && w.p !== null && w.p >= 20 ? w.p + " %" : ""; color: "#6CB4EE"; font.pixelSize: 10 }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             // 7 Tage
             Row {
                 id: tage
-                visible: wetter.d !== null
-                anchors.top: trenner.bottom; anchors.topMargin: 10
+                visible: wetter.d !== null && wetter.ansicht === 2
+                anchors.top: schalter.bottom; anchors.topMargin: 8
                 anchors.bottom: fuss.top; anchors.bottomMargin: 6
                 width: parent.width
                 Repeater {
@@ -235,7 +370,7 @@ Item {
                 text: (wetter.fehler !== "" ? "offline · " : "") + "Stand " + Qt.formatTime(new Date(wetter.d ? wetter.d.stand : 0), "HH:mm") + " · Open-Meteo.com"
                 color: "#7C869A"; font.pixelSize: 10; elide: Text.ElideRight
             }
-            MouseArea { anchors.fill: parent; onClicked: wetter.laden() }
+            MouseArea { anchors.fill: parent; z: -1; onClicked: wetter.laden() }
             // Ort ändern (klein, unten rechts)
             Text {
                 id: zahnrad

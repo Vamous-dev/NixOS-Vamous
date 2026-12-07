@@ -124,6 +124,7 @@ in
           ++ lib.optionals (e.spotifyMenue or true) [ "spotify-menue@nixos-vamous" ] # eigenes Spotify-Menü
           ++ lib.optionals (e.cmeLiquiditaet or true) [ "cme-liquiditaet@nixos-vamous" ] # CME Liquidity Tool (module/cme-liquiditaet.nix)
           ++ lib.optionals ((e.androidMenue or true) && (e.kindleApp or false)) [ "android-menue@nixos-vamous" ] # Android-Apps-Menü
+          ++ lib.optionals (e.kiMenue or true) [ "ki-menue@nixos-vamous" ] # KI-Menü (module/ki-menue.nix)
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
           ]));

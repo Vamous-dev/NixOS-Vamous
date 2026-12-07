@@ -3,6 +3,19 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Spotify menu plays without any window
+
+- The green Spotify menu next to the clock now controls everything itself: play/pause,
+  previous/next, volume (− / + or click the bar), shuffle, repeat, "liked songs" and your
+  playlists. No Spotify window has to be open.
+- It plays through `spotify_player` in the background: a small Spotify Connect player
+  without a window (about 30–60 MB memory instead of 300–500 MB for the big app). It only
+  starts on the first ▶ and shows up in Spotify as the device "NixOS", so you can also send
+  music here from your phone. If music is playing on another device, ▶ moves it here.
+  "Hintergrund beenden" in the menu ends it. Needs Spotify Premium.
+- Sign in once: the menu shows a button, or run `spotify-login` (two approvals in the browser).
+- GNOME gets the same menu. The official Spotify app stays in the dock.
+
 ## 2026-12-07 – Version 5.18: weather: noon, afternoon, evening and a 3-day view
 
 - The weather widget now has a switch under the current weather: "Heute" shows noon

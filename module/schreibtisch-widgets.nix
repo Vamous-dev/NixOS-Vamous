@@ -18,10 +18,10 @@
 #   Kalender – derselbe Freigabe-Link landet im eingebauten GNOME-Kalender (Menü der
 #              Uhr, App „Kalender“, Erinnerungen als GNOME-Meldung). Link eintragen:
 #              calendar-link (oder er ist schon da, weil ihn das KDE-Widget gespeichert hat)
-#   Spotify-Menü (spotifyMenue) – grünes Symbol neben der Uhr. Ein Klick zeigt,
-#                               was läuft (Cover, Titel), Zurück/Pause/Weiter
-#                               und „Spotify öffnen“ (offizielle App). Liest
-#                               Spotify über MPRIS, läuft nichts im Hintergrund.
+#   Spotify-Menü (spotifyMenue) – grünes Symbol neben der Uhr. Steuert Spotify
+#                               ganz ohne Fenster: Play/Pause, Zurück/Weiter,
+#                               Lautstärke, Zufall, Wiederholen, Lieblingssongs,
+#                               Playlists. Spielt über module/spotify-menue.nix.
 #                               GNOME: pakete/spotify-menue-gnome.
 #   Android-Menü (androidMenue) – grünes App-Raster neben der Uhr. Ein Klick
 #                               zeigt alle installierten Android-Apps (Waydroid,
@@ -62,7 +62,7 @@ let
     cp ${../pakete/spotify-menue}/config/main.xml $ziel/contents/config/main.xml
     cp ${../pakete/spotify-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-spotify-menue.svg
   '';
-  spotifyMenue = (e.spotifyMenue or true) && (e.spotify or false);
+  spotifyMenue = e.spotifyMenue or true;
 
   android = pkgs.runCommand "android-menue" { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.android

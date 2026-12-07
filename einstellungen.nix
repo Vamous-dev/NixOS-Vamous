@@ -129,8 +129,10 @@
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
   spotify = true; # offizielle Spotify-App (im Dock). Spielt sicher ab (eigener Kopierschutz,
                   # kein Brave nötig), geht auch mit kostenlosem Spotify-Konto.
-  spotifyMenue = true; # grünes Spotify-Symbol neben der Uhr: Klick zeigt Cover/Titel,
-                       # Zurück/Pause/Weiter und „Spotify öffnen“ (wie das Proton-Menü)
+  spotifyMenue = true; # grünes Spotify-Symbol neben der Uhr: Musik OHNE Fenster steuern
+                       # (Play/Pause, Weiter, Lautstärke, Zufall, Wiederholen, Playlists).
+                       # Spielt schlank im Hintergrund (spotify_player, braucht Premium).
+                       # Einmal anmelden: im Menü oder mit spotify-login
   # Notlösung: Spotify-Web-Player als kleines Brave-Fenster (Startmenü „Spotify Mini“,
   # nicht im Dock). Braucht in Brave eingeschaltetes Widevine, sonst geht Play nicht.
   spotifyMini = true;

@@ -2,7 +2,7 @@
     "KPlugin": {
         "Id": "org.nixosconfig.spotify",
         "Name": "Spotify-Menü",
-        "Description": "Kleines Aufklapp-Menü neben der Uhr: läuft gerade, Vor/Zurück/Pause, Spotify öffnen. Inoffiziell, kein Produkt von Spotify AB",
+        "Description": "Spotify ohne Fenster: Play/Pause, Weiter/Zurück, Lautstärke, Zufall, Wiederholen, Lieblingssongs, Playlists. Inoffiziell, kein Produkt von Spotify AB",
         "Icon": "nixos-spotify-menue",
         "Category": "Multimedia",
         "License": "MIT",

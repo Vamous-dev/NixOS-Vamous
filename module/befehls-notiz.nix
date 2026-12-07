@@ -43,6 +43,7 @@ let
         { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
         { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
         { befehl = "calendar-link"; text = "nur GNOME: Proton-Kalender-Link eintragen"; }
+        { befehl = "spotify-login"; text = "Spotify-Menü einmal anmelden (spielt dann ohne Fenster)"; }
         { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
         { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
         { befehl = "ironbeam-start"; text = "Ironbeam starten"; }

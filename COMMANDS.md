@@ -102,6 +102,8 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
 | `desktop-log` | Collects sticky-note / desktop setup info into `Dokumente/desktop-log.txt` and the clipboard |
 | `net-watch` | Live network: ping to router and internet, download/upload (also the Wave button "Netz") |
+| `spotify-login` | Sign in once for the Spotify menu (plays without a window, needs Premium) |
+| `spotify-menu status` | What the Spotify menu sees (also `play-pause`, `next`, `volume-up`, `shuffle`, `liked` …) |
 | `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |
 | `video <link>` | Plays a YouTube video in mpv with the newest yt-dlp (when FreeTube shows error 403) |
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |

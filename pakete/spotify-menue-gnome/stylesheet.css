@@ -1,24 +1,43 @@
 /* Spotify-Menü (GNOME). Farben wie im KDE-Widget. */
 .spotify-menue { padding: 4px 8px; }
 .spotify-menue:hover, .spotify-menue:active { background-color: transparent; }
-.spotify-spalte { spacing: 12px; width: 300px; }
+.spotify-spalte { spacing: 12px; width: 320px; }
 .spotify-oben { spacing: 12px; }
 .spotify-cover { width: 64px; height: 64px; border-radius: 8px; background-color: rgba(128, 128, 128, 0.15); }
 .spotify-notiz { color: #1DB954; font-size: 28px; }
 .spotify-texte { spacing: 3px; }
+.spotify-hilfe { font-size: 13px; }
 .spotify-titel { font-weight: bold; font-size: 14px; }
 .spotify-kuenstler { font-size: 12px; color: #9a9a9a; }
-.spotify-knoepfe { spacing: 18px; }
+.spotify-woanders { font-size: 11px; color: #1DB954; }
+.spotify-knoepfe { spacing: 12px; }
 .spotify-rund {
   width: 40px; height: 40px; border-radius: 20px; font-size: 16px;
   background-color: rgba(128, 128, 128, 0.15);
 }
 .spotify-rund:hover, .spotify-rund:focus { background-color: rgba(128, 128, 128, 0.3); }
-.spotify-rund-gross { width: 48px; height: 48px; border-radius: 24px; font-size: 19px; background-color: #1DB954; color: black; }
+.spotify-klein { width: 34px; height: 34px; border-radius: 17px; font-size: 14px; }
+.spotify-mini { width: 28px; height: 28px; border-radius: 14px; font-size: 13px; }
+.spotify-an { color: #1DB954; }
+.spotify-rund-gross { width: 50px; height: 50px; border-radius: 25px; font-size: 20px; background-color: #1DB954; color: black; }
 .spotify-rund-gross:hover, .spotify-rund-gross:focus { background-color: #3BE477; }
-.spotify-oeffnen {
+.spotify-laut { spacing: 8px; }
+.spotify-leiste { height: 6px; border-radius: 3px; background-color: rgba(128, 128, 128, 0.3); margin: 0 4px; }
+.spotify-fuellung { height: 6px; border-radius: 3px; background-color: #1DB954; }
+.spotify-zahl { font-size: 11px; color: #9a9a9a; min-width: 34px; }
+.spotify-zeile { spacing: 8px; }
+.spotify-breit {
   background-color: #1DB954; color: black; font-weight: bold;
-  border-radius: 18px; padding: 9px; font-size: 13px;
+  border-radius: 17px; padding: 8px; font-size: 13px;
 }
-.spotify-oeffnen:hover, .spotify-oeffnen:focus { background-color: #3BE477; }
-.spotify-hinweis { font-size: 10px; color: #8a8a8a; }
+.spotify-breit:hover, .spotify-breit:focus { background-color: #3BE477; }
+.spotify-breit-leise { background-color: rgba(128, 128, 128, 0.15); color: inherit; }
+.spotify-breit-leise:hover, .spotify-breit-leise:focus { background-color: rgba(128, 128, 128, 0.3); }
+.spotify-liste-rahmen { max-height: 200px; border-radius: 8px; background-color: rgba(128, 128, 128, 0.08); padding: 4px; }
+.spotify-liste { spacing: 0; }
+.spotify-eintrag { border-radius: 6px; padding: 5px 8px; font-size: 12px; text-align: left; }
+.spotify-eintrag:hover, .spotify-eintrag:focus { background-color: rgba(128, 128, 128, 0.2); }
+.spotify-fuss { spacing: 14px; }
+.spotify-link { font-size: 10px; color: #8a8a8a; padding: 2px; }
+.spotify-link:hover, .spotify-link:focus { text-decoration: underline; }
+.spotify-hinweis { font-size: 9px; color: #7a7a7a; }

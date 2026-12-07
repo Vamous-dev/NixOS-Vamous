@@ -389,7 +389,7 @@ let
       case "$ausgabe" in *PROTON-OK*) touch "$stand/proton-menue-v1" ;; esac
     fi
     ''}
-    ${lib.optionalString ((e.spotifyMenue or true) && (e.spotify or false)) ''
+    ${lib.optionalString (e.spotifyMenue or true) ''
     # Spotify-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
     # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.
     if [ ! -e "$stand/spotify-menue-v1" ]; then

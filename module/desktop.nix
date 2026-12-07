@@ -74,6 +74,7 @@ in
           "clipboard-indicator@tudmotu.com" # Zwischenablage-Verlauf
         ] ++ lib.optionals e.fensterKacheln [ "pop-shell@system76.com" ] ++ lib.optionals e.headset [ "HeadsetControl@lauinger-clan.de" ]
           ++ lib.optionals e.hellDunkelAutomatisch [ "nightthemeswitcher@romainvigier.fr" ]
+          ++ lib.optionals (e.protonMenue or true) [ "proton-menue@nixos-vamous" ] # eigenes Proton-Menü (module/schreibtisch-widgets.nix)
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
           ]));

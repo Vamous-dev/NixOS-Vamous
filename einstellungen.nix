@@ -107,6 +107,9 @@
   protonMenue = true; # kleines Proton-Symbol neben der Uhr (KDE) bzw. oben rechts (GNOME): Klick klappt Mail, Kalender, Drive, Docs, Sheets, Meet auf
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)
   notizenAbgleich = true; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
+  hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet)
+  hitzeWarnungAb = 92; # ab wie viel Grad gewarnt wird (ab etwa 97 bremst der NUC)
+  sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

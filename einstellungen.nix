@@ -229,6 +229,9 @@
   # Zusätzliche Uhren (deine eigene Zeitzone ist immer dabei). Namen: Kontinent/Stadt
   # (GNOME kennt: Panama, New_York, Chicago, London, Berlin, Tokyo)
   weltuhren = [ "America/Panama" "America/New_York" ];
+  # Uhren auf dem KDE-Schreibtisch (je eine beschriftete Uhr, wird einmal angelegt).
+  # Europe/Berlin = deutsche Zeit. [ ] = keine Schreibtisch-Uhren.
+  schreibtischUhren = [ "America/New_York" "Europe/London" "Europe/Berlin" "America/Panama" ];
   zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
 
   # News-Wecker: lauter Alarm vor wichtigen Wirtschaftsdaten (ForexFactory-Kalender,

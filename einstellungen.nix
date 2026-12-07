@@ -119,8 +119,12 @@
   wetterWidget = true; # eigenes Wetter auf dem Schreibtisch, zeigt nie den Ort (Ort einmal im Widget eintippen)
   kalenderWidget = true; # Kalender auf dem Schreibtisch: Termine + Erinnerungen aus Proton Calendar (Link im Widget einfügen)
   protonMenue = true; # kleines Proton-Symbol neben der Uhr (KDE) bzw. oben rechts (GNOME): Klick klappt Mail, Kalender, Drive, Docs, Sheets, Meet auf
-  cmeLiquiditaet = true; # CME Liquidity Tool als Widget auf dem Schreibtisch (eigenes Login, ohne Brave) + Brave-Ordner „CME“
-  cmeMenge = 100; # Menge (QTY / Lot Size), die das CME Liquidity Tool beim Laden einstellt
+  cmeLiquiditaet = true; # CME Liquidity Tool: Widget mit den Werten vom Vortag (ohne Webseite), Dock-Fenster, Brave-Ordner „CME“
+  cmeMenge = 100; # Lot Size, die das CME Liquidity Tool bei „Cost To Trade“ einstellt
+  cmeStart = "ES"; # Produkt beim Öffnen (Fenster und Widget)
+  cmeProdukte = [ "ES" "NQ" "GC" "CL" ]; # Produkte im Widget (ES, NQ, GC = Gold, CL = Öl; BTC/SPY gibt es im Tool nicht)
+  cmeZeitzone = "Chicago"; # Handelszeit-Fenster im Tool: Chicago, London oder Singapore
+  cmeSammelnUm = "20:00"; # jeden Abend um diese Uhrzeit holt der PC die Werte fürs Widget
   lumoApp = true; # Lumo (Proton-KI) als echte App, mit „Quick ask“-Minifenster. Wird beim ersten Mal gebaut (dauert einige Minuten)
   protonMailApp = false; # offizielle Proton-Mail-App (braucht Bezahl-Abo, ist schwerer). false = Mail im schlanken Proton-Fenster
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)

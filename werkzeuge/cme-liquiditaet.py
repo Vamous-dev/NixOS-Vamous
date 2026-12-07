@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 # CME-Liquidität: das CME Liquidity Tool (Webseite von CME Group) als kleines
-# eigenes Fenster (WebKitGTK), ohne Brave.
+# eigenes Fenster (WebKitGTK), ohne Brave. Dazu das abendliche Sammeln der Charts
+# für das Schreibtisch-Widget.
 #
 # - Eigenes Profil in ~/.local/share/cme-liquiditaet: getrennt von Brave, das
 #   CME-Login bleibt gespeichert (einmal anmelden reicht).
-# - Ein Programm, ein Fenster: ein zweiter Aufruf (Klick auf das Symbol neben der
-#   Uhr) holt das Fenster nach vorne oder versteckt es wieder.
-# - Menge (QTY / Lot Size) wird beim Öffnen auf die Voreinstellung gesetzt
-#   (einstellungen.nix: cmeMenge, Standard 100). Die Seite hat dafür keinen Link-
-#   Schalter, darum sucht ein kleines Skript das Mengen-Feld und trägt den Wert
-#   einmal ein. Danach kannst du die Menge ganz normal ändern.
-# - Links, die nicht zu CME gehören und ein neues Fenster wollen, öffnen sich im
-#   normalen Browser. Downloads (Diagramm-Bild) landen in ~/Downloads.
+# - Beim Öffnen stellt automatik.js deine Einstellungen ein (Produkt, Zeitzone,
+#   Cost To Trade, Lot Size) und drückt „View Chart“. Werte: einstellungen.nix.
+# - Fenster: ein Programm, ein Fenster. Ein zweiter Aufruf holt es nach vorne.
+#   Beim Schließen werden die Charts für das Widget neu geholt (nach dem Login).
+# - --sammeln ORDNER: unsichtbar (auf einem eigenen, virtuellen Bildschirm) alle
+#   Kombinationen aus Produkten und Analysen abrufen und als Bilder speichern,
+#   dazu stand.json. Läuft jeden Abend (cme-sammeln.timer). Lädt nur Seiten wie
+#   ein Mensch, ein Abruf pro Tag, mit deinem eigenen Login.
 #
-# Aufruf: cme-liquidity [--menge 100] [https-Link]
+# Aufruf: cme-liquidity [--vorgabe DATEI] [--skript DATEI] [--sammeln ORDNER [--immer]]
 # Inoffiziell, kein Produkt von CME Group.
 import argparse
 import json
+import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -25,15 +28,15 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("WebKit", "6.0")
-from gi.repository import Gio, GLib, Gtk, WebKit  # noqa: E402
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf, Gio, GLib, Gtk, WebKit  # noqa: E402
 
 START = "https://www.cmegroup.com/tools-information/cme-liquidity-tool.html"
 CME = ("cmegroup.com",)
 APP_ID = "org.nixosconfig.CmeLiquiditaet"
 
 
-
-def skript_lesen(pfad):
+def datei_lesen(pfad):
     try:
         return Path(pfad).read_text() if pfad else ""
     except OSError:
@@ -45,13 +48,28 @@ def zu_cme(url):
     return any(host == d or host.endswith("." + d) for d in CME)
 
 
+def argumente(liste):
+    p = argparse.ArgumentParser(prog="cme-liquidity")
+    p.add_argument("--vorgabe", default=None)
+    p.add_argument("--skript", default=None)
+    p.add_argument("--sammeln", default=None)
+    p.add_argument("--start", default=START)
+    p.add_argument("--immer", action="store_true")
+    p.add_argument("link", nargs="?")
+    return p.parse_args(liste)
+
+
 class CmeFenster(Gtk.Application):
-    def __init__(self):
-        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+    def __init__(self, sammeln=False):
+        flags = Gio.ApplicationFlags.HANDLES_COMMAND_LINE
+        if sammeln:
+            flags |= Gio.ApplicationFlags.NON_UNIQUE
+        super().__init__(application_id=APP_ID + (".Sammeln" if sammeln else ""), flags=flags)
         self.sitzung = None
         self.inhalte = None
         self.haupt = None
-        self.menge = 100
+        self.ordner = None
+        self.stand = {}
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -63,43 +81,125 @@ class CmeFenster(Gtk.Application):
         kekse.set_accept_policy(WebKit.CookieAcceptPolicy.NO_THIRD_PARTY)
         self.sitzung.connect("download-started", self.download)
 
+    def skripte(self, a, extra=""):
+        self.inhalte = WebKit.UserContentManager()
+        self.inhalte.register_script_message_handler("nixos", None)
+        self.inhalte.connect("script-message-received::nixos", self.nachricht)
+        quelle = datei_lesen(a.vorgabe) + "\n" + extra + "\n" + datei_lesen(a.skript)
+        erlaubt = None if a.start != START else ["https://*.cmegroup.com/*", "https://cmegroup.com/*"]
+        self.inhalte.add_script(WebKit.UserScript.new(
+            quelle, WebKit.UserContentInjectedFrames.ALL_FRAMES, WebKit.UserScriptInjectionTime.END,
+            erlaubt, None))
+
     def do_command_line(self, befehl):
-        p = argparse.ArgumentParser(prog="cme-liquidity")
-        p.add_argument("--menge", type=int, default=None)
-        p.add_argument("--skript", default=None)
-        p.add_argument("link", nargs="?")
         try:
-            a = p.parse_args(befehl.get_arguments()[1:])
+            a = argumente(befehl.get_arguments()[1:])
         except SystemExit:
             return 1
+        if a.sammeln:
+            return self.sammeln_starten(a)
         url = a.link if a.link and a.link.startswith("https://") and zu_cme(a.link) else None
-
-        if self.haupt is None and self.inhalte is None:
-            if a.menge and a.menge > 0:
-                self.menge = a.menge
-            self.inhalte = WebKit.UserContentManager()
-            self.inhalte.add_script(WebKit.UserScript.new(
-                "window.__nixosMengeWert = %s;\n%s" % (json.dumps(self.menge), skript_lesen(a.skript)),
-                WebKit.UserContentInjectedFrames.ALL_FRAMES,
-                WebKit.UserScriptInjectionTime.END,
-                ["https://*.cmegroup.com/*", "https://cmegroup.com/*"], None))
+        if self.inhalte is None:
+            self.skripte(a)
         if self.haupt is None:
-            self.haupt = self.fenster(url or START)
+            self.haupt = self.fenster(url or a.start)
             self.haupt.connect("close-request", self.geschlossen)
-        elif url:
-            self.haupt.get_child().load_uri(url)
-            self.haupt.present()
-        elif self.haupt.get_visible():
-            # Zweiter Klick aufs Symbol: wegklappen (Login und Ansicht bleiben)
-            self.haupt.set_visible(False)
         else:
+            if url:
+                self.haupt.get_child().load_uri(url)
             self.haupt.present()
         return 0
 
     def geschlossen(self, _w):
         self.haupt = None
+        # Nach dem (ersten) Login: Widget-Bilder gleich neu holen
+        subprocess.run(["systemctl", "--user", "start", "--no-block", "cme-sammeln.service"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return False
 
+    # ── Sammeln für das Schreibtisch-Widget ──
+    def sammeln_starten(self, a):
+        self.ordner = Path(a.sammeln).expanduser()
+        self.ordner.mkdir(parents=True, exist_ok=True)
+        alt = {}
+        try:
+            alt = json.loads((self.ordner / "stand.json").read_text())
+        except (OSError, ValueError):
+            pass
+        if not a.immer and alt.get("status") == "ok" and time.time() - alt.get("zeit", 0) < 12 * 3600:
+            print("CME: Werte sind aktuell, nichts zu tun.")
+            return 0
+        self.stand = {"zeit": alt.get("zeit", 0), "bilder": alt.get("bilder", {}), "status": "laeuft"}
+        self.skripte(a, "window.__nixosCme = Object.assign(window.__nixosCme || {}, {sammeln: true});")
+        self.haupt = self.fenster(a.start, breite=1280, hoehe=1100)
+        self.hold()
+        GLib.timeout_add_seconds(600, self.abbrechen, "zeit")  # spätestens nach 10 Minuten
+        return 0
+
+    def stand_schreiben(self, status):
+        self.stand["status"] = status
+        if status == "ok":
+            self.stand["zeit"] = int(time.time())
+        self.stand["versucht"] = int(time.time())
+        ziel = self.ordner / "stand.json"
+        neu = self.ordner / "stand.json.neu"
+        neu.write_text(json.dumps(self.stand, ensure_ascii=False, indent=1))
+        neu.replace(ziel)
+
+    def abbrechen(self, grund):
+        if self.ordner is not None and self.stand.get("status") == "laeuft":
+            print("CME: abgebrochen:", grund)
+            self.stand_schreiben(grund)
+            self.release()
+            self.quit()
+        return False
+
+    def nachricht(self, _inhalte, wert):
+        try:
+            d = json.loads(wert.to_string())
+        except (ValueError, AttributeError):
+            return
+        print("CME:", json.dumps(d, ensure_ascii=False), flush=True)
+        if self.ordner is None:
+            return
+        if d.get("status") in ("login", "nicht-gefunden"):
+            self.abbrechen(d["status"])
+        elif d.get("status") == "bild":
+            GLib.timeout_add(1500, self.bild_holen, d)
+        elif d.get("status") == "fertig" and self.stand.get("status") == "laeuft":
+            self.stand_schreiben("ok" if self.stand["bilder"] else "keine-bilder")
+            self.release()
+            self.quit()
+
+    def bild_holen(self, d):
+        v = self.haupt.get_child()
+
+        def fertig(view, ergebnis):
+            try:
+                bild = view.get_snapshot_finish(ergebnis)
+                roh = self.ordner / ".roh.png"
+                bild.save_to_png(str(roh))
+                pix = GdkPixbuf.Pixbuf.new_from_file(str(roh))
+                b = d.get("bereich") or {}
+                if d.get("frame") == "oben" and b.get("w", 0) > 100 and b.get("seite"):
+                    f = pix.get_width() / b["seite"]
+                    x, y = max(0, int(b["x"] * f)), max(0, int(b["y"] * f))
+                    w = min(int(b["w"] * f), pix.get_width() - x)
+                    h = min(int(b["h"] * f), pix.get_height() - y)
+                    if w > 50 and h > 50:
+                        pix = pix.new_subpixbuf(x, y, w, h)
+                name = "".join(c for c in d.get("name", "bild") if c.isalnum() or c in "-_")
+                pix.savev(str(self.ordner / f"{name}.png"), "png", [], [])
+                roh.unlink(missing_ok=True)
+                self.stand["bilder"][name] = {"ok": d.get("ok", {}), "zeit": int(time.time())}
+            except GLib.Error as fehler:
+                print("CME: Bild fehlgeschlagen:", fehler)
+            view.evaluate_javascript("window.__nixosCmeWeiter && window.__nixosCmeWeiter()", -1, None, None, None, None, None)
+
+        v.get_snapshot(WebKit.SnapshotRegion.FULL_DOCUMENT, WebKit.SnapshotOptions.NONE, None, fertig)
+        return False
+
+    # ── Fenster ──
     def download(self, _sitzung, dl):
         ordner = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or str(Path.home())
 
@@ -128,15 +228,16 @@ class CmeFenster(Gtk.Application):
         s = v.get_settings()
         s.set_enable_developer_extras(False)
         s.set_javascript_can_open_windows_automatically(True)
-        s.set_hardware_acceleration_policy(WebKit.HardwareAccelerationPolicy.ALWAYS)
+        s.set_hardware_acceleration_policy(
+            WebKit.HardwareAccelerationPolicy.NEVER if self.ordner else WebKit.HardwareAccelerationPolicy.ALWAYS)
         v.connect("decide-policy", self.entscheiden)
         v.connect("create", self.neues_fenster)
         v.connect("permission-request", lambda _v, r: (r.deny(), True)[1])
         return v
 
-    def fenster(self, url, verwandt=None):
+    def fenster(self, url, verwandt=None, breite=1100, hoehe=760):
         w = Gtk.ApplicationWindow(application=self, title="CME Liquidity Tool")
-        w.set_default_size(1100, 760)
+        w.set_default_size(breite, hoehe)
         w.set_icon_name("nixos-cme-liquiditaet")
         v = self.webview(verwandt)
         v.connect("notify::title", lambda wv, _p: w.set_title(wv.get_title() or "CME Liquidity Tool"))
@@ -150,13 +251,16 @@ class CmeFenster(Gtk.Application):
         if typ == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION:
             url = entscheidung.get_navigation_action().get_request().get_uri()
             if url.startswith(("https://", "http://")) and not zu_cme(url):
-                Gio.AppInfo.launch_default_for_uri(url, None)
+                if self.ordner is None:
+                    Gio.AppInfo.launch_default_for_uri(url, None)
                 entscheidung.ignore()
                 return True
         return False
 
     def neues_fenster(self, v, aktion):
         url = aktion.get_request().get_uri()
+        if self.ordner is not None:
+            return None
         if url and url.startswith(("https://", "http://")) and not zu_cme(url):
             Gio.AppInfo.launch_default_for_uri(url, None)
             return None
@@ -164,4 +268,5 @@ class CmeFenster(Gtk.Application):
 
 
 if __name__ == "__main__":
-    sys.exit(CmeFenster().run(sys.argv))
+    sammeln = "--sammeln" in sys.argv
+    sys.exit(CmeFenster(sammeln).run(sys.argv))

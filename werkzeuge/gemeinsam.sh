@@ -290,17 +290,47 @@ baue_und_aktiviere() {
   # Switch to the system just built (no second build as root)
   local ziel
   ziel="$(readlink -f "$NEUES_SYSTEM")"
-  if sudo nix-env -p /nix/var/nix/profiles/system --set "$ziel" 2>&1 | tee -a "$log" \
-    && sudo "$ziel/bin/switch-to-configuration" switch 2>&1 | tee -a "$log"; then
+  if ! sudo nix-env -p /nix/var/nix/profiles/system --set "$ziel" 2>&1 | tee -a "$log"; then
+    return 1
+  fi
+  local ausgabe status
+  ausgabe="$(mktemp)"
+  sudo "$ziel/bin/switch-to-configuration" switch 2>&1 | tee -a "$log" "$ausgabe"
+  status="${PIPESTATUS[0]}"
+  if [[ "$status" == 0 ]]; then
+    rm -f "$ausgabe"
     return 0
   fi
+  # Exit code 4 = "switched, but some services failed". If the new system is
+  # running, the update WORKED: only name the services, don't call it a failure.
+  # (Example: fwupd-refresh fails because polkit restarts at the same moment.)
+  if [[ "$(readlink -f /run/current-system)" == "$ziel" ]]; then
+    local dienste
+    dienste="$(sed -n 's/^warning: the following units failed: //p' "$ausgabe" | tail -n 1)"
+    rm -f "$ausgabe"
+    echo
+    gelb "⚠ The new system IS running. Only these background services complained:"
+    echo "   ${dienste:-(see the log)}"
+    if [[ -z "$dienste" ]] || grep -qvE '^(fwupd-refresh|fstrim|logrotate|nix-gc|nix-optimise|man-db|mlocate|freetube-aktualisieren)[^,]*$' <<<"${dienste//, /$'\n'}"; then
+      echo "   Details:  systemctl status ${dienste%%,*}"
+    else
+      echo "   That is harmless (they run again on their own later)."
+    fi
+    protokoll "SWITCH ok, failed services: ${dienste:-?}"
+    return 0
+  fi
+  rm -f "$ausgabe"
   return 1
 }
 
 fehler_hilfe() {
   echo
   rot "══════════════════════════════════════════════════════════════"
-  rot " That didn't work. Your running system is UNCHANGED."
+  if [[ -e "${NEUES_SYSTEM:-}" && "$(readlink -f /run/current-system)" == "$(readlink -f "$NEUES_SYSTEM")" ]]; then
+    rot " That didn't work completely. The NEW system is already running."
+  else
+    rot " That didn't work. Your running system is UNCHANGED."
+  fi
   rot "══════════════════════════════════════════════════════════════"
   echo
   echo "The important error is usually at the top, marked ❌ or 'error:'."

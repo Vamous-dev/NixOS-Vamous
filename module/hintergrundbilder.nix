@@ -194,6 +194,8 @@ lib.mkIf e.hintergrundbilder {
         ${lib.optionalString (e.btcChart or false) ''
         # Live-Chart ist der Hintergrund (Knopf neben der Uhr): Bilder nicht wechseln
         [ "$(cat "$HOME/.local/state/nixos-config/hintergrund-modus" 2>/dev/null || echo chart)" = chart ] && exit 0
+        # Zufall: Bild aus der im Knopf gewählten Auswahl (dynamisch / gemischt / statisch)
+        [ "$soll" = "Zufall" ] && exec /run/current-system/sw/bin/wallpaper-mode tick
         ''}
         # "Zufall": bei jedem Anmelden und alle hintergrundDiashowMinuten ein anderes Bild
         [ "$soll" != "Zufall" ] && [ "$(cat "$merker" 2>/dev/null)" = "$soll" ] && exit 0

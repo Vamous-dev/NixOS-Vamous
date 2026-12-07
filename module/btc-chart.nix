@@ -6,9 +6,11 @@
 #   Wetter, Notizen) liegen darüber.
 #   Knopf neben der Uhr (Hintergrund-Menü):
 #     BTC-Chart             – Chart auf allen Bildschirmen (Standard)
-#     Alle 30 Min wechseln  – dynamische Bilder (dynamischerHintergrund = "Zufall")
-#     Nächstes Bild         – sofort ein anderes Bild
-#   Dasselbe im Terminal: wallpaper-mode chart | rotate | next | status
+#     Bilder alle 30 Min    – Bilder statt Chart, alle 30 Minuten ein anderes
+#     Nur dynamisch / Gemischt / Nur statisch – welche Bilder dabei sind
+#     Nächstes Bild / Zufallsbild – sofort ein anderes Bild
+#   Dasselbe im Terminal: wallpaper-mode chart | rotate | dynamisch | gemischt |
+#                         statisch | next | random | list | status
 #   Welche Seite: btcChartAdresse (eigene Seite, z.B. ein anderer Chart) oder
 #   der TradingView-Chart mit btcChartSymbol und btcChartZeitrahmen.
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an und Seite: einstellungen.nix.
@@ -121,30 +123,79 @@ let
 
   befehl = pkgs.writeShellApplication {
     name = "wallpaper-mode";
-    runtimeInputs = with pkgs; [ coreutils systemd kdePackages.qttools ];
+    runtimeInputs = with pkgs; [ coreutils findutils gnugrep systemd kdePackages.qttools kdePackages.plasma-workspace ];
     text = ''
       stand="$HOME/.local/state/nixos-config"
-      datei="$stand/hintergrund-modus"
+      datei="$stand/hintergrund-modus"      # chart | wechsel
+      auswahlDatei="$stand/hintergrund-auswahl"  # dynamisch | gemischt | statisch
+      nrDatei="$stand/hintergrund-nummer"   # Position für "Nächstes Bild"
       mkdir -p "$stand"
       plasma() { qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$1")"; }
+      auswahl() { cat "$auswahlDatei" 2>/dev/null || echo dynamisch; }
+
+      # Alle Bilder der aktuellen Auswahl, eins pro Zeile:
+      #   d:Name  = dynamisches Bild (folgt der Sonne)
+      #   s:Pfad  = statisches Bild (Sammlung und KDE-Bilder)
+      liste() {
+        local a; a="$(auswahl)"
+        if [ "$a" != statisch ]; then
+          wallpaper-dynamic list 2>/dev/null | sed -n 's/^  \(.*\)$/d:\1/p' | grep -vx 'd:Mojave' || true
+        fi
+        if [ "$a" != dynamisch ]; then
+          find /run/current-system/sw/share/backgrounds/sammlung/ -maxdepth 1 -type f 2>/dev/null | sort | sed 's/^/s:/'
+          for d in /run/current-system/sw/share/wallpapers/*/; do
+            [ -d "$d/contents/images" ] && [ ! -e "$d/contents/images/dynamic.avif" ] && echo "s:''${d%/}"
+          done
+        fi
+      }
+      setzen() {
+        case "$1" in
+          d:*) wallpaper-dynamic "''${1#d:}" >/dev/null ;;
+          s:*) plasma-apply-wallpaperimage "''${1#s:}" >/dev/null ;;
+        esac
+        echo "Bild: $(basename "''${1#?:}")"
+      }
+      bilderAn() {
+        echo wechsel > "$datei"
+        plasma ${jsChartAus} >/dev/null || true
+        systemctl --user restart hintergrund-dynamisch.timer 2>/dev/null || true
+      }
+      zufall() { setzen "$(liste | shuf -n 1)"; }
+      naechstes() {
+        local alle n
+        mapfile -t alle < <(liste)
+        [ "''${#alle[@]}" -gt 0 ] || { echo "Keine Bilder gefunden" >&2; return 1; }
+        n="$(cat "$nrDatei" 2>/dev/null || echo -1)"
+        n=$(( (n + 1) % ''${#alle[@]} ))
+        echo "$n" > "$nrDatei"
+        setzen "''${alle[$n]}"
+      }
+
       case "''${1:-status}" in
         status)
-          cat "$datei" 2>/dev/null || echo chart ;;
+          echo "$(cat "$datei" 2>/dev/null || echo chart) $(auswahl)" ;;
         chart)
           echo chart > "$datei"
           plasma ${jsChartAn}
           echo "✅ Hintergrund: Live-Chart auf allen Bildschirmen" ;;
         rotate|wechseln)
-          echo wechsel > "$datei"
-          plasma ${jsChartAus} >/dev/null
-          wallpaper-dynamic Zufall
-          systemctl --user restart hintergrund-dynamisch.timer 2>/dev/null || true
-          echo "✅ Hintergrund: Bilder, alle ${toString e.hintergrundDiashowMinuten} Minuten ein anderes" ;;
-        next|weiter)
-          echo wechsel > "$datei"
-          plasma ${jsChartAus} >/dev/null
-          wallpaper-dynamic Zufall
-          systemctl --user restart hintergrund-dynamisch.timer 2>/dev/null || true ;;
+          bilderAn; zufall
+          echo "✅ Hintergrund: Bilder ($(auswahl)), alle ${toString e.hintergrundDiashowMinuten} Minuten ein anderes" ;;
+        dynamisch|dynamic|gemischt|mixed|statisch|static)
+          case "$1" in dynamic) a=dynamisch ;; mixed) a=gemischt ;; static) a=statisch ;; *) a="$1" ;; esac
+          echo "$a" > "$auswahlDatei"; rm -f "$nrDatei"
+          bilderAn; zufall
+          echo "✅ Auswahl: $a, alle ${toString e.hintergrundDiashowMinuten} Minuten ein anderes" ;;
+        next|weiter|naechstes)
+          bilderAn; naechstes ;;
+        random|zufall|Zufall)
+          bilderAn; zufall ;;
+        tick)
+          # vom 30-Minuten-Wechsel: nur im Bilder-Modus
+          [ "$(cat "$datei" 2>/dev/null || echo chart)" = chart ] && exit 0
+          zufall ;;
+        list)
+          liste ;;
         login)
           # nach dem Anmelden: Knopf neben die Uhr (einmal) und letzten Modus wiederherstellen
           if [ ! -e "$stand/hintergrund-menue-v1" ]; then
@@ -152,7 +203,8 @@ let
           fi
           if [ "$(cat "$datei" 2>/dev/null || echo chart)" = chart ]; then plasma ${jsChartAn}; else plasma ${jsChartAus}; fi ;;
         *)
-          echo "wallpaper-mode chart | rotate | next | status" >&2; exit 1 ;;
+          echo "wallpaper-mode chart | rotate | dynamisch | gemischt | statisch | next | random | list | status" >&2
+          exit 1 ;;
       esac
     '';
   };

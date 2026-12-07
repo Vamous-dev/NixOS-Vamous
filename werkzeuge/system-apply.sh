@@ -47,6 +47,7 @@ if baue_und_aktiviere; then
   systemctl --user start --no-block schreibtisch-einrichten.service >/dev/null 2>&1 || true
   # Dock order (dockProgramme) right away, not only at the next login
   systemctl --user start --no-block dock-einrichten.service >/dev/null 2>&1 || true
+  systemctl --user start --no-block leiste-aufraeumen.service >/dev/null 2>&1 || true
   # New Brave bookmarks (folders like CME): now, or as soon as Brave is closed
   if systemctl --user cat brave-lesezeichen-warten.service >/dev/null 2>&1; then
     systemctl --user restart --no-block brave-lesezeichen-warten.service >/dev/null 2>&1 || true

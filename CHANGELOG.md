@@ -3,6 +3,20 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.81: Sierra Chart installs without the installer window
+
+- The Sierra Chart installer failed under Wine ("Failed to open the file …
+  Windows error code 3"). Sierra Chart is now installed from Sierra Chart's official
+  Zip Installer: the newest `SierraChartXXXX.zip` is downloaded and unpacked into
+  `C:\SierraChart`. No installer window, nothing to click. Sierra Chart recommends the zip
+  for Wine/Crossover.
+- If the download fails, the zip page opens in the browser; a zip in Downloads is used.
+- Drive Z: in the Sierra Chart Wine environment points back to the Linux root (the
+  4.69 workaround did not help). A half-finished folder from earlier attempts is moved
+  aside as `SierraChart.unvollstaendig-<date>`.
+- Guide: set "Use Single Network Receive Buffer for Linux Compatibility" = Yes once
+  (Sierra Chart requires it under Linux/Wine).
+
 ## 2026-12-07 – Version 4.80: one wallpaper for all screens, clocks centered
 
 - Change the wallpaper on one screen (right-click → wallpaper) and it applies to all

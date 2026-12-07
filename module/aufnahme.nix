@@ -56,6 +56,7 @@ lib.mkMerge [
         RestartSec = 10;
         KillSignal = "SIGINT"; # Abmelden/Neustart: laufende Aufnahme sauber beenden
         TimeoutStopSec = 60;
+        LimitCORE = 0; # kscreen-doctor-Aussetzer nicht als "Dienstabsturz" melden
       };
     };
   })

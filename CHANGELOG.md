@@ -28,6 +28,9 @@ Git-Verlauf (`system-log`) und auf GitHub.
   aside as `SierraChart.unvollstaendig-<date>`.
 - Guide: set "Use Single Network Receive Buffer for Linux Compatibility" = Yes once
   (Sierra Chart requires it under Linux/Wine).
+- Clicking Sierra Chart while it already runs no longer starts a second copy; a message
+  says it is running. New command `sierrachart-stop` closes hanging, invisible parts.
+- Wine errors and the exit code of Sierra Chart now go into the log (`trading-log`).
 
 ## 2026-12-07 – Version 4.80: one wallpaper for all screens, clocks centered
 

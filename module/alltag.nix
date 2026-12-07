@@ -93,6 +93,37 @@ let
     '';
   };
 
+  # Befehl "folders": was liegt wo (Erklärung + Baum von Dokumente)
+  ordnerUebersicht = pkgs.writeShellApplication {
+    name = "folders";
+    runtimeInputs = with pkgs; [ eza xdg-user-dirs coreutils ];
+    text = ''
+      dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+      [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
+      cat <<TEXT
+      WAS LIEGT WO
+        ~/nixos-config            die Konfiguration (Git, geht auf GitHub, ohne persoenlich.nix)
+        Dokumente/Claude          ALLES von Claude: Chats, Projekte, Gedächtnis, Artefakte, Exporte
+        Dokumente/Mini-Programme  deine kleinen Skripte (pc-customize)
+        Dokumente/Obsidian        Obsidian-Tresor (darin "Claude" = Verknüpfung auf Dokumente/Claude)
+        Dokumente/NixOS-Configs   hier die Config-ZIPs speichern (nixos-config-update)
+        Dokumente/Books, Whitepapers  Bücher und Papers
+        Dokumente/Kindle-Dokumente    PDFs vom Kindle (kindle-usb)
+        Videos                    Bildschirm-Aufnahmen
+        Bilder/Symbole            Symbole für Ferdium & Co.
+        ~/Notizen                 Notizen von "note"
+        ~/.local/share/wine-sierrachart/drive_c/SierraChart   Sierra Chart
+        ~/.local/share/wine-ironbeam                          Ironbeam
+        ~/.local/state/nixos-config                           Protokolle der Config-Befehle
+
+      DOKUMENTE ($dok):
+      TEXT
+      eza --tree --level="''${1:-2}" --only-dirs --icons=auto "$dok" 2>/dev/null || ls -R "$dok"
+      echo
+      echo "Tiefer schauen: folders 3"
+    '';
+  };
+
   # ── Autostart ──
   autostartBefehl = {
     claude = "claude-desktop-starten";
@@ -177,7 +208,7 @@ in
     };
   };
 
-  environment.systemPackages =
+  environment.systemPackages = [ ordnerUebersicht ] ++
     map autostartEintrag (lib.subtractLists ([ "sierrachart" ] ++ lib.optional (!(e.waveTerminal or false)) "wave") e.autostart)
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 

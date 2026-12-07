@@ -7,9 +7,8 @@
 let
   e = einstellungen;
   werkzeuge = import ../werkzeuge { inherit pkgs einstellungen; };
-  # Eigene Symbole für Dock/Startmenü. Bei Ironbeam wird nach der Installation das
-  # echte Programm-Symbol aus der .exe geholt. Sierra Chart behält immer das eigene
-  # Symbol (in der .exe steckt nur eine Weltkugel).
+  # Eigene Symbole für Dock/Startmenü. Beim ersten Start nach der Installation wird das
+  # echte Programm-Symbol aus der .exe geholt (wie unter Windows) und ersetzt dieses.
   symbole = pkgs.runCommand "trading-symbole" { } ''
     mkdir -p $out/share/icons/hicolor/scalable/apps
     cp ${../pakete/trading-symbole}/nixos-{sierrachart,ironbeam}.svg $out/share/icons/hicolor/scalable/apps/

@@ -424,18 +424,24 @@ spur_an() {
   trap 'rc=$?; set +x; rot "Stopped: $BASH_COMMAND (line $LINENO, code $rc)"; echo "Please run trading-log and send the result to Claude."; notify-send -u critical "'"$name"'" "Stopped: $BASH_COMMAND (code $rc). Run trading-log." 2>/dev/null || true' ERR
 }
 
-# Echtes Programm-Symbol aus der .exe holen und für Dock/Startmenü verwenden
-# (eigener Starter in ~/.local/share/applications mit diesem Bild). Nur einmal.
+# Echtes Programm-Symbol aus der .exe holen (dasselbe, das Windows zeigt) und für
+# Dock/Startmenü verwenden (eigener Starter in ~/.local/share/applications mit diesem
+# Bild). Nur einmal. Klappt es nicht, bleibt das Symbol aus der Konfiguration.
 symbol_holen() {
   local exe="$1" id="$2" ordner png starter
   ordner="$HOME/.local/share/icons/trading"
-  png="$ordner/$id.png"
+  png="$ordner/$id-v2.png"
   starter="$HOME/.local/share/applications/$id.desktop"
-  [[ -s "$png" && -e "$starter" ]] && return 0
+  [[ -s "$png" ]] && grep -qs "$png" "$starter" && return 0
   command -v wrestool >/dev/null || return 0
   mkdir -p "$ordner" "$(dirname "$starter")"
   local tmp; tmp="$(mktemp -d)"
-  if wrestool -x -t 14 "$exe" -o "$tmp" 2>/dev/null; then
+  # Windows nimmt als Programm-Symbol die ERSTE Symbolgruppe der .exe
+  local erste name
+  erste="$(wrestool -l -t 14 "$exe" 2>/dev/null | head -n 1 || true)"
+  name="$(sed -n 's/.*--name=\([^ ]*\).*/\1/p' <<<"$erste")"
+  name="${name//\'/}"
+  if [[ -n "$name" ]] && wrestool -x -t 14 -n "$name" "$exe" -o "$tmp" 2>/dev/null; then
     local ico groesste
     for ico in "$tmp"/*.ico; do
       [[ -e "$ico" ]] || continue
@@ -444,6 +450,7 @@ symbol_holen() {
     groesste="$( { ls -S "$tmp"/*.png 2>/dev/null || true; } | head -n 1)"
     if [[ -n "$groesste" ]]; then
       cp -f "$groesste" "$png"
+      rm -f "$ordner/$id.png" # Kopie älterer Versionen
       local system="/run/current-system/sw/share/applications/$id.desktop"
       if [[ -f "$system" ]]; then
         sed "s|^Icon=.*|Icon=$png|" "$system" > "$starter"

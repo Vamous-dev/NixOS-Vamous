@@ -4,7 +4,7 @@
 #   allen Fenstern wie ein Hintergrund, lässt sich aber anklicken, zoomen
 #   (Mausrad), verschieben und umstellen. Deine Schreibtisch-Widgets (Uhren,
 #   Wetter, Notizen) liegen darüber.
-#   Knopf neben der Uhr (Hintergrund-Menü):
+#   Knopf neben der Uhr UND im Dock („Hintergrund“, Bild mit Chart-Linie):
 #     BTC-Chart             – Chart auf allen Bildschirmen (Standard)
 #     Bilder alle 30 Min    – Bilder statt Chart, alle 30 Minuten ein anderes
 #     Nur dynamisch / Gemischt / Nur statisch – welche Bilder dabei sind
@@ -74,7 +74,21 @@ let
     mkdir -p $ziel/contents/ui
     cp ${../pakete/hintergrund-menue}/metadata.json $ziel/metadata.json
     cp ${../pakete/hintergrund-menue}/ui/*.qml $ziel/contents/ui/
+    install -Dm644 ${../pakete/hintergrund-menue/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-hintergrund-menue.svg
   '';
+
+  # Dock-Symbol "Hintergrund": klappt dasselbe Menü als kleines Fenster über dem
+  # Dock auf, nochmal klicken schließt es (wie KI und Android-Apps).
+  dockEintrag = pkgs.makeDesktopItem {
+    name = "hintergrund-menue";
+    desktopName = "Hintergrund";
+    genericName = "BTC-Chart oder Bilder als Hintergrund";
+    exec = "wallpaper-mode menu";
+    icon = "nixos-hintergrund-menue";
+    startupWMClass = "plasmawindowed"; # Fenster gehört zum Dock-Symbol
+    categories = [ "Settings" "DesktopSettings" ];
+    keywords = [ "hintergrund" "wallpaper" "chart" "btc" "bild" "bilder" ];
+  };
 
   typ = "org.nixosconfig.btcchart";
   # Plasma-Skripte (laufen in der Plasma-Oberfläche, nicht im Browser)
@@ -123,7 +137,7 @@ let
 
   befehl = pkgs.writeShellApplication {
     name = "wallpaper-mode";
-    runtimeInputs = with pkgs; [ coreutils findutils gnugrep systemd kdePackages.qttools kdePackages.plasma-workspace ];
+    runtimeInputs = with pkgs; [ coreutils findutils gnugrep procps util-linux systemd kdePackages.qttools kdePackages.plasma-workspace ];
     text = ''
       stand="$HOME/.local/state/nixos-config"
       datei="$stand/hintergrund-modus"      # chart | wechsel
@@ -174,6 +188,13 @@ let
       case "''${1:-status}" in
         status)
           echo "$(cat "$datei" 2>/dev/null || echo chart) $(auswahl)" ;;
+        menu)
+          # Dock-Symbol: Menü-Fenster auf, beim zweiten Klick zu
+          if ! pkill -f '^plasmawindowed org.nixosconfig.hintergrund' 2>/dev/null; then
+            setsid plasmawindowed org.nixosconfig.hintergrund >/dev/null 2>&1 &
+          fi ;;
+        menu-close)
+          pkill -f '^plasmawindowed org.nixosconfig.hintergrund' 2>/dev/null || true ;;
         chart)
           echo chart > "$datei"
           plasma ${jsChartAn}
@@ -198,8 +219,8 @@ let
           liste ;;
         login)
           # nach dem Anmelden: Knopf neben die Uhr (einmal) und letzten Modus wiederherstellen
-          if [ ! -e "$stand/hintergrund-menue-v1" ]; then
-            case "$(plasma ${jsMenueEinrichten} 2>&1)" in *MENUE-OK*) touch "$stand/hintergrund-menue-v1" ;; esac
+          if [ ! -e "$stand/hintergrund-menue-v2" ]; then
+            case "$(plasma ${jsMenueEinrichten} 2>&1)" in *MENUE-OK*) touch "$stand/hintergrund-menue-v2" ;; esac
           fi
           if [ "$(cat "$datei" 2>/dev/null || echo chart)" = chart ]; then plasma ${jsChartAn}; else plasma ${jsChartAus}; fi ;;
         *)
@@ -211,7 +232,7 @@ let
 in
 {
   config = lib.mkIf an {
-    environment.systemPackages = [ seite widget menue befehl pkgs.kdePackages.qtwebengine ];
+    environment.systemPackages = [ seite widget menue dockEintrag befehl pkgs.kdePackages.qtwebengine ];
 
     systemd.user.services.hintergrund-modus = {
       description = "Live-Chart bzw. Bilder als Hintergrund (letzte Wahl wiederherstellen)";

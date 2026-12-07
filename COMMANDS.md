@@ -158,6 +158,9 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `android-start package.name` | Starts any installed Android app (starts Android first if needed) |
 | `android-install file.apk` | Installs an Android app from an APK file (or double-click it in Dolphin) |
 | `kindle-usb` | Copies the PDFs from your Kindle (USB cable) to Dokumente/Kindle-Dokumente |
+| `ki-app list` | Shows your AIs in the AI menu and whether each opens as a real app or in the AI window |
+| `ki-app open grok` | Opens one AI (claude, lumo, chatgpt, perplexity, grok, zai ...) like a click in the AI menu |
+| `ki-app menu` | Opens the AI menu as a small window (same as the dock icon "KI") |
 | `crow` | Translator (tray icon, German ↔ English) |
 | `s-tui` | Temperature and clock speed live |
 

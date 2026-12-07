@@ -41,3 +41,5 @@ dann melden sich beide PCs automatisch gegenseitig.
 |---|---|
 | Keine Meldung, obwohl Ironbeam am Windows-PC offen ist | Am NixOS-PC `journalctl --user -u ironbeam-nachbar` ansehen und Claude schicken. Router: Client-Isolation aus? |
 | Meldungen nerven | In `einstellungen.nix` `ironbeamNachbar = false;`, dann `system-apply` |
+
+Trades auf dem Backup-PC aufnehmen (Elgato + OBS): anleitung/19-trade-aufnahme-backup-pc.md.

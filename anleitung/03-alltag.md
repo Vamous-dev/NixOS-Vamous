@@ -126,7 +126,7 @@ Gute Hilfe im Netz: das offizielle Wiki [wiki.nixos.org](https://wiki.nixos.org)
 |---|---|
 | Handelszeit: kein Standby, „Nicht stören“ | `handelszeitVon`, `handelszeitBis` (New Yorker Zeit) |
 | NY-Opening-Wecker | `wecker` |
-| News-Alarm vor roten Events | `newsWecker`, `newsVorlaufMinuten` |
+| News-Alarm vor roten Events | Widget **US-News** (Schreibtisch, neben der Uhr oder Dock): Zahnrad = Minuten, Ton, Währungen, Farben; Glocke je News = einzeln stumm. Aus: `newsWecker` |
 | Programme beim Start | `autostart` |
 | Tastenkürzel | `tastenkuerzel` (Meta = Windows-Taste). **Meta+Esc** zeigt nur noch Sierra Chart |
 | Bildschirmfoto | **Alt+S**, dann Bereich mit der Maus aufziehen. KDE: Spectacle (danach markieren, kopieren, speichern). GNOME: eingebautes Werkzeug (auch Druck-Taste). Alt+S gehört dann immer dem Bildschirmfoto, auch in Programmen |

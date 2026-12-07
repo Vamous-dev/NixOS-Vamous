@@ -1,7 +1,8 @@
-// Hintergrund-Menü (Symbol neben der Uhr). Ein Klick klappt drei Knöpfe auf:
-//   BTC-Chart          – Live-Chart auf allen Bildschirmen (Standard), bleibt so
-//   Alle 30 Min wechseln – dynamische Bilder, alle 30 Minuten ein anderes
-//   Nächstes Bild      – sofort ein anderes Bild (wechselt danach weiter alle 30 Min)
+// Hintergrund-Menü (Symbol neben der Uhr). Ein Klick klappt auf:
+//   BTC-Chart            – Live-Chart auf allen Bildschirmen (Standard), bleibt so
+//   Bilder alle 30 Min   – Bilder statt Chart, alle 30 Minuten ein anderes
+//   Nur dynamisch / Gemischt / Nur statisch – welche Bilder im Wechsel sind
+//   Nächstes Bild / Zufallsbild – sofort ein anderes Bild (danach weiter alle 30 Min)
 // Die Arbeit macht der Befehl wallpaper-mode. Läuft nichts im Hintergrund.
 import QtQuick
 import QtQuick.Layouts
@@ -14,9 +15,12 @@ PlasmoidItem {
     id: root
     Plasmoid.icon: "preferences-desktop-wallpaper"
     toolTipMainText: "Hintergrund"
-    toolTipSubText: modus === "chart" ? "Jetzt: BTC-Chart" : "Jetzt: Bilder, Wechsel alle 30 Min"
+    toolTipSubText: modus === "chart" ? "Jetzt: BTC-Chart"
+        : "Jetzt: Bilder (" + auswahlText[auswahl] + "), Wechsel alle 30 Min"
 
     property string modus: "chart"
+    property string auswahl: "dynamisch"
+    readonly property var auswahlText: ({ dynamisch: "nur dynamisch", gemischt: "gemischt", statisch: "nur statisch" })
 
     P5Support.DataSource {
         id: befehl
@@ -24,8 +28,9 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (quelle, daten) => {
             if (quelle.indexOf("wallpaper-mode status") >= 0) {
-                var m = String(daten["stdout"] || "").trim();
-                if (m !== "") root.modus = m;
+                const teile = String(daten["stdout"] || "").trim().split(" ");
+                if (teile[0]) root.modus = teile[0];
+                if (teile[1]) root.auswahl = teile[1];
             }
             befehl.disconnectSource(quelle);
         }
@@ -34,6 +39,7 @@ PlasmoidItem {
         befehl.connectSource("wallpaper-mode " + was);
         if (was === "chart") root.modus = "chart";
         else root.modus = "wechsel";
+        if (was === "dynamisch" || was === "gemischt" || was === "statisch") root.auswahl = was;
         root.expanded = false;
     }
     onExpandedChanged: if (expanded) befehl.connectSource("wallpaper-mode status")
@@ -65,11 +71,44 @@ PlasmoidItem {
             checked: root.modus === "wechsel"
             onClicked: root.ausfuehren("rotate")
         }
-        QQC2.Button {
+
+        Kirigami.Separator { Layout.fillWidth: true }
+        QQC2.Label {
             Layout.fillWidth: true
-            icon.name: "media-skip-forward"
-            text: "Nächstes Bild"
-            onClicked: root.ausfuehren("next")
+            opacity: 0.7
+            text: "Welche Bilder?"
+        }
+        QQC2.RadioButton {
+            text: "Nur dynamische (folgen der Sonne)"
+            checked: root.auswahl === "dynamisch"
+            onClicked: root.ausfuehren("dynamisch")
+        }
+        QQC2.RadioButton {
+            text: "Gemischt"
+            checked: root.auswahl === "gemischt"
+            onClicked: root.ausfuehren("gemischt")
+        }
+        QQC2.RadioButton {
+            text: "Nur statische"
+            checked: root.auswahl === "statisch"
+            onClicked: root.ausfuehren("statisch")
+        }
+
+        Kirigami.Separator { Layout.fillWidth: true }
+        RowLayout {
+            Layout.fillWidth: true
+            QQC2.Button {
+                Layout.fillWidth: true
+                icon.name: "media-skip-forward"
+                text: "Nächstes Bild"
+                onClicked: root.ausfuehren("next")
+            }
+            QQC2.Button {
+                Layout.fillWidth: true
+                icon.name: "roll"
+                text: "Zufallsbild"
+                onClicked: root.ausfuehren("random")
+            }
         }
     }
 }

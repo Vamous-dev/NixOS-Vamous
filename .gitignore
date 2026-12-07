@@ -6,6 +6,11 @@ result-*
 # Public is persoenlich-beispiel.nix. Your PC still builds with your own file.
 persoenlich.nix
 
+# Your machines (models, monitors, disk IDs) stay ONLY on your PC and in your ZIP.
+# Public templates: vorlagen/geraete/ and vorlagen/hardware/.
+/geraete/
+/hardware/
+
 # Never upload: archives, Claude memory/exports, notes
 *.zip
 *.bundle

@@ -52,6 +52,7 @@ let
         { befehl = "ironbeam-stop"; text = "Ironbeam hängt: ganz beenden"; }
         { befehl = "trading-icons"; text = "echte Symbole für Sierra Chart und Ironbeam holen"; }
         { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
+        { befehl = "cme-log"; text = "CME-Widget-Fehler sammeln (kopiert)"; }
         { befehl = "trade-sound choose"; text = "Ton der Trade-Videos: Ausgang wählen"; }
         { befehl = "cme-liquidity"; text = "CME Liquidity Tool live (ES, 100, Cost To Trade)"; }
         { befehl = "cme-refresh"; text = "CME-Werte fürs Widget jetzt holen"; }

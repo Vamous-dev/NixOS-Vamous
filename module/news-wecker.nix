@@ -10,7 +10,7 @@
 #     Forex Factory alle 2 Stunden (nie öfter als alle 5 Minuten, sonst sperrt
 #     Forex Factory) und klingelt rechtzeitig. Fällt der Feed aus, gilt die
 #     letzte Liste und das Widget zeigt eine Warnung.
-# Einstellungen ändert Patrick im Widget (Zahnrad); die Werte unten in
+# Einstellungen ändert man im Widget (Zahnrad); die Werte unten in
 # einstellungen.nix sind nur der Start. Inoffiziell, kein Produkt von Forex Factory.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────

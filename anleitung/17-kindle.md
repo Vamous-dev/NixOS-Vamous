@@ -13,7 +13,8 @@ Schalter: `kindleApp = true;` in `einstellungen.nix` (schon an).
 
 ## Einmal einrichten (ca. 15 Minuten)
 
-1. Im Dock auf **Kindle (mit PDFs)** klicken. Ein Terminal öffnet sich und führt dich durch.
+1. Neben der Uhr auf das **grüne App-Raster** (Android-Menü) klicken, dort auf
+   **Android einrichten** bzw. **Kindle**. (Oder im Startmenü **Kindle (mit PDFs)**.) Ein Terminal öffnet sich und führt dich durch.
 2. **PC-Passwort** eingeben, wenn es fragt. Android wird geladen (ca. 1 GB).
 3. **Bei Google anmelden:** Eine Google-Seite öffnet sich. Die Nummer ist schon kopiert:
    anmelden, ins Feld klicken, `Strg+V`, "Ich bin kein Roboter", **Registrieren**.
@@ -31,7 +32,16 @@ kindle-setup
 
 Erledigte Schritte werden übersprungen.
 
-Danach startet Kindle einfach per Klick im Dock (nach dem Hochfahren ca. 20 Sekunden).
+Danach startet Kindle per Klick im Android-Menü neben der Uhr (nach dem Hochfahren ca. 20 Sekunden).
+
+## Android-Menü neben der Uhr
+
+Das grüne App-Raster unten rechts neben der Uhr (GNOME: oben rechts) zeigt **alle** installierten
+Android-Apps mit ihrem Symbol: Kindle, Audible und alles, was du aus dem Play Store holst.
+Ein Klick startet die App (Android fährt dafür selbst hoch). Neue Apps erscheinen dort von
+selbst. Unten im Menü: **+ Apps holen** öffnet den Play Store. Android-eigene Programme
+(Einstellungen, Dateien, Uhr ...) zeigt es nicht, die stehen weiter im Startmenü.
+Schalter: `androidMenue` in `einstellungen.nix`.
 
 ## Weitere Android-Apps
 
@@ -48,10 +58,9 @@ wenigen Apps oder sind eingestellt. Darum bleibt es bei Waydroid, nur bequemer e
 android-install Datei.apk
 ```
 
-- **Audible** hat ein eigenes Symbol im Dock. Erster Klick öffnet den Play Store bei
-  Audible: "Installieren" klicken, danach startet Audible per Klick (oder im Terminal
-  `audible`). Mit deinem Amazon-Konto anmelden, Hörbücher herunterladen, fertig.
-  Weitere Apps mit eigenem Dock-Symbol: Claude fragen (Liste `androidApps` in module/kindle.nix).
+- **Audible**: im Terminal `audible` (oder Startmenü "Audible") öffnet beim ersten Mal den
+  Play Store bei Audible: "Installieren" klicken. Danach steht Audible im Android-Menü neben
+  der Uhr. Mit deinem Amazon-Konto anmelden, Hörbücher herunterladen, fertig.
 - App deinstallieren: im Startmenü Rechtsklick auf die App > "App-Einstellungen" > Deinstallieren.
 
 ## Tastatur und Passwörter

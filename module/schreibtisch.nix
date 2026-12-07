@@ -421,6 +421,38 @@ let
       case "$ausgabe" in *SPOTIFY-OK*) touch "$stand/spotify-menue-v1" ;; esac
     fi
     ''}
+    ${lib.optionalString ((e.androidMenue or true) && (e.kindleApp or false)) ''
+    # Android-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
+    # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.
+    if [ ! -e "$stand/android-menue-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.android";
+        var da = false;
+        function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
+        panels().forEach(function (p) {
+          p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
+            var c = desktopById(t.readConfig("SystrayContainmentId"));
+            if (!c) { return; }
+            c.currentConfigGroup = ["General"];
+            var extra = liste(c, "extraItems");
+            var zeigen = liste(c, "shownItems");
+            var versteckt = liste(c, "hiddenItems").filter(function (x) { return x !== typ; });
+            if (extra.indexOf(typ) < 0) { extra.push(typ); }
+            if (zeigen.indexOf(typ) < 0) { zeigen.push(typ); }
+            c.writeConfig("extraItems", extra);
+            c.writeConfig("shownItems", zeigen);
+            c.writeConfig("hiddenItems", versteckt);
+            c.reloadConfig();
+            da = true;
+          });
+        });
+        if (!da) { panels().forEach(function (p) { if (!da && p.addWidget(typ)) { da = true; } }); }
+        print(da ? "ANDROID-OK" : "ANDROID-FEHLT");
+      ''} 2>&1)" || true
+      echo "Android-Menü: $ausgabe"
+      case "$ausgabe" in *ANDROID-OK*) touch "$stand/android-menue-v1" ;; esac
+    fi
+    ''}
     # Uhren v8: Die Berliner Uhr vom Schreibtisch nehmen (deutsche Zeit steht schon
     # unten rechts in der Leiste), wenn sie nicht mehr in schreibtischUhren steht.
     # Danach die übrigen Uhren gleich groß und genau mittig setzen und das merken.

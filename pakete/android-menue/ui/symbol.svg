@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Android-Menü: vier Kacheln (App-Raster) in Android-Grün -->
+  <rect x="6" y="6" width="22" height="22" rx="6" fill="#3DDC84"/>
+  <rect x="36" y="6" width="22" height="22" rx="6" fill="#3DDC84"/>
+  <rect x="6" y="36" width="22" height="22" rx="6" fill="#3DDC84"/>
+  <rect x="36" y="36" width="22" height="22" rx="6" fill="#3DDC84" opacity="0.55"/>
+</svg>

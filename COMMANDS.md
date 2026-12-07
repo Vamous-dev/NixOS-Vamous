@@ -144,6 +144,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `android-paste` | Types the clipboard (e.g. a Bitwarden password) into the Android field you clicked (also `Meta+Ctrl+V`) |
 | `android-clipboard-push --test` | Checks that Android has the same clipboard as the PC (an Android app must be open) |
 | `audible` | Audible (Android app). First time: opens the Play Store to install it |
+| `android-apps` | Lists the installed Android apps (what the Android menu next to the clock shows) |
 | `android-start package.name` | Starts any installed Android app (starts Android first if needed) |
 | `android-install file.apk` | Installs an Android app from an APK file (or double-click it in Dolphin) |
 | `kindle-usb` | Copies the PDFs from your Kindle (USB cable) to Dokumente/Kindle-Dokumente |

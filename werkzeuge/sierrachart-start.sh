@@ -1,5 +1,6 @@
 # sierrachart-start [N]   (old name: sierrachart-starten)
-#   N = instance number (1 = folder SierraChart, 2 = the next SierraChart… folder, ...).
+#   N = instance number (1 = folder SierraChart, N = SierraChart/SierraChartInstance_N
+#   or drive_c/SierraChartN).
 #   Each instance gets its own dock icon with its number (sierraInstanzen).
 # Everything this command prints also goes to a log file (for trading-log)
 exec > >(tee -a "$PROTOKOLL_ORDNER/sierrachart.log") 2>&1
@@ -13,25 +14,19 @@ export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEDEBUG=-all,err+all
 ORDNER="$WINEPREFIX/drive_c/SierraChart"
 if (( NR > 1 )); then
-  # Instance N: the N-th Sierra Chart folder in drive_c (SierraChart, SierraChart2, ...)
+  # Instance N: first Sierra's own numbering (File → New Instance creates
+  # SierraChart/SierraChartInstance_N), then separate installations drive_c/SierraChartN.
   ORDNER=""
-  # Sierra's own "New Instance" folders (SierraChart/SierraChartInstance_2 ...) and
-  # separate installations (drive_c/SierraChart2 ...)
-  mapfile -t alle < <( { find "$WINEPREFIX/drive_c" -maxdepth 1 -mindepth 1 -type d -iname 'SierraChart*' 2>/dev/null | sort -V
-    find "$WINEPREFIX/drive_c/SierraChart" -maxdepth 1 -mindepth 1 -type d -iname 'SierraChartInstance*' 2>/dev/null | sort -V; } || true)
-  liste=()
-  for o in "${alle[@]}"; do
-    if [[ -f "$o/SierraChart_64.exe" || -f "$o/SierraChart.exe" ]]; then liste+=("$o"); fi
+  hat_exe() { [[ -f "$1/SierraChart_64.exe" || -f "$1/SierraChart.exe" ]]; }
+  for o in "$WINEPREFIX/drive_c/SierraChart/SierraChartInstance_$NR" \
+           "$WINEPREFIX/drive_c/SierraChart/SierraChartInstance$NR" \
+           "$WINEPREFIX/drive_c/SierraChart$NR" "$WINEPREFIX/drive_c/SierraChart_$NR"; do
+    if hat_exe "$o"; then ORDNER="$o"; break; fi
   done
-  # the main folder always counts as number 1
-  geordnet=()
-  for o in "${liste[@]}"; do if [[ "$(basename "$o")" == "SierraChart" ]]; then geordnet+=("$o"); fi; done
-  for o in "${liste[@]}"; do if [[ "$(basename "$o")" != "SierraChart" ]]; then geordnet+=("$o"); fi; done
-  if (( ${#geordnet[@]} >= NR )); then ORDNER="${geordnet[NR-1]}"; fi
   if [[ -z "$ORDNER" ]]; then
     notify-send -u critical "Sierra Chart $NR" \
       "Instance $NR does not exist yet. Create it once in Sierra Chart 1: File → New Instance. Then click this icon again." || true
-    echo "Instance $NR: no folder. Found: ${geordnet[*]:-none}"
+    echo "Instance $NR: no folder SierraChart/SierraChartInstance_$NR or drive_c/SierraChart$NR"
     exit 1
   fi
   echo "Instance $NR: $ORDNER"

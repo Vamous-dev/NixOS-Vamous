@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.06: Audible in the dock
+
+- New dock icon "Audible" and command `audible`: the Android Audible app. First click opens
+  the Play Store at Audible to install it, after that it starts directly.
+- New `android-start package.name`: starts any Android app (starts Android first, takes the
+  PC clipboard along). Apps with their own dock icon are listed in `androidApps` in
+  module/kindle.nix.
+- Android windows now group with their dock icon (StartupWMClass waydroid.<package>).
+
 ## 2026-12-07 – Version 5.04: Ironbeam starts reliably, and always before Sierra Chart
 
 - Ironbeam (an Electron app) crashed under Wine with "A JavaScript error occurred in the main

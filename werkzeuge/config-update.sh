@@ -23,7 +23,29 @@ if [[ ${#orte[@]} -gt 0 ]]; then
   done < <(find "${orte[@]}" -maxdepth 4 -type f -iname 'nixos-config*.zip' ! -iname '*github*' -print0 2>/dev/null)
 fi
 zip="$(sort -t $'\t' -k1,1V -k2,2n "$liste" | tail -n 1 | cut -f3-)"
+zip_version="$(sort -t $'\t' -k1,1V -k2,2n "$liste" | tail -n 1 | cut -f1)"
 rm -f "$liste"
+# GitHub can be newer than every ZIP (Claude uploads each version there too).
+# If it is, and this PC has no commits of its own, take it straight from GitHub:
+# your private files (persoenlich.nix, geraete/, hardware/) are never touched.
+gh_version=""
+if git -C "$KONFIG" remote get-url origin >/dev/null 2>&1 \
+  && timeout 60 git -C "$KONFIG" fetch -q origin main 2>/dev/null \
+  && ! git -C "$KONFIG" merge-base --is-ancestor origin/main HEAD 2>/dev/null \
+  && git -C "$KONFIG" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
+  gh_version="$(git -C "$KONFIG" show origin/main:CHANGELOG.md 2>/dev/null | sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' | head -n 1)"
+fi
+if [[ -n "$gh_version" ]] && { [[ -z "$zip" ]] || [[ "$(printf '%s\n%s\n' "$gh_version" "$zip_version" | sort -V | tail -n 1)" == "$gh_version" ]]; }; then
+  info "GitHub has a newer version: $(config_version)  →  $gh_version  (taken from GitHub, no ZIP needed)"
+  if ! git -C "$KONFIG" merge -q --ff-only origin/main; then
+    rot "❌ Couldn't take over the GitHub version (local changes in the way?)."
+    echo "   Your files were not changed. Show Claude:  git -C $KONFIG status"
+    exit 1
+  fi
+  protokoll "CONFIG-UPDATE: GitHub $gh_version"
+  export CONFIG_UPDATE=1
+  exec /run/current-system/sw/bin/system-apply "Take over config $gh_version from GitHub"
+fi
 if [[ -z "$zip" ]]; then
   rot "❌ No nixos-config.zip found in Documents or Downloads."
   echo "   Save Claude's ZIP in  $dok  and run this again."

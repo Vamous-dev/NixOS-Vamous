@@ -56,6 +56,8 @@ class TemperaturKnopf extends PanelMenu.Button {
         spalte.add_child(this._titel);
         spalte.add_child(this._zeile);
         spalte.add_child(this._top);
+        this._leistung = new St.Label({text: '', style_class: 'temperatur-blass'});
+        spalte.add_child(this._leistung);
         kopf.add_child(spalte);
         this.menu.addMenuItem(kopf);
 
@@ -87,6 +89,14 @@ class TemperaturKnopf extends PanelMenu.Button {
             : d.update ? 'NixOS-Update läuft – Hitze ist dabei normal' : `CPU-Last ${d.cpu} %`;
         this._top.text = d?.top ? `Am meisten: ${d.top}` : '';
         this._top.visible = !!d?.top;
+        // PC-Leistung: P-/E-Kerne, Arbeitsspeicher, Grafik
+        const l = d?.leistung;
+        const teile = [];
+        if (l?.p !== null && l?.p !== undefined) teile.push(`P-Kerne ${l.p} %, E-Kerne ${l.e} %`);
+        if (l?.ram !== undefined) teile.push(`RAM ${String(l.ram).replace('.', ',')} von ${l.ramGesamt} GB`);
+        if (l?.gpu !== null && l?.gpu !== undefined) teile.push(`Grafik ${l.gpu} %${l.gpuMhz ? ` (${l.gpuMhz} MHz)` : ''}`);
+        this._leistung.text = teile.join('\n');
+        this._leistung.visible = teile.length > 0;
         if (this.menu.isOpen) this._kurve.queue_repaint();
     }
 

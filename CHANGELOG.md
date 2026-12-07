@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.26: YouTube window in the dock, clock repair button
+## 2026-12-07 – Version 5.26: YouTube window in the dock, PC performance widget, ls fixed
 
 - **YouTube** now sits in the dock where FreeTube was: YouTube in its own small window
   (Brave app mode with its own profile, separate from your normal Brave, Shields block ads,
@@ -12,6 +12,17 @@ Git-Verlauf (`system-log`) und auf GitHub.
   says so. Switch: `youtubeFenster`.
 - `dock-reset` also puts the new clock in place if the panel still shows KDE's old clock
   (with "GMT-5" style names).
+- New desktop widget **PC-Leistung** (left of the temperature widget, then movable): CPU load
+  with performance (P) and efficiency (E) cores and clock speed, RAM used of total (plus
+  swapped out, if any), graphics load and clock, and temperature. Each with a bar and a small
+  curve of the last 10 minutes. A click opens the KDE system monitor (every program single).
+- GNOME: the same values in the temperature menu at the top.
+- Costs almost nothing: the PC watcher reads these values every 5 seconds from the kernel
+  (a few small files, no program started) into the same tiny file in memory as the
+  temperature. The widget only reads that file. Switch: `leistungWidget`.
+- Graphics load = the share of time the Intel graphics is not resting (from the driver's
+  rest counter). Without Intel graphics the line shows "nicht lesbar".
+- `ls <folder>` works again in the terminal (it said "invalid value … for --icons").
 
 ## 2026-12-07 – Version 5.25: new Brave bookmarks also without logging out
 

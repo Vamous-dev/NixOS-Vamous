@@ -243,6 +243,17 @@ github_hochladen() {
     git fetch -q origin main 2>/dev/null || true
     if git merge-base --is-ancestor "$remote" HEAD 2>/dev/null; then
       basis="$remote"
+    elif git cat-file -e "$remote" 2>/dev/null \
+      && { git merge-base --is-ancestor HEAD "$remote" 2>/dev/null \
+        || git diff --quiet "$(git merge-base HEAD "$remote" 2>/dev/null || echo "$remote")" HEAD -- . ':!persoenlich.nix' 2>/dev/null; }; then
+      # GitHub is AHEAD (Claude already uploaded newer versions) and this PC has
+      # nothing of its own: nothing to upload, all good. The next config-update
+      # brings the newer state to this PC.
+      gruen "☁️  GitHub is already up to date (even newer than this PC): $(git log -1 --format='%h %s' "$remote")"
+      echo "   $seite"
+      protokoll "GITHUB already newer than this PC ($(git rev-parse --short "$remote"))"
+      rm -f "$fehler"
+      return 0
     elif ! git merge-base HEAD "$remote" >/dev/null 2>&1 \
       && git cat-file -e "$remote:flake.nix" 2>/dev/null \
       && git cat-file -e "$remote:einstellungen.nix" 2>/dev/null; then
@@ -253,7 +264,7 @@ github_hochladen() {
       zusatz=(--force-with-lease="refs/heads/main:$remote")
     else
       rot "❌ GitHub upload STOPPED: GitHub has changes this PC doesn't have."
-      echo "   (Edited on github.com?) Nothing was overwritten. Ask Claude what to do."
+      echo "   Nothing was overwritten. Get the newest ZIP and run  config-update , then it uploads again."
       protokoll "GITHUB upload stopped (diverged)"
       return 1
     fi

@@ -8,21 +8,11 @@ Short overview at any time: `system-help`
 
 ---
 
-## 1. Take over a new config version (ZIP from Claude)
-
-Save the ZIP anywhere in **Dokumente** (or Downloads), then type only:
+## 1. Get a new config version (from GitHub)
 
 | Command | What it does |
 |---|---|
-| `config-update` (or `nixos-config-update`) | Does everything by itself: finds the newest `nixos-config*.zip` (also in subfolders and with names like `nixos-config (2).zip`), shows old → new version, imports it with Claude's version history, builds and switches the system, and uploads every new commit to GitHub. Only asks for your password. Afterwards log out and back in once. |
-
-By hand (if `config-update` is missing, e.g. on a version older than 4.45):
-
-```bash
-rm -rf /tmp/neu && mkdir /tmp/neu && unzip ~/Dokumente/NixOS-Configs/nixos-config.zip -d /tmp/neu
-bash /tmp/neu/nixos-config/zip-import.sh
-system-apply        # on an older system: system-anwenden, then system-backup
-```
+| `config-update` (or `nixos-config-update`) | Does everything by itself: fetches the newest version from GitHub, shows old → new version, builds and switches the system. Only asks for your password. Afterwards log out and back in once. Private files (`persoenlich.nix`, `geraete/`) are not on GitHub; when they change, Claude sends a ZIP, you save it anywhere in **Dokumente** or Downloads and the same command picks it up. |
 
 ## 2. System
 
@@ -101,6 +91,9 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
 | `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
 | `folders` | Shows what lives where (explanation + tree of Dokumente); `folders 3` goes deeper |
+| `desktop-save-layout` | Remembers where the desktop widgets are, per monitor. Restored at every login and after every update |
+| `desktop-restore-layout` / `desktop-show-layout` | Puts the widgets back now / shows which monitor is where and what is saved |
+| `notes-connect` / `notes-sync status` | Log the Notes tab in to Standard Notes once / show the sync state |
 | `scripts-folder` | Refreshes `Dokumente/Skripte`: every script of the config sorted by topic, each in its own folder with a German README (what it does, when it runs, how to start it). Read-only copies, also refreshed at login and after `system-apply` |
 | `zip-cleanup` | Moves old nixos-config ZIPs to the trash, keeps the newest 3 (`zip-cleanup 5` keeps 5) |
 | `claude` | Claude Code, only in `Dokumente` and the Sierra Chart folder (switches there by itself) |
@@ -114,7 +107,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `spotify-menu status` | What the Spotify menu sees (also `play-pause`, `next`, `volume-up`, `shuffle`, `liked` …) |
 | `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |
 | `video <link>` | Plays a YouTube video in mpv with the newest yt-dlp (when FreeTube shows error 403) |
-| `youtube-fenster` | YouTube in its own window (also the YouTube icon in the dock): own profile separate from Brave, ads blocked by Brave Shields. `youtube-fenster <link>` opens one video |
+| `youtube-window` | YouTube in its own window (also the YouTube icon in the dock): own profile separate from Brave, ads blocked by Brave Shields. `youtube-window <link>` opens one video |
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |
 | `claude` | Claude in the terminal |
 | `claude-desktop-install` | Installs or updates the Claude app |
@@ -147,8 +140,8 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `wallpaper-dynamic [name]` | Wallpaper that follows the sun (bright in the morning, dark in the evening) on all screens, e.g. `wallpaper-dynamic Lakeside`, `wallpaper-dynamic Zufall` = random. `wallpaper-dynamic list` shows all 136 names |
 | `wallpaper-mode chart` / `rotate` / `next` / `random` | Wallpaper: live BTC chart on all screens (clickable), pictures every 30 minutes, the next picture or a random picture now. Same as the wallpaper button next to the clock |
 | `wallpaper-mode dynamisch` / `gemischt` / `statisch` | Which pictures the rotation uses: only dynamic (follow the sun), mixed, or only static |
-| `hintergrund-wechseln` | Random picture from the collection on all screens (switches the dynamic wallpaper off until the next change in the settings) |
-| `freetube-repair` | If FreeTube stops playing: updates and restarts it |
+| `wallpaper-shuffle` | Random picture from the collection on all screens (switches the dynamic wallpaper off until the next change in the settings) |
+| `freetube-repair` | If FreeTube stops playing: updates it and clears its cache. YouTube often blocks FreeTube; then use `youtube-window` |
 | `headset-indicator` | Restarts the headset tray icon (Headset) |
 | `dock-reset` | Puts the dock back into the order from `dockProgramme` right now (with dividers); anything pinned by hand is removed. Also tidies the icons next to the clock (`leisteAusblenden`), lists them, and swaps in the new clock if KDE's clock is still there |
 | `headsetcontrol -b` | Headset battery in the terminal |
@@ -164,10 +157,10 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `android-start package.name` | Starts any installed Android app (starts Android first if needed) |
 | `android-install file.apk` | Installs an Android app from an APK file (or double-click it in Dolphin) |
 | `kindle-usb` | Copies the PDFs from your Kindle (USB cable) to Dokumente/Kindle-Dokumente |
-| `ki-app list` | Shows your AIs in the AI menu and whether each opens as a real app or in the AI window |
-| `ki-app open grok` | Opens one AI (claude, lumo, chatgpt, perplexity, grok, zai ...) like a click in the AI menu |
-| `ki-app logos` | Fetches the real logos for the AI menu again (normally happens once by itself) |
-| `ki-app menu` | Opens the AI menu as a small window (same as the dock icon "KI") |
+| `ai-app list` | Shows your AIs in the AI menu and whether each opens as a real app or in the AI window |
+| `ai-app open grok` | Opens one AI (claude, lumo, chatgpt, perplexity, grok, zai ...) like a click in the AI menu |
+| `ai-app logos` | Fetches the real logos for the AI menu again (normally happens once by itself) |
+| `ai-app menu` | Opens the AI menu as a small window (same as the dock icon "KI") |
 | `crow` | Translator (tray icon, German ↔ English) |
 | `s-tui` | Temperature and clock speed live |
 
@@ -225,5 +218,12 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `claude-export-uebernehmen` | `claude-export-import` |
 | `claude-desktop-einrichten` | `claude-desktop-install` |
 | `zip-uebernehmen.sh` | `zip-import.sh` |
+| `ki-app` / `ki-fenster` | `ai-app` / `ai-window` |
+| `proton-fenster` | `proton-window` |
+| `youtube-fenster` | `youtube-window` |
+| `hintergrund-wechseln` | `wallpaper-shuffle` |
+| `erste-schritte` | `first-steps` |
+| `notizen-abgleich` | `notes-sync` |
+| `hitze-bericht` / `hitze-kurve` / `hitze-woche` | `heat-report` / `heat-watch` / `heat-week` |
 
 Detailed guides (German): [`anleitung/`](anleitung/)

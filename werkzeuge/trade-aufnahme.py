@@ -13,6 +13,15 @@ Einstellungen über Umgebungsvariablen (alle optional):
   BILDSCHIRM=haupt         Monitor-Anschluss (z. B. DP-1) oder "haupt" = Hauptmonitor
   BILDRATE=30              Bilder pro Sekunde
   ZEIT_TRENNER=:           Zeichen zwischen Stunde und Minute im Dateinamen
+  ORT=trading-pc           wo aufgenommen wird: trading-pc | backup-pc | beide
+  RUECKFALL=1              1 = ist der Backup-PC aus oder nimmt nicht auf, nimmt dieser PC auf
+
+Backup-PC (ORT=backup-pc oder beide): Dieser PC ruft alle 2 Sekunden ins Heimnetz
+(UDP-Broadcast, Port 47812), ob gerade ein Trade offen ist und wie das Video heißen soll.
+Der Backup-PC (Windows: windows/trade-aufnahme-empfaenger.ps1 mit OBS und der Elgato,
+NixOS: werkzeuge/trade-aufnahme-empfaenger.py) startet und stoppt dann dort die Aufnahme
+und meldet alle 3 Sekunden zurück, ob er bereit ist und aufnimmt. Kommt keine Antwort,
+nimmt dieser PC selbst auf (Rückfall) und sagt das mit einer Meldung.
 
 Dateiname: Tag.Monat.Jahr_Stunde:Minute_Trade-Nr, z. B. 1.4.26_20:41_Trade-1.mp4
 (Startzeit des Trades, Nummer zählt pro Tag ab 1).
@@ -41,6 +50,11 @@ SIM_IGNORIEREN = os.environ.get("SIM_IGNORIEREN", "0") == "1"
 BILDSCHIRM = os.environ.get("BILDSCHIRM", "haupt")
 BILDRATE = int(os.environ.get("BILDRATE", "30"))
 ZEIT_TRENNER = os.environ.get("ZEIT_TRENNER", ":")
+ORT = os.environ.get("ORT", "trading-pc")
+RUECKFALL = os.environ.get("RUECKFALL", "1") == "1"
+NETZ_PORT = 47812
+ANTWORT_FRIST = 12.0   # so lange darf der Backup-PC zum Bestätigen des Starts brauchen
+WEG_NACH = 15.0        # ohne Rückmeldung so lange gilt der Backup-PC als aus
 ABFRAGE_ALLE = 2.0  # Sekunden zwischen vollständigen Positionsabfragen (Sicherheitsnetz)
 
 
@@ -268,13 +282,119 @@ class Tagebuch:
         self.fertig = []
 
 
-def dateiname(start, endung, ordner):
-    """1.4.26_20:41_Trade-1 – Trade-Nummer zählt pro Tag (aus vorhandenen Dateien)."""
+def video_name(start):
+    """1.4.26_20:41_Trade-1 (ohne Endung). Die Nummer zählt pro Tag: höchste Nummer der
+    Videos hier im Ordner bzw. Zahl der heutigen Trades im Tagebuch, plus 1 (so stimmt sie
+    auch, wenn die Videos auf dem Backup-PC liegen)."""
     t = time.localtime(start)
     datum = f"{t.tm_mday}.{t.tm_mon}.{t.tm_year % 100:02d}"
     muster = re.compile(re.escape(datum) + r"_[^_]+_Trade-(\d+)(?:\.|$)")
-    nr = 1 + max((int(m.group(1)) for f in os.listdir(ordner) if (m := muster.match(f))), default=0)
-    return os.path.join(ordner, f"{datum}_{t.tm_hour:02d}{ZEIT_TRENNER}{t.tm_min:02d}_Trade-{nr}{endung}")
+    try:
+        dateien = os.listdir(ORDNER)
+    except OSError:
+        dateien = []
+    nr = max((int(m.group(1)) for f in dateien if (m := muster.match(f))), default=0)
+    heute = time.strftime("%Y-%m-%d", t)
+    try:
+        with open(os.path.join(ORDNER, "trades.jsonl")) as f:
+            zahl = 0
+            for z in f:
+                try:
+                    if time.strftime("%Y-%m-%d", time.localtime(json.loads(z)["start"])) == heute:
+                        zahl += 1
+                except (ValueError, KeyError, TypeError):
+                    pass
+        nr = max(nr, zahl)
+    except OSError:
+        pass
+    return f"{datum}_{t.tm_hour:02d}{ZEIT_TRENNER}{t.tm_min:02d}_Trade-{nr + 1}"
+
+
+def ablegen(pfad, name):
+    """Fertige Aufnahme in ihren endgültigen Namen umbenennen (nie überschreiben)."""
+    ordner, endung = os.path.dirname(pfad), os.path.splitext(pfad)[1]
+    for nr in range(1, 100):
+        stamm = name if nr == 1 else f"{name}-{nr}"
+        for kandidat in (stamm, stamm.replace(":", ".")):
+            ziel = os.path.join(ordner, kandidat + endung)
+            if os.path.exists(ziel):
+                break
+            try:
+                os.rename(pfad, ziel)
+                return ziel
+            except OSError:  # z. B. exFAT/NTFS-Platte: dort sind ":" verboten
+                continue
+    return pfad
+
+
+# ── Backup-PC im Heimnetz ──────────────────────────────────────────────────────
+class Backup:
+    """Sagt dem Backup-PC per Heimnetz-Broadcast, ob ein Trade offen ist, und hört seine
+    Rückmeldungen. Nur Status-Meldungen, keine Daten, keine Kurse, keine Konten."""
+
+    def __init__(self):
+        self.ich = socket.gethostname()
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        self.sock.bind(("", NETZ_PORT))
+        self.sock.setblocking(False)
+        self.status = {}          # letzte Rückmeldung des Backup-PCs
+        self.status_zeit = 0.0
+        self.gesendet = 0.0
+        self.war_da = None        # für Meldungen "Backup-PC da / weg"
+        self.adresse = None       # IP des Backup-PCs (zusätzlich direkt anschreiben, falls ein VPN den Rundruf schluckt)
+        self.offen, self.name, self.start = False, "", 0.0
+
+    def da(self):
+        return time.time() - self.status_zeit < WEG_NACH
+
+    def bereit(self):
+        return self.da() and bool(self.status.get("bereit"))
+
+    def nimmt_auf(self):
+        return self.da() and bool(self.status.get("aufnahme")) and self.status.get("name") == self.name
+
+    def trade(self, offen, name="", start=0.0):
+        if offen != self.offen or name != self.name:
+            self.offen, self.name, self.start = offen, name, start
+            self.gesendet = 0.0  # sofort senden
+
+    def tick(self):
+        jetzt = time.time()
+        if jetzt - self.gesendet >= (1.0 if self.offen else 2.0):
+            text = json.dumps({"app": "trade-aufnahme", "pc": self.ich, "offen": self.offen,
+                               "name": self.name, "start": int(self.start)})
+            for ziel in ("255.255.255.255", self.adresse):
+                if ziel:
+                    try:
+                        self.sock.sendto(text.encode(), (ziel, NETZ_PORT))
+                    except OSError:
+                        pass  # kein Netz: gleich nochmal
+            self.gesendet = jetzt
+        while True:
+            try:
+                daten, von = self.sock.recvfrom(4096)
+                m = json.loads(daten.decode("utf-8", "replace"))
+            except (BlockingIOError, InterruptedError):
+                break
+            except (OSError, ValueError):
+                continue
+            if isinstance(m, dict) and m.get("app") == "trade-aufnahme-empfaenger":
+                self.status, self.status_zeit, self.adresse = m, time.time(), von[0]
+        da = self.da()
+        if da != self.war_da:
+            pc = str(self.status.get("pc", "Backup-PC"))[:40]
+            if da:
+                melden("Backup-PC bereit" if self.bereit() else "Backup-PC meldet sich",
+                       f"{pc}: " + ("Trades werden dort aufgenommen." if self.bereit()
+                                    else (self.status.get("fehler") or "noch nicht bereit")))
+            elif self.war_da is not None:
+                melden("Backup-PC nicht erreichbar",
+                       "Er ist aus oder nicht im Heimnetz. " + (
+                           "Trades nimmt jetzt dieser PC auf." if RUECKFALL else "Trades werden NICHT aufgenommen!"),
+                       dringend=not RUECKFALL)
+            self.war_da = da
 
 
 def zaehlt(konto):
@@ -287,6 +407,10 @@ def zaehlt(konto):
 
 def main():
     obs = Aufnahme()
+    netz = Backup() if ORT in ("backup-pc", "beide") else None
+    hier = None           # nimmt dieser PC gerade auf? (Grund als Text)
+    name = ""             # Name des laufenden Trade-Videos (ohne Endung)
+    backup_gemeldet = False
     buch = Tagebuch()
     positionen = {}       # (Konto, Symbol, ID) -> Menge
     schnappschuss = {}    # wird bei vollständiger Abfrage aufgebaut
@@ -299,9 +423,22 @@ def main():
     # Für den PC-Wächter: wann Sierra Chart zuletzt geantwortet hat und ob etwas offen ist
     stand_datei = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "sierra-dtc.json")
     letzte_antwort = stand_geschrieben = 0.0
-    melden("Trade-Aufnahme bereit", f"Videos landen in {ORDNER}")
+    if netz is None:
+        melden("Trade-Aufnahme bereit", f"Videos landen in {ORDNER}")
+    else:
+        melden("Trade-Aufnahme bereit", "Aufnahme auf dem Backup-PC" + (
+            " und auf diesem PC" if ORT == "beide" else
+            (" (ist er aus, nimmt dieser PC auf)" if RUECKFALL else "")))
+
+    def hier_starten(grund):
+        nonlocal hier
+        if hier is None:
+            obs.starten()
+            hier = grund
 
     while True:
+        if netz is not None:
+            netz.tick()
         try:
             if dtc is None:
                 dtc = DTC()
@@ -365,27 +502,53 @@ def main():
         try:
             if offen and aufnahme_seit is None:
                 (konto, symbol, _), menge = next(iter(offen.items()))
-                obs.starten()
                 aufnahme_seit, flat_seit = time.time(), None
-                melden("Aufnahme läuft", f"{symbol} {menge:+g} ({konto})")
+                name, backup_gemeldet = video_name(aufnahme_seit), False
+                wo = []
+                if netz is not None:
+                    netz.trade(True, name, aufnahme_seit)
+                    if netz.bereit():
+                        wo.append(str(netz.status.get("pc", "Backup-PC")))
+                if netz is None or ORT == "beide":
+                    hier_starten("eingestellt")
+                    wo.append("diesem PC")
+                elif not netz.bereit():
+                    grund = (netz.status.get("fehler") or "nicht bereit") if netz.da() else "aus oder nicht erreichbar"
+                    if RUECKFALL:
+                        hier_starten("Rückfall")
+                        wo.append("diesem PC")
+                    melden("Backup-PC " + grund,
+                           "Aufnahme läuft deshalb hier." if RUECKFALL else "Dieser Trade wird NICHT aufgenommen!",
+                           dringend=True)
+                    backup_gemeldet = True
+                melden("Aufnahme läuft", f"{symbol} {menge:+g} ({konto}) – auf " + (" und ".join(wo) or "keinem PC"))
             elif offen:
                 flat_seit = None
+                # Backup-PC bestätigt den Start nicht oder fällt mitten im Trade aus: Rückfall
+                if netz is not None and ORT == "backup-pc" and hier is None and not netz.nimmt_auf() \
+                        and time.time() - aufnahme_seit > ANTWORT_FRIST and not backup_gemeldet:
+                    grund = (netz.status.get("fehler") or "nimmt nicht auf") if netz.da() else "nicht mehr erreichbar"
+                    if RUECKFALL:
+                        hier_starten("Rückfall")
+                    melden("Backup-PC " + grund,
+                           "Aufnahme läuft ab jetzt hier." if RUECKFALL else "Dieser Trade wird NICHT aufgenommen!",
+                           dringend=True)
+                    backup_gemeldet = True
             elif aufnahme_seit is not None:
                 flat_seit = flat_seit or time.time()
                 if time.time() - flat_seit >= NACHLAUF:
-                    pfad = obs.stoppen()
-                    start, aufnahme_seit = aufnahme_seit, None
+                    pfad = obs.stoppen() if hier else None
+                    aufnahme_seit, hier = None, None
+                    if netz is not None:
+                        netz.trade(False)
                     if pfad and os.path.exists(pfad):
                         time.sleep(1)
-                        ziel = dateiname(start, os.path.splitext(pfad)[1], os.path.dirname(pfad))
-                        try:
-                            os.rename(pfad, ziel)
-                        except OSError:  # z. B. exFAT/NTFS-Platte: dort sind ":" verboten
-                            ziel = os.path.join(os.path.dirname(ziel), os.path.basename(ziel).replace(":", "."))
-                            os.rename(pfad, ziel)
-                        pfad = ziel
-                    buch.speichern(pfad)
-                    melden("Flat – Aufnahme gespeichert", pfad or "(Pfad unbekannt)")
+                        pfad = ablegen(pfad, name)
+                    video = pfad
+                    if not video and netz is not None and not backup_gemeldet:
+                        video = "Backup-PC: " + name.replace(":", ".")
+                    buch.speichern(video)
+                    melden("Flat – Aufnahme gespeichert", video or "(keine Aufnahme)")
             elif buch.fertig and not buch.laufend:
                 buch.speichern("")  # Trade ohne Video (Aufnahme ging nicht)
         except (OSError, ConnectionError, RuntimeError) as fehler:

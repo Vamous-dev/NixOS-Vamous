@@ -422,35 +422,33 @@ let
     fi
     ''}
     ${lib.optionalString (e.cmeLiquiditaet or true) ''
-    # CME Liquidity Tool: Symbol einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
-    # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.
-    if [ ! -e "$stand/cme-liquiditaet-v1" ]; then
+    # CME Liquidity Tool: Widget einmal auf den Schreibtisch setzen (rechts neben dem
+    # Kalender), danach frei verschiebbar. War es (Version 5.13) neben der Uhr, kommt
+    # es dort weg.
+    if [ ! -e "$stand/cme-widget-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''
         var typ = "org.nixosconfig.cme";
-        var da = false;
         function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
         panels().forEach(function (p) {
+          p.widgets(typ).forEach(function (w) { w.remove(); });
           p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
             var c = desktopById(t.readConfig("SystrayContainmentId"));
             if (!c) { return; }
+            c.widgets(typ).forEach(function (w) { w.remove(); });
             c.currentConfigGroup = ["General"];
-            var extra = liste(c, "extraItems");
-            var zeigen = liste(c, "shownItems");
-            var versteckt = liste(c, "hiddenItems").filter(function (x) { return x !== typ; });
-            if (extra.indexOf(typ) < 0) { extra.push(typ); }
-            if (zeigen.indexOf(typ) < 0) { zeigen.push(typ); }
-            c.writeConfig("extraItems", extra);
-            c.writeConfig("shownItems", zeigen);
-            c.writeConfig("hiddenItems", versteckt);
+            ["extraItems", "shownItems", "hiddenItems"].forEach(function (n) {
+              c.writeConfig(n, liste(c, n).filter(function (x) { return x !== typ; }));
+            });
             c.reloadConfig();
-            da = true;
           });
         });
-        if (!da) { panels().forEach(function (p) { if (!da && p.addWidget(typ)) { da = true; } }); }
+        var da = false;
+        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
+        if (!da && d.addWidget(typ, 1400, 140, 820, 640)) da = true;
         print(da ? "CME-OK" : "CME-FEHLT");
       ''} 2>&1)" || true
       echo "CME Liquidity Tool: $ausgabe"
-      case "$ausgabe" in *CME-OK*) touch "$stand/cme-liquiditaet-v1" ;; esac
+      case "$ausgabe" in *CME-OK*) touch "$stand/cme-widget-v1" ;; esac
     fi
     ''}
     ${lib.optionalString ((e.androidMenue or true) && (e.kindleApp or false)) ''

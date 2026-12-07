@@ -48,27 +48,27 @@ Item {
     function farbe(w) { return w === "High" ? rot : (w === "Medium" ? orange : gelb); }
     function zwei(n) { return (n < 10 ? "0" : "") + n; }
     function uhr(ms) { var t = new Date(ms); return zwei(t.getHours()) + ":" + zwei(t.getMinutes()); }
-    readonly property var tage: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
-    readonly property var langeTage: ["SONNTAG", "MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG"]
+    readonly property var tage: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    readonly property var langeTage: ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]
     function tagKey(ms) { var t = new Date(ms); return t.getFullYear() * 10000 + t.getMonth() * 100 + t.getDate(); }
     function tagName(ms) {
         var t = new Date(ms);
         var heute = tagKey(jetzt), morgen = tagKey(jetzt + 86400000), k = tagKey(ms);
         var datum = zwei(t.getDate()) + "." + zwei(t.getMonth() + 1) + ".";
-        if (k === heute || k === morgen) return (k === heute ? "HEUTE" : "MORGEN") + "  ·  " + tage[t.getDay()] + " " + datum;
+        if (k === heute || k === morgen) return (k === heute ? "TODAY" : "TOMORROW") + "  ·  " + tage[t.getDay()] + " " + datum;
         return langeTage[t.getDay()] + "  ·  " + datum;
     }
     function countdown(ms) {
         var s = Math.max(0, Math.floor((ms - jetzt) / 1000));
         var tg = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-        if (tg > 0) return tg + " T  " + zwei(h) + ":" + zwei(m) + " h";
+        if (tg > 0) return tg + "d " + zwei(h) + ":" + zwei(m) + "h";
         return zwei(h) + ":" + zwei(m) + ":" + zwei(s % 60);
     }
     function minuten(ms) {
         var m = Math.round((ms - jetzt) / 60000);
-        if (m < 60) return "in " + m + " Min.";
-        if (m < 1440) return "in " + Math.floor(m / 60) + " Std. " + (m % 60) + " Min.";
-        return "in " + Math.floor(m / 1440) + " Tagen";
+        if (m < 60) return "in " + m + " min";
+        if (m < 1440) return "in " + Math.floor(m / 60) + "h " + (m % 60) + " min";
+        return "in " + Math.floor(m / 1440) + " days";
     }
 
     // Nächstes Ereignis (alle mit derselben Uhrzeit zusammen)
@@ -250,7 +250,7 @@ Item {
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: !nw.schmal || nw.width > 280
-                text: "Forex Factory · " + (es.wichtigkeit && es.wichtigkeit.length === 1 && es.wichtigkeit[0] === "High" ? "nur rot" : "gefiltert")
+                text: "Forex Factory · " + (es.wichtigkeit && es.wichtigkeit.length === 1 && es.wichtigkeit[0] === "High" ? "high impact only" : "filtered")
                 color: nw.blass; font.pixelSize: 11; font.letterSpacing: 0.5
             }
         }
@@ -295,8 +295,8 @@ Item {
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; elide: Text.ElideRight
-                text: nw.naechste.length === 0 ? "KEINE ROTEN NEWS MEHR DIESE WOCHE"
-                    : (nw.laeuft ? "● JETZT" : "NÄCHSTE  ·  " + nw.tagName(nw.naechste[0].zeit).split("  ·  ")[0] + " " + nw.uhr(nw.naechste[0].zeit) + " Uhr")
+                text: nw.naechste.length === 0 ? "NO MORE HIGH IMPACT NEWS THIS WEEK"
+                    : (nw.laeuft ? "● NOW" : "NEXT  ·  " + nw.tagName(nw.naechste[0].zeit).split("  ·  ")[0] + " " + nw.uhr(nw.naechste[0].zeit))
                 color: nw.laeuft ? nw.text : "#FFB3BA"; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.5
             }
             Text {
@@ -323,7 +323,7 @@ Item {
                         renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         visible: !nw.schmal
                         width: 100; horizontalAlignment: Text.AlignRight
-                        text: (modelData.prognose ? "P " + modelData.prognose : "") + (modelData.vorher ? "   V " + modelData.vorher : "")
+                        text: (modelData.prognose ? "F " + modelData.prognose : "") + (modelData.vorher ? "   P " + modelData.vorher : "")
                         color: nw.blass; font.pixelSize: 11; font.family: nw.mono
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -349,13 +349,13 @@ Item {
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     y: 13; anchors.left: parent.left
-                    text: "−60 Min."; color: nw.blass; font.pixelSize: 10
+                    text: "−60 min"; color: nw.blass; font.pixelSize: 10
                 }
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     y: 13; anchors.right: parent.right
-                    text: !es.an ? "Wecker aus" : (nw.schmal ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr"
-                        : "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher" + (nw.d && nw.d.handy ? ", PC + Handy)" : ")"))
+                    text: !es.an ? "Alarm off" : (nw.schmal ? "🔔 " + nw.uhr(nw.weckzeit)
+                        : "🔔 " + nw.uhr(nw.weckzeit) + " (" + es.minuten + " min before" + (nw.d && nw.d.handy ? ", PC + phone)" : ")"))
                     color: es.an ? nw.text : nw.blass; font.pixelSize: 10
                 }
             }
@@ -379,7 +379,7 @@ Item {
                 visible: nw.ev.length === 0
                 width: parent.width; topPadding: 20
                 horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                text: nw.d === null ? "Lade …" : "Diese Woche keine passenden News.\n(Liste kommt alle 2 Stunden neu.)"
+                text: nw.d === null ? "Loading …" : "No matching news this week.\n(The list refreshes every 2 hours.)"
                 color: nw.blass; font.pixelSize: 12
             }
             Repeater {
@@ -429,7 +429,7 @@ Item {
                                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 visible: zeile.modelData.prognose !== "" || zeile.modelData.vorher !== ""
                                 width: parent.width; elide: Text.ElideRight
-                                text: nw.schmal ? "P " + (zeile.modelData.prognose || "–") + " · V " + (zeile.modelData.vorher || "–") : "Prognose " + (zeile.modelData.prognose || "–") + "   ·   Vorher " + (zeile.modelData.vorher || "–")
+                                text: nw.schmal ? "F " + (zeile.modelData.prognose || "–") + " · P " + (zeile.modelData.vorher || "–") : "Forecast " + (zeile.modelData.prognose || "–") + "   ·   Previous " + (zeile.modelData.vorher || "–")
                                 color: nw.blass; font.pixelSize: 10; font.family: nw.mono
                             }
                         }
@@ -491,25 +491,25 @@ Item {
                 topPadding: 4
             }
 
-            Ueberschrift { text: "WECKER" }
+            Ueberschrift { text: "ALARM" }
             Zeile {
-                titel: "Wecker an"; unter: nw.d && nw.d.handy ? "Klingelt auf PC und Handy, Aus auf einem schaltet beide aus" : "Klingelt vor jeder News in der Liste"
+                titel: "Alarm on"; unter: nw.d && nw.d.handy ? "Rings on PC and phone, turning it off on one stops both" : "Rings before every news in the list"
                 Schalter { an: nw.es.an === true; onKlick: nw.befehl("setze an " + (nw.es.an ? "0" : "1")) }
             }
             Zeile {
-                titel: "Minuten vorher"
-                Stepper { wert: nw.es.minuten || 10; min: 1; max: 120; einheit: "Min."; onNeu: w => nw.befehl("setze minuten " + w) }
+                titel: "Minutes before"
+                Stepper { wert: nw.es.minuten || 10; min: 1; max: 120; einheit: "min"; onNeu: w => nw.befehl("setze minuten " + w) }
             }
             Zeile {
-                titel: "2. Erinnerung"; unter: "Noch einmal kurz davor"
-                Stepper { wert: nw.es.zweite || 0; min: 0; max: 60; einheit: "Min."; nullText: "aus"; onNeu: w => nw.befehl("setze zweite " + w) }
+                titel: "2nd reminder"; unter: "Once more shortly before"
+                Stepper { wert: nw.es.zweite || 0; min: 0; max: 60; einheit: "min"; nullText: "off"; onNeu: w => nw.befehl("setze zweite " + w) }
             }
 
-            Ueberschrift { text: "TON" }
+            Ueberschrift { text: "SOUND" }
             Flow {
                 width: parent.width; spacing: 6
                 Repeater {
-                    model: [["wecker", "Wecker"], ["glocke", "Glocke"], ["telefon", "Telefon"], ["kurz", "Kurz"], ["aus", "Nur Meldung"]]
+                    model: [["wecker", "Alarm clock"], ["glocke", "Bell"], ["telefon", "Phone"], ["kurz", "Short"], ["aus", "Notification only"]]
                     delegate: Chip {
                         required property var modelData
                         label: modelData[1]; aktiv: nw.es.ton === modelData[0]
@@ -518,23 +518,23 @@ Item {
                 }
             }
             Zeile {
-                titel: "Lautstärke"
+                titel: "Volume"
                 Stepper { wert: nw.es.lautstaerke || 100; schritt: 10; min: 10; max: 100; einheit: "%"; onNeu: w => nw.befehl("setze lautstaerke " + w) }
             }
             Zeile {
-                titel: "Wie oft"
+                titel: "Repeats"
                 Stepper { wert: nw.es.wiederholen || 3; min: 1; max: 10; einheit: "×"; onNeu: w => nw.befehl("setze wiederholen " + w) }
             }
             Chip {
-                label: "▶  Ton jetzt testen"; aktiv: true; akzent: nw.gruen
+                label: "▶  Test sound now"; aktiv: true; akzent: nw.gruen
                 onKlick: nw.befehl("test")
             }
 
-            Ueberschrift { text: "WELCHE NEWS" }
+            Ueberschrift { text: "WHICH NEWS" }
             Flow {
                 width: parent.width; spacing: 6
                 Repeater {
-                    model: [["High", "Rot · hoch"], ["Medium", "Orange · mittel"], ["Low", "Gelb · niedrig"]]
+                    model: [["High", "Red · high"], ["Medium", "Orange · medium"], ["Low", "Yellow · low"]]
                     delegate: Chip {
                         required property var modelData
                         label: modelData[1]; akzent: nw.farbe(modelData[0])
@@ -556,7 +556,7 @@ Item {
                 }
             }
             Chip {
-                label: "⟳  Liste jetzt neu holen"; aktiv: true; akzent: "#60A5FA"
+                label: "⟳  Refresh list now"; aktiv: true; akzent: "#60A5FA"
                 onKlick: nw.befehl("holen")
             }
             Item { width: 1; height: 4 }
@@ -577,7 +577,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: nw.d === null ? "" : (nw.d.fehler ? "⚠ " + nw.d.fehler
-            : "Stand " + (nw.d.stand ? nw.uhr(nw.d.stand) + " Uhr" : "–") + "  ·  Zeiten in deiner Zeitzone  ·  inoffiziell")
+            : "Updated " + (nw.d.stand ? nw.uhr(nw.d.stand) : "–") + "  ·  your local time  ·  unofficial")
         color: nw.d && nw.d.fehler ? nw.orange : nw.blass
         font.pixelSize: 10
     }

@@ -182,7 +182,7 @@ def klingeln(titel, text, e):
     def meldung():
         # Bleibt stehen, bis du sie wegklickst; „Ton aus“ stoppt das Klingeln
         r = subprocess.run(["notify-send", "-u", "critical", "-a", "US-News", "-i", "nixos-news-wecker",
-                            "-A", "ruhe=Ton aus", "--wait", titel, text],
+                            "-A", "ruhe=Sound off", "--wait", titel, text],
                            capture_output=True, text=True, check=False)
         if r.stdout.strip() == "ruhe":
             ruhe()
@@ -219,7 +219,7 @@ def pruefen(e):
     for (zeit, minuten), evs in sorted(faellig.items()):
         rest = max(1, round((zeit - jetzt) / 60000))
         namen = "\n".join(f'{x["waehrung"]} · {x["titel"]}' for x in evs)
-        klingeln(f"🔴 News in {rest} Min. ({uhrzeit(zeit)} Uhr)", namen, e)
+        klingeln(f"🔴 News in {rest} min ({uhrzeit(zeit)})", namen, e)
     if neu:
         # Nur Schlüssel der letzten 14 Tage behalten
         aktuelle = {x["id"] for x in ereignisse(e, alle=True)}
@@ -258,7 +258,7 @@ def sync_soll(e):
                 continue
             i = "news-" + hashlib.sha1("".join(x["id"] for x in evs).encode()).hexdigest()[:10] + "-" + stufe
             wann = datetime.fromtimestamp(alarm / 1000).astimezone().isoformat(timespec="seconds")
-            titel = f"🔴 News in {minuten} Min. ({uhrzeit(zeit)} Uhr)"
+            titel = f"🔴 News in {minuten} min ({uhrzeit(zeit)})"
             text = "\n".join(f'{x["waehrung"]} · {x["titel"]}' for x in evs)
             soll[i] = [wann, titel, text]
     return soll
@@ -409,7 +409,7 @@ def main(args):
     elif befehl == "test":
         e = einstellungen()
         e["ton"] = rest[0] if rest and rest[0] in TON_DATEI else e["ton"]
-        klingeln("🔴 Test: News in 10 Min.", "USD · Core CPI m/m", e)
+        klingeln("🔴 Test: News in 10 min", "USD · Core CPI m/m", e)
         time.sleep(1)
     elif befehl == "ruhe":
         ruhe()

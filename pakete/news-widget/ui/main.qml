@@ -19,7 +19,7 @@ PlasmoidItem {
     Plasmoid.icon: "nixos-news-wecker"
     preferredRepresentation: imPanel ? compactRepresentation : fullRepresentation
     toolTipMainText: "US-News"
-    toolTipSubText: naechste ? naechste.titel + " um " + uhr(naechste.zeit) + " Uhr" : "Keine roten US-News mehr diese Woche"
+    toolTipSubText: naechste ? naechste.titel + " at " + uhr(naechste.zeit) : "No more high impact US news this week"
 
     property string daten: ""
     property double jetzt: Date.now()
@@ -36,8 +36,8 @@ PlasmoidItem {
     function uhr(ms) { var t = new Date(ms); return zwei(t.getHours()) + ":" + zwei(t.getMinutes()); }
     function kurz(ms) {
         var m = Math.ceil((ms - jetzt) / 60000);
-        if (m <= 0) return "JETZT";
-        if (m < 60) return m + " Min";
+        if (m <= 0) return "NOW";
+        if (m < 60) return m + " min";
         if (m < 600) return Math.floor(m / 60) + ":" + zwei(m % 60) + " h";
         return "";
     }
@@ -91,7 +91,7 @@ PlasmoidItem {
                 visible: kompakt.rest !== ""
                 text: kompakt.rest
                 anchors.verticalCenter: parent.verticalCenter
-                color: kompakt.rest === "JETZT" || (root.naechste && root.naechste.zeit - root.jetzt < 15 * 60000)
+                color: kompakt.rest === "NOW" || (root.naechste && root.naechste.zeit - root.jetzt < 15 * 60000)
                     ? "#FF3B4E" : Kirigami.Theme.textColor
                 font.pixelSize: Math.max(11, Math.round(kompakt.height * 0.36))
                 font.weight: Font.DemiBold

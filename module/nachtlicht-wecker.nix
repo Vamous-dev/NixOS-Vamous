@@ -26,7 +26,8 @@ let
 in
 {
   # ── Nachtlicht ──
-  # KDE: Grundeinstellung für alle Benutzer (in den Systemeinstellungen änderbar)
+  # KDE: Grundeinstellung für alle Benutzer (in den Systemeinstellungen änderbar).
+  # Abends warmes Licht (3400 K statt 6500 K tagsüber), sanfter Übergang über eine Stunde.
   environment.etc."xdg/kwinrc" = lib.mkIf (e.nachtlicht && e.desktop == "kde") {
     text = ''
       [NightColor]
@@ -34,8 +35,9 @@ in
       Mode=Times
       EveningBeginFixed=${zweistellig e.nachtlichtAb}00
       MorningBeginFixed=${zweistellig e.nachtlichtBis}00
-      TransitionTime=30
-      NightTemperature=3500
+      TransitionTime=60
+      DayTemperature=6500
+      NightTemperature=3400
     '';
   };
   # GNOME

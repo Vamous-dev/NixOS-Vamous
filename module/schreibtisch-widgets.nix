@@ -75,6 +75,25 @@ let
     cp ${../pakete/proton-menue}/ui/*.qml $ziel/contents/ui/
     cp ${../pakete/proton-menue}/config/main.xml $ziel/contents/config/main.xml
     cp ${../pakete/proton-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-proton-menue.svg
+    # Dock-Symbol „Proton“: klappt das Menü als kleines Fenster über dem Dock auf,
+    # ein zweiter Klick schließt es (wie das KI-Menü)
+    install -Dm755 /dev/stdin $out/bin/proton-menu-dock <<'ENDE'
+    #!${pkgs.bash}/bin/bash
+    if ${pkgs.procps}/bin/pkill -f '^plasmawindowed org.nixosconfig.proton( |$)'; then exit 0; fi
+    exec ${pkgs.util-linux}/bin/setsid plasmawindowed org.nixosconfig.proton >/dev/null 2>&1 </dev/null
+    ENDE
+    install -Dm644 /dev/stdin $out/share/applications/proton-apps.desktop <<'ENDE'
+    [Desktop Entry]
+    Type=Application
+    Name=Proton
+    GenericName=Proton Mail, Kalender, Drive, Docs, Pass
+    Exec=$out/bin/proton-menu-dock
+    Icon=nixos-proton-menue
+    Categories=Network;
+    Keywords=proton;mail;kalender;drive;
+    StartupWMClass=plasmawindowed
+    ENDE
+    substituteInPlace $out/share/applications/proton-apps.desktop --replace-fail '$out' "$out"
   '';
 
   spotify = pkgs.runCommand "spotify-menue" { } ''

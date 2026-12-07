@@ -432,38 +432,7 @@ let
       case "$ausgabe" in *KALENDER-OK*) touch "$stand/kalender-v1" ;; esac
     fi
     ''}
-    ${lib.optionalString (e.protonMenue or true) ''
-    # Proton-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
-    # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.
-    if [ ! -e "$stand/proton-menue-v1" ]; then
-      ausgabe="$(${skriptAusfuehren ''
-        var typ = "org.nixosconfig.proton";
-        var da = false;
-        function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
-        panels().forEach(function (p) {
-          p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
-            var c = desktopById(t.readConfig("SystrayContainmentId"));
-            if (!c) { return; }
-            c.currentConfigGroup = ["General"];
-            var extra = liste(c, "extraItems");
-            var zeigen = liste(c, "shownItems");
-            var versteckt = liste(c, "hiddenItems").filter(function (x) { return x !== typ; });
-            if (extra.indexOf(typ) < 0) { extra.push(typ); }
-            if (zeigen.indexOf(typ) < 0) { zeigen.push(typ); }
-            c.writeConfig("extraItems", extra);
-            c.writeConfig("shownItems", zeigen);
-            c.writeConfig("hiddenItems", versteckt);
-            c.reloadConfig();
-            da = true;
-          });
-        });
-        if (!da) { panels().forEach(function (p) { if (!da && p.addWidget(typ)) { da = true; } }); }
-        print(da ? "PROTON-OK" : "PROTON-FEHLT");
-      ''} 2>&1)" || true
-      echo "Proton-Menü: $ausgabe"
-      case "$ausgabe" in *PROTON-OK*) touch "$stand/proton-menue-v1" ;; esac
-    fi
-    ''}
+    # Proton-Menü: sitzt seit 7.12. links im Dock (proton-apps), nicht mehr neben der Uhr
     ${lib.optionalString (e.spotifyMenue or true) ''
     # Spotify-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
     # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.

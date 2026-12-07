@@ -46,6 +46,7 @@ let
         { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
         { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
         { befehl = "ironbeam-start"; text = "Ironbeam starten"; }
+        { befehl = "cme-liquidity"; text = "CME Liquidity Tool (Menge 100), auch Symbol neben der Uhr"; }
         { befehl = "wave-log"; text = "Wave-Fehler sammeln"; }
         { befehl = "terminal-original"; text = "Konsole"; }
         { befehl = "note"; text = "Notizen"; }

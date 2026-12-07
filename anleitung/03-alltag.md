@@ -240,6 +240,16 @@ die Zwischenablage, zum schnellen Verschicken. Einmal einrichten: in Proton Meet
 „Meine Räume“ beim „Persönlichen Meetingraum“ auf „Kopieren“, dann im Menü einfügen. Der
 Link bleibt nur auf diesem PC. Im Hintergrund läuft nichts. Aus: `protonMenue = false;`
 
+### CME Liquidity Tool (Symbol neben der Uhr)
+
+Neben der Uhr sitzt ein dunkelblaues Symbol mit grünen und roten Balken. Ein Klick
+öffnet das **CME Liquidity Tool** (Liquidität, Spread und Markttiefe pro Kontrakt) in
+einem kleinen eigenen Fenster, ohne Brave. Ein zweiter Klick klappt es wieder weg, deine
+Ansicht bleibt. Beim ersten Mal meldest du dich mit deinem kostenlosen CME-Konto an, das
+Login bleibt gespeichert. Die **Menge (QTY / Lot Size) steht beim Öffnen auf 100**. Du
+kannst sie im Tool jederzeit ändern. Andere Voreinstellung: `cmeMenge = 50;` in den
+Einstellungen. Befehl: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
+
 ### Standard Notes
 
 Notiz-App, die auch auf dem Handy läuft (kostenloses Konto reicht). Im Startmenü

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – CME Liquidity Tool as a mini program next to the clock
+
+- New icon next to the clock (KDE; on GNOME top right): one click opens the CME Liquidity
+  Tool in its own small window (WebKit, own profile, nothing in Brave), a second click hides
+  it again. Log in once with the free CME account, the login is kept.
+- The quantity (QTY / lot size) is set to 100 when the tool opens. The CME page has no link
+  option for this, so a small script fills the quantity field once; you can change it as usual.
+  Other default: `cmeMenge`. Switch: `cmeLiquiditaet`. Command: `cme-liquidity`.
+
 ## 2026-12-07 – Spotify as a real app, with a Spotify menu next to the clock
 
 - The dock now has the official Spotify app instead of "Spotify Mini" (Brave). It plays

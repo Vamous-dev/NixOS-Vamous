@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.53: Desktop clocks and "PC anpassen (Claude)"
+
+- New desktop icon **PC anpassen (Claude)** (also in the start menu, command `pc-customize`,
+  old name `pc-anpassen`): opens Claude in `Dokumente/Mini-Programme` to write small
+  programs and personalize the PC. Claude may read all of `Dokumente` (own scripts live there),
+  instructions for Claude in `Dokumente/Mini-Programme/CLAUDE.md` (created once, yours to edit).
+- Four labeled clocks on the KDE desktop: New York, London, Berlin, Panama
+  (`schreibtischUhren` in einstellungen.nix). Created once, never duplicated.
+- The old "UPDATE NixOS" sticky note with the four manual steps is changed to
+  `nixos-config-update`, but only if it contains nothing else (original kept as `<file>.alt`).
+
 ## 2026-12-07 – Version 4.52: Wave Terminal
 
 - **Wave Terminal** is the main terminal (official AppImage 0.14.5, nixpkgs no longer has it).

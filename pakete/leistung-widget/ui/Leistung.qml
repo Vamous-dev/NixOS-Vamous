@@ -1,4 +1,4 @@
-// PC-Leistung im Detail (im Stil von Wetter- und Temperatur-Widget):
+// PC Performance im Detail (im Stil von Wetter- und Temperatur-Widget):
 //   CPU gesamt + Leistungs- (P) und Effizienzkerne (E) + Takt, jeder Kern als Säule,
 //   die Programme mit der meisten CPU, Arbeitsspeicher + die größten Programme,
 //   Grafik, Temperatur (je mit Balken und Kurve der letzten 10 Minuten),
@@ -141,7 +141,7 @@ Item {
         spacing: 6
         Item {
             width: parent.width; height: 20
-            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "PC-Leistung"; color: lw.text; font.pixelSize: 15; font.bold: true }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "PC Performance"; color: lw.text; font.pixelSize: 15; font.bold: true }
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

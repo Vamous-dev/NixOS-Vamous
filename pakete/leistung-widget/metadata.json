@@ -1,7 +1,7 @@
 {
     "KPlugin": {
         "Id": "org.nixosconfig.leistung",
-        "Name": "PC-Leistung",
+        "Name": "PC Performance",
         "Description": "CPU (Leistungs- und Effizienzkerne), Arbeitsspeicher, Grafik und Temperatur mit kleinen Kurven der letzten 10 Minuten",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",

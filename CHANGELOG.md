@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.40: "PC-Leistung" is now called "PC Performance"
+
+- The performance widget on the desktop is now named **PC Performance** (title in the widget
+  and in the widget list). Nothing else changes, it stays where it is.
+
 ## 2026-12-07 – Version 5.39: US news widget, tray icons gone for good, arrangement per monitor, CME lot 100
 
 **US news widget with countdown and alarm**

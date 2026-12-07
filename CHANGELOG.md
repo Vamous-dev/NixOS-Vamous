@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Android: plain Ctrl+V, Android stays out of the way (not yet numbered)
+
+- Ctrl+V in Android apps: new user service `android-zwischenablage` puts every text you copy
+  on the PC (e.g. a Bitwarden password) straight into Android's clipboard (Waydroid's
+  vendor.waydroid.clipboard service). Kindle also takes the current clipboard when it starts.
+  Check with `android-clipboard-push --test`. Meta+Ctrl+V stays as a fallback.
+- Performance: Android only gets a small CPU share when the PC is busy (cpu.weight 20) and at
+  most 4 cores, set by the `android-bremse` timer. Android sleeps 1 minute after the last
+  Android app closes and is stopped completely after 15 minutes of sleep (frees the RAM).
+- anleitung/17-kindle.md: banking apps (Revolut, Sparkasse, S-pushTAN) don't run in Waydroid
+  (device integrity checks); use the banks' web banking, pushTAN stays on the phone.
+
 ## 2026-12-07 – Version 4.89: Spotify Mini instead of the full Spotify app
 
 - New switch `spotifyMini` (on): the Spotify web player in a small window (420x720,

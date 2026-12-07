@@ -3,11 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI menu only in the dock, AI network icon, real logos built in
+
 ## 2026-12-07 – Version 5.35: AI menu only in the dock, robot icon, real logos built in
 
 - The AI menu is no longer next to the clock (it was there twice). It stays in the dock;
   the tray icon is removed once by itself. GNOME keeps it top right (no dock menu there).
-- New dock icon: a friendly robot head instead of the letters "AI" (drafts in the project files).
+- New dock icon: an AI network (nodes and lines) instead of the letters "AI", chosen from three drafts.
 - **Real logos, reliably:** Claude, Lumo, ChatGPT, Perplexity, Grok, Z.ai, Gemini, Le Chat,
   DeepSeek and Copilot now bring their real logo with the system (pakete/ki-logos.nix: loaded at
   build time from the dashboard-icons collection, pinned version and checksums, not stored in this

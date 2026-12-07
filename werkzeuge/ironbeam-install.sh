@@ -26,13 +26,18 @@ if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
 fi
 notify-send -i office-chart-line "Installing Ironbeam" "Just confirm in the installer window." || true
 
+# A running or hanging Ironbeam blocks the installer ("IRONBEAM cannot be closed").
+# Ironbeam has its own Wine environment, so this closes only Ironbeam.
+wineserver -k 2>/dev/null || true
 info "Starting installer: $INSTALLER"
 protokoll "IRONBEAM: installer started ($INSTALLER)"
 cd "$WINEPREFIX/drive_c" # installers should work on drive C:, not Z:
 if [[ "$INSTALLER" == *.msi || "$INSTALLER" == *.MSI ]]; then
-  wine msiexec /i "$INSTALLER" || true
+  wine msiexec /i "$INSTALLER" </dev/null >/dev/null 2>&1 || true
 else
-  wine "$INSTALLER" || true
+  # /dev/null: the installer starts Ironbeam at the end, and Ironbeam (Electron)
+  # crashes under Wine with "open EBADF" if its output goes into a pipe.
+  wine "$INSTALLER" </dev/null >/dev/null 2>&1 || true
 fi
 
 # (The system provides the menu and dock entry "Ironbeam" itself.)

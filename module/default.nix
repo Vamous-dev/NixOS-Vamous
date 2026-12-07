@@ -38,6 +38,7 @@
     ./proton-apps.nix
     ./cme-liquiditaet.nix
     ./aufnahme-menue.nix
+    ./spotify-menue.nix
     ./pc-anpassen.nix
     ./uebersetzer.nix
     ./obsidian.nix

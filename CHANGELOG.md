@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.17: warning when Ironbeam is open on your other PC
+
+- New background service `ironbeam-nachbar`: the PCs in your home network tell each other
+  every 10 seconds whether Ironbeam is open and online there (LAN and WLAN both work).
+  You get a message when Ironbeam is connected or closed on the other PC, and an urgent
+  warning when it runs on both at once. Starting Ironbeam also warns if it is still open on
+  the other PC.
+- For a Windows PC: `windows/ironbeam-melder-einrichten.cmd` (double-click once, no admin).
+  Guide: `anleitung/18-ironbeam-zweiter-pc.md`. Switch: `ironbeamNachbar`.
+- Honest limit: the PC sees "Ironbeam open with internet connections", which almost always
+  means logged in, but only Ironbeam's server knows for sure.
+
 ## 2026-12-07 – Version 5.16: Thunderbird remembers mail passwords
 
 - Thunderbird may save your mail passwords again (it was switched off because passwords

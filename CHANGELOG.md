@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Android: new icon, frees memory after 10 minutes
+
+- The Android menu has a new icon: a green phone with app tiles (next to the clock, in the
+  dock window and on GNOME). New icon name, so KDE shows it right away.
+- Android now shuts down completely after **10 minutes** without an open Android app and frees
+  its memory (it could hold several GB). Before, it only counted Android's own sleep mode,
+  which came after the screen turned off, so Android often stayed on for hours. On KDE it now
+  asks the window manager whether an Android window is open. Checked every minute.
+
 ## 2026-12-07 – Version 5.34: Wallpaper menu next to the clock instead of the dock
 
 - The wallpaper menu (picture with a green chart line) is back on the right next to the clock

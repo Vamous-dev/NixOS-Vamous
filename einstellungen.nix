@@ -242,6 +242,12 @@
   # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
   # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
   sierraChartBildschirm = 0;
+  # Wie viele Sierra-Chart-Instanzen du gleichzeitig nutzt. Jede bekommt ein eigenes
+  # Dock-Symbol (Sierra-Symbol mit Zahl 1, 2, 3 ...). Instanz 1 = Ordner SierraChart,
+  # 2, 3 ... = Sierras eigene Instanzen (in Sierra: File → New Instance, Ordner
+  # SierraChart/SierraChartInstance_2 ...) oder weitere Ordner wie drive_c/SierraChart2.
+  # 1 = nur ein Symbol wie bisher.
+  sierraInstanzen = 2;
   # Tägliche Sicherung der Sierra-Chart-Daten (23:30), nur wenn die Platte angeschlossen ist.
   # Ordner auf der externe SSD (Name der Platte steht im Dateimanager). "" = aus.
   sierraChartSicherung = "/run/media/nutzer/SSD/SierraChart-Sicherung";

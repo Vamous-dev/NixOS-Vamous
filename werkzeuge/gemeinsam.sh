@@ -432,7 +432,7 @@ symbol_holen() {
   ordner="$HOME/.local/share/icons/trading"
   png="$ordner/$id-v2.png"
   starter="$HOME/.local/share/applications/$id.desktop"
-  [[ -s "$png" ]] && grep -qs "$png" "$starter" && return 0
+  [[ -s "$png" ]] && grep -qs "icons/trading/$id" "$starter" && return 0
   command -v wrestool >/dev/null || return 0
   mkdir -p "$ordner" "$(dirname "$starter")"
   local tmp; tmp="$(mktemp -d)"
@@ -459,5 +459,35 @@ symbol_holen() {
     fi
   fi
   rm -rf "$tmp"
+  return 0
+}
+
+# Mehrere Sierra-Chart-Instanzen (sierraInstanzen): jedes Dock-Symbol bekommt seine
+# Zahl, auf dem echten Sierra-Symbol aus der .exe. Ohne dieses Bild bleiben die
+# nummerierten Symbole aus der Konfiguration.
+sierra_nummern() {
+  local anzahl="${SIERRA_INSTANZEN:-1}" ordner basis n bild id system starter
+  (( anzahl > 1 )) || return 0
+  ordner="$HOME/.local/share/icons/trading"
+  basis="$ordner/sierrachart-v2.png"
+  [[ -s "$basis" ]] || return 0
+  command -v magick >/dev/null || return 0
+  for (( n = 1; n <= anzahl; n++ )); do
+    bild="$ordner/sierrachart-$n-nummer.png"
+    if [[ ! -s "$bild" || "$basis" -nt "$bild" ]]; then
+      magick "$basis" -resize 256x256 \
+        \( -size 120x120 xc:none -fill '#E53935' -stroke white -strokewidth 8 -draw 'circle 60,60 60,6' \
+           -stroke none -fill white -pointsize 84 -gravity center -annotate +0+4 "$n" \) \
+        -gravity southeast -geometry +0+0 -composite "$bild" 2>/dev/null || continue
+    fi
+    if (( n == 1 )); then id="sierrachart"; else id="sierrachart-$n"; fi
+    system="/run/current-system/sw/share/applications/$id.desktop"
+    starter="$HOME/.local/share/applications/$id.desktop"
+    if [[ -f "$system" ]]; then
+      mkdir -p "$(dirname "$starter")"
+      sed "s|^Icon=.*|Icon=$bild|" "$system" > "$starter"
+    fi
+  done
+  update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
   return 0
 }

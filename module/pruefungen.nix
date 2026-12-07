@@ -40,7 +40,7 @@ let
     nitrokey = "bool"; drucker = "bool";
     kernel = "string"; cpuScheduler = "string";
     cachyosOptimierungen = "bool"; cachyosZwischenspeicher = "bool";
-    gaming = "bool"; spieleEmulatoren = "bool"; sierraChart = "bool"; windowsDualBoot = "bool";
+    gaming = "bool"; spieleEmulatoren = "bool"; sierraChart = "bool"; sierraInstanzen = "int"; windowsDualBoot = "bool";
     geraeteProgramme = "list";
     # intern
     geraet = "string";

@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.37: Brave bookmarks bar sorted into topic folders
+
+- The bookmarks bar is sorted once into topic folders: CME, Trading, AI, Mail & Cloud, Tools,
+  Personal, Entertainment, Learning-Resources, Privacy. Loose links and the old folders
+  "Meine Lesezeichen" and "Start" go into Tools, no link is lost, no duplicates. It runs the
+  next time Brave is closed; a backup `Bookmarks.vor-umsortieren` is kept in Brave's profile.
+- New settings: `lesezeichenUmsortieren` (the plan, in persoenlich.nix), `braveStartOrdner`
+  and `youtubeInLeiste` (YouTube can live in a folder instead of directly in the bar).
+- Your own folder list comes with the config ZIP (persoenlich.nix is private and never on GitHub).
+
 ## 2026-12-07 – Version 5.36: CME values without a web page, new Android icon, Android sleeps after 10 minutes
 
 **Android: new icon, frees memory after 10 minutes**

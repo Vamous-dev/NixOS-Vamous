@@ -15,14 +15,14 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Gleiche Liste wie im KDE-Widget (pakete/proton-menue/ui/ProtonMenue.qml)
 const APPS = [
-    {name: 'Mail',     zeichen: '✉',  farbe: '#6D4AFF', url: 'https://mail.proton.me/'},
-    {name: 'Kalender', zeichen: '31', farbe: '#5B7CFA', url: 'https://calendar.proton.me/'},
-    {name: 'Drive',    zeichen: '▰',  farbe: '#C44DDB', url: 'https://drive.proton.me/'},
-    {name: 'Docs',     zeichen: '≡',  farbe: '#3D8BF2', url: 'https://docs.proton.me/'},
-    {name: 'Sheets',   zeichen: '▦',  farbe: '#1EA672', url: 'https://docs.proton.me/'},
-    {name: 'Meet',     zeichen: '▶',  farbe: '#7C6CF2', url: 'https://meet.proton.me/'},
-    {name: 'Lumo',     zeichen: '✦',  farbe: '#8A5CF6', url: 'https://lumo.proton.me/'},
-    {name: 'Wallet',   zeichen: '₿',  farbe: '#E0703C', url: 'https://wallet.proton.me/'},
+    {id: 'mail', name: 'Mail',     zeichen: '✉',  farbe: '#6D4AFF', url: 'https://mail.proton.me/'},
+    {id: 'calendar', name: 'Kalender', zeichen: '31', farbe: '#5B7CFA', url: 'https://calendar.proton.me/'},
+    {id: 'drive', name: 'Drive',    zeichen: '▰',  farbe: '#C44DDB', url: 'https://drive.proton.me/'},
+    {id: 'docs', name: 'Docs',     zeichen: '≡',  farbe: '#3D8BF2', url: 'https://docs.proton.me/'},
+    {id: 'sheets', name: 'Sheets',   zeichen: '▦',  farbe: '#1EA672', url: 'https://docs.proton.me/'},
+    {id: 'meet', name: 'Meet',     zeichen: '▶',  farbe: '#7C6CF2', url: 'https://meet.proton.me/'},
+    {id: 'lumo', name: 'Lumo',     zeichen: '✦',  farbe: '#8A5CF6', url: 'https://lumo.proton.me/'},
+    {id: 'wallet', name: 'Wallet',   zeichen: '₿',  farbe: '#E0703C', url: 'https://wallet.proton.me/'},
 ];
 const SPALTEN = 4;
 const gueltig = l => /^https:\/\/\S+$/.test(l);
@@ -76,7 +76,7 @@ class ProtonKnopf extends PanelMenu.Button {
         this._feld.clutter_text.connect('text-changed', () => this._pruefen());
         this._einrichtBox.add_child(this._feld);
         const knopfZeile = new St.BoxLayout({style_class: 'proton-knopfzeile'});
-        knopfZeile.add_child(this._knopf('Meet öffnen', () => this._oeffnen('https://meet.proton.me/')));
+        knopfZeile.add_child(this._knopf('Meet öffnen', () => this._oeffnen('meet', 'https://meet.proton.me/')));
         this._speichernKnopf = this._knopf('Speichern', () => this._speichern(), true);
         knopfZeile.add_child(this._speichernKnopf);
         knopfZeile.add_child(this._knopf('Abbrechen', () => this._einrichten(false)));
@@ -106,7 +106,7 @@ class ProtonKnopf extends PanelMenu.Button {
             inhalt.add_child(bild);
             inhalt.add_child(new St.Label({style_class: 'proton-name', text: app.name, x_align: Clutter.ActorAlign.CENTER}));
             kachel.set_child(inhalt);
-            kachel.connect('clicked', () => this._oeffnen(app.url));
+            kachel.connect('clicked', () => this._oeffnen(app.id, app.url));
             reihe.add_child(kachel);
         });
 
@@ -176,12 +176,19 @@ class ProtonKnopf extends PanelMenu.Button {
         });
     }
 
-    _oeffnen(url) {
+    // Schlank öffnen über „proton-app“ (eigenes Proton-Fenster bzw. Lumo-App, nicht Brave).
+    // Fehlt der Befehl, öffnet sich die Seite im Standard-Browser.
+    _oeffnen(app, url) {
         this.menu.close();
         try {
+            const pfad = GLib.find_program_in_path('proton-app');
+            if (pfad) {
+                Gio.Subprocess.new([pfad, app], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+                return;
+            }
             Gio.AppInfo.launch_default_for_uri(url, global.create_app_launch_context(0, -1));
         } catch (e) {
-            Main.notifyError('Proton-Menü', `Konnte ${url} nicht öffnen: ${e.message}`);
+            Main.notifyError('Proton-Menü', `Konnte ${app} nicht öffnen: ${e.message}`);
         }
     }
 

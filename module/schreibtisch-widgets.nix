@@ -13,6 +13,11 @@
 #                               festen Meet-Link. Läuft nichts im Hintergrund.
 #                               Auf GNOME kommt automatisch die GNOME-Fassung
 #                               (pakete/proton-menue-gnome), Symbol oben rechts.
+# GNOME hat keine Schreibtisch-Widgets, darum dort:
+#   Wetter   – Erweiterung oben in der Leiste (pakete/gnome-widgets/wetter), ohne Ort
+#   Kalender – derselbe Freigabe-Link landet im eingebauten GNOME-Kalender (Menü der
+#              Uhr, App „Kalender“, Erinnerungen als GNOME-Meldung). Link eintragen:
+#              calendar-link (oder er ist schon da, weil ihn das KDE-Widget gespeichert hat)
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -56,8 +61,31 @@ let
       if [ -e "$ton" ]; then pw-play "$ton" >/dev/null 2>&1 || true; fi
     '';
   };
+
+  # ── GNOME ──
+  wetterGnome = pkgs.runCommand "gnome-shell-extension-wetter" { passthru.extensionUuid = "wetter@nixos-vamous"; } ''
+    ziel=$out/share/gnome-shell/extensions/wetter@nixos-vamous
+    mkdir -p $ziel
+    cp ${../pakete/gnome-widgets/wetter}/* $ziel/
+  '';
+  kalenderGnome = pkgs.writers.writePython3Bin "kalender-gnome" { flakeIgnore = [ "E501" ]; }
+    (builtins.readFile ../werkzeuge/kalender-gnome.py);
+  kalenderLink = pkgs.writeShellApplication {
+    name = "calendar-link";
+    runtimeInputs = [ kalenderGnome ];
+    text = ''exec kalender-gnome --link "$@"'';
+  };
 in
 {
+  # GNOME: Kalender-Link bei jeder Anmeldung in den GNOME-Kalender übernehmen
+  systemd.user.services.kalender-gnome = lib.mkIf (gnome && (e.kalenderWidget or true)) {
+    description = "Kalender-Freigabe-Link in den GNOME-Kalender übernehmen";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    path = [ pkgs.systemd ];
+    serviceConfig = { Type = "oneshot"; ExecStart = "${kalenderGnome}/bin/kalender-gnome"; };
+  };
+
   environment.systemPackages =
     lib.optionals kde (
       lib.optional (e.wetterWidget or true) wetter
@@ -65,5 +93,7 @@ in
       ++ lib.optional (e.protonMenue or true) proton
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
-    ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { });
+    ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })
+    ++ lib.optional (gnome && (e.wetterWidget or true)) wetterGnome
+    ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ];
 }

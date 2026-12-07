@@ -1,0 +1,15 @@
+/* Aufnahme-Menü (GNOME) */
+.auf-menue { padding: 4px 8px; }
+.auf-menue:hover, .auf-menue:active { background-color: transparent; }
+.auf-spalte { spacing: 8px; width: 300px; }
+.auf-start { background-color: #E5484D; color: white; font-weight: bold; font-size: 15px; border-radius: 8px; padding: 11px; }
+.auf-start:hover, .auf-start:focus { background-color: #F0666A; }
+.auf-punkt { width: 14px; height: 14px; border-radius: 7px; background-color: white; margin-right: 10px; }
+.auf-eckig { border-radius: 2px; }
+.auf-reihe { spacing: 6px; }
+.auf-wahl, .auf-knopf { border-radius: 6px; padding: 6px 4px; font-size: 12px; background-color: rgba(128, 128, 128, 0.18); }
+.auf-wahl:hover, .auf-knopf:hover, .auf-wahl:focus, .auf-knopf:focus { background-color: rgba(128, 128, 128, 0.32); }
+.auf-an, .auf-an:hover { background-color: rgba(229, 72, 77, 0.88); color: white; font-weight: bold; }
+.auf-klein { font-size: 11px; color: #8a8a8a; }
+.auf-rot { color: #E5484D; }
+.auf-leiste-zeit { font-feature-settings: "tnum"; color: #E5484D; font-weight: bold; }

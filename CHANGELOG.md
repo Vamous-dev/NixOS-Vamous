@@ -3,6 +3,23 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Proton apps without Brave, desktop helpers on GNOME, recording menu
+
+- Proton menu: apps no longer open in Brave. Lumo is the real Lumo desktop app (built from
+  Proton's source code, with the "Quick ask" mini window). Calendar, Drive, Docs, Sheets,
+  Meet and Wallet open in the "Proton window": a small WebKit window with its OWN profile,
+  so nothing lands in Brave's history. One login for all Proton apps. Mail too, unless
+  `protonMailApp = true` (official app, paid plan). Proton apps also appear in the start menu.
+- GNOME devices now get the same helpers as KDE: weather (top bar, never shows the place),
+  the command note (commands, to-dos, shortcuts, notes, trades) and the recording menu.
+  The calendar link goes into GNOME's own calendar (clock menu, Calendar app, reminders):
+  enter it once with `calendar-link`.
+- New recording menu next to the clock (KDE and GNOME), replaces the Kooha window on the
+  desktop: record screen or area/window, PC sound, microphone, stop after 5 minutes, open
+  last recording, "share with link" (Loom). Uses gpu-screen-recorder (graphics card does the
+  work). Command: `screen-record`. Spectacle shortcuts and trade recording stay.
+- Switches: lumoApp, protonMailApp, aufnahmeMenue (kooha is now off).
+
 ## 2026-12-07 – Version 5.03: Sierra Chart no longer reopens by itself
 
 - Sierra Chart kept reopening after you closed it. Cause: the autostart service restarted it

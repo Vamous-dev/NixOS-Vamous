@@ -86,6 +86,7 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - KDE Plasma 6 on the PC with fixed 3-monitor layout (recognised by EDID, re-applied on hot-plug), same wallpaper on all screens: a dynamic wallpaper that follows the sun (default), or a curated collection.
 - **Spectacle** for screenshots (`Alt+S`) and screen recording (`Meta+Shift+R`).
 - Kdenlive, OBS, Haruna, mpv, FreeTube (Flatpak, updated daily), Spotify (official app in the dock, plus a small **Spotify menu** next to the clock: cover, previous/pause/next, open Spotify).
+- **CME Liquidity Tool** as a small window from an icon next to the clock (no Brave, quantity preset to 100).
 - **Headset** tray app (battery, sidetone, EQ, lights) built on HeadsetControl. Elgato capture, gamepads, printers and scanners without driver hunting.
 - Distrobox, Bottles, AppImage support, Flathub with Flatseal.
 

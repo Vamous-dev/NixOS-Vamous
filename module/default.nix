@@ -34,6 +34,7 @@
     ./befehls-notiz.nix
     ./schreibtisch-widgets.nix
     ./proton-apps.nix
+    ./cme-liquiditaet.nix
     ./aufnahme-menue.nix
     ./pc-anpassen.nix
     ./uebersetzer.nix

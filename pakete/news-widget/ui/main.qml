@@ -100,8 +100,8 @@ PlasmoidItem {
     }
 
     fullRepresentation: NewsAnsicht {
-        Layout.minimumWidth: 340
-        Layout.minimumHeight: 460
+        Layout.minimumWidth: 240
+        Layout.minimumHeight: 240
         Layout.preferredWidth: 380
         Layout.preferredHeight: 600
         json: root.daten

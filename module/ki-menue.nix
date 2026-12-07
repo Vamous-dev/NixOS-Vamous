@@ -99,7 +99,7 @@ let
   # Startmenü-Einträge nur für die KIs im Fenster (echte Apps haben ihren eigenen)
   imFenster = lib.filter (k: k.app == "" && !(k.id == "lumo" && proton)) kis;
   eintraege = pkgs.runCommand "ki-eintraege" { } (''
-    install -Dm644 ${../pakete/ki-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-ki-menue.svg
+    install -Dm644 ${../pakete/ki-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-ki-menue-ai.svg
     # Dock-Symbol „KI“: öffnet das Menü als kleines Fenster (KDE), nochmal klicken schließt es
     install -Dm644 /dev/stdin $out/share/applications/ki-apps.desktop <<'ENDE'
     [Desktop Entry]
@@ -107,7 +107,7 @@ let
     Name=KI
     GenericName=Alle KI-Assistenten
     Exec=${kiApp}/bin/ki-app menu
-    Icon=nixos-ki-menue
+    Icon=nixos-ki-menue-ai
     Categories=Utility;
     Keywords=ki;ai;chat;claude;lumo;chatgpt;perplexity;grok;
     StartupWMClass=plasmawindowed

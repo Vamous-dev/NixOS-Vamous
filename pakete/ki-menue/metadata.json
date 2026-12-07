@@ -3,7 +3,7 @@
         "Id": "org.nixosconfig.ki",
         "Name": "KI-Menü",
         "Description": "Kleines Aufklapp-Menü neben der Uhr: alle KI-Assistenten (Claude, Lumo, ChatGPT, Perplexity, Grok, Z.ai ...), ein Klick öffnet die echte App oder ein schlankes eigenes Fenster",
-        "Icon": "nixos-ki-menue",
+        "Icon": "nixos-ki-menue-ai",
         "Category": "Application Launchers",
         "License": "MIT",
         "Version": "1.0",

@@ -145,7 +145,7 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
 ## KI-Menü (alle KIs an einer Stelle)
 
-Neben der Uhr sitzt ein Funkel-Symbol, im Dock das Symbol **KI** (gleich hinter Claude).
+Neben der Uhr sitzt ein Symbol mit der Schrift **AI**, im Dock das Symbol **KI** (gleich hinter Claude).
 Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 
 - **Echte App:** Claude und Lumo.

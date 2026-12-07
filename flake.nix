@@ -1,7 +1,8 @@
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  flake.nix – das "Inhaltsverzeichnis" des Systems.                   ║
 # ║  HIER MUSST DU NICHTS ÄNDERN. Deine Einstellungen stehen in          ║
-# ║  einstellungen.nix (alle Geräte) und geraete/<name>.nix (ein Gerät). ║
+# ║  einstellungen.nix (alle Geräte) und geraete/<name>.nix (ein Gerät,  ║
+# ║  privat). Vorlagen für neue Geräte: vorlagen/geraete/.               ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 {
   description = "Idiotensichere NixOS-Konfiguration (Deutsch, Trading, mehrere Geräte)";
@@ -29,8 +30,22 @@
       lib = nixpkgs.lib;
       pkgs = nixpkgs.legacyPackages.${system};
 
-      # Alle Geräte. Ein neues Gerät = neue Datei in geraete/ + Eintrag hier.
-      geraete = [ "pc" "laptop1" "laptop2" "tablet" ];
+      # Deine Geräte stehen PRIVAT in geraete/<name>.nix und hardware/<name>/ (wie
+      # persoenlich.nix: nur auf deinem PC und in deiner ZIP, nie auf GitHub).
+      # Ein neues Gerät = neue Datei in geraete/ (Vorlage aus vorlagen/geraete/).
+      # Ohne eigene Geräte (z.B. die Prüfung auf GitHub) gelten die Vorlagen.
+      vorlagen = map (lib.removeSuffix ".nix") (builtins.attrNames (builtins.readDir ./vorlagen/geraete));
+      eigene =
+        if builtins.pathExists ./geraete
+        then map (lib.removeSuffix ".nix") (lib.filter (lib.hasSuffix ".nix") (builtins.attrNames (builtins.readDir ./geraete)))
+        else [ ];
+      geraete = if eigene != [ ] then eigene else vorlagen;
+      geraetDatei = name:
+        if builtins.pathExists (./geraete + "/${name}.nix") then ./geraete + "/${name}.nix"
+        else ./vorlagen/geraete + "/${name}.nix";
+      hardwareOrdner = name:
+        if builtins.pathExists (./hardware + "/${name}/hardware-configuration.nix") then ./hardware + "/${name}"
+        else ./vorlagen/hardware;
 
       # Private Daten (Lesezeichen ...). Fehlt die Datei, wird das Beispiel genommen.
       persoenlich =
@@ -41,7 +56,7 @@
       einstellungenFuer =
         name:
         let
-          e = (import ./einstellungen.nix) // persoenlich // (import ./geraete/${name}.nix) // { geraet = name; };
+          e = (import ./einstellungen.nix) // persoenlich // (import (geraetDatei name)) // { geraet = name; };
           # USB-Laufwerke liegen unter /run/media/<Anmeldename>/. Steht dort noch
           # "nutzer", obwohl du dich anders nennst, wird das hier automatisch korrigiert.
           eigenerPfad = builtins.replaceStrings [ "/run/media/nutzer/" ] [ "/run/media/${e.benutzername}/" ];
@@ -66,15 +81,15 @@
               imports = [ inputs.nixos-hardware.nixosModules.microsoft-surface-common ];
               hardware.microsoft-surface.kernelVersion = "stable"; # immer der neueste Surface-Kernel
             } else { })
-            ./hardware/${name}/hardware-configuration.nix
-            ./hardware/${name}/zusatz.nix
+            (hardwareOrdner name + "/hardware-configuration.nix")
+            (hardwareOrdner name + "/zusatz.nix")
             { system.configurationRevision = self.rev or self.dirtyRev or null; }
           ];
         };
 
       # Für die automatische Prüfung auf GitHub: jedes Gerät + Extrem-Kombinationen.
       testVarianten =
-        (lib.genAttrs geraete (name: { inherit name; e = einstellungenFuer name; }))
+        (lib.genAttrs vorlagen (name: { inherit name; e = einstellungenFuer name; }))
         // {
           pc-gnome-lavd = {
             name = "pc";
@@ -84,13 +99,13 @@
             name = "pc";
             e = einstellungenFuer "pc" // { kernel = "zen"; cpuScheduler = "lavd"; };
           };
-          laptop1-kde-nvidia = {
-            name = "laptop1";
-            e = einstellungenFuer "laptop1" // { desktop = "kde"; grafikkarte = "nvidia"; kernel = "neu"; };
+          laptop-kde-nvidia = {
+            name = "laptop";
+            e = einstellungenFuer "laptop" // { desktop = "kde"; grafikkarte = "nvidia"; kernel = "neu"; };
           };
-          laptop2-alles-an = {
-            name = "laptop2";
-            e = einstellungenFuer "laptop2" // {
+          laptop-alles-an = {
+            name = "laptop";
+            e = einstellungenFuer "laptop" // {
               gaming = true; spieleEmulatoren = true; sierraChart = true; discord = true; spotify = true;
               torBrowser = true; firefox = true; libreoffice = true;
               vscode = true; bildbearbeitung = true; protonMailBridge = true;
@@ -99,25 +114,25 @@
               flatpakProgramme = [ "com.github.tchx84.Flatseal" ];
             };
           };
-          laptop2-cosmic = {
-            name = "laptop2";
-            e = einstellungenFuer "laptop2" // { desktop = "cosmic"; };
+          laptop-cosmic = {
+            name = "laptop";
+            e = einstellungenFuer "laptop" // { desktop = "cosmic"; };
           };
-          laptop1-bios = {
-            name = "laptop1";
-            e = einstellungenFuer "laptop1" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };
+          laptop-bios = {
+            name = "laptop";
+            e = einstellungenFuer "laptop" // { firmware = "bios"; bootFestplatte = "/dev/sda"; };
           };
-          laptop1-heads = {
-            name = "laptop1";
-            e = einstellungenFuer "laptop1" // { firmware = "heads"; };
+          laptop-heads = {
+            name = "laptop";
+            e = einstellungenFuer "laptop" // { firmware = "heads"; };
           };
           tablet-nvidia-neu = {
             name = "tablet";
             e = einstellungenFuer "tablet" // { grafikkarte = "nvidia"; desktop = "kde"; };
           };
-          laptop2-alles-aus = {
-            name = "laptop2";
-            e = lib.mapAttrs (n: v: if builtins.isBool v then false else v) (einstellungenFuer "laptop2")
+          laptop-alles-aus = {
+            name = "laptop";
+            e = lib.mapAttrs (n: v: if builtins.isBool v then false else v) (einstellungenFuer "laptop")
               // { weitereProgramme = [ ]; };
           };
         };
@@ -138,7 +153,7 @@
           # Eigener Rettungs-Stick (ISO), gebaut mit:  rescue-usb-build
           rettungsstick = (lib.nixosSystem {
             inherit system;
-            specialArgs = { einstellungen = einstellungenFuer "pc"; };
+            specialArgs = { einstellungen = einstellungenFuer (builtins.head geraete); };
             modules = [ ./pakete/rettungsstick ];
           }).config.system.build.isoImage;
         };
@@ -160,7 +175,7 @@
           # Alle Hilfsbefehle werden mit "shellcheck" auf Skriptfehler geprüft.
           hilfsbefehle = pkgs.symlinkJoin {
             name = "hilfsbefehle";
-            paths = (import ./werkzeuge { inherit pkgs; einstellungen = einstellungenFuer "pc"; }).alle;
+            paths = (import ./werkzeuge { inherit pkgs; einstellungen = einstellungenFuer (builtins.head geraete); }).alle;
           };
         };
 

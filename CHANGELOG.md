@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.94: experiment: Notes tab syncs with Standard Notes
+
+- The "Notizen" tab of the command note can sync with one Standard Notes note called
+  "PC-Notizblock", so the text is on the phone too. Off by default. Turn on with
+  `notes-sync-on`, log in once with `notes-connect`, turn off with `notes-sync-off`.
+- Only that one note is touched and nothing is ever deleted. If PC and phone both
+  changed, both versions are kept. An empty tab never overwrites the note. Overwritten
+  versions are kept in ~/.local/state/nixos-config/notizen-sicherung.
+- Uses sn-cli (pakete/sn-cli.nix, built from source, only when the switch is on).
+  Not yet tested against the real Standard Notes server.
+- Switch: notizenAbgleich.
+
 ## 2026-12-07 – Version 4.93: Proton menu next to the clock, Standard Notes
 
 - New small tray icon next to the clock. A click opens a compact menu (like the Wi-Fi

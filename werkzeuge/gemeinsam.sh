@@ -28,6 +28,28 @@ config_version() {
   echo "${v:-?}"
 }
 
+# Keeps running when the terminal window closes or crashes (e.g. Wave restarts):
+# SIGHUP is ignored (also by nix, nom, sudo), and all output goes through tee into
+# the log, so writing to a closed window can't stop the build either.
+schutz_vor_fensterende() {
+  [[ -n "${NIXOS_FENSTERSCHUTZ:-}" ]] && return 0
+  export NIXOS_FENSTERSCHUTZ=1
+  trap '' HUP
+  exec > >(tee -a --output-error=warn "$PROTOKOLL_ORDNER/letzter-befehl.log") 2>&1
+}
+
+# Git safety net: hooks that keep private files and your login name out of
+# every commit and every upload (werkzeuge/git-hooks).
+git_schutz_einbauen() {
+  local h
+  [[ -d "$KONFIG/.git/hooks" ]] || return 0
+  for h in pre-commit pre-push; do
+    if [[ -f "$KONFIG/werkzeuge/git-hooks/$h" ]] && ! cmp -s "$KONFIG/werkzeuge/git-hooks/$h" "$KONFIG/.git/hooks/$h"; then
+      cp "$KONFIG/werkzeuge/git-hooks/$h" "$KONFIG/.git/hooks/$h" && chmod +x "$KONFIG/.git/hooks/$h"
+    fi
+  done
+}
+
 zum_ordner() {
   if [[ ! -f "$KONFIG/flake.nix" ]]; then
     rot "The configuration folder $KONFIG doesn't exist."
@@ -35,6 +57,7 @@ zum_ordner() {
     exit 1
   fi
   cd "$KONFIG"
+  git_schutz_einbauen
 }
 
 pruefe_einrichtung() {

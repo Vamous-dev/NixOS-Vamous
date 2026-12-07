@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Git safety net (installed by zip-import.sh / einrichten.sh into .git/hooks):
+# private things never end up in a commit, whatever script makes the commit.
+#  - persoenlich.nix, geraete/ and hardware/ are never committed
+#  - einstellungen.nix is always committed with the neutral login name "nutzer"
+#    (your real name lives in persoenlich.nix)
+cd "$(git rev-parse --show-toplevel)" || exit 0
+git rm -r -q --cached --ignore-unmatch persoenlich.nix geraete hardware >/dev/null 2>&1 || true
+if git cat-file -e :einstellungen.nix 2>/dev/null; then
+  alt="$(git show :einstellungen.nix)"
+  neu="$(printf '%s\n' "$alt" | sed -E 's/^(  benutzername = )"[^"]*";/\1"nutzer";/; s#/run/media/[a-z_][a-z0-9_-]*/#/run/media/nutzer/#g')"
+  if [ "$alt" != "$neu" ]; then
+    h="$(printf '%s\n' "$neu" | git hash-object -w --stdin)"
+    git update-index --cacheinfo "100644,$h,einstellungen.nix"
+  fi
+fi
+exit 0

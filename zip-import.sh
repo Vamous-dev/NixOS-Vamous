@@ -76,6 +76,14 @@ fi
 # your GitHub account on them before uploading)
 [[ -n "$(git config user.email || true)" ]] || { git config user.name nixos; git config user.email nixos@localhost; }
 
+# Git safety net: hooks keep private files and your login name out of every
+# commit and every upload, whichever (old or new) command makes the commit
+for h in pre-commit pre-push; do
+  if [[ -f "$NEU/werkzeuge/git-hooks/$h" && -d "$ALT/.git/hooks" ]]; then
+    cp "$NEU/werkzeuge/git-hooks/$h" "$ALT/.git/hooks/$h" && chmod +x "$ALT/.git/hooks/$h"
+  fi
+done
+
 # Private files: never in git (they stay on the PC and are used for building)
 privat_raus() { git rm -r -q --cached --ignore-unmatch persoenlich.nix geraete hardware >/dev/null 2>&1 || true; }
 privat_raus

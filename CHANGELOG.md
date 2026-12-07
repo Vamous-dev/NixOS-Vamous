@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.18: weather: noon, afternoon, evening and a 3-day view
+
+- The weather widget now has a switch under the current weather: "Heute" shows noon
+  (12:00), afternoon (16:00) and evening (20:00) with symbol, temperature and rain
+  chance; "3 Tage" shows the same three times for today, tomorrow and the day after;
+  "7 Tage" is the old week view. After 21:00 "Heute" already shows tomorrow.
+- Same in the GNOME weather menu. Still never shows the place.
+
 ## 2026-12-07 – Version 5.17: new dock, Android menu, Ironbeam warning for your other PC
 
 **Dock: new order with dividers, real Sierra Chart icon**

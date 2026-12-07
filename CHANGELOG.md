@@ -3,6 +3,21 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Sierra Chart globe icon, instances only while open, dock order
+
+- **Sierra Chart** shows the real globe icon from SierraChart_64.exe again (as on
+  Windows). It is fetched with `system-apply` and `dock-reset` (new command
+  `trading-icons`), no Sierra restart needed. Fallback: a drawn globe.
+- Only the main Sierra Chart is pinned (globe, no number). Instance 2, 3 ... 10 ...
+  appears next to it with its number only while it runs. Open one: right-click
+  Sierra Chart → "Weitere Instanz öffnen". Instance N = Sierra's folder
+  SierraChartInstance_N (File → New Instance). Numbered icons were only a red circle
+  before (KDE can't draw nested SVGs), fixed.
+- Sierra Chart messages are German and come from "Sierra Chart".
+- Dock order: Wave, Dolphin, Tor Browser, Brave | Thunderbird, Bitwarden, AI menu | ...
+- Spotify twice in the dock: `dock-reset` asks KWin for the real Spotify window name
+  while Spotify runs and maps it to the dock icon.
+
 ## 2026-12-07 – Version 5.27: every Sierra Chart instance has its own numbered dock icon
 
 - `sierraInstanzen = 2` (einstellungen.nix): the dock shows Sierra Chart 1, 2, ... side by

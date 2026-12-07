@@ -15,7 +15,7 @@ Item {
     readonly property color lila: "#6D4AFF"
     readonly property var apps: [
         { id: "mail", name: "Mail",     zeichen: "✉",  farbe: "#6D4AFF", url: "https://mail.proton.me/" },
-        { id: "calendar", name: "Kalender", zeichen: "31", farbe: "#5B7CFA", url: "https://calendar.proton.me/" },
+        { id: "calendar", name: "Calendar", zeichen: "31", farbe: "#5B7CFA", url: "https://calendar.proton.me/" },
         { id: "drive", name: "Drive",    zeichen: "▰",  farbe: "#C44DDB", url: "https://drive.proton.me/" },
         { id: "docs", name: "Docs",     zeichen: "≡",  farbe: "#3D8BF2", url: "https://docs.proton.me/" },
         { id: "sheets", name: "Sheets",   zeichen: "▦",  farbe: "#1EA672", url: "https://docs.proton.me/" },
@@ -52,8 +52,8 @@ Item {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.centerIn: parent
                 color: "white"; font.pixelSize: 14; font.bold: true
-                text: menue.kopiert ? "Kopiert ✓"
-                    : menue.meetLink !== "" ? "Meet-Link kopieren" : "Meet-Link einrichten"
+                text: menue.kopiert ? "Copied ✓"
+                    : menue.meetLink !== "" ? "Copy Meet link" : "Set up Meet link"
             }
             MouseArea {
                 id: meetMaus
@@ -85,7 +85,7 @@ Item {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.WordWrap
                 color: menue.textFarbe; font.pixelSize: 12
-                text: "In Proton Meet unter <b>Meine Räume</b> beim <b>Persönlichen Meetingraum</b> auf <b>Kopieren</b> klicken und den Link hier einfügen. Er bleibt nur auf diesem PC."
+                text: "In Proton Meet, open <b>My rooms</b>, click <b>Copy</b> next to your <b>personal meeting room</b> and paste the link here. It stays on this PC only."
             }
             Rectangle {
                 width: parent.width; height: 32; radius: 6
@@ -110,14 +110,14 @@ Item {
             }
             Row {
                 spacing: 6
-                Knopf { text: "Meet öffnen"; onClicked: menue.oeffnen("meet", "https://meet.proton.me/") }
+                Knopf { text: "Open Meet"; onClicked: menue.oeffnen("meet", "https://meet.proton.me/") }
                 Knopf {
                     id: speichern
-                    text: "Speichern"; betont: true
+                    text: "Save"; betont: true
                     aktiv: menue.gueltig(feld.text.trim()) || feld.text.trim() === ""
                     onClicked: { if (!aktiv) return; menue.meetLinkAendern(feld.text.trim()); menue.einrichten = false }
                 }
-                Knopf { text: "Abbrechen"; onClicked: menue.einrichten = false }
+                Knopf { text: "Cancel"; onClicked: menue.einrichten = false }
             }
         }
 
@@ -168,7 +168,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: menue.textFarbe; opacity: 0.5; font.pixelSize: 10
-            text: "Inoffiziell, kein Produkt von Proton AG"
+            text: "Unofficial, not a Proton AG product"
         }
     }
 

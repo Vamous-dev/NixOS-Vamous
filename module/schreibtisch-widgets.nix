@@ -113,11 +113,11 @@ let
     [Desktop Entry]
     Type=Application
     Name=Proton
-    GenericName=Proton Mail, Kalender, Drive, Docs, Pass
+    GenericName=Proton Mail, Calendar, Drive, Docs
     Exec=$out/bin/proton-menu-dock
     Icon=nixos-proton-menue
     Categories=Network;
-    Keywords=proton;mail;kalender;drive;
+    Keywords=proton;mail;calendar;kalender;drive;
     StartupWMClass=plasmawindowed
     ENDE
     substituteInPlace $out/share/applications/proton-apps.desktop --replace-fail '$out' "$out"

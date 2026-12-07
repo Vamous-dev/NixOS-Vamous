@@ -1,7 +1,7 @@
 {
   "uuid": "proton-menue@nixos-vamous",
-  "name": "Proton-Menü",
-  "description": "Kleines Aufklapp-Menü oben rechts: Proton-Web-Apps öffnen und den eigenen Meet-Link kopieren. Inoffiziell, kein Produkt von Proton AG.",
+  "name": "Proton Menu",
+  "description": "Small pop-up menu at the top right: open the Proton apps and copy your own Meet link. Unofficial, not a Proton AG product.",
   "shell-version": ["48", "49", "50", "51"],
   "settings-schema": "org.gnome.shell.extensions.proton-menue",
   "version": 1

@@ -16,7 +16,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 // Gleiche Liste wie im KDE-Widget (pakete/proton-menue/ui/ProtonMenue.qml)
 const APPS = [
     {id: 'mail', name: 'Mail',     zeichen: '✉',  farbe: '#6D4AFF', url: 'https://mail.proton.me/'},
-    {id: 'calendar', name: 'Kalender', zeichen: '31', farbe: '#5B7CFA', url: 'https://calendar.proton.me/'},
+    {id: 'calendar', name: 'Calendar', zeichen: '31', farbe: '#5B7CFA', url: 'https://calendar.proton.me/'},
     {id: 'drive', name: 'Drive',    zeichen: '▰',  farbe: '#C44DDB', url: 'https://drive.proton.me/'},
     {id: 'docs', name: 'Docs',     zeichen: '≡',  farbe: '#3D8BF2', url: 'https://docs.proton.me/'},
     {id: 'sheets', name: 'Sheets',   zeichen: '▦',  farbe: '#1EA672', url: 'https://docs.proton.me/'},
@@ -67,7 +67,7 @@ class ProtonKnopf extends PanelMenu.Button {
         this._einrichtBox = senkrecht({style_class: 'proton-einrichten', visible: false});
         const hilfe = new St.Label({
             style_class: 'proton-hilfe',
-            text: 'In Proton Meet unter „Meine Räume“ beim persönlichen Meetingraum auf „Kopieren“ klicken und den Link hier einfügen. Er bleibt nur auf diesem PC.',
+            text: 'In Proton Meet, open “My rooms”, click “Copy” next to your personal meeting room and paste the link here. It stays on this PC only.',
         });
         hilfe.clutter_text.line_wrap = true;
         this._einrichtBox.add_child(hilfe);
@@ -76,10 +76,10 @@ class ProtonKnopf extends PanelMenu.Button {
         this._feld.clutter_text.connect('text-changed', () => this._pruefen());
         this._einrichtBox.add_child(this._feld);
         const knopfZeile = new St.BoxLayout({style_class: 'proton-knopfzeile'});
-        knopfZeile.add_child(this._knopf('Meet öffnen', () => this._oeffnen('meet', 'https://meet.proton.me/')));
-        this._speichernKnopf = this._knopf('Speichern', () => this._speichern(), true);
+        knopfZeile.add_child(this._knopf('Open Meet', () => this._oeffnen('meet', 'https://meet.proton.me/')));
+        this._speichernKnopf = this._knopf('Save', () => this._speichern(), true);
         knopfZeile.add_child(this._speichernKnopf);
-        knopfZeile.add_child(this._knopf('Abbrechen', () => this._einrichten(false)));
+        knopfZeile.add_child(this._knopf('Cancel', () => this._einrichten(false)));
         this._einrichtBox.add_child(knopfZeile);
         spalte.add_child(this._einrichtBox);
 
@@ -112,7 +112,7 @@ class ProtonKnopf extends PanelMenu.Button {
 
         spalte.add_child(new St.Label({
             style_class: 'proton-hinweis',
-            text: 'Inoffiziell, kein Produkt von Proton AG',
+            text: 'Unofficial, not a Proton AG product',
             x_align: Clutter.ActorAlign.CENTER,
         }));
 
@@ -135,7 +135,7 @@ class ProtonKnopf extends PanelMenu.Button {
 
     _anzeigen(kopiert = false) {
         const link = this._settings.get_string('meet-link');
-        this._meetKnopf.label = kopiert ? 'Kopiert ✓' : link ? 'Meet-Link kopieren' : 'Meet-Link einrichten';
+        this._meetKnopf.label = kopiert ? 'Copied ✓' : link ? 'Copy Meet link' : 'Set up Meet link';
         this._aendernKnopf.visible = link !== '';
     }
 
@@ -188,7 +188,7 @@ class ProtonKnopf extends PanelMenu.Button {
             }
             Gio.AppInfo.launch_default_for_uri(url, global.create_app_launch_context(0, -1));
         } catch (e) {
-            Main.notifyError('Proton-Menü', `Konnte ${app} nicht öffnen: ${e.message}`);
+            Main.notifyError('Proton Menu', `Could not open ${app}: ${e.message}`);
         }
     }
 

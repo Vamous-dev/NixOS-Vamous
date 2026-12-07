@@ -1,8 +1,8 @@
 {
     "KPlugin": {
         "Id": "org.nixosconfig.proton",
-        "Name": "Proton-Menü",
-        "Description": "Kleines Aufklapp-Menü neben der Uhr: Proton-Apps öffnen und Meet-Link kopieren. Inoffiziell, kein Produkt von Proton AG",
+        "Name": "Proton Menu",
+        "Description": "Small pop-up menu: open the Proton apps and copy your Meet link. Unofficial, not a Proton AG product",
         "Icon": "nixos-proton-menue",
         "Category": "Online Services",
         "License": "MIT",

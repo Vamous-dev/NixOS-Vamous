@@ -3,8 +3,8 @@
   <schema id="org.gnome.shell.extensions.proton-menue" path="/org/gnome/shell/extensions/proton-menue/">
     <key name="meet-link" type="s">
       <default>''</default>
-      <summary>Fester Meet-Raum-Link</summary>
-      <description>Bleibt nur auf diesem PC (dconf), nie im Config-Repo.</description>
+      <summary>Your fixed Meet room link</summary>
+      <description>Stays on this PC only (dconf), never in the config repository.</description>
     </key>
   </schema>
 </schemalist>

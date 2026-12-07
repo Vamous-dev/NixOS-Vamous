@@ -22,8 +22,8 @@ from gi.repository import Gio, GLib, Gtk, WebKit  # noqa: E402
 
 APPS = {
     "mail": ("Proton Mail", "https://mail.proton.me/"),
-    "calendar": ("Proton Kalender", "https://calendar.proton.me/"),
-    "kalender": ("Proton Kalender", "https://calendar.proton.me/"),
+    "calendar": ("Proton Calendar", "https://calendar.proton.me/"),
+    "kalender": ("Proton Calendar", "https://calendar.proton.me/"),
     "drive": ("Proton Drive", "https://drive.proton.me/"),
     "docs": ("Proton Docs", "https://docs.proton.me/"),
     "sheets": ("Proton Sheets", "https://docs.proton.me/"),
@@ -82,7 +82,7 @@ class ProtonFenster(Gtk.Application):
             return True
 
         dl.connect("decide-destination", ziel_waehlen)
-        dl.connect("finished", lambda d: self.melden("Download fertig", Path(d.get_destination() or "").name))
+        dl.connect("finished", lambda d: self.melden("Download finished", Path(d.get_destination() or "").name))
 
     def melden(self, titel, text):
         n = Gio.Notification.new(titel)

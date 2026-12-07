@@ -59,6 +59,14 @@ def argumente(liste):
     return p.parse_args(liste)
 
 
+# Nächstes Bild: im Hauptrahmen direkt, im eingebetteten Tool (iframe) per Nachricht
+WEITER = (
+    "window.__nixosCmeWeiter && window.__nixosCmeWeiter();"
+    "document.querySelectorAll('iframe').forEach(function(f){"
+    "try{f.contentWindow.postMessage('nixos-cme-weiter','*');}catch(e){}});"
+)
+
+
 class CmeFenster(Gtk.Application):
     def __init__(self, sammeln=False):
         flags = Gio.ApplicationFlags.HANDLES_COMMAND_LINE
@@ -162,6 +170,12 @@ class CmeFenster(Gtk.Application):
         print("CME:", json.dumps(d, ensure_ascii=False), flush=True)
         if self.ordner is None:
             return
+        if d.get("frame") == "unter":
+            self.tool_im_rahmen = True
+        # Steckt das Tool in einem eingebetteten Rahmen, findet der Hauptrahmen den
+        # Knopf nie: seine Meldung dann nicht als Abbruch werten.
+        if d.get("status") in ("login", "nicht-gefunden") and d.get("frame") == "oben" and getattr(self, "tool_im_rahmen", False):
+            return
         if d.get("status") in ("login", "nicht-gefunden"):
             self.abbrechen(d["status"])
         elif d.get("status") == "bild":
@@ -172,6 +186,36 @@ class CmeFenster(Gtk.Application):
             self.quit()
 
     def bild_holen(self, d):
+        v = self.haupt.get_child()
+        b = d.get("bereich") or {}
+        if d.get("frame") == "oben" or not b.get("fw"):
+            return self.bild_machen(d)
+        # Das Tool steckt in einem eingebetteten Rahmen (iframe): dessen Lage auf der
+        # Seite erfragen und zum Chart-Bereich dazurechnen.
+        frage = (
+            "(function(){var f=Array.from(document.querySelectorAll('iframe')).map(function(e){"
+            "var r=e.getBoundingClientRect();return {x:r.left+e.clientLeft+window.scrollX,"
+            "y:r.top+e.clientTop+window.scrollY,w:e.clientWidth,h:e.clientHeight};})"
+            ".filter(function(r){return Math.abs(r.w-%d)<3;});"
+            "f.sort(function(a,b){return Math.abs(a.h-%d)-Math.abs(b.h-%d);});"
+            "return JSON.stringify({rahmen:f[0]||null,seite:document.documentElement.scrollWidth});})()"
+        ) % (int(b["fw"]), int(b.get("fh", 0)), int(b.get("fh", 0)))
+
+        def antwort(view, ergebnis):
+            try:
+                a = json.loads(view.evaluate_javascript_finish(ergebnis).to_string())
+                r = a.get("rahmen")
+                if r:
+                    d["bereich"] = {"x": r["x"] + b["vx"], "y": r["y"] + b["vy"], "w": b["w"], "h": b["h"], "seite": a["seite"]}
+                    d["frame"] = "oben"
+            except (GLib.Error, ValueError, TypeError, KeyError) as fehler:
+                print("CME: Rahmen nicht gefunden:", fehler)
+            self.bild_machen(d)
+
+        v.evaluate_javascript(frage, -1, None, None, None, antwort)
+        return False
+
+    def bild_machen(self, d):
         v = self.haupt.get_child()
 
         def fertig(view, ergebnis):
@@ -194,7 +238,7 @@ class CmeFenster(Gtk.Application):
                 self.stand["bilder"][name] = {"ok": d.get("ok", {}), "zeit": int(time.time())}
             except GLib.Error as fehler:
                 print("CME: Bild fehlgeschlagen:", fehler)
-            view.evaluate_javascript("window.__nixosCmeWeiter && window.__nixosCmeWeiter()", -1, None, None, None, None, None)
+            view.evaluate_javascript(WEITER, -1, None, None, None, None, None)
 
         v.get_snapshot(WebKit.SnapshotRegion.FULL_DOCUMENT, WebKit.SnapshotOptions.NONE, None, fertig)
         return False

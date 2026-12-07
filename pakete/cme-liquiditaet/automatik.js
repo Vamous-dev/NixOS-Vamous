@@ -61,19 +61,30 @@
   }
 
   // Einfache Auswahl (Produkt, Zeitzone, Art der Analyse)
+  // wunsch darf eine Liste sein (mehrere mögliche Namen, z. B. „10-Year T-Note“
+  // oder „10-Year U.S. Treasury Note“): der erste, den die Liste kennt, gewinnt.
   async function waehle(text, wunsch) {
+    if (Array.isArray(wunsch)) {
+      for (var i = 0; i < wunsch.length; i++) if (await waehleEins(text, wunsch[i])) return true;
+      return false;
+    }
+    return waehleEins(text, wunsch);
+  }
+  async function waehleEins(text, wunsch) {
     if (!wunsch) return true;
     var w = wunsch.toLowerCase();
     var c = feldZu(text);
     if (!c) return false;
     if (c.tagName === "SELECT") {
-      var o = Array.from(c.options).find(function (o) { return o.text.toLowerCase().indexOf(w) >= 0; });
+      // erst „beginnt mit“ (10-Year ≠ Ultra 10-Year), dann „enthält“
+      var o = Array.from(c.options).find(function (o) { return o.text.trim().toLowerCase().indexOf(w) === 0; })
+        || Array.from(c.options).find(function (o) { return o.text.toLowerCase().indexOf(w) >= 0; });
       if (!o) return false;
       if (c.value !== o.value) { c.value = o.value; c.dispatchEvent(new Event("change", { bubbles: true })); }
       return true;
     }
     var wert = (c.value || txt(c)).toLowerCase();
-    if (wert.indexOf(w) >= 0 || (w.length > 12 && w.indexOf(wert.replace(/\W+$/, "")) === 0 && wert.length > 8)) return true;
+    if (wert.indexOf(w) === 0 || (w.length > 12 && w.indexOf(wert.replace(/\W+$/, "")) === 0 && wert.length > 8)) return true;
     klick(c);
     await schlafen(500);
     var opt = kleinste(alle("li, a, [role=option], option, div, span, td, label")
@@ -115,6 +126,31 @@
     return gleich();
   }
 
+  // Zweiter Versuch: die Charts zeigen, welche Lot Sizes wirklich an sind
+  // (das Feld zeigt manchmal nur eine Zahl, z. B. „100“, obwohl auch 5 an ist).
+  // Was zu viel ist, abwählen, was fehlt, anwählen.
+  async function lotsNachCharts() {
+    var c = feldZu("Lot Sizes") || feldZu("Lot Size");
+    if (!c || c.tagName === "SELECT") return lotSizes();
+    var da = lotLabels().map(function (e) { return txt(e).replace(/\D/g, ""); });
+    var klicken = da.filter(function (n) { return MENGEN.indexOf(n) < 0; })
+      .concat(MENGEN.filter(function (n) { return da.indexOf(n) < 0; }));
+    if (!klicken.length) return true;
+    klick(c);
+    await schlafen(500);
+    for (var i = 0; i < klicken.length; i++) {
+      var z = kleinste(alle("td, li, span, div, a, button, label").filter(function (e) {
+        return sichtbar(e) && e !== c && txt(e).replace(/,/g, "") === klicken[i] && e.querySelectorAll("*").length <= 2 && !e.closest("svg");
+      }).filter(function (e) { return !c.contains(e) || e.closest("td, li, table, ul"); }));
+      if (z) { klick(z); await schlafen(300); }
+    }
+    if (alle("*").some(function (e) { return sichtbar(e) && /select up to \d+ lot sizes/i.test(txt(e)) && txt(e).length < 40; })) {
+      klick(c);
+      await schlafen(300);
+    }
+    return true;
+  }
+
   // Häkchen Buy / Sell / Mid Price an
   function haken(text) {
     var l = beschriftung(text);
@@ -123,28 +159,65 @@
     if (box && !box.checked) klick(box);
   }
 
-  // Bereich des Charts (für das Bild auf dem Schreibtisch): vom Analyse-Block bis zur Legende
+  // Bereich des Charts (für das Bild auf dem Schreibtisch): nur der Chart mit
+  // „Lot Size: 100“ (bzw. cmeMenge), ohne Kopf, Formular und Fußzeile der Seite.
+  // Bei Bid-Ask Spread/Book Depth gibt es keine Lot Size: dann der größte Chart.
+  function lotLabels() {
+    return alle("div, span, p, h3, h4, h5, text, tspan, strong, b, label")
+      .filter(function (e) { return sichtbar(e) && /^Lot Size:\s*[\d,]+$/i.test(txt(e)); });
+  }
   function chartBereich() {
-    var svg = alle("svg, canvas").filter(sichtbar).sort(function (a, b) {
-      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-      return rb.width * rb.height - ra.width * ra.height;
-    })[0];
-    if (!svg) return null;
-    var box = svg;
-    for (var p = svg.parentElement, n = 0; p && n < 8; p = p.parentElement, n++) {
-      var t = txt(p);
-      if (/Lot Size:/i.test(t) && /tick\s*=/i.test(t)) { box = p; break; }
-      if (/Lot Size:/i.test(t)) box = p;
+    var diagramme = alle("svg, canvas").filter(function (e) {
+      var r = e.getBoundingClientRect();
+      return sichtbar(e) && r.width > 150 && r.height > 100;
+    });
+    if (!diagramme.length) return null;
+    var label = lotLabels().find(function (e) { return txt(e).replace(/\D/g, "") === MENGEN[0]; });
+    var start = null;
+    if (label) {
+      // vom Label nach oben, bis ein Diagramm darin steckt
+      for (var q = label.parentElement, i = 0; q && i < 8 && !start; q = q.parentElement, i++) {
+        start = diagramme.find(function (d) { return q.contains(d); }) ? q : null;
+      }
     }
-    var r = box.getBoundingClientRect();
-    return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height,
-             seite: document.documentElement.scrollWidth };
+    if (!start) {
+      start = diagramme.sort(function (a, b) {
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        return rb.width * rb.height - ra.width * ra.height;
+      })[0];
+    }
+    // etwas größer (Achsen, Legende), aber nie ein zweiter Chart und nicht das ganze Tool
+    var grund = start.getBoundingClientRect(), box = start;
+    var eigene = diagramme.filter(function (d) { return d === start || start.contains(d); }).length;
+    for (var p = start.parentElement, n = 0; p && n < 6; p = p.parentElement, n++) {
+      var r = p.getBoundingClientRect();
+      if (diagramme.filter(function (d) { return p.contains(d); }).length > eigene) break;
+      if (lotLabels().filter(function (l) { return p.contains(l); }).length > 1) break;
+      if (r.height > grund.height * 1.6 || r.width > grund.width * 1.3) break;
+      box = p;
+    }
+    var rb = box.getBoundingClientRect();
+    // Koordinaten im sichtbaren Bereich dieses Rahmens; ist das Tool in einen
+    // iframe eingebettet, rechnet die Fenster-App den Versatz des iframes dazu.
+    return { x: rb.left + window.scrollX, y: rb.top + window.scrollY, w: rb.width, h: rb.height,
+             vx: rb.left, vy: rb.top, seite: document.documentElement.scrollWidth,
+             fw: window.innerWidth, fh: window.innerHeight };
+  }
+
+  // Nur die gewünschten Lot Sizes im Chart? (Sonst z. B. 5 und 100 nebeneinander)
+  function nurMeineLots() {
+    var l = lotLabels().map(function (e) { return txt(e).replace(/\D/g, ""); });
+    return l.length > 0 && l.every(function (n) { return MENGEN.indexOf(n) >= 0; })
+      && MENGEN.every(function (n) { return l.indexOf(n) >= 0; });
   }
 
   // Aufträge: interaktiv nur die Startansicht, beim abendlichen Sammeln alle
   // Kombinationen (Produkt × Analyse) nacheinander, nach jedem Bild wartet das
   // Skript, bis das Bild gespeichert ist (window.__nixosCmeWeiter).
   var AUFTRAG = V.auftrag || [{ produkt: V.produkt, analyse: V.analyse, name: "start" }];
+  window.addEventListener("message", function (ev) {
+    if (ev.data === "nixos-cme-weiter" && window.__nixosCmeWeiter) window.__nixosCmeWeiter();
+  });
   function weiter() {
     return new Promise(function (r) {
       window.__nixosCmeWeiter = r;
@@ -157,12 +230,17 @@
     ok.produkt = await waehle("Product", a.produkt);
     if (erstes) ok.zeitzone = await waehle("Time Zone", V.zeitzone);
     ok.analyse = await waehle("Select Type of Analysis", a.analyse);
-    if (/cost/i.test(a.analyse || "")) ok.lot = await lotSizes();
-    var b = knopf("View Chart");
-    if (b) klick(b);
-    await schlafen(1500);
-    ["Buy", "Sell", "Mid Price"].forEach(haken);
-    await schlafen(3500); // Daten laden, Chart zeichnen
+    var kosten = /cost/i.test(a.analyse || "");
+    for (var versuch = 0; versuch < 3; versuch++) {
+      if (kosten) ok.lot = versuch === 0 ? await lotSizes() : await lotsNachCharts();
+      var b = knopf("View Chart");
+      if (b) klick(b);
+      await schlafen(1500);
+      ["Buy", "Sell", "Mid Price"].forEach(haken);
+      await schlafen(3500); // Daten laden, Chart zeichnen
+      if (!kosten || nurMeineLots()) break;
+    }
+    if (kosten) ok.nurLot = nurMeineLots();
     return ok;
   }
 

@@ -137,6 +137,20 @@ let
       above=true
       aboverule=2
     '';
+  } ++ lib.optional (e.protonMenue or true) {
+    id = "protonapps";
+    text = ''
+      [protonapps]
+      Description=Proton: kleines Menü-Fenster über dem Dock-Symbol
+      wmclass=plasmawindowed
+      wmclassmatch=1
+      title=Proton
+      titlematch=2
+      placement=7
+      placementrule=2
+      above=true
+      aboverule=2
+    '';
   } ++ lib.optional (e.kiMenue or true) {
     id = "kiapps";
     text = ''

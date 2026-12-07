@@ -389,7 +389,7 @@
     "waveterm" "org.kde.dolphin" "tor-browser" "brave-browser"
     "abstand-1"
     # Mail, Passwörter und das KI-Menü (alle KIs, auch Claude)
-    "thunderbird" "bitwarden" "ki-apps"
+    "thunderbird" "bitwarden" "ki-apps" "proton-apps"
     "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
     # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
@@ -409,8 +409,10 @@
   # Zurückholen: Namen hier löschen, oder im Pfeil-Menü Rechtsklick → "Immer anzeigen".
   #   "org.kde.plasma.battery"         = Energieverwaltung (Leistungsprofil)
   #   "org.kde.plasma.mediacontroller" = Medienwiedergabe (doppelt zum Spotify-Menü)
-  #   "claude"                         = Claude-Sternchen (Claude sitzt fest im Dock)
-  leisteAusblenden = [ "org.kde.plasma.battery" "org.kde.plasma.mediacontroller" "claude" "bitwarden" "ferdium" ];
+  #   "org.kde.plasma.brightness"      = Helligkeit & Farbe (Sonne, Nachtlicht läuft trotzdem)
+  #   "claude", "bitwarden", "ferdium" = Programm-Symbole: verschwinden ganz, auch während
+  #                                      das Programm läuft (sie stehen links im Dock)
+  leisteAusblenden = [ "org.kde.plasma.battery" "org.kde.plasma.mediacontroller" "claude" "bitwarden" "ferdium" "org.kde.plasma.brightness" ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

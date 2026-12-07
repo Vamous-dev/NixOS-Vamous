@@ -3,7 +3,8 @@
 Kurz und der Reihe nach. Immer zuerst die oberste Stufe probieren.
 Deine Dateien gehen dabei **nie** verloren.
 
-Am PC gilt: Benutzer **nutzer**, verschlüsselte Festplatte **/dev/nvme0n1pX**.
+Unten steht `nutzer` für **deinen Anmeldenamen** und `/dev/nvme0n1pX` für **deine verschlüsselte Partition**.
+Deinen Anmeldenamen zeigt `ls /home`, die Partition `lsblk -f` (die Zeile mit **crypto**).
 
 > **Befehlsnamen:** Seit 4.48 heißen die Befehle englisch (`system-rollback`, `system-apply`, ...).
 > Startest du einen **älteren** Eintrag aus dem Startmenü, gibt es dort nur die alten Namen:
@@ -63,13 +64,13 @@ Weißt du die Partition nicht? `lsblk -f` zeigt sie: Es ist die Zeile mit **cryp
 ## 1b. Anmeldebildschirm zeigt einen fremden Namen, kein Passwort geht
 
 Das passiert, wenn in `einstellungen.nix` ein anderer `benutzername` stand als dein
-Anmeldename (z. B. `nutzer` statt `nutzer`). NixOS legt dann einen neuen Benutzer an.
-Deine Dateien in `/home/nutzer` bleiben, aber dein Passwort gehört zum alten Namen.
+Anmeldename. NixOS legt dann einen neuen Benutzer an.
+Deine Dateien in `/home/<dein Name>` bleiben, aber dein Passwort gehört zum alten Namen.
 
 - **Seit Version 4.43 verhindert:** `system-apply` prüft vor jedem Bauen, ob der Name stimmt,
   und stellt ihn automatisch richtig.
 - **Falls es trotzdem passiert:** Rettungs-Stick starten → **„Passwort retten“**. Das Programm
-  erkennt den falschen Namen, stellt ihn auf `nutzer` zurück, installiert das System neu
+  erkennt den falschen Namen, stellt ihn auf deinen Namen zurück, installiert das System neu
   (Dateien bleiben, braucht Internet, 10–30 Minuten) und fragt dann nach dem neuen Passwort.
 - **Wichtig:** Ältere Einträge im Startmenü helfen in diesem Fall **nicht**, weil das Passwort
   des alten Namens gelöscht wurde. Also gleich zum Stick greifen.

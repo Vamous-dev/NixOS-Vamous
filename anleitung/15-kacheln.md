@@ -44,7 +44,7 @@ Fenster mit Umschalt hineinziehen). Das funktioniert weiter. Die alten KDE-Taste
 
 COSMIC ist in NixOS 26.11 als stabile Version 1.x enthalten, aber noch jung: weniger Einstellungen als
 KDE/GNOME, und manche Helfer dieser Konfiguration (Weltuhren, Nachtlicht-Zeiten, Monitor-Profile,
-Tastenkürzel) gibt es dort noch nicht. Erst auf dem **Laptop 2** testen: in `geraete/laptop2.nix`
+Tastenkürzel) gibt es dort noch nicht. Erst auf dem **Laptop 2** testen: in `geraete/<gerät>.nix`
 `desktop = "cosmic";` → `system-apply` → neu starten. Zurück: wieder `"gnome"` oder `system-rollback`.
 
 ## Fenster füllen nicht den ganzen Bildschirm (KDE-Kachel-Raster)

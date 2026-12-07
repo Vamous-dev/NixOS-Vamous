@@ -2,7 +2,7 @@
 
 ## CachyOS auf dem PC
 
-| Was | Wo einstellen (geraete/pc.nix) |
+| Was | Wo einstellen (geraete/<gerät>.nix) |
 |---|---|
 | CachyOS-Kernel (BORE-Scheduler, Clang-LTO, für moderne CPUs) | `kernel = "cachyos";` |
 | Scheduler | `cpuScheduler = "bore";` (Standard), `"lavd"` (Gaming), `"bpfland"` (Desktop) |
@@ -18,7 +18,7 @@ gleich schnell im Betrieb.
 **Laptop 2:** neuester normaler Kernel.
 
 Probleme nach einem Kernel-Update? Beim Start einen älteren Eintrag wählen, dann `system-rollback`.
-Oder in `geraete/pc.nix` `kernel = "zen";` setzen.
+Oder in `geraete/<gerät>.nix` `kernel = "zen";` setzen.
 
 ### Was `cachyosOptimierungen` alles einschaltet
 
@@ -82,7 +82,7 @@ Du musst nichts tun:
   So bleiben etwa 90 % des Tempos erhalten.
 - Schlägt ein Update wegen CachyOS fehl, sagt dir `system-update` das direkt. Das alte System läuft dann unverändert weiter.
 
-Die Warnung schaltest du dauerhaft ab, indem du in `geraete/pc.nix` Folgendes setzt:
+Die Warnung schaltest du dauerhaft ab, indem du in `geraete/<gerät>.nix` Folgendes setzt:
 ```nix
 kernel = "zen";
 cpuScheduler = "lavd";

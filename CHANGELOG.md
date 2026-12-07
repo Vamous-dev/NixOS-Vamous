@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.33: scripts folder
+
+- New folder **Dokumente/Skripte**: every script of the config (about 120) sorted into 9
+  topic folders, each with a German README.md and a copy to read. An overview sits on top.
+  Kept up to date at login and after `system-apply`; your own files in it stay. Command
+  `scripts-folder`, switch `skripteOrdner`.
+
 ## 2026-12-07 – Version 5.32: sharper widget text, bigger panel clock, tidier tray
 
 **Sharper text in all desktop widgets**

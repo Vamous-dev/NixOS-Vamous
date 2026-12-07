@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.46: tray icons, found the real place (Plasma 6.8)
+
+- Plasma 6.8 keeps the tray settings inside the panel's own tray widget, not in a separate
+  tray area as before. All earlier attempts wrote to a place that no longer exists
+  ("Kein Systembereich"). The tidy-up now finds both layouts. Claude, Bitwarden and Ferdium
+  are switched off by their real names; power management and brightness go into the arrow menu.
+- Test right away: `dock-reset --leiste`.
+
 ## 2026-12-07 – Version 5.45: CME widget readable
 
 - The CME widget still showed the whole, tiny page from the morning: it only fetched new

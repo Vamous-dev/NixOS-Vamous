@@ -95,15 +95,6 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 spacing: 4
                 Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "CME Liquidity"; color: root.schrift; font.bold: true; font.pixelSize: 13; Layout.rightMargin: 6 }
-                Repeater {
-                    model: vorgabe.liste
-                    delegate: Knopf {
-                        required property string modelData
-                        text: modelData
-                        an: root.produkt === modelData
-                        onGeklickt: Plasmoid.configuration.produkt = modelData
-                    }
-                }
                 Item { Layout.fillWidth: true }
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
@@ -113,6 +104,20 @@ PlasmoidItem {
                 }
                 Knopf { text: "⟳"; onGeklickt: { root.ausfuehren("systemctl --user start --no-block cme-sammeln-jetzt.service"); root.holtGerade = true; } }
                 Knopf { text: "Live"; onGeklickt: root.ausfuehren("cme-liquidity") }
+            }
+            // Produkte (Indizes, Rohstoffe, Zinsen): bricht um, wenn das Widget schmal ist
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: vorgabe.liste
+                    delegate: Knopf {
+                        required property string modelData
+                        text: modelData
+                        an: root.produkt === modelData
+                        onGeklickt: Plasmoid.configuration.produkt = modelData
+                    }
+                }
             }
             RowLayout {
                 Layout.fillWidth: true

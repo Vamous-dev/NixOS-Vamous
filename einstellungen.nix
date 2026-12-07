@@ -386,10 +386,8 @@
     "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
     "abstand-3"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
-    # Android-Apps und Kindle: Menü neben der Uhr.
+    # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.
     "ferdium" "webapp-x" "youtube" "spotify"
-    # Hintergrund: BTC-Chart oder Bilder (klappt ein Menü auf)
-    "hintergrund-menue"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
   # Android-Apps und Kindle (Menü neben der Uhr), Obsidian, Audible, Spectacle

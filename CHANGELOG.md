@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.79: Kooha back on the desktop
+
+- Kooha (screen recorder) is back. It starts with the PC and lies on the desktop like the
+  trash, sticky note and calculator: top left under the calculator, all other windows
+  above it, not in the taskbar (Meta+D shows the desktop). Movable.
+- Recordings are renamed to `Date_Time_Kooha` (e.g. `7.12.26_04:35_Kooha.mp4`).
+- Spectacle shortcuts and trade recording stay unchanged.
+
 ## 2026-12-07 – Version 4.78: only one Kindle, quieter notifications
 
 - The Kindle web app (read.amazon.de) is gone from the dock and start menu. Only

@@ -41,6 +41,7 @@ let
         { befehl = "disk-check"; text = "Festplatte prüfen"; }
         { befehl = "emergency-access"; text = "Notfall-Passwort"; }
         { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
+        { befehl = "heat-report"; text = "PC heiß? Bericht für Claude (kopiert), auch Klick auf die Meldung"; }
         { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
         { befehl = "calendar-link"; text = "nur GNOME: Proton-Kalender-Link eintragen"; }
         { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }

@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME Liquidity Tool on the desktop
+## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**
 
@@ -26,6 +26,23 @@ Git-Verlauf (`system-log`) und auf GitHub.
   Terminal: `wallpaper-mode chart`, `wallpaper-mode rotate`, `wallpaper-mode next`.
 - Settings: `btcChart`, `btcChartSymbol` (default BITSTAMP:BTCUSD), `btcChartZeitrahmen`
   (default 15 minutes), `btcChartAdresse` (any other chart page instead of TradingView).
+
+**Heat warning you can click for a report**
+
+- The "PC wird heiß" message no longer names `ps` as the culprit (that was the warning's own
+  measuring command). It now measures every program itself over the last 40 seconds, leaves
+  itself out and uses readable names ("NixOS-Update: Programme werden gebaut", "KDE: Dateisuche
+  (Baloo)", "Android (Waydroid)", "Sierra Chart", ...).
+- While a NixOS update (config-update, system-apply) is running, you get ONE calm message per
+  update instead of a warning: building and unpacking uses all cores, that heat is normal.
+- Click the message (or its button "Bericht kopieren") and a short report lands in the clipboard
+  and in `Dokumente/hitze-bericht.txt`: temperature per minute for the last 10 minutes, biggest
+  CPU users right now and on average, throttling, fan, power profile, update yes/no, programs
+  with the most memory, and a one-line assessment. No window titles, names or files in it, so
+  you can paste it straight to Claude. Same report in the terminal: `heat-report`
+  (or `hitze-bericht`).
+- The message now stays until you close it, so it can still be clicked.
+
 
 ## 2026-12-07 – Version 5.18: weather: noon, afternoon, evening and a 3-day view
 

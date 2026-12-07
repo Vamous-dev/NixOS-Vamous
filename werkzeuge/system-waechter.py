@@ -19,6 +19,7 @@ Einstellungen über Umgebungsvariablen: HITZE=1/0, HITZE_AB=92, SIERRA=1/0.
 """
 import glob
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -89,9 +90,9 @@ NAMEN = {
     "fwupdmgr": "Firmware-Prüfung (fwupd)", "flatpak": "Flatpak-Update", "flatpak-system-": "Flatpak-Update",
     "mpv": "mpv (Video)", "haruna": "Haruna (Video)", "crow": "Crow Translate",
     "systemd-journal": "System-Protokoll (journald)",
-    "QtWebEngineProc": "Schreibtisch-Web-Widgets (BTC-Chart, CME)", "dockerd": "Docker", "containerd": "Docker",
+    "QtWebEngineProc": "Web-Widgets (BTC-Chart, CME)", "dockerd": "Docker", "containerd": "Docker",
 }
-WEB_WIDGETS = "Schreibtisch-Web-Widgets (BTC-Chart, CME)"
+WEB_WIDGETS = "Web-Widgets (BTC-Chart, CME)"
 UPDATE_BEFEHLE = (b"nixos-rebuild", b"config-update", b"system-apply", b"system-update",
                   b"nixos-config-update", b"switch-to-configuration")
 
@@ -135,6 +136,72 @@ def lesbarer_name(comm, uid, container):
     return name
 
 
+# Sammelnamen, hinter denen ein anderes Programm steckt (Electron-Apps, Chromium-
+# Hüllen, Skripte): der echte Name kommt aus der Befehlszeile oder vom Elternprozess.
+SAMMELNAMEN = {"electron", "electron-wrapp", ".electron-wrapp", "chrome", "chromium", "chrome_crashpad",
+               "node", "nodejs", "java", "bwrap", "AppRun", "AppRun.wrapped", "python", "python3", "bash", "sh",
+               "Python-Skript", "Brave/Chromium", "zygote", "exe", ".exe-wrapped"}
+# Paket-/Ordnernamen, die selbst nur Hülle sind (nicht die App)
+HUELLEN = ("electron", "chromium", "python3", "python", "nodejs", "node", "glibc", "bash", "coreutils",
+           "openjdk", "jdk", "jre", "wine", "steam-run", "appimage", "bubblewrap", "gcc", "systemd", "dbus",
+           "xdg-utils", "shared-mime", "hicolor", "gsettings", "gtk", "glib", "mesa", "libglvnd")
+APP_NAMEN = {"bitwarden-desktop": "Bitwarden", "bitwarden": "Bitwarden", "ferdium": "Ferdium", "obsidian": "Obsidian",
+             "signal-desktop": "Signal", "proton-mail": "Proton Mail", "protonmail-desktop": "Proton Mail",
+             "proton-pass": "Proton Pass", "spotify": "Spotify", "standardnotes": "Standard Notes",
+             "standardnotes-desktop": "Standard Notes", "vesktop": "Discord (Vesktop)", "discord": "Discord",
+             "waveterm": "Wave", "claude-desktop": "Claude", "freetube": "FreeTube", "element-desktop": "Element",
+             "telegram-desktop": "Telegram", "vscode": "VS Code", "code": "VS Code", "cursor": "Cursor",
+             "slack": "Slack", "zoom": "Zoom", "teams-for-linux": "Teams", "whatsapp-for-linux": "WhatsApp",
+             "ledger-live-desktop": "Ledger Live", "trezor-suite": "Trezor Suite", "bitbox": "BitBox",
+             "sparrow": "Sparrow", "electrum": "Electrum", "lumo": "Lumo", "kindle": "Kindle",
+             "ironbeam": "Ironbeam", "tradingview": "TradingView", "mullvad-vpn": "Mullvad VPN", "protonvpn": "Proton VPN",
+             "proton-vpn": "Proton VPN", "notesnook": "Notesnook", "anytype": "Anytype", "joplin": "Joplin"}
+_STORE = re.compile(r"/nix/store/[a-z0-9]{32}-([^/\x00 ]+)")
+_ASAR = re.compile(r"/([^/\x00]+)/(?:lib/[^/\x00]+/)?resources/app(?:\.asar)?")
+_aufgeloest = {}  # (pid, Startzeit) → echter Name oder ""
+
+
+def _schoen(roh):
+    """Paketname → lesbarer App-Name (ohne Version)."""
+    name = re.sub(r"-(\d[\w.+-]*|unwrapped|wrapped|bin)$", "", roh)
+    name = re.sub(r"-(\d[\w.+-]*|unwrapped|wrapped|bin)$", "", name)
+    if name.lower() in APP_NAMEN:
+        return APP_NAMEN[name.lower()]
+    if name.lower() in NAMEN:
+        return NAMEN[name.lower()]
+    return name[:1].upper() + name[1:]
+
+
+def echter_name(pfad):
+    """Welche App steckt hinter electron/chromium/python …? Aus der Befehlszeile:
+    --app-path=…, …/resources/app.asar, ein Nix-Paketpfad oder das Python-Skript."""
+    try:
+        with open(pfad + "/cmdline", "rb") as f:
+            teile = f.read(4000).decode("utf-8", "replace").split("\x00")
+    except OSError:
+        return ""
+    if not teile or not teile[0]:
+        return ""
+    if os.path.basename(teile[0]).startswith("python"):
+        for t in teile[1:]:
+            if t and not t.startswith("-"):
+                skript = os.path.basename(t)
+                return _schoen(skript[:-3] if skript.endswith(".py") else skript)
+    zeile = "\x00".join(teile)
+    for treffer in _ASAR.finditer(zeile):
+        ordner = treffer.group(1)
+        if ordner not in ("share", "lib", "opt", "usr") and not ordner.startswith("."):
+            gefunden = _STORE.search(treffer.group(0))
+            roh = gefunden.group(1) if gefunden else ordner
+            if not roh.lower().startswith(HUELLEN):
+                return _schoen(roh)
+    for treffer in _STORE.finditer(zeile):
+        roh = treffer.group(1)
+        if not roh.lower().startswith(HUELLEN) and not roh.endswith((".so", ".js", ".json")):
+            return _schoen(roh)
+    return ""
+
+
 def _container(pfad, schluessel):
     if schluessel in _cgruppe:
         return _cgruppe[schluessel]
@@ -155,6 +222,7 @@ def _container(pfad, schluessel):
 def prozesse():
     """Momentaufnahme aller Prozesse: pid → (CPU-Ticks gesamt, lesbarer Name, Speicher in MB, Update-Befehl?)."""
     werte = {}
+    eltern = {}
     seite = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
     for eintrag in os.listdir(PROC):
         if not eintrag.isdigit() or int(eintrag) == EIGENE_PID:
@@ -167,6 +235,7 @@ def prozesse():
             felder = stat[stat.rindex(")") + 2:].split()
             ticks = int(felder[11]) + int(felder[12])
             start = felder[19]
+            eltern[int(eintrag)] = int(felder[1])
             rss = int(felder[21]) * seite / 1048576
             uid = os.stat(pfad).st_uid
         except (OSError, ValueError, IndexError):
@@ -182,11 +251,30 @@ def prozesse():
         if uid in BAUER or uid >= 872415232:
             update = True
         name = lesbarer_name(comm, uid, _container(pfad, (eintrag, start)))
+        if name in SAMMELNAMEN or comm in SAMMELNAMEN:
+            schluessel = (eintrag, start)
+            if schluessel not in _aufgeloest:
+                _aufgeloest[schluessel] = echter_name(pfad)
+            name = _aufgeloest[schluessel] or name
         if update and not name.startswith("NixOS-Update"):
             name = "NixOS-Update: Steuerung"
         werte[int(eintrag)] = (ticks, name, rss, update)
+    # immer noch Sammelname (z. B. Electron-GPU-Prozess ohne App-Pfad): Namen vom Elternprozess
+    for pid, (ticks, name, rss, update) in list(werte.items()):
+        if name not in SAMMELNAMEN:
+            continue
+        vater = eltern.get(pid)
+        for _ in range(6):
+            if vater not in werte:
+                break
+            if werte[vater][1] not in SAMMELNAMEN:
+                werte[pid] = (ticks, werte[vater][1], rss, update)
+                break
+            vater = eltern.get(vater)
     if len(_cgruppe) > 5000:
         _cgruppe.clear()
+    if len(_aufgeloest) > 5000:
+        _aufgeloest.clear()
     return werte
 
 
@@ -333,7 +421,8 @@ class Hitze:
                    "takt": schnitt, "p": p_last, "pmax": p_max, "e": e_last,
                    "sierra": "Sierra Chart" in namen, "android": "Android (Waydroid)" in namen,
                    "web": je_programm.get(WEB_WIDGETS, 0) >= 0.5,
-                   "ramTop": [[n, round(mb / 1024, 1)] for n, mb in sorted(speicher.items(), key=lambda x: -x[1])[:4]]}
+                   "ramTop": [[n, round(mb / 1024, 1)] for n, mb in sorted(speicher.items(), key=lambda x: -x[1])[:4]],
+                   "cpuFein": [[n, round(v, 1)] for n, v in sorted(je_programm.items(), key=lambda x: -x[1])[:4] if v >= 0.1]}
         self.verlauf = (self.verlauf + [eintrag])[-VERLAUF:]
         try:
             with open(STAND + ".neu", "w") as f:
@@ -1171,7 +1260,7 @@ class Kurve:
                     "jeKern": je_kern, "luefter": luefter_upm(), **self.raten()}
         if hitze and hitze.verlauf:
             letzte = hitze.verlauf[-1]
-            leistung["cpuTop"] = [[n, round(v)] for n, v in letzte["top"][:4]]
+            leistung["cpuTop"] = letzte.get("cpuFein", [])
             leistung["ramTop"] = letzte.get("ramTop", [])
         top, update = "", False
         if hitze and hitze.verlauf:

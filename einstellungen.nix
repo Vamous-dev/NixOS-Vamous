@@ -101,6 +101,7 @@
   # (Name der Platte steht im Dateimanager). Fehlt die Platte, nimmt OBS ~/Videos.
   obsAufnahmeOrdner = "~/Videos/OBS";
   bildschirmvideo = true; # Spectacle: Meta+Umschalt+R nimmt einen Bereich auf, Videos landen in Videos/
+  kooha = true; # Kooha liegt immer auf dem Schreibtisch (unter den Fenstern), Videos: Datum_Uhrzeit_Kooha
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # VLC (einfacher Allrounder)

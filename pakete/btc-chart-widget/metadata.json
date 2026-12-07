@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.btcchart",
+        "Name": "BTC-Chart (live, klickbar)",
+        "Description": "Live-Chart (TradingView) direkt auf dem Schreibtisch, wie ein Hintergrund, aber bedienbar",
+        "Icon": "office-chart-line",
+        "Category": "Online Services",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

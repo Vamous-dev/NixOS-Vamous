@@ -155,6 +155,9 @@ in
       [ -e "$HOME/.config/espanso/match/trading.yml" ] || cp ${espansoVorlage} "$HOME/.config/espanso/match/trading.yml"
       chmod u+w "$HOME/.config/espanso/match/trading.yml"
       [ -e "$HOME/.config/espanso/config/default.yml" ] || printf 'keyboard_layout:\n  layout: "${e.tastatur}"\n' >"$HOME/.config/espanso/config/default.yml"
+      # Keine Meldung "Espanso is running!" bei jeder Anmeldung
+      ${pkgs.gnugrep}/bin/grep -q '^show_notifications:' "$HOME/.config/espanso/config/default.yml" \
+        || printf 'show_notifications: false\n' >>"$HOME/.config/espanso/config/default.yml"
     ''
   );
 

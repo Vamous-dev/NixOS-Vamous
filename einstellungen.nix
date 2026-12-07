@@ -245,13 +245,12 @@
   # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
   # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
   sierraChartBildschirm = 0;
-  # Wie viele Sierra-Chart-Instanzen du gleichzeitig nutzt. Jede bekommt ein eigenes
-  # Dock-Symbol (Sierra-Symbol mit Zahl 1, 2, 3 ...). Instanz 1 = Ordner SierraChart,
-  # 2, 3 ... = Sierras eigene Instanzen (in Sierra: File → New Instance, Ordner
-  # SierraChart/SierraChartInstance_2 ...) oder weitere Ordner wie drive_c/SierraChart2.
-  # Öffnest du mehr (z. B. Instanz 10), zeigt das Dock auch dafür das Symbol mit der Zahl
-  # (bis 20; Rechtsklick auf Sierra Chart → „Instanz N starten“). 1 = nur ein Symbol.
-  sierraInstanzen = 3;
+  # Mehrere Sierra-Chart-Instanzen: Fest im Dock ist nur Sierra Chart (Weltkugel ohne
+  # Zahl). Läuft eine weitere Instanz, erscheint sie daneben als Weltkugel mit ihrer Zahl
+  # (2, 3 ... 10 ...) und verschwindet wieder, wenn sie zu ist. Öffnen: Rechtsklick auf
+  # Sierra Chart → „Weitere Instanz öffnen“ (anlegen in Sierra: File → New Instance).
+  # Zahl hier = höchste Instanznummer mit eigenem Symbol. 1 = keine Zahlen.
+  sierraInstanzen = 20;
   # Tägliche Sicherung der Sierra-Chart-Daten (23:30), nur wenn die Platte angeschlossen ist.
   # Ordner auf der externe SSD (Name der Platte steht im Dateimanager). "" = aus.
   sierraChartSicherung = "/run/media/nutzer/SSD/SierraChart-Sicherung";
@@ -371,11 +370,11 @@
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
   # zwei Buchstaben vom Namen tippen, Enter (z.B. "obs" → Obsidian, "aud" → Audible).
   dockProgramme = [
-    # Arbeiten: Terminal (Wave), Dateien, Brave, Tor Browser, KI-Menü (alle KIs, auch Claude)
-    "waveterm" "org.kde.dolphin" "brave-browser" "tor-browser" "ki-apps"
+    # Arbeiten: Terminal (Wave), Dateien, Tor Browser, Brave
+    "waveterm" "org.kde.dolphin" "tor-browser" "brave-browser"
     "abstand-1"
-    # Mail und Passwörter
-    "thunderbird" "bitwarden"
+    # Mail, Passwörter und das KI-Menü (alle KIs, auch Claude)
+    "thunderbird" "bitwarden" "ki-apps"
     "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
     "ironbeam" "sierrachart" "webapp-volland"

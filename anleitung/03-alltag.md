@@ -225,7 +225,9 @@ solange ihr Tab offen ist):
 
 ### Wetter-Widget (ohne Ort)
 
-Zeigt Temperatur, Symbol, gefühlte Temperatur, Wind, Luftfeuchte und 7 Tage. **Der Ort
+Zeigt Temperatur, Symbol, gefühlte Temperatur, Wind und Luftfeuchte. Darunter schaltest
+du um: **Heute** (Mittag, Nachmittag, Abend; ab 21 Uhr schon der nächste Tag), **3 Tage**
+(jeder Tag mit Mittag, Nachmittag, Abend) oder **7 Tage**. **Der Ort
 wird nie angezeigt** (gut zum Streamen). Beim ersten Mal tippst du Stadt oder
 Postleitzahl ins Widget und wählst einen Treffer. Gespeichert wird nur die grobe Lage
 (etwa 10 km genau), nur auf diesem PC. Klick aufs Widget = neu laden, „Ort ändern“

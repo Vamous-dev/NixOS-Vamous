@@ -15,6 +15,8 @@ PlasmoidItem {
         Layout.preferredHeight: 330
         lage: Plasmoid.configuration.lage
         gespeicherteDaten: Plasmoid.configuration.letzteDaten
+        ansicht: Plasmoid.configuration.ansicht
+        onAnsichtAendern: a => Plasmoid.configuration.ansicht = a
         onLageAendern: l => Plasmoid.configuration.lage = l
         onDatenSpeichern: d => Plasmoid.configuration.letzteDaten = d
     }

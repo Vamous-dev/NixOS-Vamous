@@ -21,3 +21,13 @@
 .wetter-feld { font-size: 13px; }
 .wetter-treffer { padding: 6px 10px; border-radius: 6px; background-color: rgba(128, 128, 128, 0.15); font-size: 13px; }
 .wetter-treffer:hover, .wetter-treffer:focus { background-color: rgba(128, 128, 128, 0.3); }
+.wetter-schalter { spacing: 4px; padding-top: 6px; }
+.wetter-wahl { font-size: 12px; color: #8a8a8a; padding: 3px 10px; border-radius: 11px; }
+.wetter-wahl:hover, .wetter-wahl:focus { background-color: rgba(128, 128, 128, 0.2); }
+.wetter-wahl-an { font-weight: bold; color: inherit; background-color: rgba(128, 128, 128, 0.3); }
+.wetter-zeit { font-size: 13px; font-weight: bold; }
+.wetter-zeit-temp { font-size: 18px; }
+.wetter-drei { spacing: 6px; }
+.wetter-drei-tag { width: 76px; }
+.wetter-drei-feld { spacing: 5px; }
+.wetter-text-klein { font-size: 13px; }

@@ -9,5 +9,7 @@
     <entry name="lage" type="String"><default></default></entry>
     <!-- letzte Wetterdaten (JSON), damit nach dem Start sofort etwas da ist -->
     <entry name="letzteDaten" type="String"><default></default></entry>
+    <!-- Ansicht unter dem aktuellen Wetter: 0 Heute, 1 drei Tage, 2 sieben Tage -->
+    <entry name="ansicht" type="Int"><default>0</default></entry>
   </group>
 </kcfg>

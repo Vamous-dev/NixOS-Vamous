@@ -249,7 +249,7 @@ Aus: `standardNotes = false;`
 **Versuch: Notizen-Tab gleicht mit Standard Notes ab.** Was du im Tab „Notizen“ der
 Befehls-Notiz tippst, landet im Hintergrund in Standard Notes in der Notiz
 **PC-Notizblock** und damit auf dem Handy. Änderst du diese Notiz am Handy, steht sie
-nach spätestens 5 Minuten (oder beim Öffnen des Tabs) auch im Tab. Einschalten:
+nach spätestens 15 Minuten (bei offenem Tab 5 Minuten, oder sofort beim Öffnen des Tabs) auch im Tab. Einschalten:
 
 ```
 notes-sync-on

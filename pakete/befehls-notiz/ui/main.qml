@@ -62,6 +62,7 @@ PlasmoidItem {
             var a = null;
             try { a = JSON.parse(String(daten["stdout"] || "").trim()); } catch (e) { }
             if (quelle.indexOf("notizen-abgleich status") === 0) {
+                root.abgleichGeprueft = true;
                 root.abgleichAktiv = !!(a && a.aktiv);
                 if (!root.abgleichAktiv) return;
                 root.abgleichStatus = a.verbunden ? "Standard Notes …" : "Standard Notes: notes-connect";
@@ -89,10 +90,16 @@ PlasmoidItem {
     Timer { id: nachTippen; interval: 20000; onTriggered: root.abgleichen() }
     property string notizenJetzt: Plasmoid.configuration.notizen
     onNotizenJetztChanged: if (abgleichAktiv) nachTippen.restart()
-    // Tab "Notizen" offen: beim Öffnen und dann alle 5 Minuten nach Neuem vom Handy sehen
+    property int tabJetzt: Plasmoid.configuration.tab
+    onTabJetztChanged: if (tabJetzt === 2) abgleichen()
+    // Immer verbunden: beim Start und beim Öffnen des Tabs "Notizen" abgleichen, dann
+    // alle 5 Minuten (Tab offen) bzw. alle 15 Minuten (Tab zu). Ist der Abgleich
+    // ausgeschaltet, wird nur einmal beim Start nachgesehen.
+    property bool abgleichGeprueft: false
     Timer {
-        interval: 300000; repeat: true; triggeredOnStart: true
-        running: Plasmoid.configuration.tab === 2
+        interval: Plasmoid.configuration.tab === 2 ? 300000 : 900000
+        repeat: true; triggeredOnStart: true
+        running: !root.abgleichGeprueft || root.abgleichAktiv
         onTriggered: root.abgleichAktiv ? root.abgleichen() : abgleicher.connectSource("notizen-abgleich status #" + Date.now())
     }
 

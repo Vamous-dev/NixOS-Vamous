@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.19: CME Liquidity Tool on the desktop, CME folder in Brave
+## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME Liquidity Tool on the desktop
+
+**CME Liquidity Tool on the desktop, CME folder in Brave**
 
 - The CME Liquidity Tool is no longer an icon next to the clock. It now sits right on the
   desktop as a widget, like the weather and the command note: the CME page inside the
@@ -13,6 +15,17 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - New Brave bookmark folder **CME**: Liquidity Tool, its user guide, CME Client Systems Wiki
   and the Liquidity Tool datasets page on Atlassian. An existing "CME" folder only gets the
   missing links.
+
+**Live BTC chart as wallpaper, wallpaper button next to the clock**
+
+- **Live chart as wallpaper on every screen** (KDE): a TradingView BTC chart fills each desktop,
+  sits behind all windows like a wallpaper, but can be clicked, zoomed, scrolled and switched
+  (timeframe, symbol, drawing tools). Desktop widgets stay on top of it.
+- **Wallpaper button next to the clock**: "BTC-Chart" (default), "Bilder: alle 30 Min wechseln"
+  (dynamic wallpapers) or "Nächstes Bild". Your choice is kept after a restart.
+  Terminal: `wallpaper-mode chart`, `wallpaper-mode rotate`, `wallpaper-mode next`.
+- Settings: `btcChart`, `btcChartSymbol` (default BITSTAMP:BTCUSD), `btcChartZeitrahmen`
+  (default 15 minutes), `btcChartAdresse` (any other chart page instead of TradingView).
 
 ## 2026-12-07 – Version 5.18: weather: noon, afternoon, evening and a 3-day view
 

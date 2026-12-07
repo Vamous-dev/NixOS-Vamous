@@ -191,6 +191,10 @@ lib.mkIf e.hintergrundbilder {
       ExecStart = pkgs.writeShellScript "hintergrund-dynamisch" ''
         merker="$HOME/.local/state/nixos-config/hintergrund-dynamisch"
         soll=${lib.escapeShellArg e.dynamischerHintergrund}
+        ${lib.optionalString (e.btcChart or false) ''
+        # Live-Chart ist der Hintergrund (Knopf neben der Uhr): Bilder nicht wechseln
+        [ "$(cat "$HOME/.local/state/nixos-config/hintergrund-modus" 2>/dev/null || echo chart)" = chart ] && exit 0
+        ''}
         # "Zufall": bei jedem Anmelden und alle hintergrundDiashowMinuten ein anderes Bild
         [ "$soll" != "Zufall" ] && [ "$(cat "$merker" 2>/dev/null)" = "$soll" ] && exit 0
         ${dynBefehl}/bin/wallpaper-dynamic "$soll" \

@@ -31,7 +31,7 @@ let
     aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool"; spotifyMini = "bool"; spotifyMenue = "bool"; cmeLiquiditaet = "bool"; cmeMenge = "int"; androidMenue = "bool";
     bottles = "bool"; distrobox = "bool"; appImages = "bool";
     programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
-    hintergrundbilder = "bool"; dynamischerHintergrund = "string";
+    hintergrundbilder = "bool"; dynamischerHintergrund = "string"; btcChart = "bool"; btcChartSymbol = "string"; btcChartZeitrahmen = "string"; btcChartAdresse = "string";
     weitereProgramme = "list"; flatpakProgramme = "list"; appStore = "bool";
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät

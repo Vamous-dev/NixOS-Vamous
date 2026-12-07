@@ -1,10 +1,24 @@
 # sierrachart-start [N]   (old name: sierrachart-starten)
+#   sierrachart-start next = the first existing instance that is not running
 #   N = instance number (1 = folder SierraChart, N = SierraChart/SierraChartInstance_N
 #   or drive_c/SierraChartN).
 #   Each instance gets its own dock icon with its number (sierraInstanzen).
 # Everything this command prints also goes to a log file (for trading-log)
 exec > >(tee -a "$PROTOKOLL_ORDNER/sierrachart.log") 2>&1
 NR="${1:-1}"
+if [[ "$NR" == next ]]; then
+  # "Weitere Instanz öffnen" (Rechtsklick auf Sierra Chart): die erste vorhandene
+  # Instanz 2, 3 ..., die gerade nicht läuft
+  NR=""
+  for n in $(sierra_instanzen); do
+    if ! pgrep -f -i "SierraChart_64_$n\.exe" >/dev/null 2>&1; then NR="$n"; break; fi
+  done
+  if [[ -z "$NR" ]]; then
+    notify-send -a "Sierra Chart" -i office-chart-line "Keine weitere Sierra-Instanz frei" \
+      "Alle Instanzen laufen schon, oder es gibt noch keine. Neue anlegen in Sierra Chart: File → New Instance." || true
+    exit 0
+  fi
+fi
 [[ "$NR" =~ ^[0-9]+$ ]] || NR=1
 echo "=== sierrachart-start $NR $(date '+%d.%m.%Y %H:%M:%S') ==="
 spur_an sierrachart-start
@@ -24,8 +38,8 @@ if (( NR > 1 )); then
     if hat_exe "$o"; then ORDNER="$o"; break; fi
   done
   if [[ -z "$ORDNER" ]]; then
-    notify-send -u critical "Sierra Chart $NR" \
-      "Instance $NR does not exist yet. Create it once in Sierra Chart 1: File → New Instance. Then click this icon again." || true
+    notify-send -a "Sierra Chart" -i office-chart-line -u critical "Sierra Chart $NR gibt es noch nicht" \
+      "Lege sie einmal in Sierra Chart an: File → New Instance. Danach öffnest du sie per Rechtsklick auf Sierra Chart → Weitere Instanz öffnen." || true
     echo "Instance $NR: no folder SierraChart/SierraChartInstance_$NR or drive_c/SierraChart$NR"
     exit 1
   fi
@@ -37,19 +51,19 @@ for kandidat in SierraChart_64.exe SierraChart.exe; do
 done
 if [[ -z "$EXE" && "$NR" == 1 ]]; then
   # First click: download and install Sierra Chart, then start it
-  notify-send -i office-chart-line "Setting up Sierra Chart" \
-    "Only once, takes a few minutes. Then it starts by itself." || true
+  notify-send -a "Sierra Chart" -i office-chart-line "Sierra Chart wird eingerichtet" \
+    "Nur einmal, dauert ein paar Minuten. Danach startet es von selbst." || true
   sierrachart-install || exit 1
   for kandidat in SierraChart_64.exe SierraChart.exe; do
     if [[ -f "$ORDNER/$kandidat" ]]; then EXE="$ORDNER/$kandidat"; break; fi
   done
   if [[ -z "$EXE" ]]; then
-    notify-send -u critical "Sierra Chart" "Installation not finished. Click it in the dock again." || true
+    notify-send -a "Sierra Chart" -i office-chart-line -u critical "Sierra Chart" "Installation nicht fertig geworden. Bitte im Dock noch einmal anklicken." || true
     exit 1
   fi
 fi
 if [[ -z "$EXE" ]]; then
-  notify-send -u critical "Sierra Chart $NR" "No SierraChart_64.exe in $ORDNER." || true
+  notify-send -a "Sierra Chart" -i office-chart-line -u critical "Sierra Chart $NR" "Im Ordner $ORDNER fehlt SierraChart_64.exe." || true
   exit 1
 fi
 # Instances 2, 3 ... start under their own name (a link to the same program), so the
@@ -65,8 +79,8 @@ fi
 if pgrep -f -i "$MUSTER" >/dev/null 2>&1; then
   echo "Sierra Chart $NR is already running (processes: $(pgrep -f -i -c "$MUSTER" || true))."
   protokoll "SIERRACHART already running, no second start"
-  notify-send -i office-chart-line "Sierra Chart is already running" \
-    "No window visible? Run 'sierrachart-stop' in the terminal, then click Sierra Chart again." || true
+  notify-send -a "Sierra Chart" -i office-chart-line "Sierra Chart läuft schon" \
+    "Kein Fenster zu sehen? Im Terminal sierrachart-stop eingeben, dann Sierra Chart wieder anklicken." || true
   exit 0
 fi
 # Ironbeam first: you have to log in to Ironbeam every day before Sierra Chart can
@@ -81,8 +95,8 @@ if command -v ironbeam-start >/dev/null 2>&1 && ! ironbeam_laeuft; then
   # As its own unit, so Ironbeam keeps running when Sierra Chart is closed
   systemd-run --user --quiet --collect "$(command -v ironbeam-start)" >/dev/null 2>&1 \
     || setsid -f ironbeam-start >/dev/null 2>&1 </dev/null || true
-  notify-send -t 30000 -i office-chart-line "First log in to Ironbeam" \
-    "Ironbeam is opening. Log in there first, then connect in Sierra Chart (File → Connect to Data Feed)." || true
+  notify-send -a "Sierra Chart" -t 30000 -i office-chart-line "Zuerst bei Ironbeam anmelden" \
+    "Ironbeam öffnet sich. Dort zuerst anmelden, dann in Sierra Chart verbinden (File → Connect to Data Feed)." || true
 fi
 protokoll "SIERRACHART $NR started"
 # Real Sierra Chart icon from the .exe (as on Windows); the config icon stays as fallback.

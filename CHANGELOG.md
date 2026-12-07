@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.62: Wave web blocks open X
+
+- New web blocks in Wave (and the "web" button) open X instead of the Wave GitHub page,
+  search goes to DuckDuckGo. Your tabs and blocks stay as they are.
+- Fresh installs: right bar with terminal, CPU + memory, X and Claude.
+
 ## 2026-12-07 – Version 4.61: Wave at login, FreeTube in the dock and always up to date
 
 - Wave starts automatically after login and reopens your tabs (`autostart` now knows `"wave"`).

@@ -73,8 +73,10 @@
   vscode = false; # Original von Microsoft
   calibre = true; # E-Books, "An Kindle senden" per E-Mail
   # Echte Kindle-App (Android) mit ALLEN Büchern UND deinen PDFs, wie auf dem Kindle.
-  # Erster Klick auf "Kindle (mit PDFs)" richtet sie ein: anleitung/17-kindle.md
+  # Erster Klick auf Kindle (Android-Menü neben der Uhr) richtet sie ein: anleitung/17-kindle.md
   kindleApp = true;
+  androidMenue = true; # grünes App-Raster neben der Uhr: Klick zeigt ALLE Android-Apps (Kindle,
+                       # Audible, alles aus dem Play Store) mit Symbol, Klick startet die App
 
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal

@@ -485,6 +485,14 @@ let
     exec ${androidStart}/bin/android-start ${a.paket} ${lib.escapeShellArg a.name} ${a.id}
   '') androidApps;
 
+  # Liste/Start für das Android-Menü neben der Uhr (pakete/android-menue)
+  androidAppsListe = pkgs.runCommand "android-apps" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
+    mkdir -p $out/bin
+    makeWrapper ${pkgs.python3}/bin/python3 $out/bin/android-apps \
+      --add-flags "-I ${../pakete/android-menue/android-apps.py}" \
+      --suffix PATH : ${lib.makeBinPath [ pkgs.kdePackages.konsole start androidStart ]}
+  '';
+
   eintrag = pkgs.makeDesktopItem {
     name = "kindle-app";
     desktopName = "Kindle (mit PDFs)";
@@ -510,7 +518,7 @@ lib.mkIf e.kindleApp {
   programs.ydotool.enable = true;
   users.users.${e.benutzername}.extraGroups = [ "ydotool" ];
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
-    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart ]
+    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart androidAppsListe ]
     ++ androidEintraege ++ androidBefehle ++ [ androidSymbole ];
   xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";
 

@@ -145,7 +145,7 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
 ## Kindle
 
-Im Dock ist **Kindle (mit PDFs)**: die echte Android-Kindle-App mit allen gekauften Büchern
+Im Android-Menü neben der Uhr ist **Kindle**: die echte Android-Kindle-App mit allen gekauften Büchern
 und deinen eigenen PDFs. Einrichtung und Tipps: [17-kindle.md](17-kindle.md).
 
 ## Übersetzer (Crow Translate)
@@ -205,4 +205,4 @@ einen Satz mit der Maus markieren, dann **Meta+Y**. Oben rechts erscheint die de
 
 **E-Books (EPUB) mit Foliate:** EPUB-Dateien öffnen sich in **Foliate**. Wort markieren → im
 kleinen Menü **Übersetzen** wählen. Foliate kann auch PDFs öffnen (Datei → Öffnen).
-Kindle-Bücher gehen dort nicht (Kopierschutz), die liest du in der Kindle-App im Dock.
+Kindle-Bücher gehen dort nicht (Kopierschutz), die liest du in der Kindle-App (Android-Menü neben der Uhr).

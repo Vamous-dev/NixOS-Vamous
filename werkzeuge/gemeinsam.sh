@@ -175,6 +175,22 @@ privat_pruefen() {
   # Claude memory exports, notes and archives
   muster='mega\.(nz|io)/|member\.php\?u=|webmail\.|://mail\.[a-z0-9.-]+/mail/|/mail/INBO[X]|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
   treffer="$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iE "$muster" | head -n 5 || true)"
+  # Links that exist only in your private persoenlich.nix (not in the public
+  # example) must never show up on GitHub either
+  local wurzel privat_liste
+  wurzel="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+  if [[ -f "$wurzel/persoenlich.nix" ]]; then
+    privat_liste="$(mktemp)"
+    grep -oE 'https?://[^" ]+' "$wurzel/persoenlich.nix" | sed -E 's#^https?://##; s#/+$##' | sort -u \
+      | while IFS= read -r u; do
+          [[ ${#u} -ge 8 ]] || continue
+          grep -qF -- "$u" "$wurzel/persoenlich-beispiel.nix" 2>/dev/null || printf '%s\n' "$u"
+        done >"$privat_liste"
+    if [[ -s "$privat_liste" ]]; then
+      treffer="$treffer$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iF -f "$privat_liste" | head -n 5 || true)"
+    fi
+    rm -f "$privat_liste"
+  fi
   local dateien
   dateien="$(git log --format= --name-only "${bereich[@]}" 2>/dev/null | sort -u \
     | grep -iE '(^|/)persoenlich\.nix$|\.zip$|\.bundle$|gedaechtnis|memory\.md$|MEMORY\.md$|(^|/)Notizen/|(^|/)Obsidian/' || true)"

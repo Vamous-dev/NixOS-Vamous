@@ -9,6 +9,47 @@ let
   kde = e.desktop == "kde";
   gnome = e.desktop == "gnome";
   cosmic = e.desktop == "cosmic";
+
+  # Befehl desktop-switch: Oberfläche dieses Geräts wechseln (ändert geraete/<gerät>.nix)
+  wechseln = pkgs.writeShellApplication {
+    name = "desktop-switch";
+    runtimeInputs = with pkgs; [ gnused gnugrep coreutils ];
+    text = ''
+      geraet="$(cat /etc/nixos-geraet 2>/dev/null || echo unknown)"
+      datei="''${NIXOS_KONFIG:-$HOME/nixos-config}/geraete/$geraet.nix"
+      jetzt="$(sed -nE 's/^\s*desktop = "([a-z]+)".*/\1/p' "$datei" 2>/dev/null | head -n 1)"
+      wahl="''${1:-}"
+      [ "$wahl" = "plasma" ] && wahl="kde"
+      case "$wahl" in
+        kde|gnome|cosmic) ;;
+        *)
+          echo "Oberfläche auf diesem Gerät ($geraet): ''${jetzt:-?}"
+          echo
+          echo "Wechseln mit:"
+          echo "  desktop-switch plasma   KDE Plasma: wie Windows, Leiste unten, viele Widgets"
+          echo "  desktop-switch gnome    GNOME: aufgeräumt, gut für Laptop/Touch"
+          echo "  desktop-switch cosmic   COSMIC: neu, Kacheln eingebaut (zum Ausprobieren)"
+          echo
+          echo "Deine Programme, Dateien und Einstellungen bleiben. Danach einmal ab- und anmelden."
+          exit 0 ;;
+      esac
+      if [ "$wahl" = "$jetzt" ]; then echo "Ist schon $wahl."; exit 0; fi
+      if ! grep -qE '^\s*desktop = "' "$datei"; then
+        echo "In $datei fehlt die Zeile desktop = \"...\". Bitte Claude Bescheid geben."
+        exit 1
+      fi
+      sed -i -E "s/^(\s*desktop = )\"[a-z]+\"/\1\"$wahl\"/" "$datei"
+      if system-apply "Desktop on $geraet: $wahl"; then
+        echo
+        echo "Fertig. Jetzt einmal abmelden und wieder anmelden, dann ist $wahl da."
+      else
+        sed -i -E "s/^(\s*desktop = )\"[a-z]+\"/\1\"$jetzt\"/" "$datei"
+        echo
+        echo "Hat nicht geklappt, ich habe wieder $jetzt eingestellt. Dein System ist unverändert."
+        exit 1
+      fi
+    '';
+  };
 in
 {
   services.xserver.enable = true; # für ältere Programme und Wine
@@ -50,7 +91,8 @@ in
   services.gnome.gnome-keyring.enable = gnome;
 
   environment.systemPackages =
-    lib.optionals kde (with pkgs.kdePackages; [
+    [ wechseln ]
+    ++ lib.optionals kde (with pkgs.kdePackages; [
       kate kcalc filelight sddm-kcm kio-extras
     ])
     ++ lib.optionals gnome (with pkgs; [

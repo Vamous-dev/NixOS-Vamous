@@ -255,7 +255,8 @@ nach spätestens 15 Minuten (bei offenem Tab 5 Minuten, oder sofort beim Öffnen
 notes-sync-on
 ```
 
-Danach einmal anmelden (E-Mail und Passwort von Standard Notes):
+Danach einmal anmelden (E-Mail und Passwort von Standard Notes). Am einfachsten: im Tab
+„Notizen“ unten auf die blaue Leiste klicken („Nicht mit dem Handy verbunden“). Oder:
 
 ```
 notes-connect

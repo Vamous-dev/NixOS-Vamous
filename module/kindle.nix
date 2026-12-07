@@ -490,6 +490,7 @@ let
     mkdir -p $out/bin
     makeWrapper ${pkgs.python3}/bin/python3 $out/bin/android-apps \
       --add-flags "-I ${../pakete/android-menue/android-apps.py}" \
+      --set ANDROID_AUSBLENDEN ${lib.escapeShellArg (lib.concatStringsSep "|" (e.androidAusblenden or [ ]))} \
       --suffix PATH : ${lib.makeBinPath [ pkgs.kdePackages.konsole start androidStart pkgs.procps pkgs.libnotify ]}
   '';
   # Dock-Symbol "Android-Apps": öffnet dasselbe Menü als kleines Fenster (KDE),

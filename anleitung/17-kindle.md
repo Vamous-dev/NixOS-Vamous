@@ -43,6 +43,8 @@ selbst. Die letzte Kachel **Play Store** öffnet den Play Store zum Installieren
 (Einstellungen, Dateien, Uhr ...) zeigt es nicht, die stehen weiter im Startmenü.
 Dasselbe Menü gibt es auch im Dock (**Android-Apps**): Klick öffnet es als kleines Fenster,
 nochmal klicken schließt es. Schalter: `androidMenue` in `einstellungen.nix`.
+Apps, die du dort nicht sehen willst (z.B. Kontakte, Messages): in `einstellungen.nix` bei
+`androidAusblenden` den Namen dazuschreiben, wie er im Menü steht.
 
 ## Weitere Android-Apps
 

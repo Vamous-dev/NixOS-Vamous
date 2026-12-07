@@ -46,6 +46,11 @@ VERSTECKT = {
 }
 
 
+# Eigene Ausblend-Liste aus einstellungen.nix (androidAusblenden): Namen wie im Menü
+# ("Kontakte") oder Paketnamen ("com.google.android.contacts"), Groß/klein egal.
+AUSBLENDEN = {x.strip().lower() for x in os.environ.get("ANDROID_AUSBLENDEN", "").split("|") if x.strip()}
+
+
 def lesen(datei):
     werte = {}
     try:
@@ -74,7 +79,10 @@ def apps():
             symbol = str(SYMBOLE / f"{paket}.png")
         if not Path(symbol).is_file():
             symbol = ""
-        gefunden[paket] = {"paket": paket, "name": werte.get("Name") or paket, "symbol": symbol}
+        name = werte.get("Name") or paket
+        if paket.lower() in AUSBLENDEN or name.lower() in AUSBLENDEN:
+            continue
+        gefunden[paket] = {"paket": paket, "name": name, "symbol": symbol}
     # Kindle ist eingerichtet, Android hat aber noch keinen Eintrag geschrieben
     if KINDLE not in gefunden and KINDLE_MERKER.exists():
         logo = SYMBOLE / f"{KINDLE}.png"

@@ -8,7 +8,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - New **Android menu** (green app grid next to the clock, like the Proton and Spotify menus;
   on GNOME top right): one click shows ALL installed Android apps with their own icon
   (Kindle, Audible, everything from the Play Store). Click starts the app, Android boots
-  by itself if needed. New apps show up on their own. "+ Apps holen" opens the Play Store.
+  by itself if needed. New apps show up on their own. The last tile "Play Store" opens the Play Store to install more apps.
   Android's own system apps (Settings, Files, Clock ...) stay out. Switch: `androidMenue`.
 - The same menu is also in the dock ("Android-Apps", opens as a small window at the mouse,
   click again closes it). Starter name for the dock: `android-apps`.

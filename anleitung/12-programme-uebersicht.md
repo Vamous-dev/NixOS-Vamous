@@ -31,7 +31,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 | Signal, Ferdium (WhatsApp, Telegram), Vesktop, Thunderbird, Element (Matrix), Proton Mail | Nativ | |
 | Threema | Nativ | dieselbe App von Stufe 1 an |
 | CME Liquidity Tool | Schreibtisch-Widget | Webseite von CME direkt auf dem Schreibtisch (eigenes Login, kein Brave), Menge voreingestellt auf 100. GNOME: kleines Fenster über Symbol oben rechts. Dazu Brave-Ordner „CME“ |
-| Spotify | Nativ | offizielle App (spielt sicher ab), dazu das Spotify-Menü neben der Uhr. Notlösung „Spotify Mini“ (Brave) im Startmenü |
+| Spotify | Nativ | Spotify-Menü neben der Uhr spielt ohne Fenster (spotify_player im Hintergrund, Premium, einmal `spotify-login`). Offizielle App im Dock, „Spotify Mini“ (Brave) im Startmenü |
 | Gmail, X, Lichess, Audible, OneNote, Lumo, Loom, Kindle | Web-App | keine Linux-App |
 | Proton VPN, Mullvad VPN, IVPN | Nativ | |
 

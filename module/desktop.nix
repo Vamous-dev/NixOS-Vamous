@@ -120,7 +120,7 @@ in
           ++ lib.optionals (e.wetterWidget or true) [ "wetter@nixos-vamous" ] # Wetter ohne Ort (module/schreibtisch-widgets.nix)
           ++ lib.optionals (e.aufnahmeMenue or true) [ "aufnahme@nixos-vamous" ] # Aufnahme-Menü (module/aufnahme-menue.nix)
           ++ [ "befehle@nixos-vamous" ] # Befehls-Notiz (module/befehls-notiz.nix)
-          ++ lib.optionals ((e.spotifyMenue or true) && (e.spotify or false)) [ "spotify-menue@nixos-vamous" ] # eigenes Spotify-Menü
+          ++ lib.optionals (e.spotifyMenue or true) [ "spotify-menue@nixos-vamous" ] # eigenes Spotify-Menü
           ++ lib.optionals (e.cmeLiquiditaet or true) [ "cme-liquiditaet@nixos-vamous" ] # CME Liquidity Tool (module/cme-liquiditaet.nix)
           ++ lib.optionals ((e.androidMenue or true) && (e.kindleApp or false)) [ "android-menue@nixos-vamous" ] # Android-Apps-Menü
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [

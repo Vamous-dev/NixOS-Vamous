@@ -1,7 +1,7 @@
 {
   "uuid": "spotify-menue@nixos-vamous",
   "name": "Spotify-Menü",
-  "description": "Kleines Aufklapp-Menü oben rechts: was in Spotify läuft, Zurück/Pause/Weiter und Spotify öffnen. Inoffiziell, kein Produkt von Spotify AB.",
+  "description": "Spotify ohne Fenster: Play/Pause, Weiter/Zurück, Lautstärke, Zufall, Wiederholen, Lieblingssongs, Playlists. Inoffiziell, kein Produkt von Spotify AB.",
   "shell-version": ["48", "49", "50", "51"],
   "version": 1
 }

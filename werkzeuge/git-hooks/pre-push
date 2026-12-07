@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Git safety net before every upload: stops the push if a new commit contains
+# your login name, a private word (geraete/privat-woerter.txt), a disk ID or a
+# private file. Works even with older versions of the system-* commands.
+wurzel="$(git rev-parse --show-toplevel)" || exit 0
+woerter="$(mktemp)"
+trap 'rm -f "$woerter"' EXIT
+grep -vE '^\s*(#|$)' "$wurzel/geraete/privat-woerter.txt" 2>/dev/null >"$woerter" || true
+ich="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$wurzel/persoenlich.nix" 2>/dev/null | head -n 1)"
+[ -n "$ich" ] && [ "$ich" != "nutzer" ] && printf '%s\n' "$ich" >>"$woerter"
+null="0000000000000000000000000000000000000000"
+stopp=0
+while read -r _lokal_ref lokal _ziel_ref ziel; do
+  [ "$lokal" = "$null" ] && continue
+  if [ "$ziel" = "$null" ] || ! git cat-file -e "$ziel" 2>/dev/null; then bereich="$lokal"; else bereich="$ziel..$lokal"; fi
+  inhalt="$(git log -p --format='%B' "$bereich" 2>/dev/null | grep -vE '^(-|@@|diff |index |\+\+\+ )')"
+  treffer=""
+  [ -s "$woerter" ] && treffer="$(printf '%s\n' "$inhalt" | grep -iwF -f "$woerter" | head -n 3)"
+  treffer="$treffer$(printf '%s\n' "$inhalt" | grep -E '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|by-uu[i]d/' | head -n 3)"
+  dateien="$(git log --format= --name-only "$bereich" 2>/dev/null | sort -u | grep -E '^(geraete|hardware)/|(^|/)persoenlich\.nix$')"
+  if [ -n "$treffer$dateien" ]; then
+    stopp=1
+    printf '\033[1;31m%s\033[0m\n' "❌ GitHub upload STOPPED: private data in a new commit:" >&2
+    [ -n "$treffer" ] && printf '%s\n' "$treffer" | cut -c1-120 | sed 's/^/   /' >&2
+    [ -n "$dateien" ] && printf '%s\n' "$dateien" | sed 's/^/   file: /' >&2
+  fi
+done
+[ "$stopp" = 0 ] || { echo "   Nothing was uploaded. Ask Claude." >&2; exit 1; }
+exit 0

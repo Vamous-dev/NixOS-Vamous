@@ -206,6 +206,12 @@ if [[ ! -d .git ]]; then
   fi
   info "Lokales Git-Verzeichnis angelegt (ohne GitHub)."
 fi
+# Git-Schutz: private Dateien und dein Anmeldename landen nie in einem Commit
+for h in pre-commit pre-push; do
+  if [[ -f werkzeuge/git-hooks/$h ]]; then
+    cp "werkzeuge/git-hooks/$h" ".git/hooks/$h" && chmod +x ".git/hooks/$h"
+  fi
+done
 # Neutrale Angaben – nirgends dein echter Name
 git config user.name >/dev/null || git config user.name "nixos"
 git config user.email >/dev/null || git config user.email "nixos@localhost"

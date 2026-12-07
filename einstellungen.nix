@@ -206,6 +206,8 @@
     { taste = "Meta+A"; name = "Arbeitsfenster"; befehl = "work-window"; }
     { taste = "Meta+Y"; name = "Markierung übersetzen"; befehl = "translate-selection"; }
     { taste = "Meta+Shift+Y"; name = "Chat: Deutsch → Englisch"; befehl = "translate-chat"; }
+    # Android-Apps: Zwischenablage (z.B. Passwort aus Bitwarden) ins Feld tippen
+    { taste = "Meta+Ctrl+V"; name = "Android: Zwischenablage eintippen"; befehl = "android-paste"; }
     { taste = "Meta+G"; name = "Fenster anordnen"; befehl = "arrange-windows"; }
     { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)

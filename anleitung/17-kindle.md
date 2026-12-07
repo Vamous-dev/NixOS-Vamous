@@ -33,6 +33,55 @@ Erledigte Schritte werden übersprungen.
 
 Danach startet Kindle einfach per Klick im Dock (nach dem Hochfahren ca. 20 Sekunden).
 
+## Weitere Android-Apps
+
+Andere Linux-Systeme (Ubuntu, Fedora, Bazzite/Steam Deck) nehmen für Android-Apps alle
+dasselbe: **Waydroid**. Bazzite richtet es mit einem Befehl ein, genau wie hier
+`kindle-setup`. Die Alternativen (Android Translation Layer, Anbox) laufen 2026 nur mit
+wenigen Apps oder sind eingestellt. Darum bleibt es bei Waydroid, nur bequemer eingestellt.
+
+- **Play Store**: im Startmenü "Play Store" (Meta-Taste, "play" tippen). App installieren,
+  fertig. Jede installierte App erscheint von selbst im Startmenü wie ein normales Programm.
+- **APK-Datei**: in Dolphin doppelt anklicken, oder im Terminal:
+
+```
+android-install Datei.apk
+```
+
+- App deinstallieren: im Startmenü Rechtsklick auf die App > "App-Einstellungen" > Deinstallieren.
+
+## Tastatur und Passwörter
+
+Einmalig nach dem Update stellt `android-fix` Android ein (geht beim nächsten Kindle-Klick von
+selbst auf, fragt dein PC-Passwort):
+
+- Bildschirmtastatur **aus**, du tippst mit deiner echten Tastatur
+- **Deutsches** Tastatur-Layout (sonst sind Y/Z und Sonderzeichen vertauscht, Passwörter falsch)
+- Android auf **Deutsch**
+
+Nochmal ausführen geht jederzeit:
+
+```
+android-fix
+```
+
+**Passwörter aus Bitwarden** (PC) in eine Android-App:
+
+1. In Bitwarden das Passwort kopieren.
+2. In der Android-App ins Passwortfeld klicken.
+3. `Strg+V`. Geht das nicht: **`Meta+Strg+V`**, das tippt die Zwischenablage direkt ins Feld.
+   Beim allerersten Mal fragt Android "USB-Debugging zulassen?": "Immer zulassen" anhaken, OK.
+
+**Am bequemsten (wie am Handy):** Bitwarden auch in Android installieren (Play Store), dann
+in Android: Einstellungen > Passwörter und Konten > Autofill-Dienst > **Bitwarden**. Dann
+füllt Bitwarden Logins in Android-Apps selbst aus.
+
+## Eine App startet nicht oder schließt sich sofort
+
+Manche Apps gibt es nur für Handy-Prozessoren (ARM). Dafür ist ein Übersetzer eingebaut
+(libhoudini). Startet eine App trotzdem nicht, schick Claude ein Foto. Es gibt einen
+zweiten Übersetzer (libndk), aber nie beide zugleich.
+
 ## Sofort, ohne Konto: PDFs per USB vom Kindle holen
 
 Kindle per USB-Kabel anstecken, entsperren, Dolphin schließen. Dann im Terminal:
@@ -52,4 +101,4 @@ Alle PDFs (und andere eigene Dokumente), die auf dem Kindle heruntergeladen sind
   Kill Switch kurz aus, oder im VPN "lokales Netzwerk erlauben" an.
 - Android im Hintergrund braucht etwas Arbeitsspeicher. Ganz beenden: `waydroid session stop`.
 - Kein Kopierschutz wird umgangen. Gekaufte Bücher bleiben in der Kindle-App.
-- Alles zurücksetzen (Android neu): `sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid ~/.local/state/nixos-config/kindle-*`
+- Alles zurücksetzen (Android neu): `sudo rm -rf /var/lib/waydroid/* ~/.local/share/waydroid ~/.local/state/nixos-config/kindle-*`

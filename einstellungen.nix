@@ -206,7 +206,7 @@
   # Möglich: "sierrachart" "claude" "brave" "wave" "ironbeam" "obs" "signal" "thunderbird"
   # Sierra Chart startet nur einmal nach dem Anmelden (nie von selbst neu). Abgestürzt?
   # Der PC-Wächter meldet es, dann im Dock neu starten.
-  autostart = [ "sierrachart" "claude" "brave" "wave" ];
+  autostart = [ "ironbeam" "sierrachart" "claude" "brave" "wave" ];
   # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
   # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
   sierraChartBildschirm = 0;

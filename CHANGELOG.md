@@ -3,6 +3,20 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.04: Ironbeam starts reliably, and always before Sierra Chart
+
+- Ironbeam (an Electron app) crashed under Wine with "A JavaScript error occurred in the main
+  process: Error: open EBADF … getStderr". Cause: its output went into a pipe (our log), and
+  Wine hands Electron a broken handle for it. Ironbeam and its installer now run with input
+  and output on /dev/null, the known Wine workaround.
+- That crash also blocked Ironbeam's own update ("IRONBEAM cannot be closed"). Without the
+  crash, the updater can close Ironbeam normally. `ironbeam-install` closes a hanging
+  Ironbeam first. New command `ironbeam-stop` closes Ironbeam completely.
+- A second click on Ironbeam no longer starts a second copy.
+- Ironbeam is now in the autostart, before Sierra Chart. Starting Sierra Chart also opens
+  Ironbeam if it isn't running, with the note "First log in to Ironbeam", because Sierra Chart
+  can only connect after the daily Ironbeam login.
+
 ## 2026-12-07 – Version 5.03: Sierra Chart no longer reopens by itself
 
 - Sierra Chart kept reopening after you closed it. Cause: the autostart service restarted it

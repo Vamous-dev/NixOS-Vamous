@@ -57,7 +57,7 @@ Diese Dateien kannst du Claude schicken. Dann ist das Problem meist schnell gefu
 
 Das Projekt hinter dem CachyOS-Kernel ist von Freiwilligen gemacht und kann ausfallen. Dein System läuft weiter:
 
-1. Öffne `geraete/pc.nix` (Befehl `system-settings`).
+1. Öffne `geraete/<gerät>.nix` (Befehl `system-settings`).
 2. Ändere `kernel = "cachyos";` in `kernel = "zen";` und `cpuScheduler = "bore";` in `cpuScheduler = "lavd";`.
 3. Speichern und dann `system-apply`.
 
@@ -71,7 +71,7 @@ Im Browser `http://neverssl.com` aufrufen, dann erscheint sie. Vorher das VPN tr
 
 | Problem | Lösung |
 |---|---|
-| Hauptmonitor flackert in der Helligkeit | Adaptive Sync ist dafür schon aus (`vrr = "never"` in `geraete/pc.nix`) |
+| Hauptmonitor flackert in der Helligkeit | Adaptive Sync ist dafür schon aus (`vrr = "never"` in `geraete/<gerät>.nix`) |
 | Hauptmonitor schaltet sich ständig aus und an | Sollte seit Plasma 6.4 behoben sein. Falls doch: Notlösung `POWERDEVIL_NO_DDCUTIL=1` (Hilfe holen) |
 | Seitenmonitor-Farben zu knallig | Im Menü des Monitors den **sRGB-Modus** wählen |
 | Sierra-Chart-Charts leer | OpenGL in Sierra Chart ausschalten (siehe anleitung/06) |

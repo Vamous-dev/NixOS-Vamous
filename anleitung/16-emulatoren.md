@@ -1,6 +1,6 @@
 # 16 – Zelda mit Emulatoren (Breath of the Wild, Tears of the Kingdom)
 
-Mit `spieleEmulatoren = true;` (in `geraete/pc.nix`, auf dem PC schon an) sind drei
+Mit `spieleEmulatoren = true;` (in `geraete/<gerät>.nix`, auf dem PC schon an) sind drei
 Emulatoren installiert. Du findest sie im Startmenü unter **Spiele**.
 
 | Programm | Konsole | Wofür |
@@ -77,7 +77,7 @@ mangohud cemu
 
 ## Ausschalten
 
-In `geraete/pc.nix` `spieleEmulatoren = false;` setzen und danach:
+In `geraete/<gerät>.nix` `spieleEmulatoren = false;` setzen und danach:
 
 ```
 system-apply

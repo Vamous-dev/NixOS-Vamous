@@ -223,5 +223,31 @@ solange ihr Tab offen ist):
 - Neue Befehle kommen in `module/befehls-notiz.nix` (Liste „abschnitte“), die
   Sierra-Kürzel privat in `persoenlich.nix` (`sierraKuerzel`).
 
+### Wetter-Widget (ohne Ort)
+
+Zeigt Temperatur, Symbol, gefühlte Temperatur, Wind, Luftfeuchte und 7 Tage. **Der Ort
+wird nie angezeigt** (gut zum Streamen). Beim ersten Mal tippst du Stadt oder
+Postleitzahl ins Widget und wählst einen Treffer. Gespeichert wird nur die grobe Lage
+(etwa 10 km genau), nur auf diesem PC. Klick aufs Widget = neu laden, „Ort ändern“
+unten rechts. Daten: Open-Meteo, ohne Konto. Aus: `wetterWidget = false;`
+
+### Kalender-Widget (Proton Calendar)
+
+Zeigt deine Termine als **Tag**, **Woche** oder **Liste** und erinnert mit einer
+Benachrichtigung und Ton (Standard 10 Minuten vorher, unten im Widget umstellbar;
+hat ein Termin in Proton eine eigene Erinnerung, gilt die).
+Es liest nur. Neue Termine trägst du in Proton Calendar ein: „+ Termin“ öffnet es.
+Geänderte Termine erscheinen nach spätestens 15 Minuten (oder ↻ klicken).
+
+Einmal verbinden (braucht ein bezahltes Proton-Abo, z. B. Mail Plus):
+
+1. calendar.proton.me → Zahnrad → Alle Einstellungen → Kalender → deinen Kalender anklicken
+2. „Mit jedem teilen“ → Link erstellen → **Vollansicht** → Link kopieren
+3. Im Widget einfügen (Strg+V), Enter
+
+Der Link ist geheim: wer ihn hat, kann deine Termine lesen. Er liegt nur auf diesem PC
+(`~/.config/nixos-config/kalender-link`), nie im Config-Repo, und wird im Widget nie
+angezeigt. Aus: `kalenderWidget = false;`
+
 Normale Haftnotiz dazu: Rechtsklick auf den Hintergrund → „Miniprogramme hinzufügen“ → „Notizen“
 auf den Hintergrund ziehen. Farbe der Notiz: Rechtsklick auf die Notiz.

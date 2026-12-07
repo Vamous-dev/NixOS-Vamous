@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.92: own weather and calendar widgets
+
+- Weather widget without any place name (safe for streaming): temperature, symbol,
+  feels-like, wind, humidity, 7 days. Data from Open-Meteo, no account. The place is
+  typed once into the widget and only stored roughly (about 10 km), on this PC only.
+  It replaces the KDE weather widget.
+- Calendar widget for Proton Calendar: day, week and list view, reminders as KDE
+  notification with sound. Read-only via the calendar share link (needs a paid Proton
+  plan); "+ Termin" opens Proton Calendar. The link is pasted into the widget and
+  stays on this PC only.
+- Switches: wetterWidget, kalenderWidget.
+
 ## 2026-12-07 – Version 4.91: Android: plain Ctrl+V, Android stays out of the way
 
 - Ctrl+V in Android apps: new user service `android-zwischenablage` puts every text you copy

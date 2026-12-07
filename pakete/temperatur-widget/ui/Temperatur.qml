@@ -52,8 +52,9 @@ Item {
             width: parent.width; height: gross.height
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Text { text: "CPU-Temperatur"; color: tw.text; font.pixelSize: 15; font.bold: true }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "CPU-Temperatur"; color: tw.text; font.pixelSize: 15; font.bold: true }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     text: !tw.frisch ? "PC-Wächter läuft nicht"
                         : tw.d.update ? "NixOS-Update läuft – Hitze normal"
                         : "CPU-Last " + tw.d.cpu + " %"
@@ -61,6 +62,7 @@ Item {
                 }
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 id: gross
                 anchors.right: parent.right
                 text: tw.jetzt === null ? "–" : tw.jetzt + "°"
@@ -69,6 +71,7 @@ Item {
             }
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width
             visible: tw.frisch && tw.d.top !== ""
             text: tw.frisch ? "Am meisten: " + tw.d.top : ""
@@ -133,8 +136,9 @@ Item {
         id: fuss
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14; bottomMargin: 10 }
         height: 16
-        Text { text: "vor 10 min"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "vor 10 min"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.centerIn: parent
             text: tw.berichtStand === 1 ? "Bericht wird erstellt …"
                 : tw.berichtStand === 2 ? "✓ Bericht kopiert – bei Claude einfügen"
@@ -142,7 +146,7 @@ Item {
                 : maus.containsMouse ? "Klick: Bericht für Claude kopieren" : ""
             color: tw.berichtStand === 2 ? "#4ADE80" : tw.blass; font.pixelSize: 10
         }
-        Text { anchors.right: parent.right; text: "jetzt"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.right: parent.right; text: "jetzt"; color: tw.blass; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
     }
 
     MouseArea {

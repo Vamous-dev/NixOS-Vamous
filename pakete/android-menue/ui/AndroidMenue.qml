@@ -29,6 +29,7 @@ Item {
             width: parent.width; spacing: 8
             visible: !menue.eingerichtet
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 color: menue.textFarbe; font.pixelSize: 12
@@ -39,6 +40,7 @@ Item {
 
         // ── Noch keine Apps (nur der Play Store) ──
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width; wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: menue.eingerichtet && menue.geladen && menue.apps.length <= 1
@@ -78,6 +80,7 @@ Item {
                             visible: logo.status !== Image.Ready
                             color: menue.gruen
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 anchors.centerIn: parent
                                 color: "#0B3D22"; font.bold: true; font.pixelSize: modelData.store ? 22 : 18
                                 text: modelData.store ? "▶" : modelData.name.charAt(0).toUpperCase()
@@ -85,6 +88,7 @@ Item {
                         }
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.top: bild.bottom; anchors.topMargin: 4
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 6
@@ -112,7 +116,7 @@ Item {
         signal clicked()
         width: kText.implicitWidth + 20; height: 28; radius: 6
         color: betont ? menue.gruen : Qt.rgba(menue.textFarbe.r, menue.textFarbe.g, menue.textFarbe.b, kMaus.containsMouse ? 0.2 : 0.1)
-        Text { id: kText; anchors.centerIn: parent; color: k.betont ? "#0B3D22" : menue.textFarbe; font.pixelSize: 12; font.bold: k.betont; text: k.text }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: kText; anchors.centerIn: parent; color: k.betont ? "#0B3D22" : menue.textFarbe; font.pixelSize: 12; font.bold: k.betont; text: k.text }
         MouseArea { id: kMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: k.clicked() }
     }
 }

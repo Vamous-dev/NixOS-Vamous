@@ -33,6 +33,7 @@ Item {
             width: parent.width; spacing: 8
             visible: menue.stand.angemeldet === false
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.WordWrap
                 color: menue.textFarbe; font.pixelSize: 13
                 text: "<b>Einmal anmelden</b>, dann spielt Spotify hier ohne Fenster. Es geht ein Fenster auf, im Browser zweimal auf <b>Zustimmen</b> klicken (braucht Spotify Premium)."
@@ -57,6 +58,7 @@ Item {
                     sourceSize.width: 128; sourceSize.height: 128
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.centerIn: parent; visible: !bild.visible
                     color: menue.gruen; font.pixelSize: 28; text: "♪"
                 }
@@ -66,17 +68,20 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width; elide: Text.ElideRight
                     color: menue.textFarbe; font.pixelSize: 14; font.bold: true
                     text: !menue.an ? "Spotify ruht" : (menue.stand.titel || "Nichts ausgewählt")
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width; elide: Text.ElideRight
                     color: menue.leise(0.7); font.pixelSize: 12
                     text: !menue.an ? "▶ drücken: spielt ohne Fenster"
                         : (menue.stand.kuenstler || "")
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width; elide: Text.ElideRight
                     visible: menue.an && menue.stand.geraet && menue.stand.hier === false
                     color: menue.gruen; font.pixelSize: 11
@@ -134,6 +139,7 @@ Item {
             }
             Rund { zeichen: "+"; groesse: 28; aktivAn: menue.an; onClicked: menue.aktion("volume-up") }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 id: zahl
                 width: 34; anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignRight
@@ -166,6 +172,7 @@ Item {
             visible: menue.listeOffen && menue.stand.angemeldet !== false
             radius: 8; color: menue.leise(0.06)
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.centerIn: parent
                 visible: menue.playlists.length === 0
                 color: menue.leise(0.6); font.pixelSize: 12
@@ -181,6 +188,7 @@ Item {
                     width: ListView.view.width; height: 28; radius: 6
                     color: plMaus.containsMouse ? menue.leise(0.12) : "transparent"
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.verticalCenter: parent.verticalCenter
                         x: 8; width: parent.width - 16; elide: Text.ElideRight
                         color: menue.textFarbe; font.pixelSize: 12
@@ -201,12 +209,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 14
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 color: menue.leise(0.5); font.pixelSize: 10
                 text: "Große Spotify-App öffnen"
                 font.underline: appMaus.containsMouse
                 MouseArea { id: appMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menue.aktion("app") }
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: menue.an
                 color: menue.leise(0.5); font.pixelSize: 10
                 text: "Hintergrund beenden"
@@ -215,6 +225,7 @@ Item {
             }
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: menue.leise(0.4); font.pixelSize: 9
@@ -236,6 +247,7 @@ Item {
         color: betont ? (rMaus.containsMouse ? Qt.lighter(menue.gruen, 1.12) : menue.gruen)
                       : menue.leise(rMaus.containsMouse ? 0.2 : 0.1)
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.centerIn: parent
             color: r.betont ? "black" : (r.gruenSchrift ? menue.gruen : menue.textFarbe)
             font.pixelSize: r.groesse * 0.42; text: r.zeichen
@@ -264,6 +276,7 @@ Item {
         color: betont ? (bMaus.containsMouse ? Qt.lighter(menue.gruen, 1.12) : menue.gruen)
                       : menue.leise(bMaus.containsMouse ? 0.2 : 0.1)
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.centerIn: parent
             color: b.betont ? "black" : menue.textFarbe
             font.pixelSize: 13; font.bold: true; text: b.text

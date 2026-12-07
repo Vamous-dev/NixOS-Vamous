@@ -99,21 +99,25 @@ Item {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         text: "HEUTE: " + heute.n + (heute.n === 1 ? " TRADE" : " TRADES")
                         font.pixelSize: 12; font.bold: true; font.letterSpacing: 1.1; color: f.akzent
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         text: heute.n === 0 ? "noch nichts gehandelt"
                             : heute.plus + " Gewinner · " + heute.minus + " Verlierer · " + vorzeichen(Math.round(heute.ticks * 10) / 10) + " Ticks"
                         font.pixelSize: 13; color: f.tinte
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         visible: heute.n > 0
                         text: "Dauer Ø " + dauer(Math.round(heute.dauer / Math.max(1, heute.n))) + " · längster " + dauer(heute.laengste)
                         font.pixelSize: 12; color: f.blass
                     }
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right; anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     visible: heute.n > 0
@@ -126,6 +130,7 @@ Item {
             Item {
                 width: parent.width; height: 22
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     id: ordnerText
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - ordnerKnopf.width - 8
@@ -138,13 +143,14 @@ Item {
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     width: ok.implicitWidth + 16; height: 22; radius: 6
                     color: om.containsMouse ? "#FFF3C4" : f.pille; border.color: "#DCC77A"
-                    Text { id: ok; anchors.centerIn: parent; text: "Ordner öffnen"; font.pixelSize: 12; color: f.tinte }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: ok; anchors.centerIn: parent; text: "Ordner öffnen"; font.pixelSize: 12; color: f.tinte }
                     MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: Qt.openUrlExternally("file://" + seite.ordner) }
                 }
             }
 
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width
                 visible: trades.length === 0
                 topPadding: 20
@@ -172,6 +178,7 @@ Item {
                         visible: eintrag.neuerTag
                         width: parent.width; height: visible ? 28 : 0
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             id: tagTitel
                             y: 8
                             text: tagText(eintrag.t.start).toUpperCase()
@@ -205,18 +212,19 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     Rectangle {
                                         width: 24; height: 20; radius: 10; color: "#F3E3A1"
-                                        Text { anchors.centerIn: parent; text: eintrag.t.nr || "?"; font.pixelSize: 11; font.bold: true; color: f.akzent }
+                                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: eintrag.t.nr || "?"; font.pixelSize: 11; font.bold: true; color: f.akzent }
                                     }
-                                    Text { text: eintrag.t.symbol; font.pixelSize: 14; font.bold: true; color: f.tinte; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: eintrag.t.symbol; font.pixelSize: 14; font.bold: true; color: f.tinte; anchors.verticalCenter: parent.verticalCenter }
                                     Rectangle {
                                         width: rt.implicitWidth + 12; height: 18; radius: 9
                                         anchors.verticalCenter: parent.verticalCenter
                                         color: eintrag.t.richtung === "Long" ? "#DDF2E3" : "#F8DCD8"
-                                        Text { id: rt; anchors.centerIn: parent; text: eintrag.t.richtung + " " + eintrag.t.menge; font.pixelSize: 11; font.bold: true
+                                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: rt; anchors.centerIn: parent; text: eintrag.t.richtung + " " + eintrag.t.menge; font.pixelSize: 11; font.bold: true
                                             color: eintrag.t.richtung === "Long" ? f.gruen : "#B23A2A" }
                                     }
                                 }
                                 Text {
+                                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                                     text: (eintrag.t.ticks !== null && eintrag.t.ticks !== undefined ? vorzeichen(eintrag.t.ticks) + " T   " : "")
                                         + vorzeichen(eintrag.t.dollar, 2) + " $"
@@ -225,6 +233,7 @@ Item {
                             }
                             // Zeile 2: Einstieg → Ausstieg
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 width: parent.width; wrapMode: Text.Wrap
                                 textFormat: Text.StyledText
                                 text: "Ein <b>" + zahl(eintrag.t.einstieg) + "</b> " + uhr(eintrag.t.start)
@@ -234,6 +243,7 @@ Item {
                             }
                             // Zeile 3: bester / schlechtester Moment
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 visible: eintrag.t.besterTicks !== null && eintrag.t.besterTicks !== undefined
                                 text: "Bester Moment " + vorzeichen(eintrag.t.besterTicks) + " T · schlechtester " + vorzeichen(eintrag.t.schlechtesterTicks) + " T"
                                     + (eintrag.t.konto ? " · Konto " + eintrag.t.konto : "")
@@ -250,12 +260,13 @@ Item {
                                     width: at.implicitWidth + 18; height: 22; radius: 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     color: abspielen.woanders ? f.pille : (am.containsMouse ? "#2F6FB0" : "#3B82C4")
-                                    Text { id: at; anchors.centerIn: parent; text: abspielen.woanders ? "Video auf Backup-PC" : "▶  Video"
+                                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: at; anchors.centerIn: parent; text: abspielen.woanders ? "Video auf Backup-PC" : "▶  Video"
                                         color: abspielen.woanders ? f.blass : "white"; font.pixelSize: 12; font.bold: true }
                                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; enabled: !abspielen.woanders; cursorShape: Qt.PointingHandCursor
                                         onClicked: Qt.openUrlExternally("file://" + eintrag.t.video) }
                                 }
                                 Text {
+                                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                     anchors.left: abspielen.right; anchors.leftMargin: 8
                                     anchors.right: pfadKopie.left; anchors.rightMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
@@ -277,6 +288,7 @@ Item {
                             Item {
                                 width: parent.width; height: 26
                                 TextInput {
+                                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                     id: kommentar
                                     anchors.left: parent.left; anchors.right: plan.left; anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
@@ -286,6 +298,7 @@ Item {
                                     onEditingFinished: if (text !== (eintrag.n.k || "")) notizSetzen(eintrag.t.id, "k", text)
                                 }
                                 Text {
+                                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                     anchors.left: kommentar.left; anchors.verticalCenter: parent.verticalCenter
                                     visible: kommentar.text === "" && !kommentar.activeFocus
                                     text: "Setup / Gedanke …"
@@ -301,9 +314,9 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         color: eintrag.n.p ? f.gruen : f.pille
                                         border.color: eintrag.n.p ? f.gruen : f.akzent; border.width: 2
-                                        Text { anchors.centerIn: parent; text: "✓"; color: "white"; font.pixelSize: 11; font.bold: true; visible: !!eintrag.n.p }
+                                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: "✓"; color: "white"; font.pixelSize: 11; font.bold: true; visible: !!eintrag.n.p }
                                     }
-                                    Text { text: "nach Plan"; font.pixelSize: 12; color: f.tinte; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "nach Plan"; font.pixelSize: 12; color: f.tinte; anchors.verticalCenter: parent.verticalCenter }
                                 }
                                 MouseArea {
                                     anchors.fill: plan; anchors.margins: -4

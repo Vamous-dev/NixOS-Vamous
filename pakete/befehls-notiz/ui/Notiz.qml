@@ -85,7 +85,7 @@ Item {
         meldung.zeigen("Kopiert: " + text.trim());
     }
     // unsichtbares Textfeld, nur für die Zwischenablage
-    TextEdit { id: helfer; visible: false }
+    TextEdit { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: helfer; visible: false }
 
     // ── Karte ──────────────────────────────────────────────────────────
     Rectangle { // Schatten
@@ -128,6 +128,7 @@ Item {
                         color: aktiv ? papier : (rMaus.containsMouse ? "#F7DC6F" : "transparent")
                         border.color: aktiv ? kante : "transparent"
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             id: rText
                             anchors.centerIn: parent
                             text: parent.modelData
@@ -140,6 +141,7 @@ Item {
                 }
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 x: 16; y: 44
                 text: tab === 0 ? "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
                     : tab === 1 ? "Tastenkürzel · Meta = Windows-Taste"
@@ -161,6 +163,7 @@ Item {
                 Rectangle { x: 10; y: 7; width: 11; height: 11; radius: 6; color: "transparent"; border.color: blass; border.width: 2 }
                 Rectangle { x: 19; y: 17; width: 6; height: 2; radius: 1; color: blass; rotation: 45 }
                 TextInput {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     id: sucheFeld
                     anchors.fill: parent
                     anchors.leftMargin: 32; anchors.rightMargin: 28
@@ -173,6 +176,7 @@ Item {
                     Keys.onEscapePressed: text = ""
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.verticalCenter: parent.verticalCenter
                     x: 32
                     text: "Suchen …  (z. B. sierra, video, Meta)"
@@ -181,6 +185,7 @@ Item {
                     visible: sucheFeld.text === ""
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right; anchors.rightMargin: 9
                     anchors.verticalCenter: parent.verticalCenter
                     text: "×"; font.pixelSize: 17; color: blass
@@ -232,10 +237,11 @@ Item {
                                 color: todoZeile.modelData.f ? gruen : pille
                                 border.color: todoZeile.modelData.f ? gruen : akzent
                                 border.width: 2
-                                Text { anchors.centerIn: parent; text: "✓"; color: "white"; font.pixelSize: 13; font.bold: true; visible: todoZeile.modelData.f }
+                                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: "✓"; color: "white"; font.pixelSize: 13; font.bold: true; visible: todoZeile.modelData.f }
                                 MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: todoUmschalten(todoZeile.index) }
                             }
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 id: todoText
                                 anchors.left: haken.right; anchors.leftMargin: 10
                                 anchors.right: weg.left; anchors.rightMargin: 6
@@ -248,6 +254,7 @@ Item {
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: todoUmschalten(todoZeile.index) }
                             }
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 id: weg
                                 anchors.right: parent.right; anchors.rightMargin: 2
                                 anchors.verticalCenter: parent.verticalCenter
@@ -260,8 +267,9 @@ Item {
                     // neue Aufgabe
                     Item {
                         width: parent.width; height: 30
-                        Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "+"; font.pixelSize: 18; font.bold: true; color: akzent }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "+"; font.pixelSize: 18; font.bold: true; color: akzent }
                         TextInput {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             id: neuFeld
                             anchors.left: parent.left; anchors.leftMargin: 32
                             anchors.right: parent.right
@@ -273,6 +281,7 @@ Item {
                             onAccepted: { todoNeu(text); text = ""; }
                         }
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             anchors.left: neuFeld.left; anchors.verticalCenter: parent.verticalCenter
                             text: "Neue Aufgabe eintippen, Enter drücken"
                             font.pixelSize: 14; font.italic: true
@@ -302,6 +311,7 @@ Item {
                 }
 
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width
                     visible: suche !== "" && spalte.treffer === 0
                     text: "Nichts gefunden für „" + suche + "“."
@@ -363,6 +373,7 @@ Item {
             color: "#2D2A20"
             opacity: 0
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 id: meldungText
                 anchors.centerIn: parent
                 width: parent.width - 24
@@ -385,6 +396,7 @@ Item {
         height: 34
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (suche === "") umklappen(ak.titel) }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: pfeil
             x: 2; y: 10
             text: "›"; font.pixelSize: 18; font.bold: true; color: akzent
@@ -392,6 +404,7 @@ Item {
             Behavior on rotation { NumberAnimation { duration: 120 } }
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: akText
             x: 18; y: 10
             text: ak.titel.toUpperCase()
@@ -404,6 +417,7 @@ Item {
             color: akzent
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.left: akText.right; anchors.leftMargin: 8
             anchors.baseline: akText.baseline
             text: ak.zusatz; font.pixelSize: 12; color: blass
@@ -416,7 +430,7 @@ Item {
         color: "white"
         border.color: "#CDBF8E"
         Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width - 2; height: 2; radius: 2; color: "#E2D6A8" }
-        Text { id: tt; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: parent.t; font.pixelSize: 12; font.bold: true; color: tinte }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: tt; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: parent.t; font.pixelSize: 12; font.bold: true; color: tinte }
     }
 
     component Eintrag: Item {
@@ -435,7 +449,7 @@ Item {
             x: 0; y: 5
             width: 20; height: 20; radius: 10
             color: "#F3E3A1"
-            Text { anchors.centerIn: parent; text: ein.index + 1; font.pixelSize: 11; font.bold: true; color: akzent }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: ein.index + 1; font.pixelSize: 11; font.bold: true; color: akzent }
         }
 
         Item {
@@ -454,6 +468,7 @@ Item {
                 color: ein.kopiert ? "#DDF2E3" : (pillenMaus.containsMouse ? "#FFF3C4" : pille)
                 border.color: ein.kopiert ? gruen : "#DCC77A"
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     id: befehlText
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 36
@@ -472,6 +487,7 @@ Item {
                     Rectangle { x: 0; y: 4; width: 10; height: 11; radius: 2; color: befehlPille.color; border.color: akzent; border.width: 2 }
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right; anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     visible: ein.kopiert
@@ -498,7 +514,7 @@ Item {
                         required property string modelData
                         required property int index
                         spacing: 3
-                        Text { visible: parent.index > 0; text: "+"; font.pixelSize: 11; color: blass; anchors.verticalCenter: parent.verticalCenter }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: parent.index > 0; text: "+"; font.pixelSize: 11; color: blass; anchors.verticalCenter: parent.verticalCenter }
                         Taste { t: parent.modelData }
                     }
                 }
@@ -506,6 +522,7 @@ Item {
         }
 
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: beschreibung
             anchors.left: links.right; anchors.leftMargin: links.width > 0 ? 10 : 0
             anchors.right: parent.right

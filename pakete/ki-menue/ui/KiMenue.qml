@@ -24,6 +24,7 @@ Item {
         spacing: 8
 
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width; wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: menue.geladen && menue.kis.length === 0
@@ -58,6 +59,7 @@ Item {
                             visible: !logo.visible
                             color: modelData.farbe
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 anchors.centerIn: parent
                                 color: "white"; font.bold: true
                                 font.pixelSize: modelData.zeichen.length > 1 ? 15 : 20
@@ -66,6 +68,7 @@ Item {
                         }
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         id: name
                         anchors.top: bild.bottom; anchors.topMargin: 4
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -76,6 +79,7 @@ Item {
                         text: modelData.name
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.top: name.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: menue.textFarbe; opacity: 0.5; font.pixelSize: 9

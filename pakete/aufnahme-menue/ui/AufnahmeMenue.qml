@@ -40,6 +40,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     color: "white"; font.pixelSize: 15; font.bold: true
                     text: menue.laeuft ? "Stopp  " + menue.zeit(menue.sekunden) + (menue.fuenfMinuten ? " / 05:00" : "") : "Aufnehmen"
                 }
@@ -63,6 +64,7 @@ Item {
             Wahl { width: (parent.width - 12) / 3; text: "max. 5 Min"; an: menue.fuenfMinuten; onClicked: menue.option("fuenfMinuten", !menue.fuenfMinuten) }
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width; wrapMode: Text.WordWrap
             visible: !menue.laeuft && menue.bereich
             color: menue.blass(0.6); font.pixelSize: 11
@@ -77,6 +79,7 @@ Item {
         }
         Knopf { width: parent.width; text: "Mit Link teilen (Loom, bis 5 Min)"; onClicked: menue.befehl("loom") }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width; elide: Text.ElideMiddle
             visible: menue.letzte !== ""
             color: menue.blass(0.5); font.pixelSize: 10
@@ -91,7 +94,7 @@ Item {
         signal clicked()
         height: 30; radius: 6
         color: an ? Qt.rgba(0.9, 0.28, 0.3, 0.85) : menue.blass(wMaus.containsMouse ? 0.2 : 0.1)
-        Text { anchors.centerIn: parent; text: w.text; font.pixelSize: 12; font.bold: w.an; color: w.an ? "white" : menue.textFarbe }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: w.text; font.pixelSize: 12; font.bold: w.an; color: w.an ? "white" : menue.textFarbe }
         MouseArea { id: wMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: w.clicked() }
     }
     component Knopf: Rectangle {
@@ -102,7 +105,7 @@ Item {
         height: 30; radius: 6
         opacity: aktiv ? 1 : 0.4
         color: menue.blass(kMaus.containsMouse ? 0.2 : 0.1)
-        Text { anchors.centerIn: parent; text: k.text; font.pixelSize: 12; color: menue.textFarbe }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: k.text; font.pixelSize: 12; color: menue.textFarbe }
         MouseArea { id: kMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (k.aktiv) k.clicked() }
     }
 }

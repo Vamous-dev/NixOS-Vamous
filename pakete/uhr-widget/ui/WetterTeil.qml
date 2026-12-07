@@ -116,7 +116,7 @@ Item {
     }
 
     // Kopf: "Wetter" + Schalter Heute / 3 Tage
-    Text { id: titel; text: "Wetter"; color: wetter.text; font.pixelSize: 15; font.bold: true }
+    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: titel; text: "Wetter"; color: wetter.text; font.pixelSize: 15; font.bold: true }
     Row {
         id: schalter
         anchors.right: parent.right; anchors.verticalCenter: titel.verticalCenter
@@ -130,7 +130,7 @@ Item {
                 width: st.implicitWidth + 18; height: 24; radius: 12
                 color: wetter.ansicht === index ? wetter.hauch(0.25) : sm.containsMouse ? wetter.hauch(0.12) : "transparent"
                 border.color: wetter.linie
-                Text { id: st; anchors.centerIn: parent; text: index === 0 && wetter.heuteTag === 1 ? "Morgen" : modelData
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: st; anchors.centerIn: parent; text: index === 0 && wetter.heuteTag === 1 ? "Morgen" : modelData
                     color: wetter.ansicht === index ? wetter.text : wetter.blass; font.pixelSize: 12; font.bold: wetter.ansicht === index }
                 MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: { wetter.ansicht = index; wetter.ansichtAendern(index); } }
@@ -147,22 +147,22 @@ Item {
         Column {
             visible: wetter.lage === ""
             width: parent.width; spacing: 6
-            Text { width: parent.width; wrapMode: Text.WordWrap; color: wetter.blass; font.pixelSize: 12
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; width: parent.width; wrapMode: Text.WordWrap; color: wetter.blass; font.pixelSize: 12
                 text: "Einmal einen Ort in der Nähe suchen. Er wird nur grob gespeichert und nie angezeigt." }
             Rectangle {
                 width: parent.width; height: 28; radius: 6; color: wetter.hauch(0.12); border.color: wetter.linie
-                TextInput { id: ortFeld; anchors.fill: parent; anchors.margins: 6; color: wetter.text; font.pixelSize: 13
+                TextInput { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: ortFeld; anchors.fill: parent; anchors.margins: 6; color: wetter.text; font.pixelSize: 13
                     clip: true; onAccepted: wetter.suchen(text)
-                    Text { visible: ortFeld.text === ""; text: "Ort, dann Enter"; color: wetter.blass; font.pixelSize: 13 } }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: ortFeld.text === ""; text: "Ort, dann Enter"; color: wetter.blass; font.pixelSize: 13 } }
             }
-            Text { visible: wetter.suchStatus !== ""; text: wetter.suchStatus; color: wetter.blass; font.pixelSize: 12 }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: wetter.suchStatus !== ""; text: wetter.suchStatus; color: wetter.blass; font.pixelSize: 12 }
             Repeater {
                 model: wetter.treffer
                 delegate: Rectangle {
                     required property var modelData
                     width: parent.width; height: 24; radius: 4
                     color: tm.containsMouse ? wetter.hauch(0.12) : "transparent"
-                    Text { anchors.verticalCenter: parent.verticalCenter; x: 6; color: wetter.text; font.pixelSize: 12
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.verticalCenter: parent.verticalCenter; x: 6; color: wetter.text; font.pixelSize: 12
                         text: modelData.name + (modelData.admin1 ? ", " + modelData.admin1 : "") + (modelData.country ? " (" + modelData.country + ")" : "") }
                     MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: wetter.ortNehmen(modelData) }
                 }
@@ -170,6 +170,7 @@ Item {
         }
 
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.centerIn: parent
             visible: wetter.lage !== "" && wetter.d === null
             text: wetter.fehler !== "" ? "Keine Verbindung zum Wetterdienst." : "Lade Wetter …"
@@ -191,12 +192,12 @@ Item {
                     Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         spacing: 2
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: wetter.text; font.pixelSize: 13; font.bold: true }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h + " Uhr"; color: wetter.blass; font.pixelSize: 11 }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: wetter.text; font.pixelSize: 13; font.bold: true }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h + " Uhr"; color: wetter.blass; font.pixelSize: 11 }
                         WetterSymbol { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40
                             art: w ? wetter.art(w.c, w.hell) : "wolke"; opacity: w ? 1 : 0.3 }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 20 }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter; text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 20 }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter
                             text: w && w.p !== null && w.p >= 20 ? w.p + " % Regen" : " "; color: "#6CB4EE"; font.pixelSize: 11 }
                     }
                 }
@@ -213,7 +214,7 @@ Item {
                 Item { width: drei.width * 0.24; height: 1 }
                 Repeater {
                     model: wetter.zeiten
-                    delegate: Text { required property var modelData; width: drei.width * 0.19; horizontalAlignment: Text.AlignHCenter
+                    delegate: Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; required property var modelData; width: drei.width * 0.19; horizontalAlignment: Text.AlignHCenter
                         text: modelData.kurz + " " + modelData.h; color: wetter.blass; font.pixelSize: 11 }
                 }
             }
@@ -226,8 +227,8 @@ Item {
                     width: drei.width; height: (drei.height - 16) / 3
                     Column {
                         width: drei.width * 0.24; anchors.verticalCenter: parent.verticalCenter
-                        Text { text: wetter.tagName(zeile.tag); color: wetter.text; font.pixelSize: 13; font.bold: true }
-                        Text { text: wetter.d && wetter.d.daily && wetter.d.daily.temperature_2m_max[zeile.tag] !== undefined
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: wetter.tagName(zeile.tag); color: wetter.text; font.pixelSize: 13; font.bold: true }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: wetter.d && wetter.d.daily && wetter.d.daily.temperature_2m_max[zeile.tag] !== undefined
                                 ? wetter.rund(wetter.d.daily.temperature_2m_max[zeile.tag]) + " / " + wetter.rund(wetter.d.daily.temperature_2m_min[zeile.tag]) : ""
                             color: wetter.blass; font.pixelSize: 11 }
                     }
@@ -243,8 +244,8 @@ Item {
                                     art: w ? wetter.art(w.c, w.hell) : "wolke"; opacity: w ? 1 : 0.3 }
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    Text { text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 14 }
-                                    Text { visible: text !== ""; text: w && w.p !== null && w.p >= 20 ? w.p + " %" : ""; color: "#6CB4EE"; font.pixelSize: 10 }
+                                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: w ? wetter.rund(w.t) : "–"; color: wetter.text; font.pixelSize: 14 }
+                                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: text !== ""; text: w && w.p !== null && w.p >= 20 ? w.p + " %" : ""; color: "#6CB4EE"; font.pixelSize: 10 }
                                 }
                             }
                         }

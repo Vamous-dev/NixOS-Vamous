@@ -370,12 +370,12 @@
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
     "ironbeam" "sierrachart" "webapp-volland"
     "abstand-3"
-    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Kindle, Musik.
-    # Android-Apps: Menü neben der Uhr.
-    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "kindle-app" "spotify"
+    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Musik.
+    # Android-Apps und Kindle: Menü neben der Uhr.
+    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "spotify"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
-  # Android-Apps (Menü neben der Uhr), Obsidian, Audible, Spectacle
+  # Android-Apps und Kindle (Menü neben der Uhr), Obsidian, Audible, Spectacle
   # (Bildschirmfoto: Alt+S), Arbeitsfenster (Meta+A), Proton Mail, Mullvad Browser,
   # Loom, OnlyOffice, VSCodium, Signal, Threema, Discord.
 

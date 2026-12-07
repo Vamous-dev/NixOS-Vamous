@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.50: Proton menu in English, fits its content
+
+- Proton menu in English (KDE widget, window title "Proton Menu", GNOME extension, start menu
+  entries). "kalender" still finds Calendar in the search.
+- The Proton window from the dock now sizes itself to its content (it grows when you set up
+  a Meet link) instead of keeping an old, too large size.
+
 ## 2026-12-07 – Version 5.49: purple Proton icon gone, new alarm channel
 
 - The purple Proton icon on the right of the panel is removed for good; Proton stays in the

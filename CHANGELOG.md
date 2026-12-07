@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.90: changed desktop widgets show up right away
+
+- After system-apply / config-update the desktop shell restarts by itself when one of
+  our own widgets (command note) changed. Windows stay open. Before, the old widget
+  stayed visible until the next login.
+- Command: `widgets-reload --immer` restarts the desktop shell by hand.
+
 ## 2026-12-07 – Version 4.89: Spotify Mini instead of the full Spotify app
 
 - New switch `spotifyMini` (on): the Spotify web player in a small window (420x720,

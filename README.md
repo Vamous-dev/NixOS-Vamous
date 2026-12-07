@@ -21,12 +21,17 @@ One flake, four machines, zero Nix knowledge needed for daily use.
 
 ## 💻 Machines
 
-| File | Hardware | Desktop | Kernel | Role |
-|---|---|---|---|---|
-| [`geraete/pc.nix`](geraete/pc.nix) | PC, 3 monitors, dual boot with Windows | KDE Plasma 6 | CachyOS (BORE) | Main trading + gaming PC |
-| [`geraete/laptop1.nix`](geraete/laptop1.nix) | Laptop 1 (Dasharo coreboot) | GNOME | LTS | Mobile trading, stability over speed |
-| [`geraete/laptop2.nix`](geraete/laptop2.nix) | Laptop 2 | GNOME | latest | Everyday laptop |
-| [`geraete/tablet.nix`](geraete/tablet.nix) | Touch-PC | GNOME | linux-surface | Touch and pen |
+Your real machines live in `geraete/<name>.nix` and `hardware/<name>/`. Both folders are
+**private** (in `.gitignore`, like `persoenlich.nix`): they stay on your PC and in your ZIP,
+never on GitHub. Public templates for new machines:
+
+| Template | For | Desktop | Kernel |
+|---|---|---|---|
+| [`vorlagen/geraete/pc.nix`](vorlagen/geraete/pc.nix) | Desktop PC, trading + gaming, dual boot | KDE Plasma 6 | CachyOS (BORE) |
+| [`vorlagen/geraete/laptop.nix`](vorlagen/geraete/laptop.nix) | Laptop | GNOME | latest |
+| [`vorlagen/geraete/tablet.nix`](vorlagen/geraete/tablet.nix) | Surface / touch PC | GNOME | linux-surface |
+
+New machine: copy a template to `geraete/<name>.nix`, then `./einrichten.sh <name>`.
 
 All machines: UEFI, full-disk encryption (LUKS2 with TRIM and a recovery key), neutral host and user names.
 
@@ -38,7 +43,7 @@ Everything a user may change lives in three files. Everything else is plumbing.
 |---|---|
 | [`einstellungen.nix`](einstellungen.nix) | **All machines.** 100+ on/off switches (apps, privacy, updates), dock order, keyboard shortcuts, autostart, workspaces, window layout, alarms, trading hours, wallpaper rotation |
 | `persoenlich.nix` | **Private, git-ignored.** Brave bookmarks (with folders), Brave home page, web apps. Public template: [`persoenlich-beispiel.nix`](persoenlich-beispiel.nix) |
-| [`geraete/<machine>.nix`](geraete/) | Per machine: desktop (`plasma`/`kde`, `gnome` or `cosmic`, switch with `desktop-switch`), kernel and CPU scheduler, monitors (EDID name, resolution, refresh rate, position, rotation, HDR, VRR), keyboard, hostname |
+| `geraete/<machine>.nix` (private) | Per machine: desktop (`plasma`/`kde`, `gnome` or `cosmic`, switch with `desktop-switch`), kernel and CPU scheduler, monitors (EDID name, resolution, refresh rate, position, rotation, HDR, VRR), keyboard, hostname |
 
 Builds use `path:` flake references, so the git-ignored `persoenlich.nix` is still used locally.
 Without it (e.g. in a fresh clone or in CI) the example file is used.

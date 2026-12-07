@@ -120,6 +120,8 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 |---|---|
 | `screenshot` | Screenshot of an area (also `Alt+S`) |
 | `translate-selection` | Translates selected text (easier: `Meta+Y`) |
+| `translate-chat` | Replaces the German text in a chat input field with English (easier: `Meta+Shift+Y`) |
+| `translator-repair` | Translator says "rate limited" / no translation: picks a working server (also runs every hour) |
 | `arrange-windows` | Brave left, Spotify top right, terminal bottom right (also `Meta+G`) |
 | `language-switch en` / `de` | Switches the desktop to English or German |
 | `theme-switch` | Switches the desktop theme |

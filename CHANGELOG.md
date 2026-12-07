@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.71: translator always reachable, chat translation
+
+- Crow Translate no longer stops at "instance has been rate limited": `translator-repair`
+  tests the public Mozhi servers and switches Crow to one that works (at login and every hour).
+- Service order: DeepL first, then Google, then Bing. Crow is set to German → English
+  (DeepL cannot auto-detect the source language).
+- New `Meta+Shift+Y` (`translate-chat`): type German into any chat field (WhatsApp, Telegram,
+  Discord, Brave ...), press the keys, the text is replaced with English. Uses ydotool.
+- `Meta+Y` uses the same server and falls back automatically.
+
 ## 2026-12-07 – Version 4.69: Sierra Chart installer fixed for real
 
 - The Sierra Chart installer always uses Z:\SierraChart (greyed out). In Wine, Z: is the

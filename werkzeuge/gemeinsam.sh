@@ -466,13 +466,15 @@ symbol_holen() {
 # Zahl, auf dem echten Sierra-Symbol aus der .exe. Ohne dieses Bild bleiben die
 # nummerierten Symbole aus der Konfiguration.
 sierra_nummern() {
-  local anzahl="${SIERRA_INSTANZEN:-1}" ordner basis n bild id system starter
+  local anzahl="${SIERRA_INSTANZEN:-1}" hoechste ordner basis n bild id system starter
   (( anzahl > 1 )) || return 0
+  # like module/windows.nix: pinned 1..anzahl, hidden starters up to 20
+  hoechste=$(( anzahl > 20 ? anzahl : 20 ))
   ordner="$HOME/.local/share/icons/trading"
   basis="$ordner/sierrachart-v2.png"
   [[ -s "$basis" ]] || return 0
   command -v magick >/dev/null || return 0
-  for (( n = 1; n <= anzahl; n++ )); do
+  for (( n = 1; n <= hoechste; n++ )); do
     bild="$ordner/sierrachart-$n-nummer.png"
     if [[ ! -s "$bild" || "$basis" -nt "$bild" ]]; then
       magick "$basis" -resize 256x256 \
@@ -480,7 +482,9 @@ sierra_nummern() {
            -stroke none -fill white -pointsize 84 -gravity center -annotate +0+4 "$n" \) \
         -gravity southeast -geometry +0+0 -composite "$bild" 2>/dev/null || continue
     fi
-    if (( n == 1 )); then id="sierrachart"; else id="sierrachart-$n"; fi
+    if (( n == 1 )); then id="sierrachart"
+    elif (( n <= anzahl )); then id="sierrachart-$n"
+    else id="sierrachart_64_$n.exe"; fi
     system="/run/current-system/sw/share/applications/$id.desktop"
     starter="$HOME/.local/share/applications/$id.desktop"
     if [[ -f "$system" ]]; then

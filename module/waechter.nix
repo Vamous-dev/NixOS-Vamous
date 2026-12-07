@@ -15,6 +15,10 @@
 #   Temperatur + CPU-Last der letzten 10 Minuten in eine winzige Datei im
 #   Arbeitsspeicher. Daraus zeichnen das Schreibtisch-Widget, die GNOME-Leiste
 #   und  heat-watch  (Wave-Knopf "Hitze") ihre Kurve. Gemessen wird nur einmal.
+# Hitze-Woche (hitzeAufzeichnung): aus derselben Messung je Minute eine Zeile
+#   (Temperatur, P-/E-Kerne, Drosselung, Verursacher, lief Update/Sierra/Android/
+#   Web-Widgets) in ~/.local/state/nixos-config/hitze-woche/, 14 Tage aufgehoben,
+#   etwa 1,5 MB pro Woche. Bericht:  heat-week  (auch hitze-woche).
 # Nachsehen, was der Wächter gemeldet hat:  journalctl --user -u system-waechter
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
@@ -24,6 +28,7 @@ let
   hitze = e.hitzeWarnung or true;
   sierra = (e.sierraWaechter or true) && (e.sierraChart or true);
   temperatur = e.temperaturWidget or true;
+  woche = e.hitzeAufzeichnung or true;
   waechter = pkgs.writers.writePython3Bin "system-waechter" { flakeIgnore = [ "E501" "W503" ]; }
     (builtins.readFile ../werkzeuge/system-waechter.py);
   werkzeuge = with pkgs; [ libnotify procps wl-clipboard ];
@@ -32,15 +37,22 @@ let
     export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
     exec ${waechter}/bin/system-waechter --bericht "$@"
   '';
+  # Wochenbericht aus der Langzeit-Aufzeichnung
+  wochenBericht = name: pkgs.writeShellScriptBin name ''
+    export PATH=${lib.makeBinPath werkzeuge}:$PATH:/run/current-system/sw/bin
+    export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
+    exec ${waechter}/bin/system-waechter --woche "$@"
+  '';
   # Temperatur-Kurve im Terminal (Wave-Knopf "Hitze")
   kurve = name: pkgs.writeShellScriptBin name ''
     export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
     exec ${waechter}/bin/system-waechter --live "$@"
   '';
 in
-lib.mkIf (hitze || sierra || temperatur) {
+lib.mkIf (hitze || sierra || temperatur || woche) {
   environment.systemPackages = lib.optionals (hitze || temperatur) [ (bericht "heat-report") (bericht "hitze-bericht") ]
-    ++ lib.optionals temperatur [ (kurve "heat-watch") (kurve "hitze-kurve") ];
+    ++ lib.optionals temperatur [ (kurve "heat-watch") (kurve "hitze-kurve") ]
+    ++ lib.optionals woche [ (wochenBericht "heat-week") (wochenBericht "hitze-woche") ];
 
   systemd.user.services.system-waechter = {
     description = "PC-Wächter: warnt bei Hitze und bei Problemen mit Sierra Chart";
@@ -53,6 +65,7 @@ lib.mkIf (hitze || sierra || temperatur) {
       HITZE_AB = toString (e.hitzeWarnungAb or 92);
       SIERRA = if sierra then "1" else "0";
       TEMPERATUR = if temperatur then "1" else "0";
+      AUFZEICHNUNG = if woche then "1" else "0";
     };
     serviceConfig = {
       ExecStart = "${waechter}/bin/system-waechter";

@@ -7,6 +7,10 @@
 #          abgestürzt ist, nicht mehr reagiert oder keine Kursdaten mehr kommen.
 #          "Reagiert nicht" und "Position war offen" brauchen die Trade-Aufnahme
 #          (tradeAufnahme), weil sie die Verbindung zu Sierra Chart hält.
+# Hitze-Bericht: Klick auf die Hitze-Meldung, oder im Terminal  heat-report
+#   (auch: hitze-bericht). Kurzer Bericht ohne Persönliches (Temperatur-Verlauf,
+#   größte CPU-Verbraucher, Drosselung, Lüfter, Update ja/nein) → Zwischenablage
+#   und Dokumente/hitze-bericht.txt, einfach bei Claude einfügen.
 # Nachsehen, was der Wächter gemeldet hat:  journalctl --user -u system-waechter
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
@@ -17,14 +21,22 @@ let
   sierra = (e.sierraWaechter or true) && (e.sierraChart or true);
   waechter = pkgs.writers.writePython3Bin "system-waechter" { flakeIgnore = [ "E501" "W503" ]; }
     (builtins.readFile ../werkzeuge/system-waechter.py);
+  werkzeuge = with pkgs; [ libnotify procps wl-clipboard ];
+  bericht = name: pkgs.writeShellScriptBin name ''
+    export PATH=${lib.makeBinPath werkzeuge}:$PATH:/run/current-system/sw/bin
+    export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
+    exec ${waechter}/bin/system-waechter --bericht "$@"
+  '';
 in
 lib.mkIf (hitze || sierra) {
+  environment.systemPackages = lib.optionals hitze [ (bericht "heat-report") (bericht "hitze-bericht") ];
+
   systemd.user.services.system-waechter = {
     description = "PC-Wächter: warnt bei Hitze und bei Problemen mit Sierra Chart";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
-    path = with pkgs; [ libnotify procps ];
+    path = werkzeuge ++ [ "/run/current-system/sw" ]; # powerprofilesctl, falls vorhanden
     environment = {
       HITZE = if hitze then "1" else "0";
       HITZE_AB = toString (e.hitzeWarnungAb or 92);

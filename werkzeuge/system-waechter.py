@@ -3,11 +3,17 @@
 Läuft als kleiner Hintergrund-Dienst, sieht alle 20 Sekunden nach und schläft sonst.
 Nur lesen, nichts wird verändert. Nur Python-Standardbibliothek.
 
-  Hitze:   CPU-Temperatur ab HITZE_AB Grad (zweimal hintereinander) → Meldung mit dem
-           Programm, das gerade am meisten rechnet. Höchstens alle 10 Minuten.
+  Hitze:   CPU-Temperatur ab HITZE_AB Grad (zweimal hintereinander) → Meldung mit den
+           Programmen, die in den letzten 40 s am meisten gerechnet haben (aus /proc gemessen,
+           nicht mit ps, das sich sonst selbst als Verursacher meldet). Höchstens alle 10 Minuten.
+           Läuft gerade ein NixOS-Update, kommt nur eine ruhige Meldung pro Update.
   Sierra:  - beendet/abgestürzt (dringend, wenn dabei eine Position offen war)
            - reagiert nicht mehr (keine Antwort an die Trade-Aufnahme)
            - keine neuen Kursdaten mehr, obwohl sie vorher liefen und der Markt offen ist
+
+  Bericht: "system-waechter --bericht" (Befehl heat-report / hitze-bericht) oder Klick auf
+           die Hitze-Meldung → kurzer Bericht ohne Persönliches, in die Zwischenablage und
+           nach Dokumente/hitze-bericht.txt.
 
 Einstellungen über Umgebungsvariablen: HITZE=1/0, HITZE_AB=92, SIERRA=1/0.
 """
@@ -17,6 +23,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 HITZE = os.environ.get("HITZE", "1") == "1"
@@ -44,6 +51,298 @@ def melden(titel, text, dringend=False, symbol="dialog-warning"):
 
 
 # ── Hitze ────────────────────────────────────────────────────────────────────
+TICK = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
+KERNE = os.cpu_count() or 1
+EIGENE_PID = os.getpid()
+STAND = LAUF + "/system-waechter.json"   # Verlauf für hitze-bericht / heat-report
+VERLAUF = 30                              # 30 × 20 s = 10 Minuten
+
+# Lesbare Namen statt Prozess-Kürzel (Prozessnamen sind höchstens 15 Zeichen lang)
+NAMEN = {
+    "nix-daemon": "NixOS-Update: Download und Entpacken",
+    "nix": "NixOS-Update: Download und Entpacken",
+    "nixos-rebuild": "NixOS-Update: Download und Entpacken",
+    "nixos-rebuild-n": "NixOS-Update: Download und Entpacken",
+    "nix-build": "NixOS-Update: Download und Entpacken",
+    "nix-store": "NixOS-Update: Download und Entpacken",
+    "brave": "Brave", "chrome": "Brave/Chromium", "chromium": "Brave/Chromium",
+    "firefox": "Firefox", "Web Content": "Firefox", "Isolated Web Co": "Firefox",
+    "kwin_wayland": "KDE: Fenster-Darstellung (KWin)", "kwin_x11": "KDE: Fenster-Darstellung (KWin)",
+    "plasmashell": "KDE: Oberfläche/Widgets (Plasma)",
+    "baloo_file": "KDE: Dateisuche (Baloo)", "baloo_file_extr": "KDE: Dateisuche (Baloo)",
+    "kded6": "KDE: Hintergrunddienste", "kded5": "KDE: Hintergrunddienste",
+    "Xwayland": "Xwayland (ältere Programme)",
+    "waveterm": "Wave", "wavesrv": "Wave", "wavesrv.x64": "Wave",
+    "wineserver": "Wine (Windows-Programme)", "wine": "Wine (Windows-Programme)",
+    "wine64": "Wine (Windows-Programme)", "wine-preloader": "Wine (Windows-Programme)",
+    "wine64-preloade": "Wine (Windows-Programme)",
+    "SierraChart_64.": "Sierra Chart", "SierraChart_64.e": "Sierra Chart", "SierraChart.exe": "Sierra Chart",
+    "pipewire": "Ton (PipeWire)", "wireplumber": "Ton (PipeWire)", "pipewire-pulse": "Ton (PipeWire)",
+    "obs": "OBS (Trade-Aufnahme)", "kooha": "Kooha", "spectacle": "Spectacle",
+    "ferdium": "Ferdium", "Ferdium": "Ferdium", "thunderbird": "Thunderbird",
+    "bitwarden": "Bitwarden", "Bitwarden": "Bitwarden", "obsidian": "Obsidian",
+    "claude": "Claude", "freetube": "FreeTube", "FreeTube": "FreeTube", "spotify": "Spotify",
+    "packagekitd": "Software-Aktualisierung (PackageKit)", "fwupd": "Firmware-Prüfung (fwupd)",
+    "fwupdmgr": "Firmware-Prüfung (fwupd)", "flatpak": "Flatpak-Update", "flatpak-system-": "Flatpak-Update",
+    "mpv": "mpv (Video)", "haruna": "Haruna (Video)", "crow": "Crow Translate",
+    "systemd-journal": "System-Protokoll (journald)", "dockerd": "Docker", "containerd": "Docker",
+}
+UPDATE_BEFEHLE = (b"nixos-rebuild", b"config-update", b"system-apply", b"system-update",
+                  b"nixos-config-update", b"switch-to-configuration")
+
+
+def _bauer_uids():
+    """Benutzer, unter denen Nix Programme baut (nixbld1 … nixbld32)."""
+    uids = set()
+    try:
+        import grp
+        import pwd
+        for name in grp.getgrnam("nixbld").gr_mem:
+            try:
+                uids.add(pwd.getpwnam(name).pw_uid)
+            except KeyError:
+                pass
+    except (KeyError, ImportError):
+        pass
+    return uids
+
+
+BAUER = _bauer_uids()
+_cgruppe = {}  # (pid, Startzeit) → Container-Name oder ""
+
+
+def lesbarer_name(comm, uid, container):
+    if container:
+        return container
+    if uid in BAUER or uid >= 872415232:  # auto-allocate-uids
+        return "NixOS-Update: Programme werden gebaut (Compiler)"
+    name = comm
+    if name.startswith(".") and "-wrap" in name:  # .brave-wrapped → brave
+        name = name[1:].split("-wrap")[0]
+    if name in NAMEN:
+        return NAMEN[name]
+    for anfang, lesbar in (("brave", "Brave"), ("chrome", "Brave/Chromium"), ("wine", "Wine (Windows-Programme)"),
+                           ("kworker", "Linux-Kernel (Hintergrundarbeit)"), ("irq/", "Linux-Kernel (Hintergrundarbeit)"),
+                           ("ksoftirq", "Linux-Kernel (Hintergrundarbeit)"), ("python", "Python-Skript"),
+                           ("baloo", "KDE: Dateisuche (Baloo)"), ("Sierra", "Sierra Chart")):
+        if name.startswith(anfang):
+            return lesbar
+    return name
+
+
+def _container(pfad, schluessel):
+    if schluessel in _cgruppe:
+        return _cgruppe[schluessel]
+    name = ""
+    try:
+        with open(pfad + "/cgroup") as f:
+            cg = f.read()
+        if "lxc" in cg or "waydroid" in cg:
+            name = "Android (Waydroid)"
+        elif "docker" in cg:
+            name = "Docker"
+    except OSError:
+        pass
+    _cgruppe[schluessel] = name
+    return name
+
+
+def prozesse():
+    """Momentaufnahme aller Prozesse: pid → (CPU-Ticks gesamt, lesbarer Name, Speicher in MB, Update-Befehl?)."""
+    werte = {}
+    seite = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
+    for eintrag in os.listdir(PROC):
+        if not eintrag.isdigit() or int(eintrag) == EIGENE_PID:
+            continue
+        pfad = f"{PROC}/{eintrag}"
+        try:
+            with open(pfad + "/stat") as f:
+                stat = f.read()
+            comm = stat[stat.index("(") + 1:stat.rindex(")")]
+            felder = stat[stat.rindex(")") + 2:].split()
+            ticks = int(felder[11]) + int(felder[12])
+            start = felder[19]
+            rss = int(felder[21]) * seite / 1048576
+            uid = os.stat(pfad).st_uid
+        except (OSError, ValueError, IndexError):
+            continue
+        update = False
+        if comm.startswith(("nix", ".nix", "config-update", "system-", "switch-to-config", "python", "bash")):
+            try:
+                with open(pfad + "/cmdline", "rb") as f:
+                    zeile = f.read(600)
+                update = any(b in zeile for b in UPDATE_BEFEHLE) or comm.startswith("nix-build")
+            except OSError:
+                pass
+        if uid in BAUER or uid >= 872415232:
+            update = True
+        name = lesbarer_name(comm, uid, _container(pfad, (eintrag, start)))
+        if update and not name.startswith("NixOS-Update"):
+            name = "NixOS-Update: Steuerung"
+        werte[int(eintrag)] = (ticks, name, rss, update)
+    if len(_cgruppe) > 5000:
+        _cgruppe.clear()
+    return werte
+
+
+def verbrauch(vorher, nachher, sekunden):
+    """CPU-Anteil je Programm in % der GANZEN CPU (alle Kerne = 100 %), zwischen zwei Momentaufnahmen."""
+    summe = {}
+    for pid, (ticks, name, _rss, _u) in nachher.items():
+        alt = vorher.get(pid)
+        delta = ticks - alt[0] if alt and alt[1] == name else 0
+        if delta > 0:
+            summe[name] = summe.get(name, 0) + delta
+    teiler = TICK * max(sekunden, 0.1) * KERNE / 100
+    return {n: round(v / teiler, 1) for n, v in summe.items()}
+
+
+def cpu_gesamt():
+    """(beschäftigt, gesamt) in Ticks aus /proc/stat."""
+    try:
+        with open(PROC + "/stat") as f:
+            z = [int(x) for x in f.readline().split()[1:]]
+        leer = z[3] + (z[4] if len(z) > 4 else 0)
+        return sum(z) - leer, sum(z)
+    except (OSError, ValueError):
+        return 0, 0
+
+
+def _zahl(datei):
+    try:
+        with open(datei) as f:
+            return int(f.read().strip())
+    except (OSError, ValueError):
+        return None
+
+
+def drosselungen():
+    """Wie oft die CPU seit dem Start wegen Hitze gebremst hat (Intel)."""
+    paket = _zahl(SYS + "/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count") or 0
+    kerne = sum(_zahl(d) or 0 for d in glob.glob(SYS + "/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count"))
+    return paket + kerne
+
+
+def takt_mhz():
+    werte = [w for w in (_zahl(d) for d in glob.glob(SYS + "/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq")) if w]
+    return (round(sum(werte) / len(werte) / 1000), round(max(werte) / 1000)) if werte else (None, None)
+
+
+def update_laeuft(momentaufnahme):
+    return any(u for (_t, _n, _r, u) in momentaufnahme.values())
+
+
+def oben(werte, anzahl):
+    return sorted(((n, v) for n, v in werte.items() if v >= 0.5), key=lambda x: -x[1])[:anzahl]
+
+
+class Hitze:
+    def __init__(self):
+        self.treffer = 0
+        self.gemeldet = 0.0
+        self.heiss = False
+        self.update_gemeldet = False
+        self.vorher = prozesse()
+        self.vorher_zeit = time.time()
+        self.vorher_cpu = cpu_gesamt()
+        self.verlauf = []  # je Takt: Zeit, Temperatur, CPU %, Top-Programme, Update?, Drosselungen, Takt
+        self.klick = None  # laufende klickbare Meldung
+
+    def messen(self, jetzt):
+        nun = prozesse()
+        sek = max(jetzt - self.vorher_zeit, 0.1)
+        je_programm = verbrauch(self.vorher, nun, sek)
+        cpu = cpu_gesamt()
+        d_besch, d_ges = cpu[0] - self.vorher_cpu[0], cpu[1] - self.vorher_cpu[1]
+        self.vorher, self.vorher_zeit, self.vorher_cpu = nun, jetzt, cpu
+        schnitt = takt_mhz()[0]
+        eintrag = {"zeit": jetzt, "temp": temperatur(), "cpu": round(100 * d_besch / d_ges, 1) if d_ges > 0 else None,
+                   "top": oben(je_programm, 8), "update": update_laeuft(nun), "drossel": drosselungen(),
+                   "takt": schnitt}
+        self.verlauf = (self.verlauf + [eintrag])[-VERLAUF:]
+        try:
+            with open(STAND + ".neu", "w") as f:
+                json.dump({"verlauf": self.verlauf, "gemeldet": self.gemeldet}, f)
+            os.replace(STAND + ".neu", STAND)
+        except OSError:
+            pass
+        return eintrag
+
+    def verursacher(self, takte=2):
+        summe = {}
+        for e in self.verlauf[-takte:]:
+            for name, wert in e["top"]:
+                summe[name] = summe.get(name, 0) + wert / takte
+        return oben(summe, 3)
+
+    def pruefen(self, jetzt):
+        e = self.messen(jetzt)
+        t = e["temp"]
+        if t is None:
+            return
+        update = e["update"] or any(x["update"] for x in self.verlauf[-3:])
+        if not update:
+            self.update_gemeldet = False
+        if t >= HITZE_AB:
+            self.treffer += 1
+            if self.treffer < 2:
+                return
+            wer = ", ".join(f"{n} ({v:.0f} %)" for n, v in self.verursacher())
+            if update:
+                if self.update_gemeldet:
+                    return  # während eines Updates nur einmal melden
+                self.klickbar_melden(
+                    f"PC wird heiß: {t:.0f} °C – das NixOS-Update arbeitet",
+                    "Das Update baut und entpackt gerade Programme und nutzt dafür alle Kerne. "
+                    "Das ist normal und hört nach dem Update auf. Klick hier für einen Bericht.",
+                    dringend=False)
+                self.update_gemeldet = True
+            elif jetzt - self.gemeldet >= 600 / FAKTOR:
+                self.klickbar_melden(
+                    f"PC wird heiß: {t:.0f} °C",
+                    "Ab etwa 97 °C bremst der PC."
+                    + (f" Am meisten rechnet (letzte 40 s): {wer}." if wer else " Kein Programm rechnet auffällig viel.")
+                    + " Klick hier für einen Bericht zum Kopieren.",
+                    dringend=True)
+            self.gemeldet, self.heiss = jetzt, True
+        else:
+            self.treffer = 0
+            if self.heiss and t <= HITZE_AB - 10:
+                melden("PC ist wieder kühl", f"{t:.0f} °C", symbol="temperature-normal")
+                self.heiss = False
+
+    def klickbar_melden(self, titel, text, dringend):
+        """Meldung, die stehen bleibt; Klick darauf (oder Knopf) erstellt den Bericht."""
+        log(f"{titel}: {text}")
+        if not shutil.which("notify-send"):
+            return
+        if self.klick and self.klick.poll() is None:
+            self.klick.terminate()  # alte Meldung durch die neue ersetzen
+        try:
+            self.klick = subprocess.Popen(
+                ["notify-send", "-a", "PC-Wächter", "-i", "temperature-warm", "-t", "0",
+                 "-u", "critical" if dringend else "normal", "--wait",
+                 "--action=default=Bericht erstellen", "--action=bericht=Bericht kopieren", titel, text],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        except OSError:
+            self.klick = None
+            return
+        threading.Thread(target=auf_klick_warten, args=(self.klick,), daemon=True).start()
+
+
+def auf_klick_warten(meldung):
+    """Wartet im Hintergrund auf den Klick, damit der Bericht sofort kommt."""
+    try:
+        antwort, _ = meldung.communicate()
+    except (OSError, ValueError):
+        return
+    if (antwort or "").strip() in ("default", "bericht"):
+        try:
+            bericht_ausgeben(still=True)
+        except Exception as fehler:  # noqa: BLE001
+            log(f"Bericht-Fehler: {fehler!r}")
+
+
 def temperatur():
     """Höchste CPU-Temperatur in Grad, oder None."""
     werte = []
@@ -74,39 +373,189 @@ def temperatur():
     return max(werte) if werte else None
 
 
-def groesster_verbraucher():
+# ── Hitze-Bericht ────────────────────────────────────────────────────────────
+def _datei_lesen(datei):
     try:
-        aus = subprocess.run(["ps", "-eo", "pcpu,comm", "--sort=-pcpu", "--no-headers"],
-                             capture_output=True, text=True, timeout=5).stdout.splitlines()
-        teile = aus[0].split(None, 1)
-        return f"{teile[1].strip()} ({float(teile[0]):.0f} % CPU)"
-    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        with open(datei) as f:
+            return f.read().strip()
+    except OSError:
         return ""
 
 
-class Hitze:
-    def __init__(self):
-        self.treffer = 0
-        self.gemeldet = 0.0
-        self.heiss = False
+def energieprofil():
+    if shutil.which("powerprofilesctl"):
+        try:
+            aus = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True, timeout=3).stdout.strip()
+            if aus:
+                return {"performance": "Leistung", "balanced": "Ausgewogen",
+                        "power-saver": "Energiesparen"}.get(aus, aus)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return _datei_lesen(SYS + "/firmware/acpi/platform_profile") or "unbekannt"
 
-    def pruefen(self, jetzt):
-        t = temperatur()
-        if t is None:
-            return
-        if t >= HITZE_AB:
-            self.treffer += 1
-            if self.treffer >= 2 and jetzt - self.gemeldet >= 600 / FAKTOR:
-                wer = groesster_verbraucher()
-                melden(f"PC wird heiß: {t:.0f} °C",
-                       "Ab etwa 97 °C bremst der PC." + (f" Am meisten rechnet gerade: {wer}." if wer else ""),
-                       dringend=True, symbol="temperature-warm")
-                self.gemeldet, self.heiss = jetzt, True
-        else:
-            self.treffer = 0
-            if self.heiss and t <= HITZE_AB - 10:
-                melden("PC ist wieder kühl", f"{t:.0f} °C", symbol="temperature-normal")
-                self.heiss = False
+
+def luefter():
+    werte = []
+    for d in sorted(glob.glob(SYS + "/class/hwmon/hwmon*/fan*_input")):
+        w = _zahl(d)
+        if w is not None:
+            werte.append(f"{w} U/min")
+    return ", ".join(werte) if werte else "zeigt dieser PC nicht an"
+
+
+def _speicher():
+    info = {}
+    for zeile in _datei_lesen(PROC + "/meminfo").splitlines():
+        teile = zeile.split()
+        if len(teile) >= 2:
+            info[teile[0].rstrip(":")] = int(teile[1])
+    ges, frei = info.get("MemTotal", 0), info.get("MemAvailable", 0)
+    return f"{(ges - frei) / 1048576:.1f} von {ges / 1048576:.0f} GB belegt" if ges else "unbekannt"
+
+
+def _cpu_name():
+    for zeile in _datei_lesen(PROC + "/cpuinfo").splitlines():
+        if zeile.startswith("model name"):
+            return zeile.split(":", 1)[1].strip()
+    return "unbekannt"
+
+
+def bericht_text(messdauer=3.0):
+    """Kurzer Bericht ohne persönliche Daten: keine Fenstertitel, keine Namen, keine Pfade."""
+    try:
+        with open(STAND) as f:
+            verlauf = json.load(f).get("verlauf", [])
+    except (OSError, ValueError):
+        verlauf = []
+    a, a_cpu, a_zeit = prozesse(), cpu_gesamt(), time.time()
+    time.sleep(messdauer)
+    b, b_cpu, b_zeit = prozesse(), cpu_gesamt(), time.time()
+    jetzt_prog = verbrauch(a, b, b_zeit - a_zeit)
+    d_ges = b_cpu[1] - a_cpu[1]
+    cpu_jetzt = 100 * (b_cpu[0] - a_cpu[0]) / d_ges if d_ges > 0 else 0
+    temp = temperatur()
+    schnitt, spitze = takt_mhz()
+    update_jetzt = update_laeuft(b)
+    z = []
+    z.append(f"PC-Wächter – Hitze-Bericht vom {time.strftime('%d.%m.%Y %H:%M')}")
+    z.append("=" * 52)
+    z.append(f"Temperatur jetzt: {temp:.0f} °C" if temp is not None else "Temperatur jetzt: nicht lesbar")
+    z.append(f"CPU-Last jetzt:   {cpu_jetzt:.0f} % (alle {KERNE} Kerne zusammen = 100 %)")
+    if schnitt:
+        z.append(f"CPU-Takt:         Schnitt {schnitt} MHz, höchster Kern {spitze} MHz")
+    z.append(f"NixOS-Update:     {'LÄUFT GERADE' if update_jetzt else 'läuft nicht'}")
+    z.append(f"Energieprofil:    {energieprofil()}")
+    z.append(f"Lüfter:           {luefter()}")
+    z.append(f"Arbeitsspeicher:  {_speicher()}")
+    last = _datei_lesen(PROC + "/loadavg").split()[:3]
+    if last:
+        z.append(f"Auslastung (1/5/15 min): {' / '.join(last)}")
+    lauf = _datei_lesen(PROC + "/uptime").split()
+    if lauf:
+        s = int(float(lauf[0]))
+        z.append(f"PC läuft seit:    {s // 3600} h {s % 3600 // 60} min")
+    z.append(f"Prozessor:        {_cpu_name()}")
+    z.append(f"NixOS:            {_datei_lesen('/run/current-system/nixos-version') or 'unbekannt'}, Kernel {os.uname().release}")
+    z.append("")
+    z.append(f"Größte CPU-Verbraucher GERADE (über {messdauer:.0f} s gemessen):")
+    z += [f"  {v:5.1f} %  {n}" for n, v in oben(jetzt_prog, 8)] or ["  (nichts Auffälliges)"]
+    if verlauf:
+        minuten = (verlauf[-1]["zeit"] - verlauf[0]["zeit"]) / 60
+        summe = {}
+        for e in verlauf:
+            for n, v in e["top"]:
+                summe[n] = summe.get(n, 0) + v / len(verlauf)
+        z.append("")
+        z.append(f"Größte CPU-Verbraucher im Schnitt der letzten {max(minuten, 1):.0f} Minuten:")
+        z += [f"  {v:5.1f} %  {n}" for n, v in oben(summe, 8)] or ["  (nichts Auffälliges)"]
+        z.append("")
+        z.append("Verlauf (je Minute: höchste Temperatur, CPU-Last, Update):")
+        minute = {}
+        for e in verlauf:
+            schl = time.strftime("%H:%M", time.localtime(e["zeit"]))
+            m = minute.setdefault(schl, {"temp": None, "cpu": 0, "update": False})
+            if e["temp"] is not None:
+                m["temp"] = max(m["temp"] or 0, e["temp"])
+            m["cpu"] = max(m["cpu"], e["cpu"] or 0)
+            m["update"] = m["update"] or e["update"]
+        for schl, m in minute.items():
+            balken = "#" * int(max((m["temp"] or 40) - 40, 0) / 4)
+            tt = f"{m['temp']:3.0f} °C" if m["temp"] is not None else "  ? °C"
+            z.append(f"  {schl}  {tt}  CPU {m['cpu']:3.0f} %  {'Update ' if m['update'] else '       '}{balken}")
+        neu = verlauf[-1]["drossel"] - verlauf[0]["drossel"]
+        z.append("")
+        z.append(f"Hitze-Bremse (Drosselung) in diesen {max(minuten, 1):.0f} Minuten: {neu}-mal")
+    else:
+        z.append("")
+        z.append("(Kein Verlauf: der Wächter-Dienst läuft nicht oder gerade erst. Nur die Momentaufnahme oben.)")
+    z.append(f"Hitze-Bremse seit dem Einschalten: {drosselungen()}-mal")
+    speicher = {}
+    for (_t, n, rss, _u) in b.values():
+        speicher[n] = speicher.get(n, 0) + rss
+    z.append("")
+    z.append("Offene Programme mit dem meisten Arbeitsspeicher:")
+    z += [f"  {mb / 1024:5.1f} GB  {n}" if mb >= 1024 else f"  {mb:5.0f} MB  {n}"
+          for n, mb in sorted(speicher.items(), key=lambda x: -x[1])[:10] if mb >= 50]
+    z.append("")
+    z.append("Einschätzung:")
+    z.append("  " + einschaetzung(temp, cpu_jetzt, update_jetzt or any(e["update"] for e in verlauf[-6:]),
+                                  oben(jetzt_prog, 1)))
+    z.append("")
+    z.append("(Ohne Fenstertitel, Namen oder Dateien – kann so weitergeschickt werden.)")
+    return "\n".join(z) + "\n"
+
+
+def einschaetzung(temp, cpu, update, top):
+    if update:
+        return ("Ein NixOS-Update lief (Download, Entpacken, Programme bauen). Das nutzt alle Kerne, "
+                "deshalb wird der PC heiß. Das ist normal und hört nach dem Update auf.")
+    if top and top[0][1] >= 15:
+        return f"Am meisten rechnet „{top[0][0]}“ ({top[0][1]:.0f} % der ganzen CPU)."
+    if temp is not None and temp >= HITZE_AB and cpu < 20:
+        return ("Kaum Last, trotzdem heiß: eher Lüfter/Staub, warme Umgebung oder ein Energieprofil "
+                "auf Leistung. Der Verlauf oben zeigt, ob es vorher eine Lastspitze gab.")
+    return "Gerade nichts Auffälliges. Falls es wieder heiß wird: direkt dann den Bericht machen."
+
+
+def dokumente():
+    try:
+        with open(os.path.expanduser("~/.config/user-dirs.dirs")) as f:
+            for zeile in f:
+                if zeile.startswith("XDG_DOCUMENTS_DIR="):
+                    pfad = os.path.expandvars(zeile.split("=", 1)[1].strip().strip('"'))
+                    if pfad and pfad.rstrip("/") != os.path.expanduser("~"):
+                        return pfad
+    except OSError:
+        pass
+    return os.path.expanduser("~/Dokumente")
+
+
+def bericht_ausgeben(still=False):
+    text = bericht_text()
+    ordner = dokumente()
+    ziel = os.path.join(ordner, "hitze-bericht.txt")
+    try:
+        os.makedirs(ordner, exist_ok=True)
+        with open(ziel, "w") as f:
+            f.write(text)
+    except OSError:
+        ziel = ""
+    kopiert = False
+    if shutil.which("wl-copy") and os.environ.get("WAYLAND_DISPLAY"):
+        try:
+            kopiert = subprocess.run(["wl-copy"], input=text, text=True, timeout=5).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if not still:
+        print(text)
+    hinweis = ("In der Zwischenablage – einfach bei Claude einfügen (Strg+V)." if kopiert else "")
+    if ziel:
+        hinweis += f" Gespeichert: Dokumente/{os.path.basename(ziel)}"
+    if still and shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "PC-Wächter", "-i", "edit-copy", "Hitze-Bericht fertig",
+                        hinweis.strip()], check=False)
+    else:
+        print(hinweis.strip())
 
 
 # ── Sierra Chart ─────────────────────────────────────────────────────────────
@@ -227,6 +676,9 @@ class Sierra:
 
 
 def main():
+    if "--bericht" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-report", "hitze-bericht"):
+        bericht_ausgeben()
+        return
     hitze, sierra = Hitze(), Sierra()
     log(f"Wächter läuft (Hitze {'ab %.0f °C' % HITZE_AB if HITZE else 'aus'}, Sierra {'an' if SIERRA else 'aus'})")
     while True:

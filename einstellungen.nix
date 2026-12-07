@@ -84,7 +84,7 @@
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal
   claudeDesktop = true; # offizielle Claude-App, direkt im System. Installiert sich selbst
-  kiMenue = true; # KI-Symbol neben der Uhr und im Dock: Klick zeigt alle KIs unten, ein Klick öffnet sie
+  kiMenue = true; # KI-Symbol im Dock: Klick zeigt alle KIs (mit echtem Logo), ein Klick öffnet sie
   # Welche KIs im KI-Menü stehen (Reihenfolge = Reihenfolge im Menü).
   # Bekannt: "claude" "lumo" "chatgpt" "chatgpt-gast" (ChatGPT ohne Konto) "perplexity" "grok" "zai"
   #          "gemini" "mistral" "deepseek" "copilot"

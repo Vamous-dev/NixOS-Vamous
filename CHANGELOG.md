@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI menu only in the dock, robot icon, real logos built in
+
+- The AI menu is no longer next to the clock (it was there twice). It stays in the dock;
+  the tray icon is removed once by itself. GNOME keeps it top right (no dock menu there).
+- New dock icon: a friendly robot head instead of the letters "AI" (drafts in the project files).
+- **Real logos, reliably:** Claude, Lumo, ChatGPT, Perplexity, Grok, Z.ai, Gemini, Le Chat,
+  DeepSeek and Copilot now bring their real logo with the system (pakete/ki-logos.nix: loaded at
+  build time from the dashboard-icons collection, pinned version and checksums, not stored in this
+  repo). Before, the logos were fetched from the sites, which block simple downloads, so the
+  coloured placeholders stayed. Own AIs still fetch their logo once.
+- Start menu entries of the AI windows use the real logos too.
+
 ## 2026-12-07 – Version 5.34: Wallpaper menu next to the clock instead of the dock
 
 - The wallpaper menu (picture with a green chart line) is back on the right next to the clock

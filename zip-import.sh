@@ -97,11 +97,19 @@ lokal_privat() {
     cd "$ALT" && ! privat_pruefen refs/claude/main >/dev/null 2>&1 )
 }
 
+# Did Claude clean the history? Then all commits of this PC have a twin in the new one.
+zwilling_da() {
+  # shellcheck disable=SC1091
+  ( source "$NEU/werkzeuge/gemeinsam.sh" >/dev/null 2>&1
+    [[ -n "$(git -C "$ALT" rev-list HEAD --not refs/claude/main 2>/dev/null | head -n 1)" ]] \
+      && [[ -n "$(zwilling_im_neuen_verlauf "$ALT" refs/claude/main)" ]] )
+}
+
 if [[ -f "$NEU/.history.bundle" ]]; then
   git fetch -q "$NEU/.history.bundle" "+main:refs/claude/main"
   if [[ -n "$(git log -1 --format=%h HEAD -- persoenlich.nix geraete hardware 2>/dev/null)" ]] \
     || ! git merge-base HEAD refs/claude/main >/dev/null 2>&1 \
-    || lokal_privat; then
+    || lokal_privat || zwilling_da; then
     # Start from Claude's clean history (first time, or after Claude removed private
     # data from the history). Your files stay exactly as they are. The old local
     # history stays on this PC as a branch and is never uploaded.

@@ -207,6 +207,23 @@ neue_commits_zuschreiben() {
 
 # Privacy check before every upload: looks through EVERYTHING that would go to
 # GitHub (file contents and commit texts) for private data. Finds it → no upload.
+# Did Claude rewrite (clean) the GitHub history? Then every commit that exists only on
+# this PC has a "twin" in the new history: same author time and same title, just a new
+# commit id. Prints the twin of HEAD, or nothing if this PC has commits of its own.
+#   zwilling_im_neuen_verlauf <repo folder> <new history, e.g. origin/main>
+zwilling_im_neuen_verlauf() {
+  local repo="$1" neu="$2" liste zeile kopf=""
+  liste="$(git -C "$repo" log -n 3000 --format='%at %s%x09%H' "$neu" 2>/dev/null)" || return 0
+  while IFS= read -r zeile; do
+    [[ -n "$zeile" ]] || continue
+    local treffer
+    treffer="$(printf '%s\n' "$liste" | awk -F '\t' -v k="${zeile%%$'\t'*}" '$1 == k { print $2; exit }')"
+    [[ -n "$treffer" ]] || return 0
+    [[ -n "$kopf" ]] || kopf="$treffer"
+  done < <(git -C "$repo" log --format='%at %s%x09%H' HEAD --not "$neu" 2>/dev/null)
+  printf '%s' "$kopf"
+}
+
 privat_pruefen() {
   local basis="$1" muster treffer
   local -a bereich

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.47: example bookmarks neutral, safer takeover of a cleaned history
+
+- The public example file `persoenlich-beispiel.nix` no longer contains the router address
+  and a private research link (your own `persoenlich.nix` keeps them). Removed from the whole
+  GitHub history too.
+- After a history cleanup, `config-update` (from GitHub and from the ZIP) now recognises every
+  commit of your PC by its time and title in the cleaned history and moves over by itself.
+  The old local history stays only on the PC (branch `local-before-…`), it is never uploaded.
+
 ## 2026-12-07 – Version 5.46: tray icons, found the real place (Plasma 6.8)
 
 - Plasma 6.8 keeps the tray settings inside the panel's own tray widget, not in a separate

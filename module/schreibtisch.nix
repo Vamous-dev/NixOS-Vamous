@@ -261,7 +261,8 @@ let
     fi
     # v7: Medien-Steuerung (Vor/Zurück/Pause, z. B. für Spotify Mini) unten rechts
     # in der Leiste immer sichtbar, nicht im Pfeil-Menü versteckt.
-    if [ ! -e "$stand/schreibtisch-v7" ]; then
+    # (Nicht, wenn sie in leisteAusblenden steht: dann blendet dock-reset sie aus.)
+    if [ ! -e "$stand/schreibtisch-v7" ] && ${if builtins.elem "org.kde.plasma.mediacontroller" (e.leisteAusblenden or [ ]) then "false" else "true"}; then
       ${skriptAusfuehren ''
         var name = "org.kde.plasma.mediacontroller";
         panels().forEach(function (p) {

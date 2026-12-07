@@ -34,7 +34,7 @@ let
     "arbeitsfenster" "proton-mail" "mullvad-browser" "webapp-loom" "webapp-kindle" "onlyoffice-desktopeditors"
     "codium" "webapp-x" "io.freetubeapp.FreeTube"
   ];
-  kennung = builtins.hashString "sha256" (builtins.toJSON liste);
+  kennung = builtins.hashString "sha256" (builtins.toJSON [ liste (e.leisteAusblenden or [ ]) ]);
 
   launcherListe = builtins.toJSON (map (d: "applications:${d}") liste);
 
@@ -44,7 +44,7 @@ let
   #    dann bleiben Symbole, die du selbst angeheftet hast, hinten dran)
   kdeSkript = pkgs.writeShellApplication {
     name = "dock-reset";
-    runtimeInputs = with pkgs; [ coreutils gnugrep procps kdePackages.qttools kdePackages.kservice ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice ];
     text = ''
       sanft=0
       [ "''${1:-}" = "--sanft" ] && sanft=1
@@ -68,6 +68,64 @@ let
         qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
         sleep 2
       done
+
+      # Symbole neben der Uhr ausblenden (Liste leisteAusblenden in einstellungen.nix).
+      # Sie landen im kleinen Pfeil-Menü (^), sind also nicht weg: dort Rechtsklick →
+      # "Immer anzeigen" holt eines zurück. Programme mit eigenem Tray-Symbol (z. B. Claude)
+      # werden über ihren Namen gefunden, wenn sie gerade laufen.
+      leiste_aufraeumen() {
+        local namen=${lib.escapeShellArg (builtins.toJSON (e.leisteAusblenden or [ ]))}
+        [ "$namen" = "[]" ] && return 0
+        local ids="" eintrag dienst pfad id titel
+        for eintrag in $(qdbus org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
+            org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems 2>/dev/null | tr ',' ' '); do
+          dienst="''${eintrag%%/*}"; pfad="/''${eintrag#*/}"
+          [ "$pfad" = "/$eintrag" ] && pfad="/StatusNotifierItem"
+          id="$(qdbus "$dienst" "$pfad" org.kde.StatusNotifierItem.Id 2>/dev/null || true)"
+          titel="$(qdbus "$dienst" "$pfad" org.kde.StatusNotifierItem.Title 2>/dev/null || true)"
+          [ -n "$id" ] && ids="$ids$id"$'\t'"$titel"$'\n'
+        done
+        local sni
+        sni="$(printf '%s' "$ids" | ${pkgs.jq}/bin/jq -Rsc 'split("\n") | map(select(length > 0) | split("\t") | {id: .[0], titel: (.[1] // "")})')"
+        # Zur Info: welche Programme gerade ein Symbol neben der Uhr haben
+        if [ -n "$ids" ]; then
+          echo "Programme mit Symbol neben der Uhr (Kennung / Name):"
+          printf '%s' "$ids" | sed 's/^/   /; s/\t/  \/  /'
+        fi
+        local ergebnis
+        ergebnis="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+          var namen = '"$namen"';
+          var sni = '"$sni"';
+          // Gesuchte Namen → Kennungen in der Leiste. Bei Tray-Programmen nur, wenn die
+          // Kennung eindeutig ist (sonst würde z. B. Bitwarden mit verschwinden).
+          var weg = [];
+          namen.forEach(function (n) {
+            weg.push(n);
+            var klein = n.toLowerCase();
+            sni.forEach(function (s) {
+              var passt = s.id.toLowerCase().indexOf(klein) >= 0 || s.titel.toLowerCase().indexOf(klein) >= 0;
+              var gleich = sni.filter(function (x) { return x.id == s.id; }).length;
+              if (passt && gleich == 1 && weg.indexOf(s.id) < 0) weg.push(s.id);
+            });
+          });
+          function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
+          panels().forEach(function (p) {
+            p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
+              var c = desktopById(t.readConfig("SystrayContainmentId"));
+              if (!c) { return; }
+              c.currentConfigGroup = ["General"];
+              var zeigen = liste(c, "shownItems").filter(function (x) { return weg.indexOf(x) < 0; });
+              var versteckt = liste(c, "hiddenItems");
+              weg.forEach(function (x) { if (versteckt.indexOf(x) < 0) versteckt.push(x); });
+              c.writeConfig("shownItems", zeigen);
+              c.writeConfig("hiddenItems", versteckt);
+              c.reloadConfig();
+            });
+          });
+          print("LEISTE-OK " + weg.join(" "));
+        ' 2>&1)" || true
+        echo "Leiste neben der Uhr: $ergebnis"
+      }
 
       vorher_datei="$stand/dock-liste.json"
       vorher="$(cat "$vorher_datei" 2>/dev/null || echo '${builtins.toJSON frueher}')"
@@ -97,6 +155,7 @@ let
         });
         print("DOCK-OK " + anzahl);
       ' 2>&1)" || true
+      leiste_aufraeumen
       case "$ausgabe" in
         *"DOCK-OK 0"*|"") echo "Dock: keine Taskleiste gefunden ($ausgabe)"; exit 1 ;;
         *DOCK-OK*)

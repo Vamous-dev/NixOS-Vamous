@@ -114,6 +114,7 @@ baue_nur() {
   fi
   local log="$PROTOKOLL_ORDNER/letzter-lauf.log"
   NEUES_SYSTEM="$PROTOKOLL_ORDNER/neues-system"
+  rm -f "$NEUES_SYSTEM" # alter Link von früher darf nie "neues System läuft schon" vortäuschen
   info "Building the new system (this can take a few minutes) ..."
   # nom = tidy progress display instead of a wall of text
   if ! nom build "path:$KONFIG#nixosConfigurations.$GERAET.config.system.build.toplevel" \

@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.wecker",
+        "Name": "Wecker (PC + Handy)",
+        "Description": "Erinnerungswecker, die auf PC und Handy klingeln und auf beiden zusammen verstummen",
+        "Icon": "chronometer",
+        "Category": "Date and Time",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

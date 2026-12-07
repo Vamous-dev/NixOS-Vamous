@@ -22,6 +22,7 @@
   cachyosZwischenspeicher = false;
 
   gaming = false;
+  spieleEmulatoren = false; # Zelda-Emulatoren (Cemu, Ryubing, Eden), siehe anleitung/16
   sierraChart = false;
   windowsDualBoot = true;
   bootmenue = "systemd-boot"; # "grub", falls Windows im Startmenü fehlt

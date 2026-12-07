@@ -89,7 +89,7 @@
           latitude-alles-an = {
             name = "latitude";
             e = einstellungenFuer "latitude" // {
-              gaming = true; sierraChart = true; discord = true; spotify = true;
+              gaming = true; spieleEmulatoren = true; sierraChart = true; discord = true; spotify = true;
               torBrowser = true; firefox = true; libreoffice = true;
               vscode = true; bildbearbeitung = true; protonMailBridge = true;
               programmFirewall = "portmaster"; headset = true; grafikkarte = "amd"; cpuScheduler = "bpfland";

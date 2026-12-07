@@ -39,6 +39,9 @@
 
   # ─── Nutzung ───
   gaming = true; # Steam, Proton-GE, Lutris, Heroic, MangoHud, Gamemode, ...
+  # Zelda-Emulatoren: Cemu (Wii U, Breath of the Wild), Ryubing + Eden (Switch,
+  # Tears of the Kingdom). Nur die Programme, eigene Spiele: anleitung/16-emulatoren.md
+  spieleEmulatoren = true;
   sierraChart = true;
   windowsDualBoot = true;
   # Windows hat auf dem NUC eine eigene Boot-Partition (nvme0n1p1),

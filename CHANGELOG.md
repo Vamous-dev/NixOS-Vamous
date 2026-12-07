@@ -6,7 +6,9 @@ Git-Verlauf (`system-log`) und auf GitHub.
 ## 2026-12-07 – Panel in three parts, tray icons really hidden, Sierra icon read more robustly
 
 - Panel: dock on the left, date and time in the middle (two stretching spacers keep
-  the clock centered), tray and menus on the right.
+  the clock centered), tray and menus on the right. `dock-reset` now swaps in the big
+  panel clock itself (if Plasma doesn't know the new clock yet, it reloads the desktop
+  once and tries again). On 5.34 KDE's small clock was still there.
 - Tray: Bitwarden, Claude, Ferdium and power management are hidden for real. Electron
   apps all report the same tray name; Plasma tells them apart as `name@program`, and
   `dock-reset` now writes exactly that. Also runs 1 and 4 minutes after login (apps

@@ -71,6 +71,9 @@ in
     ''}"
   ];
   services.desktopManager.plasma6.enable = kde;
+  # Merkuro (KDE-Kalender/Kontakte) wird nicht genutzt (Mail: Thunderbird, Kalender:
+  # eigenes Widget). Sein „Contacts“-Miniprogramm saß sonst neben der Uhr.
+  programs.kde-pim.merkuro = lib.mkIf kde false;
   # Beim Anmelden NICHT alle Programme der letzten Sitzung wieder öffnen.
   # (Sonst gehen nach jedem Neustart Thunderbird, Messenger usw. von selbst auf.)
   # Was beim Start aufgehen soll, steht in "autostart" in einstellungen.nix.

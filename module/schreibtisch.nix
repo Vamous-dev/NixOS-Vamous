@@ -465,15 +465,14 @@ let
       case "$ausgabe" in *ANDROID-OK*) touch "$stand/android-menue-v1" ;; esac
     fi
     ''}
-    # KI-Menü (7.12.): nur noch im Dock, NICHT mehr neben der Uhr.
-    # Einmal aus dem Symbolbereich (und ggf. aus der Leiste) nehmen.
+    # KI-Menü: steht als eigenes Symbol rechts in der Leiste (dock-reset, leisteMenues),
+    # nicht im Symbolbereich. Einmal aus dem Symbolbereich nehmen.
     if [ ! -e "$stand/ki-menue-raus-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''
         var typ = "org.nixosconfig.ki";
         var weg = 0;
         function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
         panels().forEach(function (p) {
-          p.widgets(typ).forEach(function (w) { w.remove(); weg++; });
           p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
             var c = desktopById(t.readConfig("SystrayContainmentId"));
             if (!c) { return; }

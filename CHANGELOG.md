@@ -3,6 +3,19 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Panel in three parts, tray icons really hidden, Sierra icon read more robustly
+
+- Panel: dock on the left, date and time in the middle (two stretching spacers keep
+  the clock centered), tray and menus on the right.
+- Tray: Bitwarden, Claude, Ferdium and power management are hidden for real. Electron
+  apps all report the same tray name; Plasma tells them apart as `name@program`, and
+  `dock-reset` now writes exactly that. Also runs 1 and 4 minutes after login (apps
+  register their icon late) and after `system-apply`. Contacts is removed completely.
+  If something changed, the desktop reloads for 2-3 seconds so the panel shows it.
+- Sierra Chart/Ironbeam icon: every icon group of the .exe is read on its own, single
+  icons as fallback; an older real icon is kept instead of the drawn fallback.
+- Messages of `dock-reset` and `trading-icons` in German, no raw D-Bus errors.
+
 ## 2026-12-07 – AI menu only in the dock, AI network icon, real logos built in
 
 ## 2026-12-07 – Version 5.35: AI menu only in the dock, robot icon, real logos built in

@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Panel in three parts, tray icons really hidden, Sierra icon read more robustly
+## 2026-12-07 – Version 5.35: panel in three parts, AI menu in the dock, real app names in PC performance
+
+**Panel in three parts, tray icons really hidden, Sierra icon read more robustly**
 
 - Panel: dock on the left, date and time in the middle (two stretching spacers keep
   the clock centered), tray and menus on the right. `dock-reset` now swaps in the big
@@ -18,9 +20,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   icons as fallback; an older real icon is kept instead of the drawn fallback.
 - Messages of `dock-reset` and `trading-icons` in German, no raw D-Bus errors.
 
-## 2026-12-07 – AI menu only in the dock, AI network icon, real logos built in
-
-## 2026-12-07 – Version 5.35: AI menu only in the dock, robot icon, real logos built in
+**AI menu only in the dock, AI network icon, real logos built in**
 
 - The AI menu is no longer next to the clock (it was there twice). It stays in the dock;
   the tray icon is removed once by itself. GNOME keeps it top right (no dock menu there).
@@ -31,6 +31,17 @@ Git-Verlauf (`system-log`) und auf GitHub.
   repo). Before, the logos were fetched from the sites, which block simple downloads, so the
   coloured placeholders stayed. Own AIs still fetch their logo once.
 - Start menu entries of the AI windows use the real logos too.
+
+**PC performance shows the real app instead of "electron"**
+
+- The program lists (PC performance widget, heat report, heat week) now name the real app
+  behind Electron, Chromium and Python: Bitwarden, Proton Pass, Claude, Ferdium, Standard
+  Notes, ... instead of "electron". The name comes from the app's own path (package or
+  app folder); helper processes without one get the name of the app that started them.
+- CPU list in the widget also shows small values (from 0.1 %) with one decimal, and says
+  "Gerade rechnet kein Programm nennenswert" when nothing works. Its bars scale to the
+  biggest entry, so small differences are visible.
+- Core columns are easier to see, plus "stärkster Kern" (the busiest single core).
 
 ## 2026-12-07 – Version 5.34: Wallpaper menu next to the clock instead of the dock
 

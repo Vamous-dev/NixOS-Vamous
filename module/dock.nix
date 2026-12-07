@@ -10,7 +10,12 @@
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
-  liste = map (p: "${p}.desktop") e.dockProgramme;
+  # Mehrere Sierra-Instanzen: "sierrachart" steht für alle (1, 2, 3 ... nebeneinander)
+  dockListe = lib.concatMap (p:
+    if p == "sierrachart" && (e.sierraInstanzen or 1) > 1
+    then [ p ] ++ map (n: "sierrachart-${toString n}") (lib.range 2 (e.sierraInstanzen or 1))
+    else [ p ]) e.dockProgramme;
+  liste = map (p: "${p}.desktop") dockListe;
   # Trennstriche: unsichtbare Starter mit einem feinen senkrechten Strich als Symbol.
   # Ein Klick darauf tut nichts. Im Startmenü tauchen sie nicht auf.
   istAbstand = p: lib.hasPrefix "abstand-" p;
@@ -174,7 +179,7 @@ let
         *DOCK-OK*)
           touch "$merker"
           echo '${launcherListe}' > "$vorher_datei"
-          echo "✅ Dock neu geordnet: ${lib.concatStringsSep ", " (lib.filter (p: !(istAbstand p)) e.dockProgramme)}" ;;
+          echo "✅ Dock neu geordnet: ${lib.concatStringsSep ", " (lib.filter (p: !(istAbstand p)) dockListe)}" ;;
         *) echo "Dock: Fehler: $ausgabe"; exit 1 ;;
       esac
     '';
@@ -198,7 +203,7 @@ lib.mkMerge [
       {
         settings."org/gnome/shell".favorite-apps =
           lib.unique ([ "org.gnome.Nautilus.desktop" "brave-browser.desktop" ]
-            ++ map (p: "${p}.desktop") (lib.filter (p: !(istAbstand p)) e.dockProgramme));
+            ++ map (p: "${p}.desktop") (lib.filter (p: !(istAbstand p)) dockListe));
       }
     ];
   })

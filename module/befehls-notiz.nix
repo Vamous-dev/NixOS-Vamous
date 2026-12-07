@@ -1,7 +1,9 @@
 # ──────────────────────────────────────────────────────────────────────
 # Befehls-Notiz auf dem Schreibtisch (ersetzt die alte gelbe Haftnotiz).
-# Eigenes kleines Plasma-Widget: Suche, eigene To-dos zum Abhaken,
-# nummerierte Befehle mit Kopier-Knopf, Tasten als Tastenkappen.
+# Eigenes kleines Plasma-Widget mit drei Tabs:
+#   Befehle  – Suche, eigene To-dos zum Abhaken, Befehle mit Kopier-Knopf, Tasten
+#   Notizen  – freies Textfeld im Look von VS Code, speichert automatisch
+#   Trades   – Überblick über die automatisch aufgenommenen Trades (module/aufnahme.nix)
 # Neue Befehle trägst du unten in "abschnitte" ein, der Rest passiert von selbst.
 # Die Sierra-Kürzel kommen privat aus persoenlich.nix (sierraKuerzel).
 # ──────────────────────────────────────────────────────────────────────
@@ -95,8 +97,7 @@ let
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.befehle
     mkdir -p $ziel/contents/ui $ziel/contents/config
     cp ${../pakete/befehls-notiz/metadata.json} $ziel/metadata.json
-    cp ${../pakete/befehls-notiz/ui/main.qml} $ziel/contents/ui/main.qml
-    cp ${../pakete/befehls-notiz/ui/Notiz.qml} $ziel/contents/ui/Notiz.qml
+    cp ${../pakete/befehls-notiz/ui}/*.qml $ziel/contents/ui/
     cp ${../pakete/befehls-notiz/config/main.xml} $ziel/contents/config/main.xml
     cp ${inhalt} $ziel/contents/ui/inhalt.js
   '';

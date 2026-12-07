@@ -1,13 +1,15 @@
-// PC-Leistung auf einen Blick (im Stil von Wetter- und Temperatur-Widget):
-// CPU mit Leistungs- (P) und Effizienzkernen (E), Arbeitsspeicher, Grafik und
-// Temperatur, je mit Balken und kleiner Kurve der letzten 10 Minuten.
+// PC-Leistung im Detail (im Stil von Wetter- und Temperatur-Widget):
+//   CPU gesamt + Leistungs- (P) und Effizienzkerne (E) + Takt, jeder Kern als Säule,
+//   die Programme mit der meisten CPU, Arbeitsspeicher + die größten Programme,
+//   Grafik, Temperatur (je mit Balken und Kurve der letzten 10 Minuten),
+//   Datenträger, Netz, Watt und Lüfter.
 // Nur QtQuick, zeichnet nur neu, wenn neue Daten kommen (alle 5 Sekunden).
 import QtQuick
 
 Item {
     id: lw
-    implicitWidth: 320
-    implicitHeight: 250
+    implicitWidth: 360
+    implicitHeight: 530
 
     property string json: ""
     signal oeffnen()
@@ -25,8 +27,10 @@ Item {
     readonly property color text: "#F2F4F8"
     readonly property color blass: "#A7B0C0"
     readonly property color linie: "#33FFFFFF"
+    readonly property color pFarbe: "#60A5FA"
+    readonly property color eFarbe: "#A78BFA"
 
-    function stufe(p) {   // Farbe nach Auslastung
+    function stufe(p) {
         if (p === null || p === undefined) return blass;
         if (p < 50) return "#4ADE80";
         if (p < 80) return "#FACC15";
@@ -39,28 +43,100 @@ Item {
         if (t < (d && d.ab ? d.ab : 92)) return "#FB923C";
         return "#F87171";
     }
+    function komma(x) { return String(x).replace(".", ","); }
     function zahl(x, e) { return x === null || x === undefined ? "–" : x + (e || ""); }
     function ghz(m) { return m ? (m / 1000).toFixed(1).replace(".", ",") + " GHz" : ""; }
+    function rate(mb) {
+        if (mb === null || mb === undefined) return "–";
+        return mb >= 1 ? komma(mb.toFixed(1)) + " MB/s" : Math.round(mb * 1024) + " KB/s";
+    }
 
-    readonly property var zeilen: [
-        { name: "CPU", spalte: 2, wert: frisch ? d.cpu : null, max: 100,
-          gross: zahl(frisch ? d.cpu : null, " %"),
-          klein: (l.p !== null && l.p !== undefined ? "P " + l.p + " %  ·  E " + l.e + " %" : "") + (l.mhz ? "  ·  " + ghz(l.mhz) : "") },
-        { name: "RAM", spalte: 5, wert: l.ram && l.ramGesamt ? Math.round(100 * l.ram / l.ramGesamt) : null, max: 100,
-          gross: l.ram !== undefined ? String(l.ram).replace(".", ",") + " GB" : "–",
-          klein: l.ramGesamt ? "von " + l.ramGesamt + " GB" + (l.swap > 0.1 ? "  ·  ausgelagert " + String(l.swap).replace(".", ",") + " GB" : "") : "" },
-        { name: "GPU", spalte: 6, wert: l.gpu, max: 100,
-          gross: zahl(l.gpu, " %"),
-          klein: l.gpuMhz ? l.gpuMhz + " von " + l.gpuMhzMax + " MHz" : (l.gpu === undefined ? "nicht lesbar" : "") },
-        { name: "Temp.", spalte: 1, wert: frisch ? d.jetzt : null, max: 105, temp: true,
-          gross: frisch && d.jetzt !== null ? Math.round(d.jetzt) + " °C" : "–",
-          klein: frisch && d.update ? "NixOS-Update läuft" : "" }
-    ]
+    // ── Bausteine ──
+    component Wertzeile: Item {
+        id: z
+        property string name
+        property string gross
+        property string klein
+        property var wert: null
+        property bool temp: false
+        property int spalte: 2
+        readonly property color farbe: temp ? lw.tempFarbe(wert) : lw.stufe(wert)
+        width: parent ? parent.width : 0
+        height: 46
+        Text { text: z.name; color: lw.blass; font.pixelSize: 12; y: 2 }
+        Text { x: 48; y: -3; text: z.gross; color: z.farbe; font.pixelSize: 18; font.bold: true }
+        Text { x: 0; y: 24; width: z.width * 0.6 - 8; text: z.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight }
+        Rectangle {
+            x: 0; y: 40; width: z.width * 0.6 - 8; height: 4; radius: 2; color: "#22FFFFFF"
+            Rectangle {
+                width: z.wert === null || z.wert === undefined ? 0
+                    : parent.width * Math.max(0, Math.min(1, z.temp ? (z.wert - 30) / 75 : z.wert / 100))
+                height: parent.height; radius: 2; color: z.farbe
+            }
+        }
+        Canvas {
+            x: z.width * 0.6; y: 2; width: z.width * 0.4; height: 42
+            renderStrategy: Canvas.Cooperative
+            property var punkte: lw.frisch ? lw.d.punkte : []
+            onPunkteChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d");
+                c.reset();
+                var p = punkte, i = z.spalte, w = width, h = height;
+                c.fillStyle = "rgba(255,255,255,0.04)"; c.fillRect(0, 0, w, h);
+                if (!p || p.length < 2) return;
+                var ende = p[p.length - 1][0];
+                function x(t) { return w - (ende - t) / 600 * w; }
+                function y(v) { var a = z.temp ? (v - 30) / 75 : v / 100; return h - Math.max(0, Math.min(1, a)) * (h - 2) - 1; }
+                c.beginPath();
+                var erst = true, letzt = 0, anfang = 0;
+                for (var k = 0; k < p.length; k++) {
+                    var v = p[k][i];
+                    if (v === null || v === undefined) continue;
+                    if (erst) { c.moveTo(x(p[k][0]), y(v)); anfang = x(p[k][0]); erst = false; }
+                    else c.lineTo(x(p[k][0]), y(v));
+                    letzt = x(p[k][0]);
+                }
+                if (erst) return;
+                c.strokeStyle = z.farbe; c.lineWidth = 1.5; c.stroke();
+                c.lineTo(letzt, h); c.lineTo(anfang, h); c.closePath();
+                c.globalAlpha = 0.18; c.fillStyle = z.farbe; c.fill();
+            }
+        }
+    }
+    // Liste "am meisten": Name, kleiner Balken, Wert
+    component TopListe: Column {
+        id: tl
+        property var eintraege: []
+        property real voll: 100       // Wert für vollen Balken
+        property string einheit: " %"
+        property bool gb: false
+        width: parent ? parent.width : 0
+        spacing: 1
+        visible: eintraege && eintraege.length > 0
+        Repeater {
+            model: tl.eintraege
+            delegate: Item {
+                width: tl.width; height: 14
+                Text { width: tl.width * 0.6 - 8; text: modelData[0]; color: lw.text; font.pixelSize: 10; elide: Text.ElideRight; opacity: 0.85 }
+                Rectangle {
+                    x: tl.width * 0.6; y: 5; width: tl.width * 0.28; height: 4; radius: 2; color: "#18FFFFFF"
+                    Rectangle { width: parent.width * Math.min(1, modelData[1] / tl.voll); height: 4; radius: 2; color: "#93C5FD" }
+                }
+                Text {
+                    anchors.right: parent.right
+                    text: tl.gb ? lw.komma(modelData[1]) + " GB" : modelData[1] + tl.einheit
+                    color: lw.blass; font.pixelSize: 10
+                }
+            }
+        }
+    }
 
     Rectangle { anchors.fill: parent; radius: 14; color: lw.grund; border.color: lw.linie }
 
     Column {
-        anchors { fill: parent; margins: 14 }
+        id: inhalt
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
         spacing: 6
         Item {
             width: parent.width; height: 20
@@ -71,59 +147,76 @@ Item {
                 color: lw.blass; font.pixelSize: 10
             }
         }
-        Repeater {
-            model: lw.zeilen
-            delegate: Item {
-                width: parent.width
-                height: 46
-                readonly property color farbe: modelData.temp ? lw.tempFarbe(modelData.wert) : lw.stufe(modelData.wert)
-                Text { id: n; text: modelData.name; color: lw.blass; font.pixelSize: 12; width: 44; y: 2 }
-                Text { x: 48; y: -3; text: modelData.gross; color: farbe; font.pixelSize: 18; font.bold: true }
-                Text {
-                    x: 0; y: 24; width: parent.width * 0.6 - 8
-                    text: modelData.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight
-                }
-                // Balken
-                Rectangle {
-                    x: 0; y: 40; width: parent.width * 0.6 - 8; height: 4; radius: 2; color: "#22FFFFFF"
-                    Rectangle {
-                        width: modelData.wert === null || modelData.wert === undefined ? 0
-                            : parent.width * Math.max(0, Math.min(1, (modelData.temp ? (modelData.wert - 30) / 75 : modelData.wert / 100)))
-                        height: parent.height; radius: 2; color: farbe
+
+        Wertzeile {
+            name: "CPU"; spalte: 2; wert: lw.frisch ? lw.d.cpu : null
+            gross: lw.zahl(lw.frisch ? lw.d.cpu : null, " %")
+            klein: (lw.l.p !== null && lw.l.p !== undefined ? "P " + lw.l.p + " %  ·  E " + lw.l.e + " %" : "") + (lw.l.mhz ? "  ·  " + lw.ghz(lw.l.mhz) : "")
+        }
+        // jeder Kern als Säule: blau = Leistungskern (P), lila = Effizienzkern (E)
+        Item {
+            width: parent.width; height: 34
+            visible: lw.l.jeKern !== undefined && lw.l.jeKern.length > 0
+            Row {
+                id: saeulen
+                spacing: 2
+                Repeater {
+                    model: lw.l.jeKern || []
+                    delegate: Rectangle {
+                        width: Math.max(4, Math.min(24, (inhalt.width - 2 * (lw.l.jeKern.length - 1)) / lw.l.jeKern.length))
+                        height: 24; radius: 2; color: "#18FFFFFF"
+                        Rectangle {
+                            anchors.bottom: parent.bottom; width: parent.width; radius: 2
+                            height: Math.max(1, parent.height * modelData[1] / 100)
+                            color: modelData[2] === "E" ? lw.eFarbe : lw.pFarbe
+                            opacity: 0.5 + 0.5 * modelData[1] / 100
+                        }
                     }
                 }
-                // kleine Kurve
-                Canvas {
-                    x: parent.width * 0.6; y: 2; width: parent.width * 0.4; height: 42
-                    renderStrategy: Canvas.Cooperative
-                    property var punkte: lw.frisch ? lw.d.punkte : []
-                    onPunkteChanged: requestPaint()
-                    onPaint: {
-                        var c = getContext("2d");
-                        c.reset();
-                        var p = punkte, i = modelData.spalte, w = width, h = height;
-                        c.fillStyle = "rgba(255,255,255,0.04)"; c.fillRect(0, 0, w, h);
-                        if (!p || p.length < 2) return;
-                        var ende = p[p.length - 1][0];
-                        function x(z) { return w - (ende - z) / 600 * w; }
-                        function y(v) {
-                            var a = modelData.temp ? (v - 30) / 75 : v / 100;
-                            return h - Math.max(0, Math.min(1, a)) * (h - 2) - 1;
-                        }
-                        c.beginPath();
-                        var erst = true, letzt = 0, anfang = 0;
-                        for (var k = 0; k < p.length; k++) {
-                            var v = p[k][i];
-                            if (v === null || v === undefined) continue;
-                            if (erst) { c.moveTo(x(p[k][0]), y(v)); anfang = x(p[k][0]); erst = false; }
-                            else c.lineTo(x(p[k][0]), y(v));
-                            letzt = x(p[k][0]);
-                        }
-                        if (erst) return;
-                        c.strokeStyle = farbe; c.lineWidth = 1.5; c.stroke();
-                        c.lineTo(letzt, h); c.lineTo(anfang, h); c.closePath();
-                        c.globalAlpha = 0.18; c.fillStyle = farbe; c.fill();
-                    }
+            }
+            Text {
+                anchors.top: saeulen.bottom; anchors.topMargin: 1
+                textFormat: Text.StyledText
+                text: lw.l.pAnzahl ? "jeder Kern einzeln:  <font color='" + lw.pFarbe + "'>■</font> P-Kerne (schnell)   <font color='" + lw.eFarbe + "'>■</font> E-Kerne (sparsam)" : "jeder Kern einzeln"
+                color: lw.blass; font.pixelSize: 9
+            }
+        }
+        TopListe { eintraege: lw.l.cpuTop || [] }
+
+        Wertzeile {
+            name: "RAM"; spalte: 5
+            wert: lw.l.ram && lw.l.ramGesamt ? Math.round(100 * lw.l.ram / lw.l.ramGesamt) : null
+            gross: lw.l.ram !== undefined ? lw.komma(lw.l.ram) + " GB" : "–"
+            klein: lw.l.ramGesamt ? "von " + lw.l.ramGesamt + " GB" + (lw.l.swap > 0.1 ? "  ·  ausgelagert " + lw.komma(lw.l.swap) + " GB" : "") : ""
+        }
+        TopListe { eintraege: lw.l.ramTop || []; gb: true; voll: lw.l.ramGesamt ? lw.l.ramGesamt / 4 : 16 }
+
+        Wertzeile {
+            name: "GPU"; spalte: 6; wert: lw.l.gpu
+            gross: lw.zahl(lw.l.gpu, " %")
+            klein: lw.l.gpuMhz ? lw.l.gpuMhz + " von " + lw.l.gpuMhzMax + " MHz" : (lw.frisch && lw.l.gpu === null ? "nicht lesbar" : "")
+        }
+        Wertzeile {
+            name: "Temp."; spalte: 1; temp: true; wert: lw.frisch ? lw.d.jetzt : null
+            gross: lw.frisch && lw.d.jetzt !== null ? Math.round(lw.d.jetzt) + " °C" : "–"
+            klein: lw.frisch && lw.d.update ? "NixOS-Update läuft" : ""
+        }
+
+        // Datenträger, Netz, Watt, Lüfter
+        Grid {
+            width: parent.width
+            columns: 2; rowSpacing: 3; columnSpacing: 10
+            Repeater {
+                model: [
+                    ["Festplatte", "↓ " + lw.rate(lw.l.leseMB) + "   ↑ " + lw.rate(lw.l.schreibMB)],
+                    ["Netz", "↓ " + lw.rate(lw.l.netzRein) + "   ↑ " + lw.rate(lw.l.netzRaus)],
+                    ["CPU-Strom", lw.l.watt !== null && lw.l.watt !== undefined ? lw.komma(lw.l.watt.toFixed(1)) + " Watt" : "–"],
+                    ["Lüfter", lw.l.luefter ? lw.l.luefter + " U/min" : "zeigt der PC nicht"]
+                ]
+                delegate: Column {
+                    width: (inhalt.width - 10) / 2
+                    Text { text: modelData[0]; color: lw.blass; font.pixelSize: 10 }
+                    Text { text: modelData[1]; color: lw.text; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
                 }
             }
         }

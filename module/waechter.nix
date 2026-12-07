@@ -55,6 +55,24 @@ lib.mkIf (hitze || sierra || temperatur || woche) {
     ++ lib.optionals temperatur [ (kurve "heat-watch") (kurve "hitze-kurve") ]
     ++ lib.optionals woche [ (wochenBericht "heat-week") (wochenBericht "hitze-woche") ];
 
+  # Watt-Anzeige im Leistungs-Widget: die CPU-Energie darf nur root lesen (Schutz vor
+  # Messangriffen). Dieser kleine Dienst schreibt nur ein 5-Sekunden-Mittel nach /run/pc-watt.
+  systemd.services.pc-watt = lib.mkIf (e.leistungWidget or true) {
+    description = "CPU-Leistung in Watt für das Leistungs-Widget (5-Sekunden-Mittel)";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${waechter}/bin/system-waechter --watt-dienst";
+      Restart = "always";
+      RestartSec = 30;
+      Nice = 10;
+      ProtectSystem = "strict";
+      ReadWritePaths = [ "/run" ];
+      ProtectHome = true;
+      PrivateNetwork = true;
+      NoNewPrivileges = true;
+    };
+  };
+
   systemd.user.services.system-waechter = {
     description = "PC-Wächter: warnt bei Hitze und bei Problemen mit Sierra Chart";
     wantedBy = [ "graphical-session.target" ];

@@ -490,7 +490,23 @@ let
     mkdir -p $out/bin
     makeWrapper ${pkgs.python3}/bin/python3 $out/bin/android-apps \
       --add-flags "-I ${../pakete/android-menue/android-apps.py}" \
-      --suffix PATH : ${lib.makeBinPath [ pkgs.kdePackages.konsole start androidStart ]}
+      --suffix PATH : ${lib.makeBinPath [ pkgs.kdePackages.konsole start androidStart pkgs.procps pkgs.libnotify ]}
+  '';
+  # Dock-Symbol "Android-Apps": öffnet dasselbe Menü als kleines Fenster (KDE),
+  # nochmal klicken schließt es. Auf GNOME zeigt es, wo das Menü oben rechts sitzt.
+  androidAppsEintrag = pkgs.makeDesktopItem {
+    name = "android-apps";
+    desktopName = "Android-Apps";
+    genericName = "Alle Android-Apps (Kindle, Audible ...)";
+    exec = "android-apps menu";
+    icon = "nixos-android-menue";
+    startupWMClass = "plasmawindowed"; # Fenster gehört zum Dock-Symbol
+    categories = [ "Utility" ];
+    keywords = [ "android" "apps" "kindle" "audible" "waydroid" ];
+  };
+  androidAppsSymbol = pkgs.runCommand "android-apps-symbol" { } ''
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/android-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-android-menue.svg
   '';
 
   eintrag = pkgs.makeDesktopItem {
@@ -519,6 +535,7 @@ lib.mkIf e.kindleApp {
   users.users.${e.benutzername}.extraGroups = [ "ydotool" ];
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
     androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart androidAppsListe ]
+    ++ lib.optionals (e.androidMenue or true) [ androidAppsEintrag androidAppsSymbol ]
     ++ androidEintraege ++ androidBefehle ++ [ androidSymbole ];
   xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";
 

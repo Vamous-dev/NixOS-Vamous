@@ -123,6 +123,20 @@ let
       placement=7
       placementrule=2
     '';
+  } ++ lib.optional ((e.androidMenue or true) && (e.kindleApp or false)) {
+    id = "androidapps";
+    text = ''
+      [androidapps]
+      Description=Android-Apps: kleines Menü-Fenster über dem Dock-Symbol
+      wmclass=plasmawindowed
+      wmclassmatch=1
+      title=Android
+      titlematch=2
+      placement=7
+      placementrule=2
+      above=true
+      aboverule=2
+    '';
   } ++ lib.optional (e.uebersetzer or true) {
     id = "uebersetzer";
     text = ''

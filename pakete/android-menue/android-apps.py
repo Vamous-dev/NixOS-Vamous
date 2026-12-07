@@ -4,6 +4,8 @@
 #   android-apps open PAKET startet die App (Android fährt dafür hoch, falls nötig)
 #   android-apps store      öffnet den Play Store (neue Apps holen)
 #   android-apps setup      Android einmalig einrichten (wie kindle-setup)
+#   android-apps menu       das Menü als kleines Fenster (Dock-Symbol "Android-Apps").
+#                           Nochmal klicken schließt es wieder.
 #
 # Waydroid legt für jede Android-App eine Datei waydroid.<paket>.desktop an
 # (~/.local/share/applications) und das Logo unter ~/.local/share/waydroid/data/icons.
@@ -12,6 +14,7 @@
 # HIER MUSST DU NICHTS ÄNDERN.
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -79,9 +82,31 @@ def apps():
     return sorted(gefunden.values(), key=lambda a: a["name"].lower())
 
 
+FENSTER = ["plasmawindowed", "org.nixosconfig.android"]
+
+
+def fenster_zu():
+    """Schließt das Menü-Fenster vom Dock (falls offen). True = war offen."""
+    return subprocess.run(["pkill", "-f", "^plasmawindowed org.nixosconfig.android"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def menue():
+    if fenster_zu():
+        return  # zweiter Klick aufs Dock-Symbol: zu
+    if shutil.which(FENSTER[0]):
+        starten(FENSTER)
+    else:  # GNOME: dort sitzt das Menü oben rechts
+        starten(["notify-send", "-a", "Android", "Android-Apps",
+                 "Das Android-Menü ist oben rechts (grünes App-Raster)."])
+
+
 def starten(befehl):
-    subprocess.Popen(befehl, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        subprocess.Popen(befehl, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError as fehler:
+        sys.exit(f"Konnte {befehl[0]} nicht starten: {fehler}")
 
 
 def oeffnen(paket):
@@ -93,6 +118,8 @@ def oeffnen(paket):
 
 
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] in ("open", "store", "setup"):
+        fenster_zu()  # Fenster vom Dock nach dem Klick schließen
     if len(sys.argv) >= 3 and sys.argv[1] == "open":
         paket = sys.argv[2]
         if not all(c.isalnum() or c in "._" for c in paket):
@@ -100,6 +127,8 @@ def main():
         oeffnen(paket)
     elif len(sys.argv) >= 2 and sys.argv[1] == "store":
         starten(["android-start", STORE, "Play Store"])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "menu":
+        menue()
     elif len(sys.argv) >= 2 and sys.argv[1] == "setup":
         starten(["konsole", "-e", "kindle-setup"])
     else:

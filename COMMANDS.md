@@ -94,6 +94,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
 | `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
+| `desktop-log` | Collects sticky-note / desktop setup info into `Dokumente/desktop-log.txt` and the clipboard |
 | `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |
 | `video <link>` | Plays a YouTube video in mpv with the newest yt-dlp (when FreeTube shows error 403) |
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |

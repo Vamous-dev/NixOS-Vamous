@@ -146,16 +146,20 @@ let
   # Befehl: wallpaper-dynamic [Name|list]. Setzt das Bild auf ALLEN Bildschirmen gleich.
   dynBefehl = pkgs.writeShellApplication {
     name = "wallpaper-dynamic";
-    runtimeInputs = [ pkgs.coreutils pkgs.kdePackages.qttools ];
+    runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.kdePackages.qttools ];
     text = ''
       namen=(${lib.escapeShellArgs dyn.namen})
       name="''${1:-${e.dynamischerHintergrund}}"
       if [ "$name" = "list" ] || [ "$name" = "--help" ] || [ -z "$name" ]; then
         echo "Dynamische Hintergründe (folgen der Sonne):"
         printf '  %s\n' "''${namen[@]}"
-        echo "Beispiel: wallpaper-dynamic Fuji"
+        echo "Beispiel: wallpaper-dynamic Fuji    Zufällig: wallpaper-dynamic Zufall"
         echo "Dauerhaft: dynamischerHintergrund in einstellungen.nix, dann system-apply."
         exit 0
+      fi
+      if [ "$name" = "Zufall" ] || [ "$name" = "random" ]; then
+        # Mojave nicht im Zufall (gefiel dir nicht); per Name geht es weiter
+        name="$(printf '%s\n' "''${namen[@]}" | grep -vx Mojave | shuf -n 1)"
       fi
       ok=0; for n in "''${namen[@]}"; do [ "$n" = "$name" ] && ok=1; done
       if [ "$ok" = 0 ]; then
@@ -187,7 +191,8 @@ lib.mkIf e.hintergrundbilder {
       ExecStart = pkgs.writeShellScript "hintergrund-dynamisch" ''
         merker="$HOME/.local/state/nixos-config/hintergrund-dynamisch"
         soll=${lib.escapeShellArg e.dynamischerHintergrund}
-        [ "$(cat "$merker" 2>/dev/null)" = "$soll" ] && exit 0
+        # "Zufall": bei jedem Anmelden und alle hintergrundDiashowMinuten ein anderes Bild
+        [ "$soll" != "Zufall" ] && [ "$(cat "$merker" 2>/dev/null)" = "$soll" ] && exit 0
         ${dynBefehl}/bin/wallpaper-dynamic "$soll" \
           && mkdir -p "$(dirname "$merker")" && echo "$soll" > "$merker"
       '';
@@ -205,6 +210,15 @@ lib.mkIf e.hintergrundbilder {
       Restart = "on-failure";
       RestartSec = 30;
       Nice = 10;
+    };
+  };
+
+  systemd.user.timers.hintergrund-dynamisch = lib.mkIf (dynAn && e.dynamischerHintergrund == "Zufall" && e.hintergrundDiashowMinuten > 0) {
+    wantedBy = [ "timers.target" ];
+    # alle hintergrundDiashowMinuten Minuten ein anderes dynamisches Bild (mind. 5)
+    timerConfig = let m = "${toString (lib.max 5 e.hintergrundDiashowMinuten)}min"; in {
+      OnUnitActiveSec = m;
+      OnStartupSec = m;
     };
   };
 

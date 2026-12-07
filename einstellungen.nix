@@ -55,7 +55,7 @@
   threema = true; # Threema Desktop
   ferdium = true; # Ferdium: WhatsApp, Telegram, Matrix & Co. in EINEM Fenster (Reiter)
   matrix = true; # Matrix-Messenger: Element (auf GNOME zusätzlich Fractal)
-  protonMail = true; # Proton Mail als Web-App (eigenes Fenster mit Brave, kostenlos)
+  protonMail = true; # Proton Mail als App im Dock (schlankes eigenes Fenster, getrennt von Brave)
   protonMailBridge = false; # Proton Mail in Thunderbird (braucht bezahltes Proton-Abo)
 
   # VPNs – bitte immer nur EINES gleichzeitig verbinden.
@@ -105,6 +105,8 @@
   wetterWidget = true; # eigenes Wetter auf dem Schreibtisch, zeigt nie den Ort (Ort einmal im Widget eintippen)
   kalenderWidget = true; # Kalender auf dem Schreibtisch: Termine + Erinnerungen aus Proton Calendar (Link im Widget einfügen)
   protonMenue = true; # kleines Proton-Symbol neben der Uhr (KDE) bzw. oben rechts (GNOME): Klick klappt Mail, Kalender, Drive, Docs, Sheets, Meet auf
+  lumoApp = true; # Lumo (Proton-KI) als echte App, mit „Quick ask“-Minifenster. Wird beim ersten Mal gebaut (dauert einige Minuten)
+  protonMailApp = false; # offizielle Proton-Mail-App (braucht Bezahl-Abo, ist schwerer). false = Mail im schlanken Proton-Fenster
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)
   notizenAbgleich = true; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
   hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet)

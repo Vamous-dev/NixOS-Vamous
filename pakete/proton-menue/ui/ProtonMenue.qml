@@ -10,23 +10,24 @@ Item {
     property bool kopiert: false
     signal meetLinkAendern(string link)
     signal fertig()
+    signal starten(string app, string url) // öffnet die App schlank (proton-app), siehe main.qml
 
     readonly property color lila: "#6D4AFF"
     readonly property var apps: [
-        { name: "Mail",     zeichen: "✉",  farbe: "#6D4AFF", url: "https://mail.proton.me/" },
-        { name: "Kalender", zeichen: "31", farbe: "#5B7CFA", url: "https://calendar.proton.me/" },
-        { name: "Drive",    zeichen: "▰",  farbe: "#C44DDB", url: "https://drive.proton.me/" },
-        { name: "Docs",     zeichen: "≡",  farbe: "#3D8BF2", url: "https://docs.proton.me/" },
-        { name: "Sheets",   zeichen: "▦",  farbe: "#1EA672", url: "https://docs.proton.me/" },
-        { name: "Meet",     zeichen: "▶",  farbe: "#7C6CF2", url: "https://meet.proton.me/" },
-        { name: "Lumo",     zeichen: "✦",  farbe: "#8A5CF6", url: "https://lumo.proton.me/" },
-        { name: "Wallet",   zeichen: "₿",  farbe: "#E0703C", url: "https://wallet.proton.me/" }
+        { id: "mail", name: "Mail",     zeichen: "✉",  farbe: "#6D4AFF", url: "https://mail.proton.me/" },
+        { id: "calendar", name: "Kalender", zeichen: "31", farbe: "#5B7CFA", url: "https://calendar.proton.me/" },
+        { id: "drive", name: "Drive",    zeichen: "▰",  farbe: "#C44DDB", url: "https://drive.proton.me/" },
+        { id: "docs", name: "Docs",     zeichen: "≡",  farbe: "#3D8BF2", url: "https://docs.proton.me/" },
+        { id: "sheets", name: "Sheets",   zeichen: "▦",  farbe: "#1EA672", url: "https://docs.proton.me/" },
+        { id: "meet", name: "Meet",     zeichen: "▶",  farbe: "#7C6CF2", url: "https://meet.proton.me/" },
+        { id: "lumo", name: "Lumo",     zeichen: "✦",  farbe: "#8A5CF6", url: "https://lumo.proton.me/" },
+        { id: "wallet", name: "Wallet",   zeichen: "₿",  farbe: "#E0703C", url: "https://wallet.proton.me/" }
     ]
 
     implicitWidth: 320
     implicitHeight: spalte.implicitHeight + 20
 
-    function oeffnen(url) { Qt.openUrlExternally(url); fertig() }
+    function oeffnen(app, url) { starten(app, url); fertig() }
     function kopieren(text) {
         ablage.text = text; ablage.selectAll(); ablage.copy(); ablage.text = ""
         kopiert = true; ausblenden.restart()
@@ -104,7 +105,7 @@ Item {
             }
             Row {
                 spacing: 6
-                Knopf { text: "Meet öffnen"; onClicked: Qt.openUrlExternally("https://meet.proton.me/") }
+                Knopf { text: "Meet öffnen"; onClicked: menue.oeffnen("meet", "https://meet.proton.me/") }
                 Knopf {
                     id: speichern
                     text: "Speichern"; betont: true
@@ -149,7 +150,7 @@ Item {
                         id: kachelMaus
                         anchors.fill: parent
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: menue.oeffnen(modelData.url)
+                        onClicked: menue.oeffnen(modelData.id, modelData.url)
                     }
                 }
             }

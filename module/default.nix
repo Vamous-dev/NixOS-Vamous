@@ -33,6 +33,7 @@
     ./schreibtisch.nix
     ./befehls-notiz.nix
     ./schreibtisch-widgets.nix
+    ./proton-apps.nix
     ./pc-anpassen.nix
     ./uebersetzer.nix
     ./obsidian.nix

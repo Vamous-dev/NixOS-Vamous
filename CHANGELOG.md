@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.45: CME widget readable
+
+- The CME widget still showed the whole, tiny page from the morning: it only fetched new
+  values after 12 hours. Old full-page images are now never shown again, and right after the
+  update the widget fetches new ones by itself (about 3 to 5 minutes, "holt gerade …").
+- Images in double resolution (sharp), the widget adapts to its size (button rows wrap).
+- If cropping ever fails, you see a hint instead of the full page.
+- New command `cme-log` (collects errors into Dokumente/cme-log.txt and copies them), also in
+  the command note.
+
 ## 2026-12-07 – Version 5.44: PC Performance in the dock instead of on the desktop
 
 - **PC Performance** is now an icon at the end of the dock (after its own divider): one click

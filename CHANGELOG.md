@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – New Brave bookmarks also without logging out
+
+- New bookmark folders (like **CME**) and links used to arrive only at the next login, and
+  only if Brave was closed. Now `system-apply` / `config-update` adds them right away when
+  Brave is closed, otherwise as soon as you close Brave once (then open it again).
+  Your own bookmarks stay as they are.
+- One-time clean-up of duplicates: folders with the same name are merged, the same link twice
+  in one folder is kept once (with/without `www.` or `/` counts as the same), and the "Start"
+  folder drops links that already sit in a topic folder (AI links only in "AI"). Backup first:
+  `Bookmarks.vor-aufraeumen` in the Brave profile. New links are no longer added twice.
+
 ## 2026-12-07 – Version 5.22: fix: CME Liquidity Tool and BTC chart widgets did not load
 
 - The desktop shell could not find the Qt WebEngine module ("module QtWebEngine is not

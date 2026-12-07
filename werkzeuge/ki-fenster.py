@@ -126,7 +126,7 @@ class KiFenster(Gtk.Application):
     def fenster(self, name, url, verwandt=None, ki_id=None):
         w = Gtk.ApplicationWindow(application=self, title=name)
         w.set_default_size(1000, 820)
-        w.set_icon_name("nixos-ki-menue-bot")
+        w.set_icon_name("nixos-ki-menue-netz")
         v = self.webview(verwandt)
         v.connect("notify::title", lambda wv, _p: w.set_title(wv.get_title() or name))
         w.set_child(v)

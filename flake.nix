@@ -48,9 +48,12 @@
         else ./vorlagen/hardware;
 
       # Private Daten (Lesezeichen ...). Fehlt die Datei, wird das Beispiel genommen.
+      # Was in deiner persoenlich.nix (noch) fehlt, kommt aus der Beispiel-Datei.
+      # So baut ein Update von GitHub auch dann, wenn eine Version eine neue
+      # persönliche Einstellung einführt und deine private Datei sie noch nicht hat.
       persoenlich =
-        if builtins.pathExists ./persoenlich.nix then import ./persoenlich.nix
-        else import ./persoenlich-beispiel.nix;
+        (import ./persoenlich-beispiel.nix)
+        // (if builtins.pathExists ./persoenlich.nix then import ./persoenlich.nix else { });
 
       # Gemeinsame Einstellungen + private Daten + Geräte-Einstellungen (Gerät gewinnt).
       einstellungenFuer =

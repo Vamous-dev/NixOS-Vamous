@@ -98,6 +98,11 @@
   leistenLinks = [
     { name = "GitHub"; url = "https://github.com"; }
   ];
+  braveStartOrdner = true; # Ordner "Start" mit den Startseiten
+  youtubeInLeiste = true; # YouTube direkt in der Leiste
+  # Einmal umsortieren (leer = nichts tun). Beispiel:
+  # { aufloesen = { "Meine Lesezeichen" = "Tools"; }; loseLinks = "Tools"; reihenfolge = [ "Trading" "Tools" ]; }
+  lesezeichenUmsortieren = { };
 
   weitereLesezeichenOrdner = [
     { name = "Entertainment"; children = [ ]; }

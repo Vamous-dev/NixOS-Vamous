@@ -1,30 +1,30 @@
-// Spotify-Menü für GNOME: grünes Symbol oben rechts (neben WLAN/Ton). Ein Klick
-// zeigt, was in der offiziellen Spotify-App läuft (Cover, Titel, Künstler),
-// Zurück / Pause / Weiter und „Spotify öffnen“.
-// Gegenstück zum KDE-Widget pakete/spotify-menue. Spricht mit Spotify über MPRIS
-// (D-Bus), nur solange Spotify läuft. Inoffiziell, kein Produkt von Spotify AB.
+// Spotify-Menü für GNOME: grünes Symbol oben rechts (neben WLAN/Ton). Steuert
+// Spotify ganz ohne Fenster: Play/Pause, Zurück/Weiter, Lautstärke, Zufall,
+// Wiederholen, Lieblingssongs und Playlists.
+// Gegenstück zum KDE-Widget pakete/spotify-menue. Alles läuft über den Befehl
+// "spotify-menu" (module/spotify-menue.nix), abgefragt wird nur bei offenem Menü.
+// Inoffiziell, kein Produkt von Spotify AB.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const NAME = 'org.mpris.MediaPlayer2.spotify';
-const PFAD = '/org/mpris/MediaPlayer2';
-const SPIELER = 'org.mpris.MediaPlayer2.Player';
 const senkrecht = props => new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, ...props});
 
 const SpotifyKnopf = GObject.registerClass(
 class SpotifyKnopf extends PanelMenu.Button {
     _init(ext) {
         super._init(0.5, 'Spotify', false);
-        this._proxy = null;
-        this._proxySignal = 0;
+        this._stand = {angemeldet: true, laeuft: false};
+        this._timer = 0;
+        this._beschaeftigt = false;
+        this._coverUrl = null;
 
         this.add_child(new St.Icon({
             gicon: Gio.icon_new_for_string(`${ext.path}/symbol.svg`),
@@ -36,6 +36,20 @@ class SpotifyKnopf extends PanelMenu.Button {
         const spalte = senkrecht({style_class: 'spotify-spalte', x_expand: true});
         item.add_child(spalte);
         this.menu.addMenuItem(item);
+
+        // ── Einmal anmelden ──
+        this._anmeldeBox = senkrecht({style_class: 'spotify-texte', visible: false});
+        const hilfe = new St.Label({
+            style_class: 'spotify-hilfe',
+            text: 'Einmal anmelden, dann spielt Spotify hier ohne Fenster. Es geht ein Fenster auf, im Browser zweimal auf „Zustimmen“ klicken (braucht Spotify Premium).',
+        });
+        hilfe.clutter_text.line_wrap = true;
+        this._anmeldeBox.add_child(hilfe);
+        this._anmeldeBox.add_child(this._breit('Bei Spotify anmelden', () => this._aktion(['login'])));
+        spalte.add_child(this._anmeldeBox);
+
+        this._hauptBox = senkrecht({style_class: 'spotify-spalte', x_expand: true});
+        spalte.add_child(this._hauptBox);
 
         // ── Läuft gerade ──
         const oben = new St.BoxLayout({style_class: 'spotify-oben', x_expand: true});
@@ -49,119 +63,232 @@ class SpotifyKnopf extends PanelMenu.Button {
         const texte = senkrecht({style_class: 'spotify-texte', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._titel = new St.Label({style_class: 'spotify-titel'});
         this._kuenstler = new St.Label({style_class: 'spotify-kuenstler'});
+        this._woanders = new St.Label({style_class: 'spotify-woanders', visible: false});
         texte.add_child(this._titel);
         texte.add_child(this._kuenstler);
+        texte.add_child(this._woanders);
         oben.add_child(texte);
-        spalte.add_child(oben);
+        this._hauptBox.add_child(oben);
 
-        // ── Zurück / Pause / Weiter ──
+        // ── Zufall · Zurück · Play/Pause · Weiter · Wiederholen ──
         this._knoepfe = new St.BoxLayout({style_class: 'spotify-knoepfe', x_align: Clutter.ActorAlign.CENTER});
-        this._knoepfe.add_child(this._rund('⏮', () => this._befehl('Previous')));
-        this._pauseKnopf = this._rund('▶', () => this._befehl('PlayPause'), true);
-        this._knoepfe.add_child(this._pauseKnopf);
-        this._knoepfe.add_child(this._rund('⏭', () => this._befehl('Next')));
-        spalte.add_child(this._knoepfe);
+        this._zufall = this._rund('⤮', () => this._aktion(['shuffle']), 'spotify-klein');
+        this._zurueck = this._rund('⏮', () => this._aktion(['previous']));
+        this._pause = this._rund('▶', () => this._aktion(['play-pause']), 'spotify-rund-gross');
+        this._weiter = this._rund('⏭', () => this._aktion(['next']));
+        this._wiederholen = this._rund('↻', () => this._aktion(['repeat']), 'spotify-klein');
+        [this._zufall, this._zurueck, this._pause, this._weiter, this._wiederholen]
+            .forEach(k => this._knoepfe.add_child(k));
+        this._hauptBox.add_child(this._knoepfe);
 
-        // ── Spotify öffnen ──
-        this._oeffnenKnopf = new St.Button({style_class: 'spotify-oeffnen', x_expand: true, can_focus: true});
-        this._oeffnenKnopf.connect('clicked', () => this._oeffnen());
-        spalte.add_child(this._oeffnenKnopf);
+        // ── Lautstärke ──
+        this._lautZeile = new St.BoxLayout({style_class: 'spotify-laut', x_expand: true});
+        this._lautZeile.add_child(this._rund('−', () => this._aktion(['volume-down']), 'spotify-mini'));
+        this._leiste = new St.Widget({style_class: 'spotify-leiste', x_expand: true, reactive: true, y_align: Clutter.ActorAlign.CENTER});
+        this._fuellung = new St.Widget({style_class: 'spotify-fuellung'});
+        this._leiste.add_child(this._fuellung);
+        this._leiste.connect('button-press-event', (actor, event) => {
+            const [x] = event.get_coords();
+            const [ax] = actor.get_transformed_position();
+            const anteil = Math.max(0, Math.min(1, (x - ax) / Math.max(1, actor.width)));
+            this._aktion(['volume', String(Math.round(anteil * 100))]);
+            return Clutter.EVENT_STOP;
+        });
+        this._leiste.connect('notify::width', () => this._lautZeigen());
+        this._lautZeile.add_child(this._leiste);
+        this._lautZeile.add_child(this._rund('+', () => this._aktion(['volume-up']), 'spotify-mini'));
+        this._lautZahl = new St.Label({style_class: 'spotify-zahl', y_align: Clutter.ActorAlign.CENTER});
+        this._lautZeile.add_child(this._lautZahl);
+        this._hauptBox.add_child(this._lautZeile);
 
+        // ── Lieblingssongs · Playlists ──
+        const zeile = new St.BoxLayout({style_class: 'spotify-zeile', x_expand: true});
+        zeile.add_child(this._breit('♥  Lieblingssongs', () => this._aktion(['liked'])));
+        this._plKnopf = this._breit('Playlists ▾', () => this._listeUmschalten(), false);
+        zeile.add_child(this._plKnopf);
+        this._hauptBox.add_child(zeile);
+        this._liste = senkrecht({style_class: 'spotify-liste'});
+        this._listeRahmen = new St.ScrollView({style_class: 'spotify-liste-rahmen', visible: false, x_expand: true});
+        this._listeRahmen.set_child(this._liste);
+        this._hauptBox.add_child(this._listeRahmen);
+
+        // ── Fußzeile ──
+        const fuss = new St.BoxLayout({style_class: 'spotify-fuss', x_align: Clutter.ActorAlign.CENTER});
+        fuss.add_child(this._link('Große Spotify-App öffnen', () => this._aktion(['app'])));
+        this._stopLink = this._link('Hintergrund beenden', () => this._aktion(['stop']));
+        fuss.add_child(this._stopLink);
+        spalte.add_child(fuss);
         spalte.add_child(new St.Label({
             style_class: 'spotify-hinweis',
             text: 'Inoffiziell, kein Produkt von Spotify AB',
             x_align: Clutter.ActorAlign.CENTER,
         }));
 
-        // Nur reagieren, wenn Spotify auftaucht oder verschwindet
-        this._watchId = Gio.bus_watch_name(Gio.BusType.SESSION, NAME, Gio.BusNameWatcherFlags.NONE,
-            () => this._verbinden(), () => this._trennen());
+        this.menu.connect('open-state-changed', (_m, offen) => {
+            if (offen) {
+                this._abfragen();
+                this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+                    if (!this._beschaeftigt)
+                        this._abfragen();
+                    return GLib.SOURCE_CONTINUE;
+                });
+            } else {
+                this._timerAus();
+                this._listeRahmen.visible = false;
+                this._plKnopf.label = 'Playlists ▾';
+            }
+        });
         this._anzeigen();
     }
 
-    _rund(zeichen, aktion, gross = false) {
+    _rund(zeichen, aktion, extra = '') {
+        const k = new St.Button({style_class: `spotify-rund ${extra}`, label: zeichen, can_focus: true});
+        k.connect('clicked', aktion);
+        return k;
+    }
+
+    _breit(text, aktion, betont = true) {
         const k = new St.Button({
-            style_class: gross ? 'spotify-rund spotify-rund-gross' : 'spotify-rund',
-            label: zeichen, can_focus: true,
+            style_class: betont ? 'spotify-breit' : 'spotify-breit spotify-breit-leise',
+            label: text, can_focus: true, x_expand: true,
         });
         k.connect('clicked', aktion);
         return k;
     }
 
-    _verbinden() {
-        Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE, null,
-            NAME, PFAD, SPIELER, null, (_q, res) => {
+    _link(text, aktion) {
+        const k = new St.Button({style_class: 'spotify-link', label: text, can_focus: true});
+        k.connect('clicked', aktion);
+        return k;
+    }
+
+    // spotify-menu aufrufen; die letzte Zeile der Ausgabe ist JSON
+    _ausfuehren(args, fertig) {
+        try {
+            const p = Gio.Subprocess.new(['spotify-menu', ...args],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+            p.communicate_utf8_async(null, null, (proc, res) => {
+                let daten = null;
                 try {
-                    this._trennen();
-                    this._proxy = Gio.DBusProxy.new_for_bus_finish(res);
-                    this._proxySignal = this._proxy.connect('g-properties-changed', () => this._anzeigen());
+                    const [, aus] = proc.communicate_utf8_finish(res);
+                    const zeile = (aus || '').trim().split('\n').pop();
+                    daten = JSON.parse(zeile);
                 } catch (e) {
-                    this._proxy = null;
+                    daten = null;
                 }
-                this._anzeigen();
+                fertig(daten);
             });
+        } catch (e) {
+            Main.notifyError('Spotify-Menü', `spotify-menu fehlt: ${e.message}`);
+            fertig(null);
+        }
     }
 
-    _trennen() {
-        if (this._proxy && this._proxySignal)
-            this._proxy.disconnect(this._proxySignal);
-        this._proxy = null;
-        this._proxySignal = 0;
-        this._anzeigen();
+    _abfragen() {
+        this._ausfuehren(['status'], d => {
+            if (d && !Array.isArray(d)) {
+                this._stand = d;
+                this._anzeigen();
+            }
+        });
     }
 
-    _wert(name) {
-        const v = this._proxy?.get_cached_property(name);
-        return v ? v.recursiveUnpack() : null;
+    _aktion(args) {
+        if (args[0] === 'login' || args[0] === 'app')
+            this.menu.close();
+        this._beschaeftigt = true;
+        this._pause.opacity = 180;
+        this._ausfuehren(args, d => {
+            this._beschaeftigt = false;
+            this._pause.opacity = 255;
+            if (d && !Array.isArray(d)) {
+                this._stand = d;
+                this._anzeigen();
+            }
+        });
+    }
+
+    _listeUmschalten() {
+        const offen = !this._listeRahmen.visible;
+        this._listeRahmen.visible = offen;
+        this._plKnopf.label = offen ? 'Playlists ▴' : 'Playlists ▾';
+        if (!offen)
+            return;
+        this._liste.destroy_all_children();
+        this._liste.add_child(new St.Label({style_class: 'spotify-kuenstler', text: 'lädt …'}));
+        this._ausfuehren(['playlists'], d => {
+            this._liste.destroy_all_children();
+            (Array.isArray(d) ? d : []).forEach(pl => {
+                const k = new St.Button({style_class: 'spotify-eintrag', label: pl.name, x_expand: true, can_focus: true});
+                k.get_child()?.set_x_align?.(Clutter.ActorAlign.START);
+                k.connect('clicked', () => {
+                    this._listeUmschalten();
+                    this._aktion(['playlist', pl.id]);
+                });
+                this._liste.add_child(k);
+            });
+            if (!Array.isArray(d) || d.length === 0)
+                this._liste.add_child(new St.Label({style_class: 'spotify-kuenstler', text: 'Keine Playlists gefunden'}));
+        });
+    }
+
+    _lautZeigen() {
+        const v = this._stand.laeuft && this._stand.lautstaerke >= 0 ? this._stand.lautstaerke : 0;
+        this._fuellung.width = Math.round(this._leiste.width * v / 100);
+        this._fuellung.height = 6;
+        this._lautZahl.text = this._stand.laeuft && this._stand.lautstaerke >= 0 ? `${v} %` : '';
     }
 
     _anzeigen() {
-        const laeuft = this._proxy !== null && this._proxy.get_name_owner() !== null;
-        const meta = laeuft ? (this._wert('Metadata') ?? {}) : {};
-        const titel = meta['xesam:title'] ?? '';
-        const kuenstler = [].concat(meta['xesam:artist'] ?? []).join(', ');
-        const cover = meta['mpris:artUrl'] ?? '';
-        const spielt = laeuft && this._wert('PlaybackStatus') === 'Playing';
+        const s = this._stand;
+        const an = s.laeuft === true;
+        this._anmeldeBox.visible = s.angemeldet === false;
+        this._hauptBox.visible = s.angemeldet !== false;
+        this._stopLink.visible = an;
 
-        this._titel.text = !laeuft ? 'Spotify ist zu' : (titel || 'Nichts ausgewählt');
-        this._kuenstler.text = !laeuft ? 'Unten auf „Spotify öffnen“ klicken' : kuenstler;
-        this._pauseKnopf.label = spielt ? '⏸' : '▶';
-        this._knoepfe.opacity = laeuft ? 255 : 90;
-        this._knoepfe.reactive = laeuft;
-        this._oeffnenKnopf.label = laeuft ? 'Spotify-Fenster zeigen' : 'Spotify öffnen';
+        this._titel.text = !an ? 'Spotify ruht' : (s.titel || 'Nichts ausgewählt');
+        this._kuenstler.text = !an ? '▶ drücken: spielt ohne Fenster' : (s.kuenstler || '');
+        this._woanders.visible = an && !!s.geraet && s.hier === false;
+        this._woanders.text = `läuft auf: ${s.geraet || ''} (▶ holt es hierher)`;
 
-        if (cover && cover !== this._coverUrl) {
-            this._cover.set_child(new St.Icon({
-                gicon: new Gio.FileIcon({file: Gio.File.new_for_uri(cover)}),
-                icon_size: 64,
-            }));
-        } else if (!cover) {
-            this._cover.set_child(this._notiz);
+        this._pause.label = an && s.spielt ? '⏸' : '▶';
+        this._wiederholen.label = s.wiederholen === 'track' ? '↻1' : '↻';
+        for (const [k, gruen] of [[this._zufall, s.zufall === true],
+            [this._wiederholen, s.wiederholen === 'track' || s.wiederholen === 'context']]) {
+            if (gruen)
+                k.add_style_class_name('spotify-an');
+            else
+                k.remove_style_class_name('spotify-an');
         }
-        this._coverUrl = cover;
+        for (const k of [this._zufall, this._zurueck, this._weiter, this._wiederholen]) {
+            k.reactive = an;
+            k.opacity = an ? 255 : 90;
+        }
+        this._lautZeile.opacity = an ? 255 : 90;
+        this._lautZeigen();
+
+        const cover = an ? (s.cover || '') : '';
+        if (cover !== this._coverUrl) {
+            if (cover) {
+                this._cover.set_child(new St.Icon({
+                    gicon: new Gio.FileIcon({file: Gio.File.new_for_uri(cover)}),
+                    icon_size: 64,
+                }));
+            } else {
+                this._cover.set_child(this._notiz);
+            }
+            this._coverUrl = cover;
+        }
     }
 
-    _befehl(methode) {
-        this._proxy?.call(methode, null, Gio.DBusCallFlags.NONE, -1, null, null);
-    }
-
-    _oeffnen() {
-        this.menu.close();
-        // Läuft Spotify schon, holt GNOME das Fenster nach vorne, sonst startet es.
-        const app = Shell.AppSystem.get_default().lookup_app('spotify.desktop');
-        if (app)
-            app.activate();
-        else
-            Main.notifyError('Spotify-Menü', 'Spotify ist nicht installiert (Schalter spotify in einstellungen.nix).');
+    _timerAus() {
+        if (this._timer)
+            GLib.source_remove(this._timer);
+        this._timer = 0;
     }
 
     destroy() {
-        if (this._watchId)
-            Gio.bus_unwatch_name(this._watchId);
-        this._watchId = 0;
-        if (this._proxy && this._proxySignal)
-            this._proxy.disconnect(this._proxySignal);
-        this._proxy = null;
+        this._timerAus();
         super.destroy();
     }
 });

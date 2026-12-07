@@ -1,80 +1,62 @@
 // Plasma-Hülle des Spotify-Menüs (Symbol neben der Uhr, klappt beim Klick auf).
-// Liest die offizielle Spotify-App über MPRIS (dieselbe Schnittstelle wie die
-// Medien-Steuerung von KDE). Aussehen und Knöpfe stehen in SpotifyMenue.qml.
-// Läuft nichts im Hintergrund: Spotify selbst startet erst beim Klick.
+// Alles läuft über den Befehl "spotify-menu" (module/spotify-menue.nix): der
+// spielt mit spotify_player im Hintergrund, ganz ohne Spotify-Fenster.
+// Abgefragt wird nur, solange das Menü offen ist (alle 2 Sekunden).
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
-import org.kde.plasma.private.mpris as Mpris
 import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
     Plasmoid.icon: "nixos-spotify-menue"
 
-    // Der Spotify-Player (oder null, wenn Spotify nicht läuft)
-    property var spieler: null
-    readonly property bool laeuft: spieler !== null
-    readonly property bool spielt: laeuft && spieler.playbackStatus === Mpris.PlaybackStatus.Playing
+    property var stand: ({ angemeldet: true, laeuft: false })
+    property var playlists: []
+    property bool beschaeftigt: false
 
-    toolTipMainText: laeuft && spieler.track ? spieler.track : "Spotify"
-    toolTipSubText: laeuft ? (spieler.artist || "Spotify läuft") : "Klick: Spotify öffnen"
+    toolTipMainText: stand.laeuft && stand.titel ? stand.titel : "Spotify"
+    toolTipSubText: stand.laeuft ? (stand.kuenstler || "") : "Klick: Musik steuern, ohne Spotify-Fenster"
 
-    Mpris.Mpris2Model { id: alleSpieler }
-    Instantiator {
-        id: suche
-        model: alleSpieler
-        delegate: QtObject {
-            required property var container
-            required property string desktopEntry
-            required property string identity
-            required property bool isMultiplexer
-            readonly property bool istSpotify: !isMultiplexer
-                && (desktopEntry === "spotify" || identity.toLowerCase().indexOf("spotify") >= 0)
-            onIstSpotifyChanged: Qt.callLater(root.neuSuchen)
-        }
-        onObjectAdded: root.neuSuchen()
-        onObjectRemoved: Qt.callLater(root.neuSuchen)
-    }
-    function neuSuchen() {
-        var gefunden = null;
-        for (var i = 0; i < suche.count; i++) {
-            var o = suche.objectAt(i);
-            if (o && o.istSpotify) { gefunden = o.container; break; }
-        }
-        spieler = gefunden;
-    }
-
-    // Spotify starten bzw. nach vorne holen. Ein zweiter Start holt das
-    // laufende Fenster nach vorne (Spotify läuft immer nur einmal).
     P5Support.DataSource {
-        id: starter
+        id: befehl
         engine: "executable"
         connectedSources: []
-        onNewData: (quelle, daten) => starter.disconnectSource(quelle)
+        onNewData: (quelle, daten) => {
+            befehl.disconnectSource(quelle);
+            var aus = String(daten["stdout"] || "").trim();
+            var zeile = aus.split("\n").pop();
+            try {
+                var j = JSON.parse(zeile);
+                if (Array.isArray(j)) root.playlists = j;
+                else root.stand = j;
+            } catch (e) { }
+            if (quelle.indexOf(" status") < 0 && quelle.indexOf(" playlists") < 0) root.beschaeftigt = false;
+        }
     }
-    function oeffnen() {
-        if (laeuft && spieler.canRaise) spieler.Raise();
-        else starter.connectSource("sh -c 'spotify >/dev/null 2>&1 &'");
-        root.expanded = false;
+    function ausfuehren(args) {
+        if (args !== "status" && args !== "playlists") root.beschaeftigt = true;
+        // Zeitstempel: gleicher Befehl zweimal hintereinander geht so auch
+        befehl.connectSource("spotify-menu " + args + " # " + Date.now());
+    }
+
+    Timer {
+        interval: 2000; repeat: true; triggeredOnStart: true
+        running: root.expanded
+        onTriggered: if (!root.beschaeftigt) root.ausfuehren("status")
     }
 
     fullRepresentation: SpotifyMenue {
-        Layout.minimumWidth: 300
+        Layout.minimumWidth: 320
         Layout.minimumHeight: implicitHeight
-        Layout.preferredWidth: 320
+        Layout.preferredWidth: 340
         Layout.preferredHeight: implicitHeight
         Layout.maximumHeight: implicitHeight
         textFarbe: Kirigami.Theme.textColor
-        laeuft: root.laeuft
-        spielt: root.spielt
-        titel: root.laeuft ? root.spieler.track : ""
-        kuenstler: root.laeuft ? root.spieler.artist : ""
-        cover: root.laeuft ? root.spieler.artUrl : ""
-        onZurueck: if (root.laeuft) root.spieler.Previous()
-        onPause: if (root.laeuft) root.spieler.PlayPause()
-        onWeiter: if (root.laeuft) root.spieler.Next()
-        onOeffnen: root.oeffnen()
+        stand: root.stand
+        playlists: root.playlists
+        beschaeftigt: root.beschaeftigt
+        onAktion: a => root.ausfuehren(a)
     }
 }

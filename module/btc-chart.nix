@@ -4,7 +4,7 @@
 #   allen Fenstern wie ein Hintergrund, lässt sich aber anklicken, zoomen
 #   (Mausrad), verschieben und umstellen. Deine Schreibtisch-Widgets (Uhren,
 #   Wetter, Notizen) liegen darüber.
-#   Knopf neben der Uhr UND im Dock („Hintergrund“, Bild mit Chart-Linie):
+#   Knopf rechts neben der Uhr („Hintergrund“, Bild mit grüner Chart-Linie), klappt auf:
 #     BTC-Chart             – Chart auf allen Bildschirmen (Standard)
 #     Bilder alle 30 Min    – Bilder statt Chart, alle 30 Minuten ein anderes
 #     Nur dynamisch / Gemischt / Nur statisch – welche Bilder dabei sind
@@ -77,18 +77,6 @@ let
     install -Dm644 ${../pakete/hintergrund-menue/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-hintergrund-menue.svg
   '';
 
-  # Dock-Symbol "Hintergrund": klappt dasselbe Menü als kleines Fenster über dem
-  # Dock auf, nochmal klicken schließt es (wie KI und Android-Apps).
-  dockEintrag = pkgs.makeDesktopItem {
-    name = "hintergrund-menue";
-    desktopName = "Hintergrund";
-    genericName = "BTC-Chart oder Bilder als Hintergrund";
-    exec = "wallpaper-mode menu";
-    icon = "nixos-hintergrund-menue";
-    startupWMClass = "plasmawindowed"; # Fenster gehört zum Dock-Symbol
-    categories = [ "Settings" "DesktopSettings" ];
-    keywords = [ "hintergrund" "wallpaper" "chart" "btc" "bild" "bilder" ];
-  };
 
   typ = "org.nixosconfig.btcchart";
   # Plasma-Skripte (laufen in der Plasma-Oberfläche, nicht im Browser)
@@ -219,10 +207,16 @@ let
           liste ;;
         login)
           # nach dem Anmelden: Knopf neben die Uhr (einmal) und letzten Modus wiederherstellen
-          if [ ! -e "$stand/hintergrund-menue-v2" ]; then
-            case "$(plasma ${jsMenueEinrichten} 2>&1)" in *MENUE-OK*) touch "$stand/hintergrund-menue-v2" ;; esac
+          # (mehrere Versuche, falls Plasma noch nicht ganz bereit ist)
+          if [ ! -e "$stand/hintergrund-menue-v3" ]; then
+            for _ in 1 2 3 4 5 6; do
+              ausgabe="$(plasma ${jsMenueEinrichten} 2>&1 || true)"
+              echo "Hintergrund-Menü: $ausgabe"
+              case "$ausgabe" in *MENUE-OK*) touch "$stand/hintergrund-menue-v3"; break ;; esac
+              sleep 5
+            done
           fi
-          if [ "$(cat "$datei" 2>/dev/null || echo chart)" = chart ]; then plasma ${jsChartAn}; else plasma ${jsChartAus}; fi ;;
+          if [ "$(cat "$datei" 2>/dev/null || echo chart)" = chart ]; then plasma ${jsChartAn} || true; else plasma ${jsChartAus} || true; fi ;;
         *)
           echo "wallpaper-mode chart | rotate | dynamisch | gemischt | statisch | next | random | list | status" >&2
           exit 1 ;;
@@ -232,7 +226,7 @@ let
 in
 {
   config = lib.mkIf an {
-    environment.systemPackages = [ seite widget menue dockEintrag befehl pkgs.kdePackages.qtwebengine ];
+    environment.systemPackages = [ seite widget menue befehl pkgs.kdePackages.qtwebengine ];
 
     systemd.user.services.hintergrund-modus = {
       description = "Live-Chart bzw. Bilder als Hintergrund (letzte Wahl wiederherstellen)";

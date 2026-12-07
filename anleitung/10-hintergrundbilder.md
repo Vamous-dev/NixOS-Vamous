@@ -24,8 +24,8 @@ hinter allen Fenstern wie ein Hintergrund, ist aber bedienbar: anklicken, Mausra
 ziehen zum Verschieben, Zeitrahmen und Symbol oben im Chart umstellen. Deine
 Schreibtisch-Widgets (Uhren, Wetter, Kalender, Notizen) liegen darüber.
 
-**Hintergrund-Menü**: im Dock ganz rechts das Symbol „Hintergrund“ (Bild mit grüner
-Chart-Linie), dasselbe Symbol auch neben der Uhr. Ein Klick klappt das Menü auf:
+**Hintergrund-Menü**: rechts unten neben der Uhr das Symbol „Hintergrund“ (Bild mit grüner
+Chart-Linie). Ein Klick klappt das Menü auf:
 
 - „BTC-Chart“: der Live-Chart (Standard)
 - „Bilder: alle 30 Min wechseln“: Bilder statt Chart, alle 30 Minuten ein anderes

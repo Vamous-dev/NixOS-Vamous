@@ -142,17 +142,19 @@ let
         ergebnis="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
           var namen = '"$namen"';
           var sni = '"$sni"';
-          // Gesuchte Namen → Kennungen in der Leiste. Bei Tray-Programmen nur, wenn die
-          // Kennung eindeutig ist (sonst würde z. B. Bitwarden mit verschwinden).
-          var weg = [];
-          namen.forEach(function (n) {
-            weg.push(n);
-            var klein = n.toLowerCase();
-            sni.forEach(function (s) {
-              var passt = s.id.toLowerCase().indexOf(klein) >= 0 || s.titel.toLowerCase().indexOf(klein) >= 0;
-              var gleich = sni.filter(function (x) { return x.id == s.id; }).length;
-              if (passt && gleich == 1 && weg.indexOf(s.id) < 0) weg.push(s.id);
+          // Gesuchte Namen → Kennungen in der Leiste. Teilen sich mehrere Programme eine
+          // Kennung (Electron, z. B. Claude und Bitwarden), nur ausblenden, wenn ALLE davon
+          // auf der Liste stehen (sonst würde ein gewünschtes Symbol mit verschwinden).
+          function gesucht(s) {
+            return namen.some(function (n) {
+              var klein = n.toLowerCase();
+              return s.id.toLowerCase().indexOf(klein) >= 0 || s.titel.toLowerCase().indexOf(klein) >= 0;
             });
+          }
+          var weg = namen.slice();
+          sni.forEach(function (s) {
+            var alle = sni.filter(function (x) { return x.id == s.id; }).every(gesucht);
+            if (gesucht(s) && alle && weg.indexOf(s.id) < 0) weg.push(s.id);
           });
           function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
           panels().forEach(function (p) {

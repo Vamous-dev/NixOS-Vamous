@@ -102,6 +102,8 @@
   obsAufnahmeOrdner = "~/Videos/OBS";
   bildschirmvideo = true; # Spectacle: Meta+Umschalt+R nimmt einen Bereich auf, Videos landen in Videos/
   kooha = true; # Kooha liegt immer auf dem Schreibtisch (unter den Fenstern), Videos: Datum_Uhrzeit_Kooha
+  wetterWidget = true; # eigenes Wetter auf dem Schreibtisch, zeigt nie den Ort (Ort einmal im Widget eintippen)
+  kalenderWidget = true; # Kalender auf dem Schreibtisch: Termine + Erinnerungen aus Proton Calendar (Link im Widget einfügen)
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

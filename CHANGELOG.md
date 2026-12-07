@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.41: all desktop widgets adapt to their size, GitHub history cleaned
+
+- Weather, temperature, PC Performance and US news grow and shrink evenly when you drag their
+  size. Curves stay sharp. The command note gets a narrow layout (description under the command).
+- The GitHub history was rewritten once to remove a personal name. Your PC takes this over
+  automatically with this ZIP (`config-update`); your old local history stays on the PC as a
+  branch `local-before-…` and is never uploaded.
+
 ## 2026-12-07 – Version 5.40: alarm on PC and phone, complete command note, PC Performance
 
 **Alarm on PC and phone**

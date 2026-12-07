@@ -324,9 +324,9 @@
     "org.kde.dolphin" "waveterm" "bitwarden"
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
-    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Aufnehmen
-    # (Kindle, Audible und alle anderen Android-Apps: Android-Menü neben der Uhr)
-    "io.freetubeapp.FreeTube" "spotify" "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
+    # Rechts: Videos (FreeTube), Android-Apps (Menü mit allen Android-Apps), Kindle,
+    # Nachrichten, Mail, Notizen, Aufnehmen. Audible usw.: im Android-Menü
+    "io.freetubeapp.FreeTube" "android-apps" "kindle-app" "spotify" "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
   # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.

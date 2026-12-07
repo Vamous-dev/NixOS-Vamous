@@ -10,8 +10,10 @@ Git-Verlauf (`system-log`) und auf GitHub.
   (Kindle, Audible, everything from the Play Store). Click starts the app, Android boots
   by itself if needed. New apps show up on their own. "+ Apps holen" opens the Play Store.
   Android's own system apps (Settings, Files, Clock ...) stay out. Switch: `androidMenue`.
-- Kindle and Audible are no longer in the dock, they live in the Android menu now.
-  Both stay in the start menu and as commands (`kindle`, `audible`).
+- The same menu is also in the dock ("Android-Apps", opens as a small window at the mouse,
+  click again closes it). Starter name for the dock: `android-apps`.
+- Dock: "Android-Apps" right after FreeTube, Kindle stays in the dock as well. Audible is no
+  longer in the dock, it lives in the Android menu (still in the start menu and as `audible`).
 - The menu only reads files when it opens (`android-apps`), nothing runs in the background.
 
 ## 2026-12-07 – Spotify as a real app, with a Spotify menu next to the clock

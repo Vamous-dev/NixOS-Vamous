@@ -7,7 +7,7 @@
 // Inoffiziell, kein Produkt von CME Group.
 import QtQuick
 import QtQuick.Layouts
-import QtWebEngine
+import QtWebEngine // Pfad dazu: module/plasma-webengine.nix
 
 Rectangle {
     id: ansicht

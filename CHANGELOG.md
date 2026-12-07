@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.22: fix: CME Liquidity Tool and BTC chart widgets did not load
+
+- The desktop shell could not find the Qt WebEngine module ("module QtWebEngine is not
+  installed"), so web widgets stayed empty. The shell now gets the path itself
+  (module/plasma-webengine.nix); after the update the desktop restarts once by itself.
+
 ## 2026-12-07 – Version 5.21: AI menu next to the clock and in the dock
 
 - New **AI menu** (`kiMenue`): a small sparkle icon next to the clock (KDE) or top right (GNOME)

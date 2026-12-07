@@ -15,6 +15,8 @@ Rectangle {
     FontMetrics { id: masse; font.family: seite.mono; font.pixelSize: 14 }
 
     Component.onCompleted: editor.text = seite.text
+    // Tab gewechselt: ungespeicherten Text sofort sichern
+    Component.onDestruction: if (!seite.gespeichert) seite.aendern(editor.text)
     onTextChanged: if (!editor.activeFocus && editor.text !== seite.text) editor.text = seite.text
 
     Timer {

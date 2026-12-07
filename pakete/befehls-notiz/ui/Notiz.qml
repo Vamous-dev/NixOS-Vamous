@@ -17,7 +17,8 @@ Item {
     property string tradesText: ""
     property string tradeOrdner: ""
     property string tradeNotizenJson: "{}"
-    property int tab: 0                 // 0 Befehle, 1 Notizen, 2 Trades
+    property int tab: 0                 // 0 Befehle, 1 Shortcuts, 2 Notizen, 3 Trades
+    readonly property bool listenTab: tab === 0 || tab === 1
     signal todosAendern(string json)
     signal zuAendern(string json)
     signal notizenAendern(string text)
@@ -103,7 +104,7 @@ Item {
         Rectangle {
             id: kopf
             width: parent.width
-            height: tab === 0 ? 100 : 66
+            height: listenTab ? 100 : 66
             color: kopfFarbe
             radius: karte.radius
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: karte.radius; color: kopfFarbe }
@@ -115,7 +116,7 @@ Item {
                 x: 10; y: 9
                 spacing: 4
                 Repeater {
-                    model: ["Befehle", "Notizen", "Trades"]
+                    model: ["Befehle", "Shortcuts", "Notizen", "Trades"]
                     delegate: Rectangle {
                         required property string modelData
                         required property int index
@@ -138,13 +139,14 @@ Item {
             Text {
                 x: 16; y: 44
                 text: tab === 0 ? "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
-                    : tab === 1 ? "Speichert automatisch, bleibt nur auf diesem PC"
+                    : tab === 1 ? "Tastenkürzel · Meta = Windows-Taste"
+                    : tab === 2 ? "Speichert automatisch, bleibt nur auf diesem PC"
                     : "Automatisch aus Sierra Chart · ▶ öffnet das Video"
                 font.pixelSize: 12
                 color: blass
             }
             Rectangle {
-                visible: tab === 0
+                visible: listenTab
                 x: 12; y: 64
                 width: parent.width - 24; height: 28
                 radius: 8
@@ -185,7 +187,7 @@ Item {
 
         Flickable {
             id: liste
-            visible: tab === 0
+            visible: listenTab
             anchors.top: kopf.bottom
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: 1
@@ -203,12 +205,12 @@ Item {
                 AbschnittKopf {
                     titel: "Meine To-dos"
                     zusatz: todos.length > 0 ? (erledigt() + " von " + todos.length + " erledigt") : ""
-                    visible: suche === ""
+                    visible: suche === "" && tab === 0
                 }
                 Column {
                     width: parent.width
                     spacing: 2
-                    visible: suche === "" && !istZu("Meine To-dos")
+                    visible: suche === "" && tab === 0 && !istZu("Meine To-dos")
                     Repeater {
                         model: todos
                         delegate: Item {
@@ -284,7 +286,7 @@ Item {
                         required property var modelData
                         width: spalte.width
                         spacing: 3
-                        visible: anzahlTreffer(modelData) > 0
+                        visible: (modelData.tab || 0) === tab && anzahlTreffer(modelData) > 0
 
                         AbschnittKopf { titel: abschnitt.modelData.titel; zusatz: abschnitt.modelData.hinweis || "" }
                         Repeater {
@@ -303,7 +305,7 @@ Item {
                 }
                 property int treffer: {
                     var z = 0;
-                    for (var i = 0; i < abschnitte.length; i++) z += anzahlTreffer(abschnitte[i]);
+                    for (var i = 0; i < abschnitte.length; i++) if ((abschnitte[i].tab || 0) === tab) z += anzahlTreffer(abschnitte[i]);
                     return z;
                 }
             }
@@ -311,7 +313,7 @@ Item {
 
         // schmaler Rollbalken
         Rectangle {
-            visible: tab === 0 && liste.contentHeight > liste.height
+            visible: listenTab && liste.contentHeight > liste.height
             anchors.right: parent.right; anchors.rightMargin: 3
             y: liste.y + liste.visibleArea.yPosition * liste.height
             width: 4; radius: 2
@@ -319,24 +321,29 @@ Item {
             color: "#55B9770E"
         }
 
-        NotizenSeite {
-            visible: tab === 1
+        // Notizen und Trades werden nur geladen, solange ihr Tab offen ist (spart Speicher)
+        Loader {
+            active: tab === 2
             anchors.top: kopf.bottom
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: 1
-            text: notiz.notizenText
-            onAendern: t => notiz.notizenAendern(t)
+            sourceComponent: NotizenSeite {
+                text: notiz.notizenText
+                onAendern: t => notiz.notizenAendern(t)
+            }
         }
-        TradesSeite {
-            visible: tab === 2
+        Loader {
+            active: tab === 3
             anchors.top: kopf.bottom
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-            f: notiz
-            tradesText: notiz.tradesText
-            ordner: notiz.tradeOrdner
-            notizenJson: notiz.tradeNotizenJson
-            onNotizenAendern: j => notiz.tradeNotizenAendern(j)
-            onKopieren: t => notiz.kopieren(t)
+            sourceComponent: TradesSeite {
+                f: notiz
+                tradesText: notiz.tradesText
+                ordner: notiz.tradeOrdner
+                notizenJson: notiz.tradeNotizenJson
+                onNotizenAendern: j => notiz.tradeNotizenAendern(j)
+                onKopieren: t => notiz.kopieren(t)
+            }
         }
 
         // Meldung "Kopiert"

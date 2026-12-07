@@ -145,7 +145,7 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
 ## KI-Menü (alle KIs an einer Stelle)
 
-Neben der Uhr sitzt ein Symbol mit der Schrift **AI**, im Dock das Symbol **KI** (gleich hinter Claude).
+Im Dock sitzt das Symbol **KI** (Roboterkopf). Auf GNOME sitzt es oben rechts.
 Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 
 - **Echte App:** Claude, Lumo und ChatGPT (offizielle App von OpenAI, braucht ein Konto).
@@ -153,9 +153,8 @@ Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 - **KI-Fenster:** Perplexity, Grok, Z.ai. Von ihnen gibt es keine offizielle Linux-App für den
   Chat (Stand Dezember 2026). Das KI-Fenster ist ein kleines eigenes Fenster mit eigenem Profil:
   kein Brave-Verlauf, Logins bleiben gespeichert.
-- **Echte Logos:** Apps zeigen ihr eigenes Symbol. Für die Fenster holt das Menü das Logo
-  einmal von der Seite (bleibt nur auf diesem PC). Bis dahin steht dort ein farbiges Feld.
-  Neu holen: `ki-app logos`.
+- **Echte Logos:** jede bekannte KI zeigt ihr echtes Logo, fest eingebaut. Nur bei einer
+  eigenen KI holt das Menü das Logo einmal von der Seite (`ki-app logos` holt es neu).
 - Unter jedem Namen steht klein **App**, **Fenster** oder **ohne Konto**.
 - Mehr oder andere KIs: in `einstellungen.nix` die Liste `kiListe` ändern, z. B. `"gemini"`,
   `"mistral"`, `"deepseek"`, `"copilot"` dazuschreiben, oder eine eigene:

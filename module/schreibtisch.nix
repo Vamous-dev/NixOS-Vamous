@@ -559,38 +559,31 @@ let
       case "$ausgabe" in *ANDROID-OK*) touch "$stand/android-menue-v1" ;; esac
     fi
     ''}
-    ${lib.optionalString (e.kiMenue or true) ''
-    # KI-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
-    # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.
-    if [ ! -e "$stand/ki-menue-v1" ]; then
+    # KI-Menü (7.12.): nur noch im Dock, NICHT mehr neben der Uhr.
+    # Einmal aus dem Symbolbereich (und ggf. aus der Leiste) nehmen.
+    if [ ! -e "$stand/ki-menue-raus-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''
         var typ = "org.nixosconfig.ki";
-        var da = false;
+        var weg = 0;
         function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
         panels().forEach(function (p) {
+          p.widgets(typ).forEach(function (w) { w.remove(); weg++; });
           p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
             var c = desktopById(t.readConfig("SystrayContainmentId"));
             if (!c) { return; }
+            c.widgets(typ).forEach(function (w) { w.remove(); weg++; });
             c.currentConfigGroup = ["General"];
-            var extra = liste(c, "extraItems");
-            var zeigen = liste(c, "shownItems");
-            var versteckt = liste(c, "hiddenItems").filter(function (x) { return x !== typ; });
-            if (extra.indexOf(typ) < 0) { extra.push(typ); }
-            if (zeigen.indexOf(typ) < 0) { zeigen.push(typ); }
-            c.writeConfig("extraItems", extra);
-            c.writeConfig("shownItems", zeigen);
-            c.writeConfig("hiddenItems", versteckt);
+            ["extraItems", "shownItems", "hiddenItems"].forEach(function (n) {
+              c.writeConfig(n, liste(c, n).filter(function (x) { return x !== typ; }));
+            });
             c.reloadConfig();
-            da = true;
           });
         });
-        if (!da) { panels().forEach(function (p) { if (!da && p.addWidget(typ)) { da = true; } }); }
-        print(da ? "KI-OK" : "KI-FEHLT");
+        print("KI-RAUS-OK " + weg);
       ''} 2>&1)" || true
-      echo "KI-Menü: $ausgabe"
-      case "$ausgabe" in *KI-OK*) touch "$stand/ki-menue-v1" ;; esac
+      echo "KI-Menü neben der Uhr entfernt: $ausgabe"
+      case "$ausgabe" in *KI-RAUS-OK*) touch "$stand/ki-menue-raus-v1" ;; esac
     fi
-    ''}
     # Uhren v8: Die Berliner Uhr vom Schreibtisch nehmen (deutsche Zeit steht schon
     # unten rechts in der Leiste), wenn sie nicht mehr in schreibtischUhren steht.
     # Danach die übrigen Uhren gleich groß und genau mittig setzen und das merken.

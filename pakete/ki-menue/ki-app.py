@@ -8,9 +8,9 @@
 #   ki-app list-text    Liste zum Lesen im Terminal
 #   ki-app logos        holt die echten Logos neu (macht das Menü sonst selbst, einmal)
 #
-# Logos: echte Apps zeigen ihr eigenes Symbol (aus ihrem Startmenü-Eintrag).
-# Für die KIs im Fenster holt ki-app einmal das Logo von der Seite selbst
-# (~/.local/share/ki-fenster/logos, nur auf diesem PC, nie im Config-Repo).
+# Logos: bekannte KIs haben ihr echtes Logo fest dabei (pakete/ki-logos.nix).
+# Sonst: Symbol der echten App (aus ihrem Startmenü-Eintrag), sonst holt ki-app
+# einmal das Logo von der Seite (~/.local/share/ki-fenster/logos, nur auf diesem PC).
 # Welche KIs drin sind, steht in einstellungen.nix (kiListe).
 # Läuft nur kurz beim Klick, nichts im Hintergrund.
 # HIER MUSST DU NICHTS ÄNDERN.
@@ -206,6 +206,9 @@ def logos_holen(alle=False):
 
 def symbol(ki):
     """Was das Menü als Bild zeigt: Symbolname oder Dateipfad ("" = farbiges Feld)."""
+    # 1. fest mitgeliefertes echtes Logo (pakete/ki-logos.nix), immer zuverlässig
+    if ki.get("logo") and symbol_da(ki["logo"]):
+        return ki["logo"]
     # „ChatGPT ohne Konto“ zeigt das Symbol der ChatGPT-App (symbolApp)
     befehl = app_befehl(ki) or app_befehl({"app": ki.get("symbolApp") or ""})
     if befehl:
@@ -251,7 +254,7 @@ def menue():
         starten(FENSTER)
     else:  # GNOME: dort sitzt das Menü oben rechts
         starten(["notify-send", "-a", "KI", "KI-Menü",
-                 "Das KI-Menü ist oben rechts (Symbol mit der Schrift AI)."])
+                 "Das KI-Menü ist oben rechts (Symbol mit dem Roboterkopf)."])
 
 
 def oeffnen(ki_id):

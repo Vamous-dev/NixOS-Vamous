@@ -39,7 +39,8 @@ gruen "✓ Festplatte geöffnet."
 # 2. Wem gehören die Dateien, was steht in der Konfiguration?
 konfig="$(find /mnt/home -mindepth 2 -maxdepth 2 -name nixos-config -type d | head -n 1)"
 eigentuemer=""; [[ -n "$konfig" ]] && eigentuemer="$(basename "$(dirname "$konfig")")"
-soll=""; [[ -n "$konfig" ]] && soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$konfig/einstellungen.nix")"
+# Anmeldename: privat in persoenlich.nix (ältere Versionen: einstellungen.nix)
+soll=""; [[ -n "$konfig" ]] && soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$konfig/persoenlich.nix" "$konfig/einstellungen.nix" 2>/dev/null | head -n 1)"
 echo "Ordner in /home:        $(find /mnt/home -mindepth 1 -maxdepth 1 -printf '%f ')"
 echo "Konfiguration:          ${konfig#/mnt}"
 echo "Name in der Konfig:     ${soll:-?}"
@@ -59,9 +60,17 @@ rot "Der Anmeldename in der Konfiguration (\"$soll\") passt nicht zu deinen Date
 echo "Ich stelle ihn auf \"$eigentuemer\" zurück und installiere das System neu."
 echo "Deine Dateien und Programme-Einstellungen bleiben. Braucht Internet und 10–30 Minuten."
 read -r -p "Weiter? [j/N] " a; [[ "$a" == [jJyY]* ]] || ende 0
-sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$eigentuemer\";/" "$konfig/einstellungen.nix"
+if [[ ! -f "$konfig/persoenlich.nix" ]]; then
+  sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$eigentuemer\";/" "$konfig/einstellungen.nix"
+else
+  if grep -q '^  benutzername = ' "$konfig/persoenlich.nix"; then
+    sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$eigentuemer\";/" "$konfig/persoenlich.nix"
+  else
+    sed -i "\$s/^}\$/  benutzername = \"$eigentuemer\";\n}/" "$konfig/persoenlich.nix"
+  fi
+fi
 geraet="$(nixos-enter --root /mnt -c 'cat /etc/nixos-geraet' 2>/dev/null | tail -n 1)"
-[[ -n "$geraet" ]] || { echo "Welches Gerät? (pc, laptop1, laptop2, surface)"; read -r geraet; }
+[[ -n "$geraet" ]] || { echo "Welches Gerät? (Name wie in geraete/, ohne .nix)"; ls "$konfig/geraete" 2>/dev/null; read -r geraet; }
 # Startpartition (EFI) einhängen, damit das Startmenü erneuert werden kann
 while read -r dev mp _; do
   [[ "$mp" == /boot* ]] || continue

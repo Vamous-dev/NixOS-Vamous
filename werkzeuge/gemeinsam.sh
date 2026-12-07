@@ -2,7 +2,7 @@
 KONFIG="${NIXOS_KONFIG:-$HOME/nixos-config}"
 PROTOKOLL_ORDNER="$HOME/.local/state/nixos-config"
 PROTOKOLL="$PROTOKOLL_ORDNER/protokoll.log"
-# Which machine is this? (pc, laptop1, laptop2, surface)
+# Which machine is this? (name of its private file in geraete/)
 GERAET="$(cat /etc/nixos-geraet 2>/dev/null || echo unknown)"
 mkdir -p "$PROTOKOLL_ORDNER"
 
@@ -49,6 +49,23 @@ pruefe_einrichtung() {
   fi
 }
 
+# Login name: PRIVATE, lives in persoenlich.nix (never on GitHub). Older setups
+# had it in einstellungen.nix, which is still read as a fallback.
+benutzer_lesen() {
+  local n
+  n="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' persoenlich.nix 2>/dev/null | head -n 1)"
+  [[ -n "$n" ]] || n="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix 2>/dev/null | head -n 1)"
+  echo "$n"
+}
+benutzer_setzen() {
+  local n="$1"
+  if grep -q '^  benutzername = ' persoenlich.nix; then
+    sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$n\";/" persoenlich.nix
+  else
+    sed -i "\$s/^}\$/  benutzername = \"$n\"; # dein Anmeldename (privat)\n}/" persoenlich.nix
+  fi
+}
+
 # Builds the new system (without switching to it) and shows what changes.
 # The result is in $NEUES_SYSTEM afterwards. Returns 0 on success.
 baue_nur() {
@@ -62,12 +79,12 @@ baue_nur() {
   fi
   local ich soll
   ich="$(id -un)"
-  soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
+  soll="$(benutzer_lesen)"
   if [[ "$ich" != "root" && "$soll" != "$ich" ]]; then
-    rot "❌ STOP: einstellungen.nix says  benutzername = \"$soll\"  but you are logged in as  $ich ."
-    echo "   That would break your login. Fixing it automatically now."
-    sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$ich\";/" einstellungen.nix
-    soll="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' einstellungen.nix)"
+    rot "❌ STOP: the configuration says  benutzername = \"$soll\"  but you are logged in as  $ich ."
+    echo "   That would break your login. Fixing it automatically now (in persoenlich.nix)."
+    benutzer_setzen "$ich"
+    soll="$(benutzer_lesen)"
     [[ "$soll" == "$ich" ]] || { rot "❌ Couldn't fix it. Please ask Claude."; return 1; }
     gruen "✓ benutzername = \"$ich\" set."
     git add -A
@@ -173,7 +190,7 @@ privat_pruefen() {
   # Mega links with key, forum member numbers, webmail links,
   # private e-mail addresses,
   # Claude memory exports, notes and archives
-  muster='mega\.(nz|io)/|member\.php\?u=|webmail\.|://mail\.[a-z0-9.-]+/mail/|/mail/INBO[X]|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
+  muster='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|by-uu[i]d/|mega\.(nz|io)/|member\.php\?u=|webmail\.|://mail\.[a-z0-9.-]+/mail/|/mail/INBO[X]|[A-Za-z0-9._%+-]+@(gmail|googlemail|proton|protonmail|pm|gmx|web|outlook|hotmail|yahoo|icloud|posteo|mailbox)\.(com|me|de|net|ch)'
   treffer="$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iE "$muster" | head -n 5 || true)"
   # Links that exist only in your private persoenlich.nix (not in the public
   # example) must never show up on GitHub either
@@ -191,9 +208,21 @@ privat_pruefen() {
     fi
     rm -f "$privat_liste"
   fi
+  # Your machines: models, monitors, disks and your login name (private word list
+  # geraete/privat-woerter.txt + benutzername from persoenlich.nix)
+  local woerter
+  woerter="$(mktemp)"
+  grep -vE '^\s*(#|$)' "$wurzel/geraete/privat-woerter.txt" 2>/dev/null >"$woerter" || true
+  local ich
+  ich="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$wurzel/persoenlich.nix" 2>/dev/null | head -n 1)"
+  [[ -n "$ich" && "$ich" != "nutzer" ]] && printf '%s\n' "$ich" >>"$woerter"
+  if [[ -s "$woerter" ]]; then
+    treffer="$treffer$( { git log -p --format='%B' "${bereich[@]}" | grep -vE '^(-|@@|diff |index |\+\+\+ )' ; } 2>/dev/null | grep -iwF -f "$woerter" | head -n 5 || true)"
+  fi
+  rm -f "$woerter"
   local dateien
   dateien="$(git log --format= --name-only "${bereich[@]}" 2>/dev/null | sort -u \
-    | grep -iE '(^|/)persoenlich\.nix$|\.zip$|\.bundle$|gedaechtnis|memory\.md$|MEMORY\.md$|(^|/)Notizen/|(^|/)Obsidian/' || true)"
+    | grep -iE '^(geraete|hardware)/|(^|/)persoenlich\.nix$|\.zip$|\.bundle$|gedaechtnis|memory\.md$|MEMORY\.md$|(^|/)Notizen/|(^|/)Obsidian/' || true)"
   if [[ -n "$treffer$dateien" ]]; then
     rot "❌ GitHub upload STOPPED: private data found in what would be uploaded:"
     [[ -n "$treffer" ]] && echo "$treffer" | cut -c1-120 | sed 's/^/   /'
@@ -221,12 +250,12 @@ github_hochladen() {
   seite="$(github_seite)"
   fehler="$(mktemp)"
   git_autor_setzen
-  if git ls-files --error-unmatch persoenlich.nix >/dev/null 2>&1; then
-    git rm -q --cached persoenlich.nix
-    git commit -q -m "Keep persoenlich.nix private" || true
+  if [[ -n "$(git ls-files persoenlich.nix geraete hardware)" ]]; then
+    git rm -r -q --cached --ignore-unmatch persoenlich.nix geraete hardware
+    git commit -q -m "Keep private files private" || true
   fi
-  if [[ -n "$(git log --format=%h -1 HEAD -- persoenlich.nix)" ]]; then
-    rot "❌ GitHub upload STOPPED: persoenlich.nix is in the local history (private data)."
+  if [[ -n "$(git log --format=%h -1 HEAD -- persoenlich.nix geraete hardware)" ]]; then
+    rot "❌ GitHub upload STOPPED: private files (persoenlich.nix, geraete/, hardware/) are in the local history."
     echo "   Import the newest config ZIP with  config-update , that cleans the history."
     protokoll "GITHUB upload stopped (persoenlich.nix in history)"
     return 1

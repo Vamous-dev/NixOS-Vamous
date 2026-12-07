@@ -3,7 +3,7 @@
 # ║  einrichten.sh – EINMALIG nach der NixOS-Installation ausführen.      ║
 # ║                                                                      ║
 # ║  Was passiert:                                                       ║
-# ║   1. Du wählst, welches Gerät das ist (pc, laptop1, laptop2, ...).║
+# ║   1. Du wählst, welches Gerät das ist (z.B. pc, laptop).             ║
 # ║   2. Verschlüsselung und Hardware werden geprüft und übernommen.     ║
 # ║   3. Das komplette System wird nach deinen Einstellungen gebaut.     ║
 # ║  Dauert je nach Internet 15–45 Minuten. Danach neu starten.          ║
@@ -27,19 +27,30 @@ frage_ja() { local a; read -r -p "$1 [j/N] " a; [[ "$a" =~ ^[jJyY]$ ]]; }
 echo "Einrichtung gestartet: $(date)"
 
 # ─── Gerät wählen ───
-GERAETE=(pc laptop1 laptop2 surface)
+# Deine Geräte stehen privat in geraete/<name>.nix (aus deiner ZIP). Fehlt die Datei,
+# wird sie aus einer Vorlage (vorlagen/geraete/: pc, laptop, tablet) angelegt.
+mapfile -t GERAETE < <(cd "$KONFIG" && { ls geraete/*.nix 2>/dev/null; ls vorlagen/geraete/*.nix; } | xargs -n1 basename | sed 's/\.nix$//' | awk '!x[$0]++')
 GERAET="${1:-}"
 if [[ -z "$GERAET" ]]; then
   echo
   echo "Welches Gerät ist das?"
-  echo "  1) pc       – PC (PC, KDE, CachyOS, Gaming)"
-  echo "  2) laptop1  – Laptop 1 (Trading-Laptop, GNOME)"
-  echo "  3) laptop2  – Laptop 2 (Laptop, GNOME)"
-  echo "  4) surface   – Touch-PC (Touch, GNOME)"
+  i=1
+  for g in "${GERAETE[@]}"; do
+    if [[ -f "$KONFIG/geraete/$g.nix" ]]; then echo "  $i) $g"; else echo "  $i) $g   (Vorlage)"; fi
+    i=$((i + 1))
+  done
   read -r -p "Nummer eingeben: " nr
-  case "$nr" in 1) GERAET=pc ;; 2) GERAET=laptop1 ;; 3) GERAET=laptop2 ;; 4) GERAET=surface ;; *) abbruch "Ungültige Auswahl." ;; esac
+  [[ "$nr" =~ ^[0-9]+$ && "$nr" -ge 1 && "$nr" -le "${#GERAETE[@]}" ]] || abbruch "Ungültige Auswahl."
+  GERAET="${GERAETE[$((nr - 1))]}"
 fi
-[[ " ${GERAETE[*]} " == *" $GERAET "* ]] || abbruch "Unbekanntes Gerät: $GERAET"
+[[ "$GERAET" =~ ^[a-z0-9-]+$ ]] || abbruch "Ungültiger Gerätename: $GERAET (nur a-z, 0-9, -)"
+if [[ ! -f "$KONFIG/geraete/$GERAET.nix" ]]; then
+  vorlage="$KONFIG/vorlagen/geraete/$GERAET.nix"
+  [[ -f "$vorlage" ]] || vorlage="$KONFIG/vorlagen/geraete/pc.nix"
+  mkdir -p "$KONFIG/geraete"
+  cp "$vorlage" "$KONFIG/geraete/$GERAET.nix"
+  gelb "Neue Gerätedatei geraete/$GERAET.nix aus der Vorlage angelegt (privat, nie auf GitHub)."
+fi
 gruen "✓ Gerät: $GERAET"
 
 # ─── Vorab-Prüfungen ───
@@ -174,8 +185,14 @@ if compgen -G "/sys/class/power_supply/BAT*" >/dev/null; then laptop=true; else 
 sed -i "s/^\(  laptop = \)[a-z]*;/\1$laptop;/" "geraete/$GERAET.nix"
 gruen "✓ Laptop: $laptop"
 
-sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$USER\";/" einstellungen.nix
-sed -i "s|/run/media/nutzer/|/run/media/$USER/|g" einstellungen.nix # USB-Pfade (externe SSD) zum Anmeldenamen
+# Anmeldename privat in persoenlich.nix (nie auf GitHub)
+[[ -f persoenlich.nix ]] || cp persoenlich-beispiel.nix persoenlich.nix
+if grep -q '^  benutzername = ' persoenlich.nix; then
+  sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$USER\";/" persoenlich.nix
+else
+  sed -i "\$s/^}\$/  benutzername = \"$USER\"; # dein Anmeldename (privat)\n}/" persoenlich.nix
+fi
+# USB-Pfade folgen automatisch dem Anmeldenamen (flake.nix), einstellungen.nix bleibt neutral
 gruen "✓ Benutzername: $USER"
 
 # ─── 3. Git vorbereiten ───
@@ -232,7 +249,7 @@ sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "path:$KONFIG#$GERA
 rm -f "$SCHNELL"
 
 git add -A
-git commit -q -m "Device setup: $GERAET (first install)"
+git commit -q -m "First install"
 printf '%s  EINRICHTUNG erfolgreich\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$PROTOKOLL_ORDNER/protokoll.log"
 
 echo

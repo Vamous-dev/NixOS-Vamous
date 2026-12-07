@@ -39,7 +39,7 @@ let
         exit 1
       fi
       sed -i -E "s/^(\s*desktop = )\"[a-z]+\"/\1\"$wahl\"/" "$datei"
-      if system-apply "Desktop on $geraet: $wahl"; then
+      if system-apply "Switch desktop to $wahl"; then
         echo
         echo "Fertig. Jetzt einmal abmelden und wieder anmelden, dann ist $wahl da."
       else

@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – CME Liquidity Tool on the desktop, CME folder in Brave
+
+- The CME Liquidity Tool is no longer an icon next to the clock. It now sits right on the
+  desktop as a widget, like the weather and the command note: the CME page inside the
+  widget, own login (not Brave), buttons for start page, reload and smaller/larger text.
+  Quantity (QTY / lot size) still preset to 100 (`cmeMenge`). The old icon is removed by itself.
+- GNOME cannot show web pages on the desktop: there the icon top right opens the small window.
+- New Brave bookmark folder **CME**: Liquidity Tool, its user guide, CME Client Systems Wiki
+  and the Liquidity Tool datasets page on Atlassian. An existing "CME" folder only gets the
+  missing links.
+
 ## 2026-12-07 – Version 5.17: new dock, Android menu, Ironbeam warning for your other PC
 
 **Dock: new order with dividers, real Sierra Chart icon**

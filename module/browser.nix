@@ -12,7 +12,19 @@ let
 
   ordner = [
     { name = "Meine Lesezeichen"; children = e.lesezeichen; }
-  ] ++ (e.weitereLesezeichenOrdner or [ ]) ++ lib.optional (e.browserStartseiten != [ ]) {
+  ] ++ (e.weitereLesezeichenOrdner or [ ])
+  # Ordner "CME": Liquidity Tool + CME-Doku auf Atlassian (gehört zu cmeLiquiditaet).
+  # Gibt es den Ordner schon, kommen nur die fehlenden Links dazu.
+  ++ lib.optional (e.cmeLiquiditaet or true) {
+    name = "CME";
+    children = [
+      { name = "CME Liquidity Tool"; url = "https://www.cmegroup.com/tools-information/cme-liquidity-tool.html"; }
+      { name = "CME Liquidity Tool – User Guide"; url = "https://www.cmegroup.com/education/demos-and-tutorials/cme-liquidity-tool-user-guide.html"; }
+      { name = "CME Client Systems Wiki (Atlassian)"; url = "https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/overview"; }
+      { name = "CME Liquidity Tool Datasets (Atlassian)"; url = "https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/pages/457223773/CME+Liquidity+Tool+Datasets"; }
+    ];
+  }
+  ++ lib.optional (e.browserStartseiten != [ ]) {
     name = "Start";
     children = map (u: { name = lib.removePrefix "www." (builtins.elemAt (lib.splitString "/" u) 2); url = u; }) e.browserStartseiten;
   }

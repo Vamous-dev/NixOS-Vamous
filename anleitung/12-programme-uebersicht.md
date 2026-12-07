@@ -45,7 +45,7 @@ Es gibt fünf Wege. **Snap gibt es bewusst nicht** (gehört Canonical, langsam, 
 ## Medien und Bilder
 | Programm | Weg |
 |---|---|
-| OBS, Spectacle, Kdenlive, HandBrake, VLC, mpv | Nativ |
+| OBS, Spectacle, Kdenlive, HandBrake, Haruna, mpv | Nativ |
 | FreeTube | Flatpak | täglich aktuell, damit es zu YouTube passt |
 | GIMP, Krita, Pinta, Inkscape, darktable, RawTherapee, Scribus | Nativ |
 | StreamController (Stream Deck) | Nativ |

@@ -18,7 +18,7 @@
 | Microsoft Store | Discover | `appStore = true;` |
 | Systemwiederherstellung | `system-rollback` | immer dabei |
 | Windows Update | `system-update` | immer dabei |
-| VLC | VLC | `videoPlayer = true;` |
+| VLC | Haruna | `videoPlayer = true;` |
 | KeePass | Bitwarden | Passwörter von KeePass in Bitwarden importieren |
 | Discord / Spotify | gleiche Programme | `discord`, `spotify` |
 | WhatsApp / Telegram | in Ferdium (Reiter) | `ferdium` |

@@ -4,6 +4,7 @@
 #                                     terminal-original / console-original (Konsole)
 #   Dock: terminal-wave (Datei waveterm.desktop). Konsole bleibt komplett erhalten (Dolphin, Claude-Reiter).
 #   Telemetrie und Auto-Update von Wave sind aus.
+#   Probleme mit Wave? Befehl  wave-log  sammelt die Meldungen für Claude.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -31,6 +32,29 @@ let
     (eintrag { name = "console-original"; exec = "konsole"; icon = "utilities-terminal"; klasse = "konsole"; kommentar = "KDE Konsole (original)"; })
   ];
 
+  # wave-log: die letzten Meldungen von Wave in eine Datei in Dokumente und in die
+  # Zwischenablage, damit du sie Claude schicken kannst
+  waveLog = pkgs.writeShellApplication {
+    name = "wave-log";
+    runtimeInputs = with pkgs; [ coreutils gawk xdg-user-dirs wl-clipboard procps ];
+    text = ''
+      dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+      [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
+      log="''${XDG_DATA_HOME:-$HOME/.local/share}/waveterm/waveapp.log"
+      mkdir -p "$dok"
+      ziel="$dok/wave-fehler.txt"
+      {
+        echo "Wave-Meldungen vom $(date '+%d.%m.%Y %H:%M')"
+        echo "--- Speicher/CPU der Wave-Prozesse ---"
+        ps -eo rss=,pcpu=,comm= | awk '$3 ~ /wave/ && $3 != "wave-log" {printf "%6.0f MB  %5s %%  %s\n", $1/1024, $2, $3}' || true
+        echo "--- Letzte 300 Zeilen aus waveapp.log ---"
+        tail -n 300 "$log" 2>/dev/null || echo "(keine Log-Datei gefunden: $log)"
+      } > "$ziel"
+      wl-copy < "$ziel" 2>/dev/null || true
+      echo "Gespeichert: $ziel (auch in der Zwischenablage, einfach bei Claude einfügen)"
+    '';
+  };
+
   # Den Standard-Eintrag "Konsole" in der Suche ausblenden (dafür gibt es
   # terminal-original / console-original). Programm und Tastenkürzel bleiben.
   einrichten = pkgs.writeShellScript "wave-einrichten" ''
@@ -44,10 +68,13 @@ let
     conf="$HOME/.config/waveterm"
     mkdir -p "$conf"
     [ -s "$conf/settings.json" ] || echo '{}' > "$conf/settings.json"
-    # Wave: Telemetrie und Auto-Update aus, Web-Startseite X. Deine Tabs, Fenster
+    # Wave: Telemetrie und Auto-Update aus, Web-Startseite X. Sparsam: nur die 3 zuletzt
+    # benutzten Tabs bleiben im Speicher, keine Durchsichtigkeit/Unschärfe. Deine Tabs, Fenster
     # und Einstellungen bleiben. Wave AI bleibt (Alt+Umschalt+A), Claude gibt es als Knopf.
     if jq '. + {"telemetry:enabled": false, "autoupdate:enabled": false,
-        "web:defaulturl": "https://x.com", "web:defaultsearch": "https://duckduckgo.com/?q={query}"}' "$conf/settings.json" > "$conf/settings.json.neu"; then
+        "web:defaulturl": "https://x.com", "web:defaultsearch": "https://duckduckgo.com/?q={query}",
+        "window:maxtabcachesize": 3, "window:transparent": false, "window:blur": false,
+        "window:magnifiedblockblurprimarypx": 0, "window:magnifiedblockblursecondarypx": 0}' "$conf/settings.json" > "$conf/settings.json.neu"; then
       mv "$conf/settings.json.neu" "$conf/settings.json"
     else
       rm -f "$conf/settings.json.neu"
@@ -93,7 +120,7 @@ let
   '';
 in
 lib.mkIf (e.waveTerminal or false) {
-  environment.systemPackages = [ wave ] ++ eintraege;
+  environment.systemPackages = [ wave waveLog ] ++ eintraege;
 
   systemd.user.services.wave-einrichten = {
     description = "Wave Terminal: Suche und Datenschutz einrichten";

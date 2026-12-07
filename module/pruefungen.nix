@@ -55,7 +55,7 @@ let
     firmware = [ "uefi" "bios" "heads" ];
     programmFirewall = [ "aus" "portmaster" ];
     # "" = aus. Namen kommen aus pakete/dynamische-hintergruende/namen.nix
-    dynamischerHintergrund = [ "" ] ++ import ../pakete/dynamische-hintergruende/namen.nix;
+    dynamischerHintergrund = [ "" "Zufall" ] ++ import ../pakete/dynamische-hintergruende/namen.nix;
   };
 
   typText = {

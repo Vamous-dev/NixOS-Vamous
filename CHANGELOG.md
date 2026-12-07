@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.96: Wave buttons for performance and GPU
+
+- Two new buttons in Wave's right bar (added only if missing, your layout stays):
+  "Leistung" opens btop (CPU, RAM, temperature, processes), "GPU" opens nvtop
+  (graphics load, also per program). Nothing runs until you click a button.
+
 ## 2026-12-07 – Version 4.95: no false GitHub alarm when GitHub is newer
 
 - When GitHub already has newer versions than this PC (Claude uploaded them) and the PC

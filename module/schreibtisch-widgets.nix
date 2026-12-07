@@ -70,7 +70,6 @@ let
     cp ${../pakete/android-menue}/metadata.json $ziel/metadata.json
     cp ${../pakete/android-menue}/ui/*.qml $ziel/contents/ui/
     cp ${../pakete/android-menue}/config/main.xml $ziel/contents/config/main.xml
-    cp ${../pakete/android-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-android-menue.svg
   '';
   androidMenue = (e.androidMenue or true) && (e.kindleApp or false);
 

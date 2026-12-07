@@ -11,8 +11,6 @@
 }
 .android-name { font-size: 11px; margin-top: 4px; max-width: 70px; }
 .android-hinweis { font-size: 12px; color: #8a8a8a; text-align: center; }
-.android-store { font-size: 11px; color: #8a8a8a; border-radius: 6px; padding: 3px 8px; }
-.android-store:hover, .android-store:focus { color: inherit; background-color: rgba(128, 128, 128, 0.2); }
 .android-knopf {
   border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: bold;
   background-color: #3DDC84; color: #0B3D22;

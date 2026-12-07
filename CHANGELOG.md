@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.01: your machines stay private
+
+- `geraete/` and `hardware/` are now PRIVATE like `persoenlich.nix`: only on your PC and in
+  your ZIP, never on GitHub. GitHub only has templates in `vorlagen/` (pc, laptop, tablet).
+- Your login name moved to `persoenlich.nix`; `einstellungen.nix` only has the neutral `nutzer`.
+- Docs and the whole GitHub history no longer name machine models, monitors, disks or the
+  login name. The upload check blocks disk IDs and a private word list
+  (`geraete/privat-woerter.txt`).
+- `config-update` moves everything over by itself, your real hardware files stay untouched.
+
 ## 2026-12-07 – Version 5.00: choose Plasma or GNOME per machine
 
 - Every machine file (geraete/<gerät>.nix) now explains the choice at the top:

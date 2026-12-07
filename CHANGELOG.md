@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.67: Sierra Chart shortcuts on the sticky note
+
+- The sticky note "Wichtige Befehle" gets a section "SIERRA CHART" with your own trading
+  shortcuts. They come from the new list `sierraKuerzel` in persoenlich.nix (private), so you
+  can change them there. The note renews itself once with the new content.
+
 ## 2026-12-07 – Version 4.66: Sticky note with all commands and shortcuts, right away
 
 - The yellow note "Wichtige Befehle" now also lists the keys for screenshots and screen

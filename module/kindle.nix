@@ -429,12 +429,85 @@ let
     '';
   };
 
+
+  # ── Weitere Android-Apps mit eigenem Symbol im Dock/Startmenü ──
+  # Erster Klick: öffnet den Play Store bei der App ("Installieren").
+  # Danach startet der Klick die App direkt. Neue App: einfach hier ergänzen.
+  androidApps = [
+    { id = "android-audible"; name = "Audible"; paket = "com.audible.application"; text = "Hörbücher"; }
+  ];
+
+  androidStart = pkgs.writeShellApplication {
+    name = "android-start";
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid wl-clipboard clipboardPush setup ];
+    text = gemeinsam + ''
+      if [[ $# -lt 1 ]]; then
+        echo "So geht's: android-start paket.name [Name] [Symbolname]"
+        exit 1
+      fi
+      app="$1"; name="''${2:-$1}"; symbol="''${3:-}"
+      if [[ ! -f /var/lib/waydroid/waydroid.cfg ]]; then
+        notify-send -a Android "Android einrichten" "Einmalig, ca. 15 Minuten. Danach $name nochmal anklicken." || true
+        if [[ -t 0 ]]; then exec kindle-setup; fi
+        exec konsole -e kindle-setup
+      fi
+      if ! android_bereit; then
+        notify-send -a Android "$name startet" "Nach dem Hochfahren dauert der erste Start ca. 20 Sekunden." || true
+        if ! android_starten; then
+          notify-send -u critical -a Android "$name" "Android startet nicht. PC neu starten und nochmal versuchen." || true
+          exit 1
+        fi
+      fi
+      # Aktuelle PC-Zwischenablage gleich nach Android
+      wl-paste --no-newline --type text 2>/dev/null | android-clipboard-push || true
+      if ! waydroid app list 2>/dev/null | grep -qxF "packageName: $app"; then
+        notify-send -a Android "$name installieren" "Im Play Store auf \"Installieren\" klicken. Danach startet $name hier per Klick." || true
+        exec waydroid app intent android.intent.action.VIEW "market://details?id=$app"
+      fi
+      # Logo der App fürs Dock übernehmen (einmalig)
+      if [[ -n "$symbol" ]]; then
+        logo="$HOME/.local/share/waydroid/data/icons/$app.png"
+        ziel="$HOME/.local/share/icons/hicolor/256x256/apps/$symbol.png"
+        if [[ -s "$logo" && ! -s "$ziel" ]]; then
+          mkdir -p "$(dirname "$ziel")"
+          cp "$logo" "$ziel" || true
+        fi
+      fi
+      exec waydroid app launch "$app"
+    '';
+  };
+
+  androidEintraege = map (a: pkgs.makeDesktopItem {
+    name = a.id;
+    desktopName = a.name;
+    genericName = a.text;
+    exec = "android-start ${a.paket} ${lib.escapeShellArg a.name} ${a.id}";
+    icon = a.id;
+    startupWMClass = "waydroid.${a.paket}"; # Fenster gehört zum Dock-Symbol
+    categories = [ "AudioVideo" ];
+    keywords = [ (lib.toLower a.name) "android" ];
+  }) androidApps;
+
+  # Ersatz-Symbol, bis die App installiert ist (dann kommt ihr echtes Logo)
+  androidSymbole = pkgs.runCommand "android-app-symbole" { nativeBuildInputs = [ pkgs.librsvg ]; } (''
+    mkdir -p $out/share/icons/hicolor/256x256/apps
+  '' + lib.concatMapStrings (a: ''
+    rsvg-convert -w 256 -h 256 ${pkgs.kdePackages.breeze-icons}/share/icons/breeze/devices/64/audio-headphones.svg \
+      -o $out/share/icons/hicolor/256x256/apps/${a.id}.png
+  '') androidApps);
+
+  # Befehl je App, z.B. "audible"
+  androidBefehle = map (a: pkgs.writeShellScriptBin (lib.toLower a.name) ''
+    exec ${androidStart}/bin/android-start ${a.paket} ${lib.escapeShellArg a.name} ${a.id}
+  '') androidApps;
+
   eintrag = pkgs.makeDesktopItem {
     name = "kindle-app";
     desktopName = "Kindle (mit PDFs)";
     genericName = "Bücher und eigene Dokumente lesen";
     exec = "kindle";
     icon = "kindle-app";
+    startupWMClass = "waydroid.${paket}"; # Fenster gehört zum Dock-Symbol
     categories = [ "Office" "Viewer" ];
     keywords = [ "kindle" "amazon" "ebook" "pdf" "buch" ];
   };
@@ -450,7 +523,8 @@ in
 lib.mkIf e.kindleApp {
   virtualisation.waydroid.enable = true;
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
-    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush ];
+    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart ]
+    ++ androidEintraege ++ androidBefehle ++ [ androidSymbole ];
   xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";
 
   # Jede neue PC-Zwischenablage (z.B. Passwort aus Bitwarden) sofort nach Android

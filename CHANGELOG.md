@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.68: FreeTube 403 help, command video
+
+- `freetube-repair` now also clears FreeTube's cache (subscriptions, history and settings stay)
+  and explains what to do if error 403 persists. Since mid-November 2026 YouTube blocks
+  FreeTube more often (known FreeTube issue #10114, no fix yet).
+- New command `video <YouTube link>`: plays the video in mpv with the newest yt-dlp
+  (updated once a day), which usually adapts to YouTube changes fastest.
+
 ## 2026-12-07 – Version 4.67: Sierra Chart shortcuts on the sticky note
 
 - The sticky note "Wichtige Befehle" gets a section "SIERRA CHART" with your own trading

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.95: no false GitHub alarm when GitHub is newer
+
+- When GitHub already has newer versions than this PC (Claude uploaded them) and the PC
+  has no changes of its own, the update now says "GitHub is already up to date (even
+  newer than this PC)" instead of the red "GitHub upload STOPPED".
+
 ## 2026-12-07 – Version 4.94: experiment: Notes tab syncs with Standard Notes
 
 - The "Notizen" tab of the command note can sync with one Standard Notes note called

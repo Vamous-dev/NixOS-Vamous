@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.02: desktop clocks without Berlin, centred again
+
+- The Berlin clock is removed from the desktop (German time is already in the panel).
+  New York, London and Panama stay and are put in one row, same size, centred on
+  their screen; the result is saved. `clocks-align` now also prints the numbers it used.
+
 ## 2026-12-07 – Version 5.01: your machines stay private
 
 - `geraete/` and `hardware/` are now PRIVATE like `persoenlich.nix`: only on your PC and in

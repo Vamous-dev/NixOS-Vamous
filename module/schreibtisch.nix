@@ -127,6 +127,7 @@ let
           var breite = screenGeometry(dd.screen).width;
           var gesamt = uhren.length * b + (uhren.length - 1) * abstand;
           var x = Math.max(0, Math.round((breite - gesamt) / 2));
+          print("Bildschirm " + dd.screen + ": Breite " + breite + ", " + uhren.length + " Uhren je " + b + " breit, erste bei x=" + x);
           uhren.forEach(function (w) {
             try { w.geometry = new QRectF(x, Math.round(y), b, h); anzahl++; } catch (err) { print(err); }
             x += b + abstand;
@@ -388,6 +389,29 @@ let
       case "$ausgabe" in *PROTON-OK*) touch "$stand/proton-menue-v1" ;; esac
     fi
     ''}
+    # Uhren v8: Die Berliner Uhr vom Schreibtisch nehmen (deutsche Zeit steht schon
+    # unten rechts in der Leiste), wenn sie nicht mehr in schreibtischUhren steht.
+    # Danach die übrigen Uhren gleich groß und genau mittig setzen und das merken.
+    if [ ! -e "$stand/uhren-v8" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var zonen = ${builtins.toJSON uhren};
+        var weg = 0;
+        if (zonen.indexOf("Europe/Berlin") < 0) {
+          desktops().forEach(function (dd) {
+            dd.widgets("org.kde.plasma.digitalclock").forEach(function (w) {
+              w.currentConfigGroup = ["Appearance"];
+              if (String(w.readConfig("lastSelectedTimezone", "")) == "Europe/Berlin") { w.remove(); weg++; }
+            });
+          });
+        }
+        print("UHREN-OK " + weg + " entfernt");
+      ''} 2>&1)" || true
+      echo "Uhren: $ausgabe"
+      case "$ausgabe" in *UHREN-OK*)
+        ${uhrenAusrichten}/bin/clocks-align || true
+        touch "$stand/uhren-v8" ;;
+      esac
+    fi
   '';
 
   # Rechtsklick auf den Papierkorb: "Papierkorb leeren" statt nur "Leeren".

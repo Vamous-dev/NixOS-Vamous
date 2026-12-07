@@ -34,6 +34,7 @@
     ./schreibtisch.nix
     ./befehls-notiz.nix
     ./schreibtisch-widgets.nix
+    ./btc-chart.nix
     ./proton-apps.nix
     ./cme-liquiditaet.nix
     ./aufnahme-menue.nix

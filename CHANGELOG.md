@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.39 (vorläufig): desktop arrangement is fixed per monitor
+
+- The arrangement of the desktop widgets is now tied to the **monitor itself** (its name and
+  serial number), not to the connector or the screen number. Extra monitors do not change it.
+- The current arrangement is saved once automatically and is restored at **every login and
+  after every update**. Moved something on purpose? Run `desktop-save-layout` once.
+- If a monitor runs with a different resolution, widgets keep their distance to the nearest
+  edge (right stays right, bottom stays bottom).
+- New: `desktop-show-layout` shows which monitor is where and what is saved.
+- Limits: desktop icons (files and folders) are placed by Plasma itself and are not covered.
+  If monitors are plugged into other connectors, Plasma keeps the contents on the connector;
+  the restore then prints a warning. Tested with simulated monitors only.
 ## 2026-12-07 – Version 5.38: updates from GitHub always build
 
 - 5.37 stopped on your PC with "fehlt: braveStartOrdner, lesezeichenUmsortieren,

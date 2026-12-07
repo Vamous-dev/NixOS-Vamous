@@ -18,89 +18,24 @@ let
       ${js}
     ' '';
 
-  # Gespeicherte Positionen aller Schreibtisch-Widgets (desktop-save-layout).
-  # Liegt nur auf diesem PC (nicht im Repo), überlebt jedes Update.
-  layoutDatei = "$HOME/.local/state/nixos-config/schreibtisch-layout.json";
-
-  # Schlüssel eines Widgets: Typ + Zeitzone (Uhren) bzw. Nummer unter gleichen Typen
-  layoutJsSchluessel = ''
-    function schluessel(dd) {
-      var zaehler = {}, liste = [];
-      dd.widgets().forEach(function (w) {
-        var k = w.type;
-        if (w.type == "org.kde.plasma.digitalclock") {
-          w.currentConfigGroup = ["Appearance"];
-          k += "|" + String(w.readConfig("lastSelectedTimezone", ""));
-        } else {
-          zaehler[k] = (zaehler[k] || 0) + 1;
-          k += "|" + zaehler[k];
-        }
-        liste.push({ k: k, w: w });
-      });
-      return liste;
-    }
-  '';
-
-  layoutWiederherstellen = pkgs.writeShellApplication {
-    name = "desktop-restore-layout";
-    runtimeInputs = with pkgs; [ coreutils ];
+  # Gespeicherte Anordnung aller Schreibtisch-Miniprogramme (desktop-save-layout).
+  # Liegt nur auf diesem PC (nicht im Repo), überlebt jedes Update. Sie hängt am
+  # Monitor selbst (Name + Seriennummer), nicht am Anschluss oder an der Nummer:
+  # werkzeuge/schreibtisch-layout.py
+  layoutHelfer = pkgs.writers.writePython3Bin "schreibtisch-layout"
+    { flakeIgnore = [ "E501" "W503" ]; }
+    (builtins.readFile ../werkzeuge/schreibtisch-layout.py);
+  layoutBefehl = name: was: pkgs.writeShellApplication {
+    inherit name;
+    runtimeInputs = [ pkgs.kdePackages.libkscreen ];
     text = ''
-      datei="${layoutDatei}"
-      if [ ! -s "$datei" ]; then
-        echo "Noch nichts gespeichert. Erst Widgets hinschieben, dann: desktop-save-layout"
-        exit 0
-      fi
-      daten="$(tr -d "'\\n" < "$datei")"
-      ${skriptAusfuehren ''
-        var gespeichert = '"$daten"';
-        ${layoutJsSchluessel}
-        var n = 0;
-        desktops().forEach(function (dd) {
-          var teil = gespeichert[String(dd.screen)];
-          if (!teil) { return; }
-          schluessel(dd).forEach(function (e) {
-            var g = teil[e.k];
-            if (!g) { return; }
-            try { e.w.geometry = new QRectF(g[0], g[1], g[2], g[3]); n++; } catch (err) { print(err); }
-          });
-        });
-        print(n + " Widgets an ihre gespeicherte Stelle gesetzt.");
-      ''}
-      echo
+      export LAYOUT_QDBUS="${qdbus}"
+      exec ${layoutHelfer}/bin/schreibtisch-layout ${was} "$@"
     '';
   };
-
-  layoutSpeichern = pkgs.writeShellApplication {
-    name = "desktop-save-layout";
-    runtimeInputs = with pkgs; [ coreutils gnugrep ];
-    text = ''
-      datei="${layoutDatei}"
-      mkdir -p "$(dirname "$datei")"
-      json="$(${skriptAusfuehren ''
-        ${layoutJsSchluessel}
-        var alles = {};
-        desktops().forEach(function (dd) {
-          if (dd.screen < 0) { return; }
-          var teil = {};
-          schluessel(dd).forEach(function (e) {
-            var g = e.w.geometry;
-            teil[e.k] = [Math.round(g.x), Math.round(g.y), Math.round(g.width), Math.round(g.height)];
-          });
-          alles[String(dd.screen)] = teil;
-        });
-        print(JSON.stringify(alles));
-      ''})"
-      if ! grep -q '^{' <<<"$json"; then
-        echo "Konnte die Positionen nicht lesen (läuft Plasma?): $json" >&2
-        exit 1
-      fi
-      [ -s "$datei" ] && cp "$datei" "$datei.alt"
-      printf '%s\n' "$json" > "$datei"
-      echo "✅ Positionen aller Schreibtisch-Widgets gespeichert."
-      echo "   Jede neue Config setzt sie genau so zurück, falls etwas verrutscht."
-      echo "   Zurück auf diesen Stand:  desktop-restore-layout"
-    '';
-  };
+  layoutWiederherstellen = layoutBefehl "desktop-restore-layout" "herstellen";
+  layoutSpeichern = layoutBefehl "desktop-save-layout" "speichern";
+  layoutZeigen = layoutBefehl "desktop-show-layout" "zeigen";
 
   # Uhren exakt ausrichten: gleiche Größe, gleiche Höhe oben, gleiche Abstände,
   # als Gruppe mittig auf ihrem Bildschirm. Danach wird alles gespeichert.
@@ -146,9 +81,14 @@ let
     stand="$HOME/.local/state/nixos-config"
     mkdir -p "$stand"
     vorher="$(ls "$stand")"
-    # Am Ende: hat dieser Lauf etwas verschoben oder neu angelegt, kommen deine
-    # gespeicherten Positionen (desktop-save-layout) wieder drüber.
-    trap 'if [ "$(ls "$stand")" != "$vorher" ] && [ -s "$stand/schreibtisch-layout.json" ]; then ${layoutWiederherstellen}/bin/desktop-restore-layout || true; fi' EXIT
+    # Die jetzige Anordnung ist der Standard: gibt es noch keine Fassung, die am
+    # Monitor selbst hängt, wird sie einmal gespeichert, bevor hier etwas passiert.
+    if ! ${pkgs.gnugrep}/bin/grep -qs '"v": 2' "$stand/schreibtisch-layout.json"; then
+      ${layoutSpeichern}/bin/desktop-save-layout >/dev/null 2>&1 || true
+    fi
+    # Am Ende (jede Anmeldung, jedes Update): alles zurück an die gespeicherte Stelle.
+    # Alte Fassung der Datei: nur, wenn dieser Lauf etwas verschoben oder angelegt hat.
+    trap 'if ${pkgs.gnugrep}/bin/grep -qs "\"v\": 2" "$stand/schreibtisch-layout.json" || { [ "$(ls "$stand")" != "$vorher" ] && [ -s "$stand/schreibtisch-layout.json" ]; }; then ${layoutWiederherstellen}/bin/desktop-restore-layout --leise || true; fi' EXIT
     if [ ! -e "$stand/schreibtisch-v1" ]; then
       ${skriptAusfuehren ''
         function neu(typ, x, y, b, h) {
@@ -752,6 +692,7 @@ lib.mkIf (e.desktop == "kde") {
     uhrenAusrichten
     layoutSpeichern
     layoutWiederherstellen
+    layoutZeigen
     (pkgs.writeShellApplication {
       name = "desktop-log";
       runtimeInputs = with pkgs; [ coreutils systemd wl-clipboard xdg-user-dirs gnugrep ];

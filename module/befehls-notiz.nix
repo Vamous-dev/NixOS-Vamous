@@ -225,10 +225,10 @@ let
       if [ "$jetzt" = "$vorher" ] && [ "''${1:-}" != "--immer" ]; then
         exit 0
       fi
-      pgrep -u "$(id -u)" -x plasmashell >/dev/null || exit 0
+      pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' >/dev/null || exit 0
       echo "Desktop widgets changed: restarting the desktop shell (windows stay open) ..."
       systemctl --user restart plasma-plasmashell.service 2>/dev/null \
-        || { pkill -u "$(id -u)" -x plasmashell; sleep 1; NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml''${NIXPKGS_QT6_QML_IMPORT_PATH:+:$NIXPKGS_QT6_QML_IMPORT_PATH}" setsid plasmashell >/dev/null 2>&1 < /dev/null & }
+        || { pkill -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)'; sleep 1; NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml''${NIXPKGS_QT6_QML_IMPORT_PATH:+:$NIXPKGS_QT6_QML_IMPORT_PATH}" setsid plasmashell >/dev/null 2>&1 < /dev/null & }
     '';
   };
 

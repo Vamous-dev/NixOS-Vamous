@@ -89,7 +89,7 @@ class TemperaturKnopf extends PanelMenu.Button {
             : d.update ? 'NixOS-Update läuft – Hitze ist dabei normal' : `CPU-Last ${d.cpu} %`;
         this._top.text = d?.top ? `Am meisten: ${d.top}` : '';
         this._top.visible = !!d?.top;
-        // PC-Leistung: P-/E-Kerne, Arbeitsspeicher, Grafik
+        // PC Performance: P-/E-Kerne, Arbeitsspeicher, Grafik
         const l = d?.leistung;
         const teile = [];
         if (l?.p !== null && l?.p !== undefined) teile.push(`P-Kerne ${l.p} %, E-Kerne ${l.e} %`);

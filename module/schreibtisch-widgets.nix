@@ -18,7 +18,7 @@
 #                               nur die Datei des PC-Wächters (alle 5 s). Klick = Hitze-
 #                               Bericht für Claude in der Zwischenablage.
 #                               GNOME: Temperatur oben in der Leiste, Klick = Kurve.
-#   PC-Leistung (leistungWidget) – CPU gesamt + Leistungs-/Effizienzkerne + Takt, RAM,
+#   PC Performance (leistungWidget) – CPU gesamt + Leistungs-/Effizienzkerne + Takt, RAM,
 #                               Grafik (Auslastung, Takt) und Temperatur, je mit Balken
 #                               und Mini-Kurve. Liest dieselbe Datei des PC-Wächters,
 #                               misst nicht selbst. Klick = KDE-Systemmonitor.

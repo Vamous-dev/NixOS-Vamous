@@ -438,7 +438,7 @@ let
     ''}
     ${lib.optionalString (e.newsWecker or true) ''
     # US-News (Forex Factory + Wecker): einmal auf den oberen Schreibtisch legen, in die
-    # erste freie Spalte von rechts (neben PC-Leistung/CME). Andere Miniprogramme werden
+    # erste freie Spalte von rechts (neben PC Performance/CME). Andere Miniprogramme werden
     # nie verschoben. Danach frei verschiebbar; desktop-save-layout merkt sich den Platz.
     if [ ! -e "$stand/news-widget-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''

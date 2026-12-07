@@ -13,8 +13,16 @@ Item {
     // Gespeicherte Daten (kommen aus den Widget-Einstellungen)
     property string todosJson: "[]"
     property string zuJson: "[]"
+    property string notizenText: ""
+    property string tradesText: ""
+    property string tradeOrdner: ""
+    property string tradeNotizenJson: "{}"
+    property int tab: 0                 // 0 Befehle, 1 Notizen, 2 Trades
     signal todosAendern(string json)
     signal zuAendern(string json)
+    signal notizenAendern(string text)
+    signal tradeNotizenAendern(string json)
+    signal tabAendern(int tab)
 
     // Farben
     readonly property color papier: "#FFF8D8"
@@ -95,27 +103,49 @@ Item {
         Rectangle {
             id: kopf
             width: parent.width
-            height: 96
+            height: tab === 0 ? 100 : 66
             color: kopfFarbe
             radius: karte.radius
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: karte.radius; color: kopfFarbe }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: kante }
 
-            Text {
-                id: titel
-                x: 16; y: 11
-                text: "Wichtige Befehle"
-                font.pixelSize: 19; font.bold: true
-                color: tinte
+            // Reiter
+            Row {
+                id: reiter
+                x: 10; y: 9
+                spacing: 4
+                Repeater {
+                    model: ["Befehle", "Notizen", "Trades"]
+                    delegate: Rectangle {
+                        required property string modelData
+                        required property int index
+                        property bool aktiv: notiz.tab === index
+                        width: rText.implicitWidth + 24; height: 30; radius: 8
+                        color: aktiv ? papier : (rMaus.containsMouse ? "#F7DC6F" : "transparent")
+                        border.color: aktiv ? kante : "transparent"
+                        Text {
+                            id: rText
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            font.pixelSize: 15; font.bold: parent.aktiv
+                            color: parent.aktiv ? tinte : blass
+                        }
+                        MouseArea { id: rMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { notiz.tab = parent.index; notiz.tabAendern(parent.index); } }
+                    }
+                }
             }
             Text {
-                anchors.left: titel.left; anchors.top: titel.bottom; anchors.topMargin: 1
-                text: "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
+                x: 16; y: 44
+                text: tab === 0 ? "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
+                    : tab === 1 ? "Speichert automatisch, bleibt nur auf diesem PC"
+                    : "Automatisch aus Sierra Chart · ▶ öffnet das Video"
                 font.pixelSize: 12
                 color: blass
             }
             Rectangle {
-                x: 12; y: 58
+                visible: tab === 0
+                x: 12; y: 64
                 width: parent.width - 24; height: 28
                 radius: 8
                 color: pille
@@ -155,6 +185,7 @@ Item {
 
         Flickable {
             id: liste
+            visible: tab === 0
             anchors.top: kopf.bottom
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: 1
@@ -280,12 +311,32 @@ Item {
 
         // schmaler Rollbalken
         Rectangle {
-            visible: liste.contentHeight > liste.height
+            visible: tab === 0 && liste.contentHeight > liste.height
             anchors.right: parent.right; anchors.rightMargin: 3
             y: liste.y + liste.visibleArea.yPosition * liste.height
             width: 4; radius: 2
             height: Math.max(30, liste.visibleArea.heightRatio * liste.height)
             color: "#55B9770E"
+        }
+
+        NotizenSeite {
+            visible: tab === 1
+            anchors.top: kopf.bottom
+            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            anchors.margins: 1
+            text: notiz.notizenText
+            onAendern: t => notiz.notizenAendern(t)
+        }
+        TradesSeite {
+            visible: tab === 2
+            anchors.top: kopf.bottom
+            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            f: notiz
+            tradesText: notiz.tradesText
+            ordner: notiz.tradeOrdner
+            notizenJson: notiz.tradeNotizenJson
+            onNotizenAendern: j => notiz.tradeNotizenAendern(j)
+            onKopieren: t => notiz.kopieren(t)
         }
 
         // Meldung "Kopiert"

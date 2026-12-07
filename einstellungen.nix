@@ -110,7 +110,11 @@
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
-  spotify = true; # offizielle Spotify-App
+  spotify = false; # offizielle Spotify-App (groß). Statt dessen: spotifyMini
+  # Spotify ganz schlank: kleines Fenster (Suche + Wiedergabe, ~400x700) im Dock,
+  # Vor/Zurück/Pause unten rechts in der Leiste (Medien-Symbol) und mit den Medientasten.
+  # Geht auch mit kostenlosem Spotify-Konto.
+  spotifyMini = true;
 
   # ─── 10. PROGRAMME ANDERER SYSTEME ───────────────────────────────────
   bottles = true; # Windows-Programme bequem installieren (Wine mit Oberfläche)
@@ -304,7 +308,7 @@
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
     # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Kindle, Aufnehmen
-    "io.freetubeapp.FreeTube" "ferdium" "thunderbird" "obsidian" "kindle-app" "org.kde.spectacle"
+    "io.freetubeapp.FreeTube" "spotify-mini" "ferdium" "thunderbird" "obsidian" "kindle-app" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
   # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.

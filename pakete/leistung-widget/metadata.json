@@ -3,7 +3,7 @@
         "Id": "org.nixosconfig.leistung",
         "Name": "PC Performance",
         "Description": "PC Performance: CPU, Grafik, Arbeitsspeicher, Datenträger, Netz, Temperatur und Programme – klappt aus dem Dock auf",
-        "Icon": "nixos-pc-performance",
+        "Icon": "nixos-pc-performance-tacho",
         "Category": "System Information",
         "License": "MIT",
         "Version": "1.0",

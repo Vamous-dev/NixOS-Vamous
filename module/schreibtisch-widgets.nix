@@ -56,16 +56,17 @@ let
   kalender = paket "kalender" ../pakete/kalender-widget;
   temperatur = paket "temperatur" ../pakete/temperatur-widget;
   temperaturAn = e.temperaturWidget or true;
-  # PC Performance: kein Schreibtisch-Widget mehr, sondern ein Dock-Symbol. Ein Klick
-  # klappt es als kleines Fenster über dem Dock auf, ein zweiter Klick schließt es.
-  # Solange es zu ist, läuft davon nichts (der Wächter misst ohnehin).
+  # PC Performance: Symbol (Tacho) rechts in der Leiste, Klick klappt es auf wie das
+  # WLAN-Menü (dock-reset setzt es dorthin, Liste leisteMenues). Solange es zu ist,
+  # läuft davon nichts (der Wächter misst ohnehin). Befehl pc-performance öffnet es
+  # zusätzlich als eigenes Fenster.
   leistung = pkgs.runCommand "pc-performance" { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.leistung
     mkdir -p $ziel/contents/ui $ziel/contents/config $out/share/icons/hicolor/scalable/apps
     cp ${../pakete/leistung-widget}/metadata.json $ziel/metadata.json
     cp ${../pakete/leistung-widget}/ui/*.qml $ziel/contents/ui/
     cp ${../pakete/leistung-widget}/config/main.xml $ziel/contents/config/main.xml
-    cp ${../pakete/leistung-widget}/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-pc-performance.svg
+    cp ${../pakete/leistung-widget}/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-pc-performance-tacho.svg
     install -Dm755 /dev/stdin $out/bin/pc-performance <<'ENDE'
     #!${pkgs.bash}/bin/bash
     if ${pkgs.procps}/bin/pkill -f '^plasmawindowed org.nixosconfig.leistung( |$)'; then exit 0; fi
@@ -77,7 +78,7 @@ let
     Name=PC Performance
     GenericName=CPU, RAM, Grafik, Temperatur
     Exec=$out/bin/pc-performance
-    Icon=nixos-pc-performance
+    Icon=nixos-pc-performance-tacho
     Categories=System;Monitor;
     Keywords=leistung;cpu;ram;gpu;temperatur;performance;
     StartupWMClass=plasmawindowed

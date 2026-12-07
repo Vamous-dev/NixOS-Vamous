@@ -216,6 +216,9 @@ lib.mkIf (e.desktop == "kde") {
           done
           echo "--- Notiz-Widgets ---"
           grep -n 'noteId\|plugin=org.kde.plasma.notes\|plugin=org.nixosconfig.befehle' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>&1 || true
+          echo "--- Befehls-Widget: Fehlermeldungen von Plasma ---"
+          ls -la /run/current-system/sw/share/plasma/plasmoids/org.nixosconfig.befehle/contents/ui 2>&1 || true
+          journalctl --user -b --no-pager -o short 2>&1 | grep -iE 'befehle|Notiz\.qml|inhalt\.js' | tail -n 40 || true
         } > "$ziel" 2>&1
         wl-copy < "$ziel" 2>/dev/null || true
         echo "Gespeichert in $ziel und in die Zwischenablage kopiert. Einfach im Chat einfügen."

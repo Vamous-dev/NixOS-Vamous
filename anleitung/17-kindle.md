@@ -48,6 +48,10 @@ wenigen Apps oder sind eingestellt. Darum bleibt es bei Waydroid, nur bequemer e
 android-install Datei.apk
 ```
 
+- **Audible** hat ein eigenes Symbol im Dock. Erster Klick öffnet den Play Store bei
+  Audible: "Installieren" klicken, danach startet Audible per Klick (oder im Terminal
+  `audible`). Mit deinem Amazon-Konto anmelden, Hörbücher herunterladen, fertig.
+  Weitere Apps mit eigenem Dock-Symbol: Claude fragen (Liste `androidApps` in module/kindle.nix).
 - App deinstallieren: im Startmenü Rechtsklick auf die App > "App-Einstellungen" > Deinstallieren.
 
 ## Tastatur und Passwörter

@@ -11,12 +11,15 @@
 #                               die Proton-Apps auf (Mail, Kalender, Drive, Docs,
 #                               Sheets, Meet, Lumo, Wallet) und kopiert deinen
 #                               festen Meet-Link. Läuft nichts im Hintergrund.
+#                               Auf GNOME kommt automatisch die GNOME-Fassung
+#                               (pakete/proton-menue-gnome), Symbol oben rechts.
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
   kde = e.desktop == "kde";
+  gnome = e.desktop == "gnome";
   paket = name: quelle: pkgs.runCommand name { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.${name}
     mkdir -p $ziel/contents/ui $ziel/contents/config
@@ -54,9 +57,13 @@ let
     '';
   };
 in
-lib.mkIf kde {
+{
   environment.systemPackages =
-    lib.optional (e.wetterWidget or true) wetter
-    ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ]
-    ++ lib.optional (e.protonMenue or true) proton;
+    lib.optionals kde (
+      lib.optional (e.wetterWidget or true) wetter
+      ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ]
+      ++ lib.optional (e.protonMenue or true) proton
+    )
+    # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
+    ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { });
 }

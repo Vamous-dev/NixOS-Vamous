@@ -37,6 +37,13 @@ let
   # net-watch: Netzwerk fürs Trading, jede Sekunde eine Zeile:
   # Ping zum Router und ins Internet (ms), Download/Upload. Braucht kaum Leistung.
   # Optional eigenes Ziel (z. B. Broker-Server): net-watch HOST
+  # GPU-Anzeige für den Knopf "GPU" (passend zur Grafikkarte des Geräts)
+  gpuAnzeige =
+    let g = e.grafikkarte or "intel"; in
+    if lib.hasPrefix "nvidia" g then pkgs.nvtopPackages.nvidia
+    else if g == "amd" then pkgs.nvtopPackages.amd
+    else pkgs.nvtopPackages.intel;
+
   netzAnzeige = pkgs.writeShellApplication {
     name = "net-watch";
     runtimeInputs = with pkgs; [ coreutils iputils iproute2 gawk ];
@@ -140,7 +147,11 @@ let
       "widget@claude-chat": { "display:order": 3, "icon": "solid@terminal", "label": "Claude Chat",
         "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "bash -lc 'cd ~/Dokumente; claude; exec bash -l'" } } },
       "widget@netz": { "display:order": 4, "icon": "solid@wifi", "label": "Netz",
-        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "net-watch" } } }
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "net-watch" } } },
+      "widget@leistung": { "display:order": 5, "icon": "solid@gauge-high", "label": "Leistung",
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "btop" } } },
+      "widget@gpu": { "display:order": 6, "icon": "solid@microchip", "label": "GPU",
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "nvtop" } } }
     }
     ENDE
     fi
@@ -158,6 +169,12 @@ let
         # Knopf "Netz": Ping und Download/Upload laufend (net-watch)
         | .["widget@netz"] //= {"display:order": 4, "icon": "solid@wifi", "label": "Netz",
           "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "net-watch"}}}
+        # Knopf "Leistung": CPU, RAM, Temperatur, Prozesse (btop)
+        | .["widget@leistung"] //= {"display:order": 5, "icon": "solid@gauge-high", "label": "Leistung",
+          "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "btop"}}}
+        # Knopf "GPU": Auslastung der Grafik, auch je Programm (nvtop)
+        | .["widget@gpu"] //= {"display:order": 6, "icon": "solid@microchip", "label": "GPU",
+          "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "nvtop"}}}
         # Symbole: X-Logo (Marken-Symbol), Claude-Stern. Nur unsere alten Symbole
         # werden ersetzt, selbst gewählte bleiben.
         | if .["widget@x"].icon == "x-twitter" then .["widget@x"].icon = "brands@x-twitter" else . end
@@ -174,7 +191,7 @@ let
   '';
 in
 lib.mkIf (e.waveTerminal or false) {
-  environment.systemPackages = [ wave waveLog netzAnzeige ] ++ eintraege;
+  environment.systemPackages = [ wave waveLog netzAnzeige gpuAnzeige ] ++ eintraege;
 
   systemd.user.services.wave-einrichten = {
     description = "Wave Terminal: Suche und Datenschutz einrichten";

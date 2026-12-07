@@ -6,6 +6,7 @@
 #   2. imports it (hardware, login name and your own changes stay)
 #   3. builds and switches to the new system (system-apply)
 #   4. uploads every new commit to GitHub (system-backup)
+schutz_vor_fensterende
 dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
 [[ -n "$dok" && "$dok" != "$HOME" ]] || dok="$HOME/Dokumente"
 orte=()

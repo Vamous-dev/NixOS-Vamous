@@ -7,6 +7,7 @@ Rectangle {
     property string text: ""           // gespeicherter Text (von außen)
     signal aendern(string text)        // neuer Text zum Speichern
     property string abgleich: ""       // Stand des Abgleichs mit Standard Notes ("" = aus)
+    signal abgleichKlick()             // Klick auf den Stand in der Statusleiste
 
     color: "#1E1E1E"
     readonly property string mono: "monospace"
@@ -173,6 +174,12 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: (seite.abgleich !== "" ? seite.abgleich + "   " : "") + (seite.gespeichert ? "gespeichert" : "…") + "   " + editor.lineCount + " Zeilen"
             color: "white"; font.pixelSize: 12
+            MouseArea {
+                anchors.fill: parent; anchors.margins: -5
+                enabled: seite.abgleich !== ""
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: seite.abgleichKlick()
+            }
         }
     }
 }

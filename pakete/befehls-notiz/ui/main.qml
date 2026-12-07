@@ -45,6 +45,24 @@ PlasmoidItem {
     property bool abgleichLaeuft: false
     property string abgleichGesendet: ""
     property string abgleichStatus: ""
+    property bool abgleichVerbunden: false
+    property string abgleichFehler: ""
+    // Klick auf die Statuszeile: nicht verbunden → Anmeldung in einem Terminal öffnen,
+    // Fehler → Meldung zeigen, sonst sofort abgleichen
+    function abgleichKlick() {
+        if (!abgleichVerbunden)
+            abgleicher.connectSource("konsole --hold -e notes-connect #" + Date.now());
+        else if (abgleichFehler !== "")
+            abgleicher.connectSource("notify-send -a 'Standard Notes' 'Abgleich hat nicht geklappt' '" + abgleichFehler.replace(/'/g, " ") + "' #" + Date.now());
+        else abgleichen();
+    }
+    // Solange nicht angemeldet und der Tab offen ist: alle 10 Sekunden nachsehen,
+    // ob die Anmeldung inzwischen da ist (dann geht es von selbst los)
+    Timer {
+        interval: 10000; repeat: true
+        running: root.abgleichAktiv && !root.abgleichVerbunden && Plasmoid.configuration.tab === 2
+        onTriggered: root.abgleichen()
+    }
     function abgleichen() {
         if (!abgleichAktiv || abgleichLaeuft) return;
         var text = Plasmoid.configuration.notizen;
@@ -59,23 +77,28 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (quelle, daten) => {
             abgleicher.disconnectSource(quelle);
+            if (quelle.indexOf("notizen-abgleich") !== 0) return;
             var a = null;
             try { a = JSON.parse(String(daten["stdout"] || "").trim()); } catch (e) { }
             if (quelle.indexOf("notizen-abgleich status") === 0) {
                 root.abgleichGeprueft = true;
                 root.abgleichAktiv = !!(a && a.aktiv);
                 if (!root.abgleichAktiv) return;
-                root.abgleichStatus = a.verbunden ? "Standard Notes …" : "Standard Notes: notes-connect";
+                root.abgleichVerbunden = !!a.verbunden;
+                root.abgleichStatus = a.verbunden ? "Standard Notes …" : "Nicht mit dem Handy verbunden · hier klicken";
                 if (a.verbunden) root.abgleichen();
                 return;
             }
             root.abgleichLaeuft = false;
             if (!a) { root.abgleichStatus = "Standard Notes: Fehler"; return; }
             if (!a.ok) {
-                root.abgleichStatus = a.verbunden === false ? "Standard Notes: notes-connect" : "Standard Notes: Fehler";
+                root.abgleichVerbunden = a.verbunden !== false;
+                root.abgleichStatus = a.verbunden === false ? "Nicht mit dem Handy verbunden · hier klicken" : "Standard Notes: Fehler · klicken";
+                root.abgleichFehler = a.fehler || "";
                 if (a.fehler) console.warn("notizen-abgleich:", a.fehler);
                 return;
             }
+            root.abgleichVerbunden = true; root.abgleichFehler = "";
             root.abgleichStatus = "Standard Notes ✓ " + a.zeit;
             var jetzt = Plasmoid.configuration.notizen;
             if (a.geaendert) {
@@ -86,8 +109,8 @@ PlasmoidItem {
             if (Plasmoid.configuration.notizen !== a.text) nachTippen.restart();
         }
     }
-    // 20 Sekunden nach dem letzten Tippen senden
-    Timer { id: nachTippen; interval: 20000; onTriggered: root.abgleichen() }
+    // 3 Sekunden nach dem letzten Tippen senden
+    Timer { id: nachTippen; interval: 3000; onTriggered: root.abgleichen() }
     property string notizenJetzt: Plasmoid.configuration.notizen
     onNotizenJetztChanged: if (abgleichAktiv) nachTippen.restart()
     property int tabJetzt: Plasmoid.configuration.tab
@@ -105,6 +128,8 @@ PlasmoidItem {
 
     fullRepresentation: Notiz {
         notizenAbgleich: root.abgleichAktiv ? root.abgleichStatus : ""
+        notizenVerbunden: root.abgleichAktiv && root.abgleichVerbunden
+        onNotizenAbgleichKlick: root.abgleichKlick()
         Layout.minimumWidth: 280
         Layout.minimumHeight: 240
         Layout.preferredWidth: 440

@@ -15,6 +15,8 @@ Item {
     property string zuJson: "[]"
     property string notizenText: ""
     property string notizenAbgleich: ""
+    property bool notizenVerbunden: false
+    signal notizenAbgleichKlick()
     property string tradesText: ""
     property string tradeOrdner: ""
     property string tradeNotizenJson: "{}"
@@ -141,7 +143,9 @@ Item {
                 x: 16; y: 44
                 text: tab === 0 ? "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
                     : tab === 1 ? "Tastenkürzel · Meta = Windows-Taste"
-                    : tab === 2 ? "Speichert automatisch, bleibt nur auf diesem PC"
+                    : tab === 2 ? (notizenAbgleich === "" ? "Speichert automatisch, bleibt nur auf diesem PC"
+                        : notizenVerbunden ? "Speichert automatisch, auch aufs Handy (Standard Notes: PC-Notizblock)"
+                        : "Speichert automatisch · fürs Handy einmal unten auf die blaue Leiste klicken")
                     : "Automatisch aus Sierra Chart · ▶ öffnet das Video"
                 font.pixelSize: 12
                 color: blass
@@ -331,6 +335,7 @@ Item {
             sourceComponent: NotizenSeite {
                 text: notiz.notizenText
                 abgleich: notiz.notizenAbgleich
+                onAbgleichKlick: notiz.notizenAbgleichKlick()
                 onAendern: t => notiz.notizenAendern(t)
             }
         }

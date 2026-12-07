@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Dock: new order with dividers, real Sierra Chart icon
+## 2026-12-07 – Version 5.17: new dock, Android menu, Ironbeam warning for your other PC
+
+**Dock: new order with dividers, real Sierra Chart icon**
 
 - Dock order (left to right, after the start menu): Wave, Dolphin, Brave, Claude | Thunderbird, Bitwarden |
   Ironbeam, Sierra Chart, Volland | Ferdium, X, FreeTube, Android apps, Kindle, Spotify.
@@ -14,7 +16,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - Sierra Chart keeps its own icon from the config (blue with candles). The icon inside the
   .exe is only a globe; the copy older versions took from it is removed once.
 
-## 2026-12-07 – Android menu next to the clock
+**Android menu next to the clock**
 
 - New **Android menu** (green app grid next to the clock, like the Proton and Spotify menus;
   on GNOME top right): one click shows ALL installed Android apps with their own icon
@@ -27,7 +29,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   longer in the dock, it lives in the Android menu (still in the start menu and as `audible`).
 - The menu only reads files when it opens (`android-apps`), nothing runs in the background.
 
-## 2026-12-07 – Version 5.17: warning when Ironbeam is open on your other PC
+**Warning when Ironbeam is open on your other PC**
 
 - New background service `ironbeam-nachbar`: the PCs in your home network tell each other
   every 10 seconds whether Ironbeam is open and online there (LAN and WLAN both work).

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.80: one wallpaper for all screens, clocks centered
+
+- Change the wallpaper on one screen (right-click → wallpaper) and it applies to all
+  screens within a few seconds, including the dynamic wallpaper and its settings.
+- The world clocks at the top move once to the horizontal middle of their screen.
+
 ## 2026-12-07 – Version 4.79: Kooha back on the desktop
 
 - Kooha (screen recorder) is back. It starts with the PC and lies on the desktop like the

@@ -100,3 +100,6 @@ Mit `gaming = true;` (PC) ist alles fertig, was Nobara mitbringt:
 
 Die Intel-Grafik im PC ist eine Onboard-Grafik: ältere und kleinere Spiele laufen gut, große
 neue Spiele nur mit niedrigen Einstellungen. MangoHud zeigt dir die FPS (Umschalt+F12).
+
+Zelda (Breath of the Wild, Tears of the Kingdom) mit Emulatoren: siehe
+[16 – Emulatoren](16-emulatoren.md) (Schalter `spieleEmulatoren`).

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.98: align the clocks exactly, keep widget positions
+
+- `clocks-align`: puts all desktop clocks in one row with the same size, the same
+  distance from the top and the same gaps, centered on their screen. Optional:
+  `clocks-align 30 40` = 30 px gap, 40 px from the top. Saves the result.
+- `desktop-save-layout`: remembers where every desktop widget is (stays on this PC).
+  If a later config update moves or adds something, your positions are put back.
+  `desktop-restore-layout` puts them back by hand.
+
 ## 2026-12-07 – Version 4.97: Proton menu on GNOME too
 
 - The Proton menu now also works on GNOME devices (GNOME 48 to 51) as a small

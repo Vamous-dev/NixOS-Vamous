@@ -102,6 +102,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
 | `desktop-log` | Collects sticky-note / desktop setup info into `Dokumente/desktop-log.txt` and the clipboard |
 | `heat-watch` | CPU temperature as a live curve of the last 10 minutes, with CPU load and the program working the most (also the Wave button "Hitze"). `Ctrl+C` ends it. Also `hitze-kurve` |
+| `heat-week` | Weekly heat report: the PC watcher records one line per minute (temperature, load of performance and efficiency cores, throttling, biggest CPU users, whether an update / Sierra Chart / Android / web widgets were running). This prints the last 7 days by day and time of day into `Dokumente/hitze-woche.txt` and the clipboard, to send to Claude. You get a message once the first week is full. Also `hitze-woche` |
 | `heat-report` | PC is hot and you don't know why: short report (temperature over the last 10 minutes, biggest CPU users, throttling, fan, NixOS update yes/no, programs using the most memory) into `Dokumente/hitze-bericht.txt` and the clipboard, to send to Claude. No window titles or names in it. Same as clicking the "PC wird heiß" message. Also `hitze-bericht` |
 | `net-watch` | Live network: ping to router and internet, download/upload (also the Wave button "Netz") |
 | `spotify-login` | Sign in once for the Spotify menu (plays without a window, needs Premium) |

@@ -29,7 +29,8 @@ import time
 HITZE = os.environ.get("HITZE", "1") == "1"
 HITZE_AB = float(os.environ.get("HITZE_AB", "92"))
 SIERRA = os.environ.get("SIERRA", "1") == "1"
-TEMPERATUR = os.environ.get("TEMPERATUR", "1") == "1"  # Temperatur-Verlauf für Widget und Wave
+TEMPERATUR = os.environ.get("TEMPERATUR", "1") == "1"
+AUFZEICHNUNG = os.environ.get("AUFZEICHNUNG", "1") == "1"  # Hitze-Woche: je Minute eine Zeile  # Temperatur-Verlauf für Widget und Wave
 # Für Tests umstellbar
 PROC = os.environ.get("WAECHTER_PROC", "/proc")
 SYS = os.environ.get("WAECHTER_SYS", "/sys")
@@ -87,8 +88,10 @@ NAMEN = {
     "packagekitd": "Software-Aktualisierung (PackageKit)", "fwupd": "Firmware-Prüfung (fwupd)",
     "fwupdmgr": "Firmware-Prüfung (fwupd)", "flatpak": "Flatpak-Update", "flatpak-system-": "Flatpak-Update",
     "mpv": "mpv (Video)", "haruna": "Haruna (Video)", "crow": "Crow Translate",
-    "systemd-journal": "System-Protokoll (journald)", "dockerd": "Docker", "containerd": "Docker",
+    "systemd-journal": "System-Protokoll (journald)",
+    "QtWebEngineProc": "Schreibtisch-Web-Widgets (BTC-Chart, CME)", "dockerd": "Docker", "containerd": "Docker",
 }
+WEB_WIDGETS = "Schreibtisch-Web-Widgets (BTC-Chart, CME)"
 UPDATE_BEFEHLE = (b"nixos-rebuild", b"config-update", b"system-apply", b"system-update",
                   b"nixos-config-update", b"switch-to-configuration")
 
@@ -210,6 +213,60 @@ def cpu_gesamt():
         return 0, 0
 
 
+def _cpu_liste(datei):
+    """"0-3,8-11" → {0,1,2,3,8,9,10,11}"""
+    try:
+        with open(datei) as f:
+            text = f.read().strip()
+    except OSError:
+        return set()
+    ergebnis = set()
+    for teil in filter(None, text.split(",")):
+        a, _, b = teil.partition("-")
+        try:
+            ergebnis.update(range(int(a), int(b or a) + 1))
+        except ValueError:
+            pass
+    return ergebnis
+
+
+# Intel-Hybrid (z. B. 13. Generation): Leistungskerne (P) und Effizienzkerne (E)
+P_KERNE = _cpu_liste(SYS + "/devices/cpu_core/cpus")
+E_KERNE = _cpu_liste(SYS + "/devices/cpu_atom/cpus")
+
+
+def cpu_je_kern():
+    """{Kern-Nummer: (beschäftigt, gesamt)} aus /proc/stat."""
+    werte = {}
+    try:
+        with open(PROC + "/stat") as f:
+            for zeile in f:
+                if not zeile.startswith("cpu") or zeile.startswith("cpu "):
+                    if werte:
+                        break
+                    continue
+                teile = zeile.split()
+                z = [int(x) for x in teile[1:]]
+                leer = z[3] + (z[4] if len(z) > 4 else 0)
+                werte[int(teile[0][3:])] = (sum(z) - leer, sum(z))
+    except (OSError, ValueError):
+        pass
+    return werte
+
+
+def last_gruppe(vorher, nachher, kerne):
+    """Mittlere Last (%) einer Kern-Gruppe zwischen zwei Messungen, und der am stärksten belastete Kern."""
+    lasten = []
+    for k in kerne:
+        if k in vorher and k in nachher:
+            d_ges = nachher[k][1] - vorher[k][1]
+            if d_ges > 0:
+                lasten.append(100 * (nachher[k][0] - vorher[k][0]) / d_ges)
+    if not lasten:
+        return None, None
+    return round(sum(lasten) / len(lasten)), round(max(lasten))
+
+
 def _zahl(datei):
     try:
         with open(datei) as f:
@@ -247,6 +304,7 @@ class Hitze:
         self.vorher = prozesse()
         self.vorher_zeit = time.time()
         self.vorher_cpu = cpu_gesamt()
+        self.vorher_kerne = cpu_je_kern()
         self.verlauf = []  # je Takt: Zeit, Temperatur, CPU %, Top-Programme, Update?, Drosselungen, Takt
         self.klick = None  # laufende klickbare Meldung
 
@@ -256,11 +314,21 @@ class Hitze:
         je_programm = verbrauch(self.vorher, nun, sek)
         cpu = cpu_gesamt()
         d_besch, d_ges = cpu[0] - self.vorher_cpu[0], cpu[1] - self.vorher_cpu[1]
-        self.vorher, self.vorher_zeit, self.vorher_cpu = nun, jetzt, cpu
+        kerne = cpu_je_kern()
+        if P_KERNE and E_KERNE:
+            p_last, p_max = last_gruppe(self.vorher_kerne, kerne, P_KERNE)
+            e_last, _ = last_gruppe(self.vorher_kerne, kerne, E_KERNE)
+        else:  # kein Hybrid-Prozessor: alle Kerne als "P"
+            p_last, p_max = last_gruppe(self.vorher_kerne, kerne, kerne.keys())
+            e_last = None
+        self.vorher, self.vorher_zeit, self.vorher_cpu, self.vorher_kerne = nun, jetzt, cpu, kerne
         schnitt = takt_mhz()[0]
+        namen = {n for (_t, n, _r, _u) in nun.values()}
         eintrag = {"zeit": jetzt, "temp": temperatur(), "cpu": round(100 * d_besch / d_ges, 1) if d_ges > 0 else None,
                    "top": oben(je_programm, 8), "update": update_laeuft(nun), "drossel": drosselungen(),
-                   "takt": schnitt}
+                   "takt": schnitt, "p": p_last, "pmax": p_max, "e": e_last,
+                   "sierra": "Sierra Chart" in namen, "android": "Android (Waydroid)" in namen,
+                   "web": je_programm.get(WEB_WIDGETS, 0) >= 0.5}
         self.verlauf = (self.verlauf + [eintrag])[-VERLAUF:]
         try:
             with open(STAND + ".neu", "w") as f:
@@ -279,6 +347,8 @@ class Hitze:
 
     def pruefen(self, jetzt):
         e = self.messen(jetzt)
+        if not HITZE:
+            return e
         t = e["temp"]
         if t is None:
             return
@@ -677,6 +747,224 @@ class Sierra:
                 self.fluss_dauer = 0.0
 
 
+# ── Hitze-Woche: Langzeit-Aufzeichnung ───────────────────────────────────────
+# Nutzt die Messung, die der Wächter ohnehin alle 20 s macht. Fasst je Minute
+# zusammen und hängt EINE Zeile (~300 Byte) an eine Tagesdatei an:
+#   ~/.local/state/nixos-config/hitze-woche/JJJJ-MM-TT.jsonl
+# Nach 14 Tagen werden alte Tage gelöscht. Keine Fenstertitel, keine Namen.
+WOCHE_ORDNER = os.path.expanduser(os.environ.get("WAECHTER_WOCHE", "~/.local/state/nixos-config/hitze-woche"))
+AUFHEBEN_TAGE = 14
+
+
+class Aufzeichnung:
+    def __init__(self):
+        self.minute = None
+        self.takte = []
+        self.drossel_vorher = None
+        os.makedirs(WOCHE_ORDNER, exist_ok=True)
+        self.aufraeumen()
+
+    def aufraeumen(self):
+        grenze = time.strftime("%Y-%m-%d", time.localtime(time.time() - AUFHEBEN_TAGE * 86400))
+        for name in os.listdir(WOCHE_ORDNER):
+            if name.endswith(".jsonl") and name[:10] < grenze:
+                try:
+                    os.remove(os.path.join(WOCHE_ORDNER, name))
+                except OSError:
+                    pass
+
+    def merken(self, e):
+        minute = int(e["zeit"] // 60)
+        if self.minute is not None and minute != self.minute and self.takte:
+            self.schreiben()
+        self.minute = minute
+        self.takte.append(e)
+
+    def schreiben(self):
+        t = self.takte
+        self.takte = []
+        temps = [x["temp"] for x in t if x["temp"] is not None]
+        mittel = lambda feld: round(sum(x[feld] for x in t if x.get(feld) is not None) / max(sum(1 for x in t if x.get(feld) is not None), 1))  # noqa: E731
+        drossel = t[-1]["drossel"]
+        neu_gedrosselt = max(drossel - self.drossel_vorher, 0) if self.drossel_vorher is not None else 0
+        self.drossel_vorher = drossel
+        summe = {}
+        for x in t:
+            for name, wert in x["top"][:5]:
+                summe[name] = summe.get(name, 0) + wert / len(t)
+        zeile = {
+            "z": self.minute * 60,
+            "t": round(max(temps)) if temps else None, "tm": round(sum(temps) / len(temps)) if temps else None,
+            "cpu": mittel("cpu"), "p": mittel("p") if any(x.get("p") is not None for x in t) else None,
+            "pmax": max((x["pmax"] for x in t if x.get("pmax") is not None), default=None),
+            "e": mittel("e") if any(x.get("e") is not None for x in t) else None,
+            "mhz": mittel("takt") if any(x.get("takt") for x in t) else None,
+            "dr": neu_gedrosselt,
+            "top": [[n, round(v, 1)] for n, v in oben(summe, 3)],
+            "u": any(x["update"] for x in t), "s": any(x.get("sierra") for x in t),
+            "a": any(x.get("android") for x in t), "w": any(x.get("web") for x in t),
+        }
+        datei = os.path.join(WOCHE_ORDNER, time.strftime("%Y-%m-%d", time.localtime(self.minute * 60)) + ".jsonl")
+        try:
+            neu_datei = not os.path.exists(datei)
+            with open(datei, "a") as f:
+                f.write(json.dumps(zeile, separators=(",", ":")) + "\n")
+            if neu_datei:
+                self.aufraeumen()
+                self.woche_voll_melden()
+        except OSError:
+            pass
+
+    def woche_voll_melden(self):
+        """Einmal melden, wenn 7 Tage beisammen sind."""
+        merker = os.path.join(WOCHE_ORDNER, ".woche-gemeldet")
+        tage = sorted(n for n in os.listdir(WOCHE_ORDNER) if n.endswith(".jsonl"))
+        if len(tage) < 8 or os.path.exists(merker):
+            return
+        open(merker, "w").close()
+        melden("Hitze-Woche ist voll", "Eine Woche aufgezeichnet. Im Terminal heat-week eingeben, "
+               "der Bericht landet in der Zwischenablage. Einfach bei Claude einfügen.", symbol="temperature-normal")
+
+
+def woche_lesen(tage=7):
+    grenze = time.time() - tage * 86400
+    zeilen = []
+    try:
+        namen = sorted(n for n in os.listdir(WOCHE_ORDNER) if n.endswith(".jsonl"))
+    except OSError:
+        namen = []
+    for name in namen:
+        try:
+            with open(os.path.join(WOCHE_ORDNER, name)) as f:
+                for z in f:
+                    try:
+                        d = json.loads(z)
+                    except ValueError:
+                        continue
+                    if d.get("z", 0) >= grenze:
+                        zeilen.append(d)
+        except OSError:
+            pass
+    return zeilen
+
+
+def _tag(zeit, uhr=False):
+    lt = time.localtime(zeit)
+    return ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][lt.tm_wday] + time.strftime(" %d.%m." + (" %H:%M" if uhr else ""), lt)
+
+
+def _schnitt(werte):
+    werte = [w for w in werte if w is not None]
+    return round(sum(werte) / len(werte)) if werte else None
+
+
+def _txt(w, einheit=""):
+    return "–" if w is None else f"{w}{einheit}"
+
+
+def woche_text(tage=7):
+    z = woche_lesen(tage)
+    ab = HITZE_AB
+    a = []
+    a.append(f"PC-Wächter – Hitze-Woche, Bericht vom {time.strftime('%d.%m.%Y %H:%M')}")
+    a.append("=" * 60)
+    if not z:
+        a.append("Noch keine Aufzeichnung. Sie läuft im Hintergrund mit, sobald der PC-Wächter läuft.")
+        return "\n".join(a) + "\n"
+    von, bis = z[0]["z"], z[-1]["z"]
+    a.append(f"Zeitraum: {time.strftime('%d.%m. %H:%M', time.localtime(von))} bis {time.strftime('%d.%m. %H:%M', time.localtime(bis))}, "
+             f"PC lief {len(z) / 60:.0f} Stunden (je Minute ein Messpunkt)")
+    a.append(f"Prozessor: {_cpu_name()}, P-Kerne {len(P_KERNE) or '?'}, E-Kerne {len(E_KERNE) or '?'}")
+    temps = [d["t"] for d in z if d.get("t") is not None]
+    heiss = [d for d in z if (d.get("t") or 0) >= ab]
+    a.append("")
+    a.append("GESAMT")
+    a.append(f"  Temperatur: Schnitt {_txt(_schnitt([d.get('tm') for d in z]), ' °C')}, höchste {max(temps) if temps else '–'} °C")
+    a.append(f"  Minuten ab 85 °C: {sum(1 for t in temps if t >= 85)}, ab {ab:.0f} °C: {len(heiss)}, ab 97 °C: {sum(1 for t in temps if t >= 97)}")
+    a.append(f"  Hitze-Bremse (Drosselung): {sum(d.get('dr', 0) for d in z)}-mal, in {sum(1 for d in z if d.get('dr'))} verschiedenen Minuten")
+    a.append(f"  CPU-Last Schnitt {_txt(_schnitt([d.get('cpu') for d in z]), ' %')}; "
+             f"P-Kerne {_txt(_schnitt([d.get('p') for d in z]), ' %')}, E-Kerne {_txt(_schnitt([d.get('e') for d in z]), ' %')}")
+    if heiss:
+        a.append(f"  Wenn heiß (ab {ab:.0f} °C): P-Kerne {_txt(_schnitt([d.get('p') for d in heiss]), ' %')}, "
+                 f"E-Kerne {_txt(_schnitt([d.get('e') for d in heiss]), ' %')}, stärkster Kern im Schnitt {_txt(_schnitt([d.get('pmax') for d in heiss]), ' %')}, "
+                 f"Takt {_txt(_schnitt([d.get('mhz') for d in heiss]), ' MHz')}")
+    a.append("")
+    a.append("JE TAG          Std.  Schnitt  Max   ab85  ab" + f"{ab:.0f}" + "  Bremse  P-Last  E-Last")
+    tage_d = {}
+    for d in z:
+        tage_d.setdefault(_tag(d["z"]), []).append(d)
+    for tag, liste in tage_d.items():
+        tt = [d["t"] for d in liste if d.get("t") is not None]
+        a.append(f"  {tag:12} {len(liste) / 60:5.1f}  {_txt(_schnitt([d.get('tm') for d in liste])):>5} °C {max(tt) if tt else '–':>4}  "
+                 f"{sum(1 for t in tt if t >= 85):5}  {sum(1 for t in tt if t >= ab):4}  {sum(d.get('dr', 0) for d in liste):6}  "
+                 f"{_txt(_schnitt([d.get('p') for d in liste]), ' %'):>6}  {_txt(_schnitt([d.get('e') for d in liste]), ' %'):>6}")
+    a.append("")
+    a.append("NACH TAGESZEIT  Std.  Schnitt  Max   ab" + f"{ab:.0f}" + " (Minuten)")
+    for start in range(0, 24, 3):
+        liste = [d for d in z if start <= time.localtime(d["z"]).tm_hour < start + 3]
+        if not liste:
+            continue
+        tt = [d["t"] for d in liste if d.get("t") is not None]
+        a.append(f"  {start:02}–{start + 3:02} Uhr    {len(liste) / 60:5.1f}  {_txt(_schnitt([d.get('tm') for d in liste])):>5} °C {max(tt) if tt else '–':>4}  "
+                 f"{sum(1 for t in tt if t >= ab):5}")
+    a.append("")
+    a.append(f"WAS LIEF, WENN ES HEISS WAR (Minuten ab {ab:.0f} °C: {len(heiss)})")
+    if heiss:
+        for zeichen, name in (("u", "NixOS-Update"), ("s", "Sierra Chart offen"), ("a", "Android (Waydroid) an"),
+                              ("w", "Web-Widgets (BTC-Chart/CME) aktiv")):
+            n = sum(1 for d in heiss if d.get(zeichen))
+            a.append(f"  {n * 100 // len(heiss):3} %  {name}  (zum Vergleich insgesamt: {sum(1 for d in z if d.get(zeichen)) * 100 // len(z)} % der Zeit)")
+        nichts = sum(1 for d in heiss if not any(d.get(k) for k in "usaw"))
+        a.append(f"  {nichts * 100 // len(heiss):3} %  nichts davon")
+    else:
+        a.append("  (keine)")
+
+    def verursacher(liste, titel):
+        summe = {}
+        for d in liste:
+            for n, v in d.get("top", []):
+                summe[n] = summe.get(n, 0) + v / len(liste)
+        a.append("")
+        a.append(titel)
+        a.extend(f"  {v:5.1f} %  {n}" for n, v in oben(summe, 8)) if summe else a.append("  (nichts Auffälliges)")
+    if heiss:
+        verursacher(heiss, f"GRÖSSTE VERURSACHER, WENN HEISS (Anteil der ganzen CPU, Schnitt über {len(heiss)} Minuten)")
+    verursacher(z, "GRÖSSTE VERURSACHER INSGESAMT (Schnitt über die ganze Zeit)")
+    spitzen = sorted((d for d in z if d.get("t") is not None), key=lambda d: -d["t"])[:5]
+    a.append("")
+    a.append("DIE 5 HEISSESTEN MINUTEN")
+    for d in spitzen:
+        top = d.get("top", [])
+        flags = ", ".join(n for k, n in (("u", "Update"), ("s", "Sierra"), ("a", "Android"), ("w", "Web-Widgets")) if d.get(k))
+        a.append(f"  {_tag(d['z'], True)}  {d['t']} °C  CPU {_txt(d.get('cpu'), ' %')}, "
+                 f"P {_txt(d.get('p'), ' %')}, E {_txt(d.get('e'), ' %')}"
+                 + (f"  – {top[0][0]} {top[0][1]:.0f} %" if top else "") + (f"  [{flags}]" if flags else ""))
+    a.append("")
+    a.append(f"Lüfter: {luefter()}. Energieprofil jetzt: {energieprofil()}.")
+    a.append("(Ohne Fenstertitel, Namen oder Dateien – kann so weitergeschickt werden.)")
+    return "\n".join(a) + "\n"
+
+
+def woche_ausgeben():
+    text = woche_text()
+    ziel = os.path.join(dokumente(), "hitze-woche.txt")
+    try:
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        with open(ziel, "w") as f:
+            f.write(text)
+    except OSError:
+        ziel = ""
+    print(text)
+    if shutil.which("wl-copy") and os.environ.get("WAYLAND_DISPLAY"):
+        try:
+            if subprocess.run(["wl-copy"], input=text, text=True, timeout=5).returncode == 0:
+                print("In der Zwischenablage – einfach bei Claude einfügen (Strg+V).")
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if ziel:
+        print(f"Gespeichert: Dokumente/{os.path.basename(ziel)}")
+
+
 # ── Temperatur-Verlauf (für das Schreibtisch-Widget, GNOME und Wave) ──────────
 KURVE = LAUF + "/pc-temperatur.json"
 PUNKTE = 120  # 120 × 5 s = 10 Minuten
@@ -778,13 +1066,17 @@ def main():
     if "--bericht" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-report", "hitze-bericht"):
         bericht_ausgeben()
         return
+    if "--woche" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-week", "hitze-woche"):
+        woche_ausgeben()
+        return
     if "--live" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-watch", "hitze-kurve"):
         live_anzeige()
         return
-    hitze, sierra = (Hitze() if HITZE else None), Sierra()
+    hitze, sierra = (Hitze() if HITZE or AUFZEICHNUNG else None), Sierra()
+    woche = Aufzeichnung() if AUFZEICHNUNG else None
     kurve = Kurve() if TEMPERATUR else None
     log(f"Wächter läuft (Hitze {'ab %.0f °C' % HITZE_AB if HITZE else 'aus'}, Sierra {'an' if SIERRA else 'aus'}, "
-        f"Temperatur-Kurve {'an' if kurve else 'aus'})")
+        f"Temperatur-Kurve {'an' if kurve else 'aus'}, Hitze-Woche {'an' if AUFZEICHNUNG else 'aus'})")
     naechste = 0.0
     while True:
         jetzt = time.time()
@@ -793,6 +1085,8 @@ def main():
                 naechste = jetzt + TAKT - 0.5
                 if hitze:
                     hitze.pruefen(jetzt)
+                    if woche and hitze.verlauf:
+                        woche.merken(hitze.verlauf[-1])
                 if SIERRA:
                     sierra.pruefen(jetzt)
             if kurve:

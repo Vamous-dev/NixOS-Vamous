@@ -41,12 +41,21 @@ Git-Verlauf (`system-log`) und auf GitHub.
 
 **CPU temperature as a curve (desktop, GNOME bar, Wave)**
 
+**CPU temperature as a curve (desktop, GNOME bar, Wave) and a heat week**
+
 - New desktop widget **CPU-Temperatur** (above the weather widget, then movable): big
   current temperature in colour (green, yellow, orange, red from the warning level), a curve
   of the last 10 minutes, CPU load as a faint area behind it, and which program works the
   most. A click copies the heat report for Claude (same as `heat-report`).
 - GNOME: the temperature sits in the top bar, a click shows the same curve.
 - Wave: new button **Hitze** = `heat-watch`, the curve in the terminal (also usable anywhere).
+- **Heat week:** the PC watcher now also keeps a long-term record, one line per minute:
+  temperature, load of the performance (P) and efficiency (E) cores, throttling, the biggest
+  CPU users and whether an update, Sierra Chart, Android or the web widgets were running.
+  After a week you get a message; `heat-week` then puts a compact report (per day, per time
+  of day, what ran when it was hot, the 5 hottest minutes) into the clipboard and
+  `Dokumente/hitze-woche.txt`. Uses the measurement the watcher does anyway; about 1.5 MB
+  per week, days older than 14 days are deleted. Switch: `hitzeAufzeichnung`.
 - Costs almost nothing: the PC watcher already reads the temperature; it now writes it every
   5 seconds into a tiny file in memory (no SSD writes). Widget, GNOME bar and Wave only read
   that file, nothing measures twice. Switch: `temperaturWidget`.

@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order
+## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order, sound in trade videos
 
 - **Sierra Chart** shows the real globe icon from SierraChart_64.exe again (as on
   Windows). It is fetched with `system-apply` and `dock-reset` (new command
@@ -17,6 +17,13 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - Dock order: Wave, Dolphin, Tor Browser, Brave | Thunderbird, Bitwarden, AI menu | ...
 - Spotify twice in the dock: `dock-reset` asks KWin for the real Spotify window name
   while Spotify runs and maps it to the dock icon.
+
+**Sound in the trade videos (backup PC)**
+
+- The trading PC also sends its sound to the Elgato output (service `trade-ton`, command
+  `trade-sound`), so the backup PC's recording has the sound. Your headset stays as it is.
+  The output is found by itself, otherwise pick it with `trade-sound choose`. On the backup
+  PC, OBS mutes its own microphone and desktop sound. Switch: `tradeAufnahmeTon`.
 
 ## 2026-12-07 – Version 5.29: AI menu with a clear "AI" icon
 

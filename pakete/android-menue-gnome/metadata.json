@@ -1,0 +1,7 @@
+{
+  "uuid": "android-menue@nixos-vamous",
+  "name": "Android-Menü",
+  "description": "Kleines Aufklapp-Menü oben rechts: alle installierten Android-Apps (Waydroid) mit Symbol, ein Klick startet sie.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

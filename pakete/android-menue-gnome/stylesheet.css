@@ -1,0 +1,19 @@
+/* Android-Menü (GNOME). Grau statt Weiß, damit es im hellen und dunklen Stil lesbar ist. */
+.android-menue { padding: 4px 8px; }
+.android-menue:hover, .android-menue:active { background-color: transparent; }
+.android-spalte { spacing: 8px; width: 320px; }
+.android-reihe { spacing: 4px; }
+.android-kachel { border-radius: 8px; padding: 7px 0 6px 0; width: 74px; }
+.android-kachel:hover, .android-kachel:focus { background-color: rgba(128, 128, 128, 0.2); }
+.android-ersatz {
+  width: 40px; height: 40px; border-radius: 10px;
+  background-color: #3DDC84; color: #0B3D22; font-weight: bold; font-size: 18px;
+}
+.android-name { font-size: 11px; margin-top: 4px; max-width: 70px; }
+.android-hinweis { font-size: 12px; color: #8a8a8a; text-align: center; }
+.android-store { font-size: 11px; color: #8a8a8a; border-radius: 6px; padding: 3px 8px; }
+.android-store:hover, .android-store:focus { color: inherit; background-color: rgba(128, 128, 128, 0.2); }
+.android-knopf {
+  border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: bold;
+  background-color: #3DDC84; color: #0B3D22;
+}

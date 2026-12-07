@@ -143,6 +143,22 @@ Signal, Threema und Discord (Vesktop) bleiben eigene Apps, aber nicht im Dock: i
 Vorab einrichten kann die Konfiguration die Reiter nicht: Ferdium speichert sie in seiner
 eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
+## KI-Menü (alle KIs an einer Stelle)
+
+Neben der Uhr sitzt ein Funkel-Symbol, im Dock das Symbol **KI** (gleich hinter Claude).
+Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
+
+- **Echte App:** Claude und Lumo.
+- **KI-Fenster:** ChatGPT, Perplexity, Grok, Z.ai. Für sie gibt es keine offizielle Linux-App
+  (ChatGPT hat eine Vorschau-App, die aber ein Konto braucht). Das KI-Fenster ist ein kleines
+  eigenes Fenster mit eigenem Profil: kein Brave-Verlauf, Logins bleiben gespeichert,
+  ChatGPT geht dort auch ohne Konto.
+- Unter jedem Namen steht klein **App** oder **Fenster**.
+- Mehr oder andere KIs: in `einstellungen.nix` die Liste `kiListe` ändern, z. B. `"gemini"`,
+  `"mistral"`, `"deepseek"`, `"copilot"` dazuschreiben, oder eine eigene:
+  `{ name = "Name"; url = "https://..."; }`. Danach `system-apply`.
+- Offizielle ChatGPT-App statt Fenster: `chatgptApp = true;`
+
 ## Kindle
 
 Im Android-Menü neben der Uhr ist **Kindle**: die echte Android-Kindle-App mit allen gekauften Büchern

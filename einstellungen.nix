@@ -81,6 +81,12 @@
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal
   claudeDesktop = true; # offizielle Claude-App, direkt im System. Installiert sich selbst
+  kiMenue = true; # KI-Symbol neben der Uhr und im Dock: Klick zeigt alle KIs unten, ein Klick öffnet sie
+  # Welche KIs im KI-Menü stehen (Reihenfolge = Reihenfolge im Menü).
+  # Bekannt: "claude" "lumo" "chatgpt" "perplexity" "grok" "zai" "gemini" "mistral" "deepseek" "copilot"
+  # Eigene KI dazu: { name = "Name"; url = "https://..."; }  (öffnet sich im KI-Fenster)
+  kiListe = [ "claude" "lumo" "chatgpt" "perplexity" "grok" "zai" ];
+  chatgptApp = false; # true = offizielle ChatGPT-App (Vorschau, braucht Konto). false = ChatGPT im KI-Fenster, Fragen ohne Konto
   handy = true; # Diktieren per Sprache, läuft lokal (Ersatz für Wispr Flow)
 
   # ─── 8. TRADING ──────────────────────────────────────────────────────
@@ -332,8 +338,8 @@
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
   # zwei Buchstaben vom Namen tippen, Enter (z.B. "obs" → Obsidian, "aud" → Audible).
   dockProgramme = [
-    # Arbeiten: Terminal (Wave), Dateien, Browser, Claude
-    "waveterm" "org.kde.dolphin" "brave-browser" "claude-desktop"
+    # Arbeiten: Terminal (Wave), Dateien, Browser, Claude, KI-Menü (alle KIs)
+    "waveterm" "org.kde.dolphin" "brave-browser" "claude-desktop" "ki-apps"
     "abstand-1"
     # Mail und Passwörter
     "thunderbird" "bitwarden"

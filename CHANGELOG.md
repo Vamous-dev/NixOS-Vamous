@@ -3,6 +3,23 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI menu next to the clock and in the dock
+
+- New **AI menu** (`kiMenue`): a small sparkle icon next to the clock (KDE) or top right (GNOME)
+  and an icon **KI** in the dock, right after Claude. A click shows all your AI assistants as tiles,
+  another click opens one. Under each name it says **App** or **Fenster**.
+- **Real apps:** Claude (official app) and Lumo (Proton's app). ChatGPT's official Linux app
+  (preview) needs an account, so ChatGPT opens in the AI window by default (questions without an
+  account work there). `chatgptApp = true` switches to the official app.
+- **AI window** for everything without an official Linux app (Perplexity, Grok, Z.ai, ChatGPT):
+  one slim window program (WebKit) with its own profile in `~/.local/share/ki-fenster`, separate
+  from Brave. Logins are kept. Foreign links open in Brave, sign in with Google/Apple/X works inside.
+  Opening the same AI again brings its window to the front instead of a second one.
+- Nothing runs before you click; the list is only read when the menu opens.
+- Which AIs: `kiListe` in einstellungen.nix. Known: claude, lumo, chatgpt, perplexity, grok, zai,
+  gemini, mistral, deepseek, copilot. Your own: `{ name = "Name"; url = "https://..."; }`.
+- Commands: `ki-app list`, `ki-app open <name>`, `ki-app menu`.
+
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**

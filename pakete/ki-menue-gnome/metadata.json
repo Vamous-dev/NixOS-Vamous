@@ -1,0 +1,7 @@
+{
+  "uuid": "ki-menue@nixos-vamous",
+  "name": "KI-Menü",
+  "description": "Kleines Aufklapp-Menü oben rechts: alle KI-Assistenten, ein Klick öffnet die echte App oder ein schlankes eigenes Fenster.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

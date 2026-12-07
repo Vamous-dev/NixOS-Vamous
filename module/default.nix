@@ -36,6 +36,7 @@
     ./schreibtisch-widgets.nix
     ./btc-chart.nix
     ./proton-apps.nix
+    ./ki-menue.nix
     ./cme-liquiditaet.nix
     ./aufnahme-menue.nix
     ./pc-anpassen.nix

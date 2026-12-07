@@ -137,6 +137,20 @@ let
       above=true
       aboverule=2
     '';
+  } ++ lib.optional (e.kiMenue or true) {
+    id = "kiapps";
+    text = ''
+      [kiapps]
+      Description=KI: kleines Menü-Fenster über dem Dock-Symbol
+      wmclass=plasmawindowed
+      wmclassmatch=1
+      title=KI-Menü
+      titlematch=2
+      placement=7
+      placementrule=2
+      above=true
+      aboverule=2
+    '';
   } ++ lib.optional (e.uebersetzer or true) {
     id = "uebersetzer";
     text = ''

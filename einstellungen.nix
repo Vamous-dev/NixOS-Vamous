@@ -399,26 +399,26 @@
     # Arbeiten: Terminal (Wave), Dateien, Tor Browser, Brave
     "waveterm" "org.kde.dolphin" "tor-browser" "brave-browser"
     "abstand-1"
-    # Mail und Passwörter
-    "thunderbird" "bitwarden"
-    "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
     # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
     "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
-    "abstand-3"
+    "abstand-2"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
-    # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.
     "ferdium" "webapp-x" "youtube" "spotify"
+    "abstand-3"
+    # Passwörter und Mail, direkt danach die Aufklapp-Menüs Proton und KI (leisteMenuesLinks)
+    "bitwarden" "thunderbird"
   ];
 
   # Dockprogramme = klappen beim Klick wie das WLAN-Menü direkt über ihrem Symbol auf.
   # Sie stehen rechts in der Leiste (ganz außen), in dieser Reihenfolge. Links im Dock
   # geht das technisch nicht (dort öffnen Symbole nur Fenster). dock-reset ordnet sie.
-  # leisteMenuesLinks stehen dagegen links, direkt nach dem Startmenü (vor Wave ...).
-  # Mitten zwischen die Programm-Symbole geht nicht (dann stünde jedes offene Programm doppelt).
+  # leisteMenuesLinks stehen dagegen links, direkt hinter dem letzten Dock-Symbol
+  # (Bitwarden, Thunderbird, Proton, KI). Mitten zwischen die Programm-Symbole
+  # geht nicht (dann stünde jedes offene Programm doppelt im Dock).
   leisteMenuesLinks = [
-    "org.nixosconfig.ki"        # KI: alle Assistenten
     "org.nixosconfig.proton"    # Proton: Mail, Kalender, Drive ...
+    "org.nixosconfig.ki"        # KI: alle Assistenten
   ];
   leisteMenues = [
     "org.nixosconfig.leistung"  # PC Performance: CPU, RAM, Grafik, Temperatur

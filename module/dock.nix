@@ -271,6 +271,9 @@ let
           var abst = sortiert.filter(function (w) { return w.type == "org.kde.plasma.panelspacer"; });
           var rest = sortiert.filter(function (w) { return w.type != "org.kde.plasma.panelspacer" && w.id != uhr.id; });
           var pos = rest.indexOf(rest.filter(function (w) { return w.id == dock.id; })[0]);
+          // Aufklapp-Menüs direkt hinter dem Dock (leisteMenuesLinks) gehören noch zum Dock
+          var dockMenues = ${builtins.toJSON leisteMenuesLinks};
+          while (pos + 1 < rest.length && dockMenues.indexOf(rest[pos + 1].type) >= 0) pos++;
           var ist = sortiert.map(function (w) { return w.id; });
           if (abst.length == 2) {
             var soll = rest.slice(0, pos + 1).map(function (w) { return w.id; })
@@ -315,7 +318,7 @@ let
       ''}
       ${lib.optionalString (leisteMenues ++ leisteMenuesLinks != [ ]) ''
       # Dockprogramme (KI, Proton, PC Performance ...) als eigene Symbole in der Leiste:
-      # leisteMenuesLinks direkt nach dem Startmenü, leisteMenues ganz rechts.
+      # leisteMenuesLinks direkt hinter dem letzten Dock-Symbol, leisteMenues ganz rechts.
       # Klick klappt sie wie das WLAN-Menü direkt darüber auf. Nur die, deren
       # Miniprogramm installiert ist; Doppelte werden entfernt.
       menues_rechts() {
@@ -356,9 +359,9 @@ let
             typen.forEach(function (typ) { sortiert.forEach(function (w) { if (w.type == typ) l.push(w); }); });
             return l;
           }
-          // links: direkt vor der Programmliste (also nach dem Startmenü), rechts: ganz außen
+          // links: direkt hinter der Programmliste (vor der Uhr), rechts: ganz außen
           var d = rest.indexOf(rest.filter(function (w) { return w.id == dock.id; })[0]);
-          var reihe = rest.slice(0, d).concat(sammeln(links)).concat(rest.slice(d)).concat(sammeln(rechts));
+          var reihe = rest.slice(0, d + 1).concat(sammeln(links)).concat(rest.slice(d + 1)).concat(sammeln(rechts));
           var soll = reihe.map(function (w) { return w.id; }).join(";");
           if (!neu && soll == sortiert.map(function (w) { return w.id; }).join(";")) { meldung.push("MENUES-OK"); return; }
           reihe.forEach(function (w, i) { w.index = i; });

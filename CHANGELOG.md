@@ -3,10 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.57: AI and Proton menus on the left
+## 2026-12-07 – Version 5.57: Proton and AI menus right after the dock
 
-- AI and Proton now sit on the left, right after the start menu, and still open like the
-  Wi-Fi menu (`leisteMenuesLinks` in einstellungen.nix). The others stay on the right.
+- The last dock group is now Bitwarden, Thunderbird, Proton, AI. Proton and AI sit right
+  after the last dock icon and still open like the Wi-Fi menu (`leisteMenuesLinks` in
+  einstellungen.nix). The other pop-up menus stay on the right.
 - After the update: `dock-reset`.
 
 ## 2026-12-07 – Version 5.56: Claude can read Sierra Chart (AI, read-only)

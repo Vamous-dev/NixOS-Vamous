@@ -95,6 +95,11 @@ class TemperaturKnopf extends PanelMenu.Button {
         if (l?.p !== null && l?.p !== undefined) teile.push(`P-Kerne ${l.p} %, E-Kerne ${l.e} %`);
         if (l?.ram !== undefined) teile.push(`RAM ${String(l.ram).replace('.', ',')} von ${l.ramGesamt} GB`);
         if (l?.gpu !== null && l?.gpu !== undefined) teile.push(`Grafik ${l.gpu} %${l.gpuMhz ? ` (${l.gpuMhz} MHz)` : ''}`);
+        const mb = x => x === undefined || x === null ? '–' : (x >= 1 ? `${x.toFixed(1)} MB/s` : `${Math.round(x * 1024)} KB/s`);
+        if (l?.leseMB !== undefined) teile.push(`Festplatte ↓ ${mb(l.leseMB)} ↑ ${mb(l.schreibMB)}, Netz ↓ ${mb(l.netzRein)} ↑ ${mb(l.netzRaus)}`);
+        if (l?.watt !== null && l?.watt !== undefined) teile.push(`CPU-Strom ${l.watt.toFixed(1)} Watt` + (l.luefter ? `, Lüfter ${l.luefter} U/min` : ''));
+        if (l?.cpuTop?.length) teile.push('Am meisten CPU: ' + l.cpuTop.slice(0, 3).map(x => `${x[0]} ${x[1]} %`).join(', '));
+        if (l?.ramTop?.length) teile.push('Am meisten RAM: ' + l.ramTop.slice(0, 3).map(x => `${x[0]} ${x[1]} GB`).join(', '));
         this._leistung.text = teile.join('\n');
         this._leistung.visible = teile.length > 0;
         if (this.menu.isOpen) this._kurve.queue_repaint();

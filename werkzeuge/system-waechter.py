@@ -323,12 +323,17 @@ class Hitze:
             e_last = None
         self.vorher, self.vorher_zeit, self.vorher_cpu, self.vorher_kerne = nun, jetzt, cpu, kerne
         schnitt = takt_mhz()[0]
-        namen = {n for (_t, n, _r, _u) in nun.values()}
+        namen = set()
+        speicher = {}
+        for (_t, n, rss, _u) in nun.values():
+            namen.add(n)
+            speicher[n] = speicher.get(n, 0) + rss
         eintrag = {"zeit": jetzt, "temp": temperatur(), "cpu": round(100 * d_besch / d_ges, 1) if d_ges > 0 else None,
                    "top": oben(je_programm, 8), "update": update_laeuft(nun), "drossel": drosselungen(),
                    "takt": schnitt, "p": p_last, "pmax": p_max, "e": e_last,
                    "sierra": "Sierra Chart" in namen, "android": "Android (Waydroid)" in namen,
-                   "web": je_programm.get(WEB_WIDGETS, 0) >= 0.5}
+                   "web": je_programm.get(WEB_WIDGETS, 0) >= 0.5,
+                   "ramTop": [[n, round(mb / 1024, 1)] for n, mb in sorted(speicher.items(), key=lambda x: -x[1])[:4]]}
         self.verlauf = (self.verlauf + [eintrag])[-VERLAUF:]
         try:
             with open(STAND + ".neu", "w") as f:
@@ -1019,6 +1024,83 @@ def speicher_belegt():
     return round(belegt / 1048576, 1), round(ges / 1048576), round(swap / 1048576, 1)
 
 
+def datentraeger():
+    """(gelesen, geschrieben) in Bytes seit dem Start, nur echte Laufwerke (nvme, sd, mmc)."""
+    lesen = schreiben = 0
+    for zeile in _datei_lesen(PROC + "/diskstats").splitlines():
+        t = zeile.split()
+        if len(t) < 10:
+            continue
+        name = t[2]
+        ganz = (name.startswith("nvme") and "p" not in name[4:]) or (name[:2] in ("sd", "vd") and not name[-1].isdigit()) \
+            or (name.startswith("mmcblk") and "p" not in name[6:])
+        if ganz:
+            lesen += int(t[5]) * 512
+            schreiben += int(t[9]) * 512
+    return lesen, schreiben
+
+
+def netz():
+    """(empfangen, gesendet) in Bytes, ohne lo/Docker/Waydroid/VPN-Brücken."""
+    rein = raus = 0
+    for zeile in _datei_lesen(PROC + "/net/dev").splitlines()[2:]:
+        name, _, rest = zeile.partition(":")
+        name = name.strip()
+        if name == "lo" or name.startswith(("veth", "docker", "br-", "virbr", "waydroid", "lxc")):
+            continue
+        t = rest.split()
+        if len(t) >= 9:
+            rein += int(t[0])
+            raus += int(t[8])
+    return rein, raus
+
+
+WATT_DATEI = os.environ.get("WAECHTER_WATT", "/run/pc-watt")
+
+
+def energie_uj():
+    """CPU-Paket-Energie (Mikrojoule) aus RAPL – nur für root lesbar (Schutz vor Messangriffen)."""
+    return _zahl(SYS + "/class/powercap/intel-rapl:0/energy_uj")
+
+
+def watt_dienst():
+    """Läuft als root (Dienst pc-watt): schreibt alle 5 s die mittlere CPU-Leistung in Watt
+    nach /run/pc-watt. Nur ein 5-Sekunden-Mittel, daher kein Einfallstor für Messangriffe."""
+    alt, alt_zeit = energie_uj(), time.monotonic()
+    while True:
+        time.sleep(5)
+        neu, zeit = energie_uj(), time.monotonic()
+        if neu is not None and alt is not None:
+            if neu < alt:  # Zähler übergelaufen
+                alt = neu
+            watt = (neu - alt) / max(zeit - alt_zeit, 0.1) / 1e6
+            try:
+                with open(WATT_DATEI + ".neu", "w") as f:
+                    f.write(f"{watt:.1f}\n")
+                os.chmod(WATT_DATEI + ".neu", 0o644)
+                os.replace(WATT_DATEI + ".neu", WATT_DATEI)
+            except OSError:
+                pass
+        alt, alt_zeit = neu, zeit
+
+
+def watt_lesen():
+    try:
+        if time.time() - os.path.getmtime(WATT_DATEI) > 20:
+            return None
+        return float(_datei_lesen(WATT_DATEI))
+    except (OSError, ValueError):
+        return None
+
+
+def luefter_upm():
+    for d in sorted(glob.glob(SYS + "/class/hwmon/hwmon*/fan*_input")):
+        w = _zahl(d)
+        if w is not None:
+            return w
+    return None
+
+
 class Kurve:
     """Alle 5 s: Temperatur, CPU (gesamt, P- und E-Kerne), Arbeitsspeicher und Grafik
     in eine kleine Datei im Arbeitsspeicher (tmpfs). Nur ein paar Dateien lesen,
@@ -1030,6 +1112,18 @@ class Kurve:
         self.kerne_vorher = cpu_je_kern()
         self.gpu_ruhe, self.gpu_takt, self.gpu_max = _gpu_dateien()
         self.gpu_vorher = (_zahl(self.gpu_ruhe), time.monotonic()) if self.gpu_ruhe else None
+        self.zaehler_vorher = (time.monotonic(), datentraeger(), netz())
+
+    def raten(self):
+        """Datenträger MB/s, Netz MB/s und Watt seit dem letzten Takt."""
+        jetzt, disk, net = time.monotonic(), datentraeger(), netz()
+        alt_zeit, alt_disk, alt_net = self.zaehler_vorher
+        self.zaehler_vorher = (jetzt, disk, net)
+        dt = max(jetzt - alt_zeit, 0.1)
+        mb = lambda neu, alt: round(max(neu - alt, 0) / dt / 1048576, 1)  # noqa: E731
+        watt = watt_lesen()
+        return {"leseMB": mb(disk[0], alt_disk[0]), "schreibMB": mb(disk[1], alt_disk[1]),
+                "netzRein": mb(net[0], alt_net[0]), "netzRaus": mb(net[1], alt_net[1]), "watt": watt}
 
     def gpu(self):
         """(Auslastung %, Takt MHz, höchster Takt MHz). Auslastung = Zeit, in der die Grafik nicht ruht."""
@@ -1056,6 +1150,12 @@ class Kurve:
             e_last = last_gruppe(self.kerne_vorher, kerne, E_KERNE)[0]
         else:
             p_last, e_last = None, None
+        je_kern = []
+        for k in sorted(kerne):
+            alt = self.kerne_vorher.get(k)
+            if alt and kerne[k][1] > alt[1]:
+                je_kern.append([k, round(100 * (kerne[k][0] - alt[0]) / (kerne[k][1] - alt[1])),
+                                "P" if k in P_KERNE else "E" if k in E_KERNE else ""])
         self.kerne_vorher = kerne
         ram, ram_ges, swap = speicher_belegt()
         ram_pz = round(100 * ram / ram_ges) if ram_ges else None
@@ -1067,7 +1167,12 @@ class Kurve:
         leistung = {"p": p_last, "e": e_last, "pAnzahl": len(P_KERNE), "eAnzahl": len(E_KERNE),
                     "kerne": KERNE, "mhz": mhz[0], "mhzMax": mhz[1],
                     "ram": ram, "ramGesamt": ram_ges, "swap": swap,
-                    "gpu": g_last, "gpuMhz": g_takt, "gpuMhzMax": g_max}
+                    "gpu": g_last, "gpuMhz": g_takt, "gpuMhzMax": g_max,
+                    "jeKern": je_kern, "luefter": luefter_upm(), **self.raten()}
+        if hitze and hitze.verlauf:
+            letzte = hitze.verlauf[-1]
+            leistung["cpuTop"] = [[n, round(v)] for n, v in letzte["top"][:4]]
+            leistung["ramTop"] = letzte.get("ramTop", [])
         top, update = "", False
         if hitze and hitze.verlauf:
             letzte = hitze.verlauf[-1]
@@ -1151,6 +1256,9 @@ def main():
         return
     if "--woche" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-week", "hitze-woche"):
         woche_ausgeben()
+        return
+    if "--watt-dienst" in sys.argv:
+        watt_dienst()
         return
     if "--live" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-watch", "hitze-kurve"):
         live_anzeige()

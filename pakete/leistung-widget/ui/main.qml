@@ -32,9 +32,9 @@ PlasmoidItem {
 
     fullRepresentation: Leistung {
         Layout.minimumWidth: 260
-        Layout.minimumHeight: 230
-        Layout.preferredWidth: 320
-        Layout.preferredHeight: 250
+        Layout.minimumHeight: 420
+        Layout.preferredWidth: 360
+        Layout.preferredHeight: 530
         json: root.daten
         onOeffnen: leser.connectSource("plasma-systemmonitor >/dev/null 2>&1 & # " + Date.now())
     }

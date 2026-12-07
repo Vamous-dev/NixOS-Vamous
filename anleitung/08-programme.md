@@ -165,19 +165,19 @@ Crow fragt DeepL über einen freien Vermittlungsdienst (Mozhi) an, ohne Konto.
 Gut zu wissen: Der Text geht zum Übersetzen ins Internet (wie bei der DeepL-Webseite).
 Passwörter und Privates also nicht hineinkopieren.
 
-## Dein Claude-Ordner (Dokumente/Claude)
+## Obsidian = dein Claude-Ordner
 
-Alles von Claude liegt an einem Ort, **Dokumente/Claude**, und bleibt privat auf deinem PC:
+Alles von Claude liegt an einem Ort, deinem Obsidian-Tresor **Dokumente/Obsidian**
+(Obsidian im Dock), und bleibt privat auf deinem PC:
 
-- **Gedächtnis**: alles, was Claude sich über dich und deine Geräte gemerkt hat.
-- **Chats**: deine alten Chats von claude.ai, eine Notiz pro Chat.
-- **Projekte**: deine Projekte mit Anweisungen und Dateien.
-- **Artefakte**: Dokumente, Seiten und Bilder, die Claude für dich gemacht hat (selbst hineinlegen).
-- **Exporte**: die Original-ZIPs der Claude-Datenexporte.
+- **Claude-Gedächtnis**: alles, was Claude sich über dich und deine Geräte gemerkt hat.
+- **Claude-Chats**: deine alten Chats von claude.ai, eine Notiz pro Chat.
+- **Claude-Projekte**: deine Projekte mit Anweisungen und Dateien.
+- **Claude-Artefakte**: Dokumente, Seiten und Bilder, die Claude gemacht hat (selbst hineinlegen).
+- **Claude-Exporte**: die Original-ZIPs der Claude-Datenexporte.
 - **Mini-Programme**: Verknüpfung zu deinen Skripten (`pc-customize`).
 
-Obsidian (im Dock) öffnet deinen Tresor **Dokumente/Obsidian**. Darin zeigt der Ordner
-**Claude** genau diesen Claude-Ordner. Wo was liegt, zeigt der Befehl `folders`.
+Wo was liegt, zeigt der Befehl `folders`.
 
 **Gedächtnis übernehmen:** Die Datei `claude-memory.zip` von Claude nach Downloads laden,
 dann im Terminal `claude-export-import` eingeben.
@@ -188,7 +188,7 @@ dann im Terminal `claude-export-import` eingeben.
 3. Im Terminal: `claude-export-import`. Fertig, die Chats sind in Obsidian.
    Später nochmal machen geht jederzeit: Vorhandene Notizen werden aktualisiert, deine bleiben.
 
-**Claude mit diesem Gedächtnis fragen:** im Terminal `claude-memory`. Claude startet im Claude-Ordner
+**Claude mit diesem Gedächtnis fragen:** im Terminal `claude-memory`. Claude startet im Tresor
 und kann alle Notizen lesen (z. B. „Was haben wir zu Sierra Chart entschieden?“).
 
 ### NexusFi in Ferdium

@@ -40,6 +40,7 @@
     ./distrobox.nix
     ./grundausstattung.nix
     ./terminal.nix
+    ./wave.nix
     ./datenschutz.nix
     ./hintergrundbilder.nix
     ./hilfsbefehle.nix

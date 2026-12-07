@@ -17,7 +17,7 @@ buildGoModule {
   nativeBuildInputs = [ unzip ];
   sourceRoot = "github.com/jonhadfield/sn-cli@${stand}";
 
-  vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  vendorHash = "sha256-r4ieza2E8sOF/scYFcOHAdVVhUomaoOV7hbDaDiBK8w=";
 
   subPackages = [ "cmd/sncli" ];
   ldflags = [ "-s" "-w" ];

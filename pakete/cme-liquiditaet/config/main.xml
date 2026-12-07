@@ -4,5 +4,7 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <!-- Größe der Webseite im Widget (Knöpfe − und + oben rechts) -->
+    <entry name="zoom" type="Double"><default>0.8</default></entry>
   </group>
 </kcfg>

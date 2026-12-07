@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.64: Wave leaner, wave-log
+
+- Wave keeps only the 3 most recently used tabs in memory (was 10), no transparency or blur
+  effects. Your tabs and blocks stay as they are. 0.14.5 is still the newest stable Wave.
+- New command `wave-log`: collects Wave's messages and memory use into
+  `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude.
+
 ## 2026-12-07 – Version 4.63: Claude and X buttons in Wave
 
 - Wave's right bar gets the buttons "X" and "Claude" (web windows with x.com and claude.ai)

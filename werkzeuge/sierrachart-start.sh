@@ -5,7 +5,8 @@ echo "=== sierrachart-start $(date '+%d.%m.%Y %H:%M:%S') ==="
 spur_an sierrachart-start
 echo "Wine: $(wine --version 2>&1 || echo missing)"
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
-export WINEDEBUG=-all
+# Only real Wine errors go into the log (sierrachart.log → trading-log), no noise
+export WINEDEBUG=-all,err+all
 ORDNER="$WINEPREFIX/drive_c/SierraChart"
 EXE=""
 for kandidat in SierraChart_64.exe SierraChart.exe; do
@@ -24,7 +25,19 @@ if [[ -z "$EXE" ]]; then
     exit 1
   fi
 fi
+# Already running (maybe hidden or still loading)? Don't start a second copy.
+if pgrep -f -i 'SierraChart_64\.exe|SierraChart\.exe' >/dev/null 2>&1; then
+  echo "Sierra Chart is already running (processes: $(pgrep -f -i -c 'SierraChart_64\.exe|SierraChart\.exe' || true))."
+  protokoll "SIERRACHART already running, no second start"
+  notify-send -i office-chart-line "Sierra Chart is already running" \
+    "No window visible? Run 'sierrachart-stop' in the terminal, then click Sierra Chart again." || true
+  exit 0
+fi
 protokoll "SIERRACHART started"
 symbol_holen "$EXE" sierrachart || true
 cd "$ORDNER"
-exec wine "$EXE"
+echo "Starting: $EXE"
+rc=0
+wine "$EXE" || rc=$?
+echo "Sierra Chart ended (exit code $rc)."
+protokoll "SIERRACHART ended (code $rc)"

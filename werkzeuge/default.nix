@@ -35,10 +35,11 @@ let
     (befehl "disk-recovery-key" ./disk-recovery-key.sh platte)
   ];
 
-  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils unzip gnugrep gnused xdg-utils curl libnotify icoutils desktop-file-utils ];
+  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils unzip gnugrep gnused xdg-utils curl libnotify icoutils desktop-file-utils procps ];
   sierrachart = [
     (befehl "sierrachart-install" ./sierrachart-install.sh wine)
     (befehl "sierrachart-start" ./sierrachart-start.sh wine)
+    (befehl "sierrachart-stop" ./sierrachart-stop.sh wine)
   ];
   ironbeam = [
     (befehl "ironbeam-install" ./ironbeam-install.sh wine)

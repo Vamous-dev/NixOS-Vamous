@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI and Proton menus on the left, still popping up
+
+- AI and Proton now sit on the left, right after the start menu, and still open like the
+  Wi-Fi menu (`leisteMenuesLinks` in einstellungen.nix). The others stay on the right.
+
 ## 2026-12-07 – Version 5.55: dock programs on the right, they pop up like the Wi-Fi menu
 
 - AI menu, Proton, PC Performance, US News, alarm, Android and Spotify now sit as their own

@@ -411,9 +411,13 @@
   # Dockprogramme = klappen beim Klick wie das WLAN-Menü direkt über ihrem Symbol auf.
   # Sie stehen rechts in der Leiste (ganz außen), in dieser Reihenfolge. Links im Dock
   # geht das technisch nicht (dort öffnen Symbole nur Fenster). dock-reset ordnet sie.
-  leisteMenues = [
+  # leisteMenuesLinks stehen dagegen links, direkt nach dem Startmenü (vor Wave ...).
+  # Mitten zwischen die Programm-Symbole geht nicht (dann stünde jedes offene Programm doppelt).
+  leisteMenuesLinks = [
     "org.nixosconfig.ki"        # KI: alle Assistenten
     "org.nixosconfig.proton"    # Proton: Mail, Kalender, Drive ...
+  ];
+  leisteMenues = [
     "org.nixosconfig.leistung"  # PC Performance: CPU, RAM, Grafik, Temperatur
     "org.nixosconfig.news"      # US-News mit Countdown
     "org.nixosconfig.wecker"    # Wecker (PC + Handy)

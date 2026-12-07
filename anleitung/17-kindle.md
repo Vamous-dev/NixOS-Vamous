@@ -69,12 +69,43 @@ android-fix
 
 1. In Bitwarden das Passwort kopieren.
 2. In der Android-App ins Passwortfeld klicken.
-3. `Strg+V`. Geht das nicht: **`Meta+Strg+V`**, das tippt die Zwischenablage direkt ins Feld.
+3. `Strg+V`. Ein kleiner Dienst (`android-zwischenablage`) legt jeden Text, den du am PC
+   kopierst, sofort auch in Androids Zwischenablage.
+4. Geht `Strg+V` trotzdem nicht: **`Meta+Strg+V`**, das tippt die Zwischenablage direkt ins Feld.
    Beim allerersten Mal fragt Android "USB-Debugging zulassen?": "Immer zulassen" anhaken, OK.
+
+Prüfen, ob Android dieselbe Zwischenablage hat wie der PC (eine Android-App muss offen sein):
+
+```
+android-clipboard-push --test
+```
 
 **Am bequemsten (wie am Handy):** Bitwarden auch in Android installieren (Play Store), dann
 in Android: Einstellungen > Passwörter und Konten > Autofill-Dienst > **Bitwarden**. Dann
 füllt Bitwarden Logins in Android-Apps selbst aus.
+
+## Leistung: Android bremst den PC nicht
+
+- Android bekommt nur einen **kleinen Anteil** der Rechenleistung, wenn der PC zu tun hat
+  (Sierra Chart & Co. haben immer Vorrang), und **höchstens 4 Kerne**.
+- Ist **keine Android-App offen**, schläft Android nach 1 Minute (0 % Prozessor).
+- Schläft es **15 Minuten**, wird es ganz beendet (gibt auch den Arbeitsspeicher frei).
+  Der nächste Klick auf eine Android-App startet es wieder (ca. 20 Sekunden).
+
+## Banking-Apps (Revolut, Sparkasse, S-pushTAN)
+
+Laufen hier **nicht**, und das lässt sich nicht sauber ändern. Banken prüfen, ob das Gerät
+ein echtes, zertifiziertes Handy ist (Google "Play Integrity", gesperrter Bootloader, kein
+Root). Android im Fenster besteht diese Prüfung nicht: Revolut meldet "Gerät nicht sicher",
+die Sparkassen-Apps verweigern den Start. Tricks, die das umgehen, schwächen genau den
+Schutz deines Kontos und können jederzeit wieder brechen. Darum baue ich keine ein.
+
+So geht es trotzdem:
+
+- **Sparkasse**: Online-Banking im Browser (Brave), Freigabe wie gewohnt mit **S-pushTAN
+  auf dem Handy**. Das ist auch sicherer: Banking und TAN gehören auf zwei Geräte.
+- **Revolut**: Web-App **app.revolut.com** im Browser, Anmeldung bestätigst du in der
+  Revolut-App auf dem Handy.
 
 ## Eine App startet nicht oder schließt sich sofort
 

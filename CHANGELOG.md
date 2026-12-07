@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.23: Wallpaper button: dynamic, mixed or static pictures, next and random
+
+- The wallpaper button next to the clock now offers: **BTC-Chart**, **Bilder: alle 30 Min wechseln**,
+  which pictures (**Nur dynamische**, **Gemischt**, **Nur statische**), **Nächstes Bild** and
+  **Zufallsbild**. The 30-minute rotation uses the chosen pictures. Mojave stays out.
+- Terminal: `wallpaper-mode dynamisch|gemischt|statisch|next|random|list|status`.
+
 ## 2026-12-07 – Version 5.22: fix: CME Liquidity Tool and BTC chart widgets did not load
 
 - The desktop shell could not find the Qt WebEngine module ("module QtWebEngine is not

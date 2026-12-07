@@ -321,10 +321,10 @@
   # nur jede nur einmal). Ganz links davor sitzt immer das KDE-Startmenü.
   # Sierra Chart und Ironbeam: erster Klick installiert sie automatisch.
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
-  # zwei Buchstaben vom Namen tippen, Enter (z.B. "bra" → Brave, "cla" → Claude).
+  # zwei Buchstaben vom Namen tippen, Enter (z.B. "obs" → Obsidian, "aud" → Audible).
   dockProgramme = [
-    # Arbeiten: Terminal (Wave), Dateien
-    "waveterm" "org.kde.dolphin"
+    # Arbeiten: Terminal (Wave), Dateien, Browser, Claude
+    "waveterm" "org.kde.dolphin" "brave-browser" "claude-desktop"
     "abstand-1"
     # Mail und Passwörter
     "thunderbird" "bitwarden"
@@ -335,8 +335,7 @@
     # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Android-Apps, Kindle, Musik
     "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "android-apps" "kindle-app" "spotify"
   ];
-  # Nicht mehr im Dock, aber installiert (Startmenü): Brave (startet automatisch),
-  # Claude (läuft im Hintergrund, Symbol neben der Uhr), Obsidian, Audible, Spectacle
+  # Nicht mehr im Dock, aber installiert (Startmenü): Obsidian, Audible, Spectacle
   # (Bildschirmfoto: Alt+S), Arbeitsfenster (Meta+A), Proton Mail, Mullvad Browser,
   # Loom, OnlyOffice, VSCodium, Signal, Threema, Discord.
 

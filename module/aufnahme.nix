@@ -6,6 +6,7 @@
 #   Automatisch (tradeAufnahme): Sobald in Sierra Chart eine Position offen ist,
 #               läuft eine unsichtbare Aufnahme des Hauptmonitors. Bei "flat" stoppt
 #               sie und heißt  5.12.26_16:04_Trade-1.mp4  (Videos/Trades).
+#               Jeder Trade landet auch in Videos/Trades/trades.jsonl (Tab "Trades").
 #               Sierra Chart muss dafür einmal eingestellt werden: anleitung/06.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────

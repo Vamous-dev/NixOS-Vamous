@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.20: Spotify menu plays without any window
+## 2026-12-07 – Version 5.20: Spotify menu without a window, tidier Android menu
+
+**Spotify menu plays without any window**
 
 - The green Spotify menu next to the clock now controls everything itself: play/pause,
   previous/next, volume (− / + or click the bar), shuffle, repeat, "liked songs" and your
@@ -15,6 +17,12 @@ Git-Verlauf (`system-log`) und auf GitHub.
   "Hintergrund beenden" in the menu ends it. Needs Spotify Premium.
 - Sign in once: the menu shows a button, or run `spotify-login` (two approvals in the browser).
 - GNOME gets the same menu. The official Spotify app stays in the dock.
+
+**Android menu: Contacts and Messages hidden**
+
+- The Android menu no longer shows Contacts and Messages (Android's own apps). New list
+  `androidAusblenden` in einstellungen.nix: write the name as shown in the menu to hide more.
+  Play Store and your own apps stay. Hidden apps stay in the start menu.
 
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 

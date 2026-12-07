@@ -77,6 +77,9 @@
   kindleApp = true;
   androidMenue = true; # grünes App-Raster neben der Uhr: Klick zeigt ALLE Android-Apps (Kindle,
                        # Audible, alles aus dem Play Store) mit Symbol, Klick startet die App
+  # Diese Android-Apps NICHT im Android-Menü zeigen (Name wie im Menü, Groß/klein egal).
+  # Weitere einfach dazuschreiben, z.B. "Telefon". Im Startmenü bleiben sie.
+  androidAusblenden = [ "Kontakte" "Contacts" "Messages" ];
 
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal

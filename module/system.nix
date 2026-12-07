@@ -112,7 +112,7 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    git wget curl unzip p7zip htop btop fastfetch pciutils usbutils ntfs3g
+    git wget curl unzip p7zip htop btop fastfetch pciutils usbutils (lib.lowPrio ntfs3g)
   ];
   programs.git.enable = true;
 }

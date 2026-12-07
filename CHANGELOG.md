@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.42: quieter build
+
+- The build no longer warns "diese Skripte fehlen in werkzeuge/skripte-liste.nix": the two
+  helper scripts of the desktop layout and the tray tidy-up are now in Dokumente/Skripte
+  with a description.
+- The "colliding subpath" warnings for unrar and the NTFS tools are gone (the duplicate
+  copies now have a lower priority, the same programs as before win).
+
 ## 2026-12-07 – Version 5.41: widgets adapt to their size, tray really reloaded, GitHub history cleaned
 
 - Weather, temperature, PC Performance and US news grow and shrink evenly when you drag their

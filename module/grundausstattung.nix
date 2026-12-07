@@ -42,9 +42,9 @@ in
   environment.systemPackages =
     (with pkgs; [
       # Archive (zip, 7z, rar, tar)
-      p7zip _7zz rar unrar unzip zip
+      p7zip _7zz (lib.lowPrio rar) unrar unzip zip # rar bringt auch ein unrar mit: das eigene unrar gewinnt
       # Festplatten & USB-Sticks
-      gnome-disk-utility gparted exfatprogs ntfs3g dosfstools
+      gnome-disk-utility gparted exfatprogs (lib.lowPrio ntfs3g) dosfstools # ntfsprogs-plus (für "ntfs") gewinnt bei mkntfs usw.
       # Codecs für alle Video-/Audioformate
       ffmpeg-full
     ])

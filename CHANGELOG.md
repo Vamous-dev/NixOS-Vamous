@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.44: PC Performance in the dock instead of on the desktop
+
+- **PC Performance** is now an icon at the end of the dock (after its own divider): one click
+  opens it as a small window right above the dock, a second click closes it. The widget on
+  the desktop is removed once. While it is closed, nothing of it runs.
+- In `dockProgramme` it is called `"pc-performance"` (move it anywhere in the list).
+
 ## 2026-12-07 – Version 5.43: GitHub upload works again after the history cleanup, US news in English
 
 - After the GitHub history was cleaned, your PC said "GitHub upload STOPPED: GitHub has

@@ -136,7 +136,7 @@
   hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet); Klick darauf = Bericht für Claude
   hitzeWarnungAb = 92; # ab wie viel Grad gewarnt wird (ab etwa 97 bremst der PC)
   hitzeAufzeichnung = true; # Hitze-Woche: zeichnet je Minute Temperatur, P-/E-Kern-Last und Verursacher auf; Bericht mit heat-week
-  leistungWidget = true; # Widget "PC Performance": CPU (P-/E-Kerne), RAM, Grafik, Temperatur mit kleinen Kurven (GNOME: im Temperatur-Menü)
+  leistungWidget = true; # "PC Performance" im Dock (Klick klappt auf, zweiter Klick zu): CPU (P-/E-Kerne), RAM, Grafik, Temperatur mit kleinen Kurven (GNOME: im Temperatur-Menü)
   temperaturWidget = true; # CPU-Temperatur als Kurve: Widget auf dem Schreibtisch (GNOME: oben in der Leiste), Wave-Knopf "Hitze", Befehl heat-watch
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
   ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)
@@ -405,6 +405,9 @@
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.
     "ferdium" "webapp-x" "youtube" "spotify"
+    "abstand-4"
+    # PC Performance: CPU, RAM, Grafik, Temperatur (klappt auf, zweiter Klick zu)
+    "pc-performance"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
   # Android-Apps und Kindle (Menü neben der Uhr), Obsidian, Audible, Spectacle

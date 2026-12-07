@@ -175,6 +175,7 @@ in
     ++ wenn e.onlyoffice [ pkgs.onlyoffice-desktopeditors ]
     ++ wenn e.libreoffice [ pkgs.libreoffice-qt pkgs.hunspellDicts.de_DE pkgs.hunspellDicts.en_US ]
     ++ wenn e.obsidian [ pkgs.obsidian ]
+    ++ wenn (e.standardNotes or true) [ pkgs.standardnotes ]
     ++ wenn e.cursor [ pkgs.code-cursor ]
     ++ wenn e.vscodium [ pkgs.vscodium ]
     ++ wenn e.vscode [ pkgs.vscode ]

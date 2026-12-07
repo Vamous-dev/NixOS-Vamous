@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Meta+Ctrl+V types passwords into any Android field (not yet numbered)
+## 2026-12-07 – Version 5.14: Meta+Ctrl+V types passwords into any Android field
 
 - The clipboard reaches Android (`android-clipboard-push --test` says OK), but some fields,
   like the Kindle/Amazon login, refuse Ctrl+V. `Meta+Ctrl+V` (`android-paste`) now types the

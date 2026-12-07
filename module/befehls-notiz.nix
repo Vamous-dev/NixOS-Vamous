@@ -50,6 +50,8 @@ let
         { befehl = "note"; text = "Notizen"; }
         { befehl = "wallpaper-dynamic list"; text = "Hintergründe"; }
         { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
+        { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
+        { befehl = "desktop-save-layout"; text = "Widget-Positionen merken, Updates verschieben nichts mehr"; }
       ];
     }
     # ── Tab "Shortcuts" (tab = 1) ──

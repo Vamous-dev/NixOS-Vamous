@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.52: Wave Terminal
+
+- **Wave Terminal** is the main terminal (official AppImage 0.14.5, nixpkgs no longer has it).
+  Telemetry and auto-update are off.
+- Search `terminal` or `console`: `terminal-wave` / `console-wave` start Wave,
+  `terminal-original` / `console-original` start KDE Konsole. The plain "Konsole" entry is hidden.
+- Dock: Wave replaces "Terminal + Claude" (still in the menu). Meta+G also arranges Wave.
+- Switch: `waveTerminal = false;` brings everything back as before.
+
 ## 2026-12-07 – Version 4.51: Cleaned history is taken over automatically
 
 - When Claude removes private data from the GitHub history, the next `config-update`

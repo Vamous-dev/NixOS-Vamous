@@ -36,6 +36,9 @@ Nach 5 Minuten hört der PC von selbst auf und zeigt „Verpasster Wecker“.
   bereit; weiter entfernte Wecker plant der PC rechtzeitig nach).
 - Der Kanalname ist dein Schlüssel. Er liegt nur auf deinem PC
   (`~/.config/nixos-config/wecker-sync.json`), nie auf GitHub. Wer ihn kennt, sieht deine Wecker-Texte.
+- Tauchen am Handy fremde Meldungen auf (jemand kennt deinen Kanal): Wecker-Symbol →
+  „Handy verbinden“ → **Neuen Kanal anlegen** (zweimal klicken). Deine Wecker bleiben, der alte
+  Kanal ist tot. Am Handy in ntfy den alten Kanal löschen und den neuen QR-Code scannen.
 - iPhone: Meldung mit Ton, aber kein Dauerklingeln, und Aus am PC entfernt sie dort nicht.
 - Aus/an: `weckerSync` in `einstellungen.nix`. Eigener ntfy-Server: `weckerServer`.
 

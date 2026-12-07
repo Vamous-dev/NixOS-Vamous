@@ -16,16 +16,59 @@ let
 
   werkzeuge = import ../werkzeuge { inherit pkgs einstellungen; };
 
-  # Notfall, wenn FreeTube nichts mehr abspielt: sofort neueste Version holen und neu starten
+  # Notfall, wenn FreeTube nichts mehr abspielt: neueste Version holen, Zwischenspeicher
+  # leeren (Abos, Verlauf und Einstellungen bleiben!) und neu starten
   freetubeReparieren = pkgs.writeShellApplication {
     name = "freetube-repair";
     runtimeInputs = with pkgs; [ flatpak procps libnotify coreutils ];
     text = ''
-      echo "Hole die neueste FreeTube-Version ..."
+      echo "1/3 Hole die neueste FreeTube-Version ..."
       pkill -f io.freetubeapp.FreeTube || true
+      sleep 1
       flatpak update -y --noninteractive io.freetubeapp.FreeTube || flatpak update --user -y --noninteractive io.freetubeapp.FreeTube || true
+      echo "2/3 Leere den Zwischenspeicher (Abos, Verlauf und Einstellungen bleiben) ..."
+      ft="$HOME/.var/app/io.freetubeapp.FreeTube/config/FreeTube"
+      for d in Cache "Code Cache" GPUCache DawnGraphiteCache DawnWebGPUCache "Shared Dictionary"; do
+        rm -rf "''${ft:?}/$d"
+      done
+      echo "3/3 Starte FreeTube neu."
       notify-send -i io.freetubeapp.FreeTube "FreeTube" "Ist jetzt aktuell und startet neu." || true
       setsid -f flatpak run io.freetubeapp.FreeTube >/dev/null 2>&1 </dev/null
+      echo
+      echo "Kommt weiter \"403\"? Dann blockt YouTube gerade FreeTube (bekanntes Problem, Fix folgt"
+      echo "meist in ein paar Tagen). Bis dahin:"
+      echo "  • VPN aus oder anderen Server wählen (YouTube sperrt VPN-Adressen oft)"
+      echo "  • Video im Player abspielen:   video <YouTube-Link>"
+      echo "    (Link in FreeTube per Rechtsklick → YouTube-Link kopieren)"
+    '';
+  };
+
+  # video <Link>: spielt ein YouTube-Video direkt in mpv ab. Nutzt yt-dlp in der neuesten
+  # Version (einmal am Tag aktualisiert), das ist bei YouTube-Änderungen meist am schnellsten.
+  video = pkgs.writeShellApplication {
+    name = "video";
+    runtimeInputs = with pkgs; [ mpv python3 curl coreutils findutils ];
+    text = ''
+      if [ $# -lt 1 ]; then
+        echo "So geht's:  video <YouTube-Link>"
+        exit 1
+      fi
+      ordner="$HOME/.local/share/nixos-config"
+      ytdlp="$ordner/yt-dlp"
+      mkdir -p "$ordner"
+      if [ ! -s "$ytdlp" ]; then
+        echo "Lade yt-dlp (einmalig) ..."
+        curl -fsSL -o "$ytdlp.neu" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+        mv "$ytdlp.neu" "$ytdlp"
+        chmod +x "$ytdlp"
+      elif [ -n "$(find "$ytdlp" -mmin +1440)" ]; then
+        python3 "$ytdlp" -U >/dev/null 2>&1 || true
+        touch "$ytdlp"
+      fi
+      helfer="$ordner/yt-dlp-start"
+      printf '#!/bin/sh\nexec %s %s "$@"\n' "$(command -v python3)" "$ytdlp" > "$helfer"
+      chmod +x "$helfer"
+      exec mpv --script-opts=ytdl_hook-ytdl_path="$helfer" "$@"
     '';
   };
 in
@@ -139,6 +182,7 @@ in
     ++ wenn e.aufnahme [ pkgs.handbrake ]
     ++ wenn e.videoPlayer [ pkgs.vlc ]
     ++ wenn e.freetube [ freetubeReparieren ]
+    ++ wenn e.mpvPlayer [ video ]
     ++ wenn e.bildbearbeitung (with pkgs; [ gimp krita pinta inkscape darktable rawtherapee scribus ])
     ++ wenn e.elgato (with pkgs; [ v4l-utils guvcview cameractrls ])
     ++ wenn e.ventoy [ (if e.desktop == "kde" then pkgs.ventoy-full-qt else pkgs.ventoy-full-gtk) ]

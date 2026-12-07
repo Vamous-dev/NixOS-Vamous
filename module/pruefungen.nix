@@ -47,7 +47,7 @@ let
   };
 
   wahl = {
-    desktop = [ "kde" "gnome" "cosmic" ];
+    desktop = [ "kde" "plasma" "gnome" "cosmic" ];
     grafikkarte = [ "intel" "amd" "nvidia" "nvidia-alt" ];
     kernel = [ "cachyos" "zen" "neu" "lts" ];
     cpuScheduler = [ "standard" "bore" "lavd" "bpfland" ];

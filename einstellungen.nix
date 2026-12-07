@@ -115,7 +115,7 @@
   protonMailApp = false; # offizielle Proton-Mail-App (braucht Bezahl-Abo, ist schwerer). false = Mail im schlanken Proton-Fenster
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)
   notizenAbgleich = true; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
-  hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet)
+  hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet); Klick darauf = Bericht für Claude
   hitzeWarnungAb = 92; # ab wie viel Grad gewarnt wird (ab etwa 97 bremst der PC)
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
   ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)

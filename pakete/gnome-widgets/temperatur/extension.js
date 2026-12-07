@@ -129,7 +129,7 @@ class TemperaturKnopf extends PanelMenu.Button {
     _berichtMachen() {
         try {
             GLib.spawn_command_line_async('heat-report');
-            Main.notify('Hitze-Bericht', 'Wird erstellt … in ein paar Sekunden in der Zwischenablage und in Dokumente/hitze-bericht.txt.');
+            Main.notify('Hitze-Bericht', 'Wird erstellt … in ein paar Sekunden in der Zwischenablage und in Dokumente/Berichte.');
         } catch (e) {
             Main.notify('Hitze-Bericht', 'Ging nicht. Im Terminal eingeben: heat-report');
         }

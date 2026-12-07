@@ -13,7 +13,7 @@ Nur lesen, nichts wird verändert. Nur Python-Standardbibliothek.
 
   Bericht: "system-waechter --bericht" (Befehl heat-report / hitze-bericht) oder Klick auf
            die Hitze-Meldung → kurzer Bericht ohne Persönliches, in die Zwischenablage und
-           nach Dokumente/hitze-bericht.txt.
+           nach Dokumente/Berichte/<Datum>_hitze-bericht.txt.
 
 Einstellungen über Umgebungsvariablen: HITZE=1/0, HITZE_AB=92, SIERRA=1/0.
 """
@@ -602,16 +602,26 @@ def dokumente():
     return os.path.expanduser("~/Dokumente")
 
 
-def bericht_ausgeben(still=False):
-    text = bericht_text()
-    ordner = dokumente()
-    ziel = os.path.join(ordner, "hitze-bericht.txt")
+def berichte_ordner():
+    """Eigener schmaler Ordner nur für Berichte: Dokumente/Berichte. Alte Berichte bleiben."""
+    return os.environ.get("WAECHTER_BERICHTE") or os.path.join(dokumente(), "Berichte")
+
+
+def bericht_speichern(text, name):
+    """Speichert nach Dokumente/Berichte/<name>; gibt den Pfad für die Anzeige zurück (oder "")."""
+    ordner = berichte_ordner()
     try:
         os.makedirs(ordner, exist_ok=True)
-        with open(ziel, "w") as f:
+        with open(os.path.join(ordner, name), "w") as f:
             f.write(text)
+        return f"Dokumente/Berichte/{name}"
     except OSError:
-        ziel = ""
+        return ""
+
+
+def bericht_ausgeben(still=False):
+    text = bericht_text()
+    ziel = bericht_speichern(text, time.strftime("%Y-%m-%d_%H-%M") + "_hitze-bericht.txt")
     kopiert = False
     if shutil.which("wl-copy") and os.environ.get("WAYLAND_DISPLAY"):
         try:
@@ -622,7 +632,7 @@ def bericht_ausgeben(still=False):
         print(text)
     hinweis = ("In der Zwischenablage – einfach bei Claude einfügen (Strg+V)." if kopiert else "")
     if ziel:
-        hinweis += f" Gespeichert: Dokumente/{os.path.basename(ziel)}"
+        hinweis += f" Gespeichert: {ziel}"
     if still and shutil.which("notify-send"):
         subprocess.run(["notify-send", "-a", "PC-Wächter", "-i", "edit-copy", "Hitze-Bericht fertig",
                         hinweis.strip()], check=False)
@@ -811,19 +821,38 @@ class Aufzeichnung:
                 f.write(json.dumps(zeile, separators=(",", ":")) + "\n")
             if neu_datei:
                 self.aufraeumen()
-                self.woche_voll_melden()
+            if self.minute % 60 == 0:
+                self.wochenbericht_automatisch()
         except OSError:
             pass
 
-    def woche_voll_melden(self):
-        """Einmal melden, wenn 7 Tage beisammen sind."""
-        merker = os.path.join(WOCHE_ORDNER, ".woche-gemeldet")
-        tage = sorted(n for n in os.listdir(WOCHE_ORDNER) if n.endswith(".jsonl"))
-        if len(tage) < 8 or os.path.exists(merker):
+    def wochenbericht_automatisch(self, jetzt=None):
+        """Jede Woche von selbst: Sonntag ab 18 Uhr, oder beim nächsten Einschalten danach
+        (z. B. Montag). Legt Dokumente/Berichte/JJJJ-MM-TT_hitze-woche.txt an (Datum = der
+        Sonntag), einmal pro Woche, und meldet sich kurz. Erst ab einem Tag Aufzeichnung."""
+        jetzt = jetzt or time.time()
+        lt = time.localtime(jetzt)
+        zurueck = (lt.tm_wday + 1) % 7  # Tage seit dem letzten Sonntag (Sonntag = 0)
+        if zurueck == 0 and lt.tm_hour < 18:
+            zurueck = 7
+        sonntag = time.strftime("%Y-%m-%d", time.localtime(jetzt - zurueck * 86400))
+        merker = os.path.join(WOCHE_ORDNER, ".wochenbericht")
+        try:
+            with open(merker) as f:
+                if f.read().strip() >= sonntag:
+                    return
+        except OSError:
+            pass
+        if len(woche_lesen()) < 600:  # weniger als 10 Stunden aufgezeichnet: nächste Woche
             return
-        open(merker, "w").close()
-        melden("Hitze-Woche ist voll", "Eine Woche aufgezeichnet. Im Terminal heat-week eingeben, "
-               "der Bericht landet in der Zwischenablage. Einfach bei Claude einfügen.", symbol="temperature-normal")
+        name = f"{sonntag}_hitze-woche.txt"
+        ziel = bericht_speichern(woche_text(), name)
+        if not ziel:
+            return
+        with open(merker, "w") as f:
+            f.write(sonntag)
+        melden("Hitze-Woche: Bericht ist fertig", f"Gespeichert in {ziel}. Wenn du magst, einfach bei Claude einfügen.",
+               symbol="temperature-normal")
 
 
 def woche_lesen(tage=7):
@@ -947,13 +976,7 @@ def woche_text(tage=7):
 
 def woche_ausgeben():
     text = woche_text()
-    ziel = os.path.join(dokumente(), "hitze-woche.txt")
-    try:
-        os.makedirs(os.path.dirname(ziel), exist_ok=True)
-        with open(ziel, "w") as f:
-            f.write(text)
-    except OSError:
-        ziel = ""
+    ziel = bericht_speichern(text, time.strftime("%Y-%m-%d_%H-%M") + "_hitze-woche.txt")
     print(text)
     if shutil.which("wl-copy") and os.environ.get("WAYLAND_DISPLAY"):
         try:
@@ -962,7 +985,7 @@ def woche_ausgeben():
         except (OSError, subprocess.SubprocessError):
             pass
     if ziel:
-        print(f"Gespeichert: Dokumente/{os.path.basename(ziel)}")
+        print(f"Gespeichert: {ziel}")
 
 
 # ── Temperatur-Verlauf (für das Schreibtisch-Widget, GNOME und Wave) ──────────

@@ -251,7 +251,7 @@
   weltuhren = [ "America/Panama" "America/New_York" ];
   # Uhren auf dem KDE-Schreibtisch (je eine beschriftete Uhr, wird einmal angelegt).
   # Europe/Berlin = deutsche Zeit. [ ] = keine Schreibtisch-Uhren.
-  schreibtischUhren = [ "America/New_York" "Europe/London" "Europe/Berlin" "America/Panama" ];
+  schreibtischUhren = [ "America/New_York" "Europe/London" "America/Panama" ];
   zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
 
   # News-Wecker: lauter Alarm vor wichtigen Wirtschaftsdaten (ForexFactory-Kalender,

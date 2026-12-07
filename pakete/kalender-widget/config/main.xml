@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- 0 Tag, 1 Woche, 2 Liste -->
+    <entry name="ansicht" type="Int"><default>1</default></entry>
+    <!-- Erinnerung so viele Minuten vorher, wenn der Termin selbst keine hat (-1 = aus) -->
+    <entry name="erinnerung" type="Int"><default>10</default></entry>
+    <!-- schon gemeldete Erinnerungen (JSON-Liste), damit nichts doppelt kommt -->
+    <entry name="gemeldet" type="String"><default>[]</default></entry>
+  </group>
+</kcfg>

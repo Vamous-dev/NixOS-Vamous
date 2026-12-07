@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.16: Thunderbird remembers mail passwords
+
+- Thunderbird may save your mail passwords again (it was switched off because passwords
+  belonged in Bitwarden). Tick "Use Password Manager to remember this password" once when it
+  asks. They stay in your Thunderbird profile (~/.thunderbird) on the encrypted disk. That
+  folder is not part of the config, so it never goes to GitHub.
+- Thunderbird's menus are in German now (they were English).
+
 ## 2026-12-07 – Version 5.15: 136 dynamic wallpapers, new one every 30 minutes
 
 - **136 dynamic wallpapers** instead of 12: a large collection (landscapes, cities, rooms,

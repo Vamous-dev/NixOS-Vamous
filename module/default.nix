@@ -22,6 +22,7 @@
     ./nachtlicht-wecker.nix
     ./alltag.nix
     ./news-wecker.nix
+    ./wecker-sync.nix
     ./helfer.nix
     ./gesundheit.nix
     ./claude-desktop.nix

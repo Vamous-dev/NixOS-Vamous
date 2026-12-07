@@ -12,6 +12,10 @@ let
     runtimeInputs = with pkgs; [ libnotify pipewire coreutils ];
     text = ''
       text="$1"
+      # Wecker auf PC + Handy (weckerSync): dort klingeln beide, Aus gilt für beide
+      if [ -x /run/current-system/sw/bin/wecker-sync ] && /run/current-system/sw/bin/wecker-sync status; then
+        exec /run/current-system/sw/bin/wecker-sync jetzt "$text"
+      fi
       ton="${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
       # Meldung bleibt stehen, bis du sie wegklickst
       notify-send -u critical -a "Wecker" -i alarm-symbolic "⏰ $text" "Es ist Zeit: $text" &

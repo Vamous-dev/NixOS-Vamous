@@ -325,6 +325,13 @@
   newsWaehrungen = [ "USD" ]; # USD = alles, was den ES bewegt. Weitere z.B. "EUR"
   newsWichtigkeit = [ "High" ]; # "High" = rot, "Medium" = orange, "Low" = gelb
 
+  # Wecker auf PC UND Handy: Symbol „Wecker“ neben der Uhr. Erinnerung stellen →
+  # PC und Handy klingeln, Aus auf einem Gerät = Aus auf beiden. News-Wecker und
+  # die festen Wecker oben laufen mit. Handy einmal verbinden: Wecker-Symbol →
+  # „Handy verbinden“ → QR-Code mit der App „ntfy“ scannen.
+  weckerSync = true;
+  weckerServer = "https://ntfy.sh"; # eigener ntfy-Server möglich, sonst so lassen
+
   # ─── 12. AUSSEHEN ────────────────────────────────────────────────────
   hintergrundbilder = true; # große Sammlung, rechte Maustaste auf den Desktop
   hintergrundDiashowMinuten = 30; # Hintergrund wechselt alle 30 Minuten (0 = aus)

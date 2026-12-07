@@ -7,7 +7,7 @@ One flake, four machines, zero Nix knowledge needed for daily use.
 |---|---|
 | 📈 **Trading first** | Sierra Chart and Ironbeam run under Wine in isolated prefixes, install themselves on first click, and open on a fixed monitor. Open positions are screen-recorded automatically. |
 | ⚡ **CachyOS performance** | CachyOS kernel (BORE scheduler, LTO) with automatic fallback, plus the CachyOS-Settings tweaks rebuilt piece by piece (no hours-long x86-64-v3 rebuilds). |
-| 🎮 **Nobara-style gaming** | Steam with Proton-GE, Gamescope session, GameMode, MangoHud, Lutris, Heroic, ProtonPlus, ntsync. |
+| 🎮 **Nobara-style gaming** | Steam with Proton-GE, Gamescope session, GameMode, MangoHud, Lutris, Heroic, ProtonPlus, ntsync. Emulators Cemu, Ryubing and Eden (`spieleEmulatoren`). |
 | 🛟 **Idiot-proof** | Every change is type-checked with plain-language errors before anything is touched. Failed builds leave the running system untouched; every state can be rolled back with one command. |
 
 [![check](../../actions/workflows/pruefung.yml/badge.svg)](../../actions/workflows/pruefung.yml)
@@ -206,6 +206,7 @@ CHANGELOG.md             every change
 | [13 First steps](anleitung/13-erste-schritte.md) | Checklist after the first login (sign-ins, 2FA, sync) |
 | [14 Firmware](anleitung/14-firmware.md) | UEFI, Dasharo, Libreboot, Heads and firmware updates |
 | [15 Tiling](anleitung/15-kacheln.md) | Automatic window tiling on KDE, GNOME and COSMIC |
+| [16 Emulators](anleitung/16-emulatoren.md) | Cemu (Wii U) and Ryubing/Eden (Switch) for Zelda, where your own game files go |
 
 ## Getting started
 

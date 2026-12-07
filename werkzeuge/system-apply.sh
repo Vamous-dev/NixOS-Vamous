@@ -38,8 +38,10 @@ if baue_und_aktiviere; then
   echo
   gruen "✅ Done! Your system is up to date (config version $(config_version))."
   echo "   Don't like something?  system-rollback"
-  # Apply app settings right away instead of at the next login (Wave buttons etc.)
+  # Apply app and desktop settings right away instead of at the next login
+  # (Wave buttons, sticky note with the commands)
   systemctl --user start wave-einrichten.service >/dev/null 2>&1 || true
+  systemctl --user start --no-block schreibtisch-einrichten.service >/dev/null 2>&1 || true
   github_hochladen
 else
   protokoll "APPLY FAILED: $beschreibung"

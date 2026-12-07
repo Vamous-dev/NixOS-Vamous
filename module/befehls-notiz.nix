@@ -39,6 +39,7 @@ let
         { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
         { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
         { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
+        { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
         { befehl = "ironbeam-start"; text = "Ironbeam starten"; }
         { befehl = "wave-log"; text = "Wave-Fehler sammeln"; }
         { befehl = "terminal-original"; text = "Konsole"; }
@@ -58,6 +59,7 @@ let
         { taste = "Meta+G"; text = "Fenster anordnen"; }
         { taste = "Meta+Y"; text = "übersetzen"; }
         { taste = "Meta+Umschalt+Y"; text = "im Chat Deutsch tippen → wird Englisch (dann Enter)"; }
+        { taste = "Meta+Strg+V"; text = "Text in Android-App (Kindle) einfügen"; }
         { taste = "Meta+A"; text = "Arbeitsfenster"; }
         { taste = "Meta+B"; text = "Brave"; }
         { taste = "Meta+S"; text = "Sierra Chart"; }

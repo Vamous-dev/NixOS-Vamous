@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.20: Spotify without a window, dock fix, temperature curve, trade recording on the backup PC, YouTube in Brave
+## 2026-12-07 – Version 5.20: Spotify without a window, dock fix, world clocks in the panel, temperature curve, trade recording on the backup PC, YouTube in Brave
 
 **Spotify menu plays without any window**
 
@@ -38,6 +38,15 @@ Git-Verlauf (`system-log`) und auf GitHub.
   (double with the Spotify menu) and Claude's star are moved into the small arrow menu
   (^). List `leisteAusblenden` in einstellungen.nix; right-click → "Always show" brings
   one back. `dock-reset` also lists which programs have an icon there.
+
+**World clocks in the panel clock instead of on the desktop**
+
+- The clocks on the desktop (New York, London, Panama) are gone. The cities now show when
+  you click the clock bottom right, with city names instead of codes like "GMT-5", and
+  London is added (`weltuhren`). Berlin stays the main clock.
+- Add a city: click the clock → "Wechseln …" (Switch) → "Zeitzonen hinzufügen …", tick it.
+  Cities you add yourself are kept; the config only adds its list once per version.
+- Desktop clocks can come back with `schreibtischUhren`.
 
 **CPU temperature as a curve (desktop, GNOME bar, Wave) and a heat week**
 

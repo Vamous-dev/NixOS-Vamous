@@ -535,6 +535,27 @@ let
         touch "$stand/uhren-v8" ;;
       esac
     fi
+    # Uhren v10: Schreibtisch-Uhren, die nicht (mehr) in schreibtischUhren stehen,
+    # vom Schreibtisch nehmen. Die Städte stehen dann in der Uhr unten rechts
+    # (Liste weltuhren, ein Klick auf die Uhr zeigt sie).
+    if [ ! -e "$stand/uhren-v10-${builtins.hashString "md5" (builtins.toJSON uhren)}" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var zonen = ${builtins.toJSON uhren};
+        var weg = 0;
+        desktops().forEach(function (dd) {
+          dd.widgets("org.kde.plasma.digitalclock").forEach(function (w) {
+            w.currentConfigGroup = ["Appearance"];
+            if (zonen.indexOf(String(w.readConfig("lastSelectedTimezone", ""))) < 0) { w.remove(); weg++; }
+          });
+        });
+        print("UHREN-OK " + weg + " entfernt");
+      ''} 2>&1)" || true
+      echo "Schreibtisch-Uhren: $ausgabe"
+      case "$ausgabe" in *UHREN-OK*)
+        ${uhrenAusrichten}/bin/clocks-align >/dev/null 2>&1 || true
+        touch "$stand/uhren-v10-${builtins.hashString "md5" (builtins.toJSON uhren)}" ;;
+      esac
+    fi
     # Uhren v9: einmal neu mittig ausrichten, auch wenn die Berliner Uhr schon von
     # Hand entfernt wurde (sonst bleibt an ihrer Stelle eine Lücke)
     if [ -e "$stand/uhren-v8" ] && [ ! -e "$stand/uhren-v9" ]; then

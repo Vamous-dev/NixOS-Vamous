@@ -270,12 +270,14 @@
 
   # ─── 11d. DESKTOP ─────────────────────────────────────────────────────
   hellDunkelAutomatisch = true; # tagsüber hell, abends dunkel (passend zum Nachtlicht)
-  # Zusätzliche Uhren (deine eigene Zeitzone ist immer dabei). Namen: Kontinent/Stadt
+  # Weitere Städte in der Uhr unten rechts (deine eigene Zeit, Berlin, ist immer dabei).
+  # Ein Klick auf die Uhr zeigt sie mit Städtenamen. Namen: Kontinent/Stadt
   # (GNOME kennt: Panama, New_York, Chicago, London, Berlin, Tokyo)
-  weltuhren = [ "America/Panama" "America/New_York" ];
-  # Uhren auf dem KDE-Schreibtisch (je eine beschriftete Uhr, wird einmal angelegt).
-  # Europe/Berlin = deutsche Zeit. [ ] = keine Schreibtisch-Uhren.
-  schreibtischUhren = [ "America/New_York" "Europe/London" "America/Panama" ];
+  # Stadt hinzufügen ohne Config: Klick auf die Uhr → "Wechseln …" → "Zeitzonen hinzufügen …"
+  weltuhren = [ "Europe/London" "America/New_York" "America/Panama" ];
+  # Uhren direkt auf dem KDE-Schreibtisch (je eine beschriftete Uhr).
+  # [ ] = keine (die Städte stehen in der Uhr unten rechts). Beispiel: [ "America/New_York" ]
+  schreibtischUhren = [ ];
   zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
 
   # News-Wecker: lauter Alarm vor wichtigen Wirtschaftsdaten (ForexFactory-Kalender,

@@ -20,7 +20,7 @@
 | Windows Update | `system-update` | immer dabei |
 | VLC | Haruna | `videoPlayer = true;` |
 | KeePass | Bitwarden | Passwörter von KeePass in Bitwarden importieren |
-| Discord / Spotify | gleiche Programme (Spotify: standardmäßig „Spotify Mini“, Schalter `spotifyMini`) | `discord`, `spotify` |
+| Discord / Spotify | gleiche Programme (Spotify: offizielle App im Dock + grünes Spotify-Menü neben der Uhr) | `discord`, `spotify`, `spotifyMenue` |
 | WhatsApp / Telegram | in Ferdium (Reiter) | `ferdium` |
 | TeamViewer / AnyDesk | RustDesk | `fernwartung = true;` |
 | Outlook | Thunderbird | `weitereProgramme = [ "thunderbird" ];` |

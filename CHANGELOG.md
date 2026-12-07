@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.12: Spotify as a real app, with a Spotify menu next to the clock
+
+- The dock now has the official Spotify app instead of "Spotify Mini" (Brave). It plays
+  reliably (its own copy protection, no Widevine setting in Brave needed) and works with a
+  free Spotify account. Nothing in Brave's history any more.
+- New **Spotify menu** (green icon next to the clock, like the Proton menu; on GNOME top right):
+  one click shows cover, title and artist, previous / pause / next, and "open Spotify".
+  It talks to Spotify over MPRIS and runs nothing in the background. Switch: `spotifyMenue`.
+- "Spotify Mini" (Brave window) stays in the start menu as a fallback (`spotifyMini`).
+
 ## 2026-12-07 – Version 5.11: Proton apps without Brave, desktop helpers on GNOME, recording menu
 
 - Proton menu: apps no longer open in Brave. Lumo is the real Lumo desktop app (built from
@@ -19,6 +29,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   last recording, "share with link" (Loom). Uses gpu-screen-recorder (graphics card does the
   work). Command: `screen-record`. Spectacle shortcuts and trade recording stay.
 - Switches: lumoApp, protonMailApp, aufnahmeMenue (kooha is now off).
+
 ## 2026-12-07 – Version 5.10: config-update also takes new versions from GitHub
 
 - `config-update` now first looks at GitHub. If GitHub has a newer version than every ZIP in

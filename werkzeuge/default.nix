@@ -43,6 +43,7 @@ let
   ironbeam = [
     (befehl "ironbeam-install" ./ironbeam-install.sh wine)
     (befehl "ironbeam-start" ./ironbeam-start.sh wine)
+    (befehl "trading-log" ./trading-log.sh (wine ++ [ pkgs.xdg-user-dirs pkgs.wl-clipboard ]))
   ];
 
 in

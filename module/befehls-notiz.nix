@@ -59,7 +59,7 @@ let
         { befehl = "wallpaper-dynamic list"; text = "Hintergründe"; }
         { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
         { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
-        { befehl = "desktop-save-layout"; text = "Widget-Positionen merken, Updates verschieben nichts mehr"; }
+        { befehl = "desktop-save-layout"; text = "Anordnung der Miniprogramme merken (je Monitor), wird bei jeder Anmeldung wiederhergestellt"; }
         { befehl = "desktop-switch"; text = "Oberfläche wechseln: plasma / gnome / cosmic"; }
       ];
     }

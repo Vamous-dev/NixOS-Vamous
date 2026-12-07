@@ -1,0 +1,7 @@
+{
+  "uuid": "aufnahme@nixos-vamous",
+  "name": "Aufnahme-Menü",
+  "description": "Bildschirm aufnehmen per Klick oben in der Leiste: Bildschirm oder Bereich, Ton, Stopp, letzte Aufnahme. Gegenstück zum KDE-Aufnahme-Menü.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

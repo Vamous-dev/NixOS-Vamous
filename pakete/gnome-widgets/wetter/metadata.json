@@ -1,0 +1,7 @@
+{
+  "uuid": "wetter@nixos-vamous",
+  "name": "Wetter (ohne Ort)",
+  "description": "Wetter oben in der Leiste, zeigt nie den Ort (gut zum Streamen). Daten von Open-Meteo, ohne Konto. Gegenstück zum KDE-Wetter-Widget.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

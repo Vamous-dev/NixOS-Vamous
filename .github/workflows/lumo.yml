@@ -1,0 +1,31 @@
+# Baut die Lumo-App (pakete/lumo) testweise, wenn sich daran etwas ändert.
+# Grüner Haken = Lumo baut, kann auf dem PC angewendet werden.
+name: Lumo bauen
+
+on:
+  push:
+    paths:
+      - "pakete/lumo/**"
+      - ".github/workflows/lumo.yml"
+  workflow_dispatch:
+
+jobs:
+  lumo:
+    name: Lumo-App bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7.0.1
+
+      - name: Nix installieren
+        uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Lumo bauen
+        run: |
+          nix build --print-build-logs --impure --expr \
+            'let f = builtins.getFlake (toString ./.); in f.nixosConfigurations.pc.pkgs.callPackage ./pakete/lumo { }'
+          ls -la result/bin result/share/applications || true

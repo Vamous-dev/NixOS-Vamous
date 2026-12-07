@@ -42,6 +42,7 @@ let
         { befehl = "emergency-access"; text = "Notfall-Passwort"; }
         { befehl = "trading-log"; text = "Sierra/Ironbeam-Fehler sammeln (kopiert)"; }
         { befehl = "net-watch"; text = "Ping und Download/Upload live (Wave-Knopf „Netz“)"; }
+        { befehl = "calendar-link"; text = "nur GNOME: Proton-Kalender-Link eintragen"; }
         { befehl = "sierrachart-start"; text = "Sierra Chart starten"; }
         { befehl = "sierrachart-stop"; text = "Sierra Chart hängt: ganz beenden"; }
         { befehl = "ironbeam-start"; text = "Ironbeam starten"; }
@@ -63,7 +64,8 @@ let
         { taste = "Alt+S"; text = "Screenshot"; }
         { taste = "Meta+Umschalt+R"; text = "Video (Bereich, nochmal = Stopp)"; }
         { taste = "Meta+Alt+R"; text = "Video (ganzer Bildschirm)"; }
-        { taste = "Meta+D"; text = "Schreibtisch, dort liegt auch Kooha (Aufnahme)"; }
+        { taste = "Meta+D"; text = "Schreibtisch zeigen"; }
+        { text = "<b>Aufnahme-Symbol neben der Uhr</b>: Klick = aufnehmen, nochmal = Stopp"; }
         { taste = "Meta+H"; text = "Diktieren"; }
       ];
     }
@@ -223,8 +225,22 @@ let
       fi
     '';
   };
+
+  # GNOME: dieselbe Notiz als Erweiterung oben in der Leiste (pakete/gnome-widgets/befehle),
+  # gleicher Inhalt (inhalt.json), gleicher Standard-Notes-Abgleich.
+  befehleGnome = pkgs.runCommand "gnome-shell-extension-befehle" { passthru.extensionUuid = "befehle@nixos-vamous"; } ''
+    ziel=$out/share/gnome-shell/extensions/befehle@nixos-vamous
+    mkdir -p $ziel
+    cp ${../pakete/gnome-widgets/befehle}/* $ziel/
+    cp ${pkgs.writeText "inhalt.json" (builtins.toJSON abschnitte)} $ziel/inhalt.json
+  '';
 in
-lib.mkIf (e.desktop == "kde") {
+lib.mkMerge [
+  (lib.mkIf (e.desktop == "gnome") {
+    environment.systemPackages = [ befehleGnome (schalter "notes-sync-on" "true") (schalter "notes-sync-off" "false") ]
+      ++ lib.optionals abgleichAn [ snCli abgleich verbinden ];
+  })
+  (lib.mkIf (e.desktop == "kde") {
   # Name des Widgets: org.nixosconfig.befehle (module/schreibtisch.nix legt es an)
   environment.systemPackages = [ widget neuLaden (schalter "notes-sync-on" "true") (schalter "notes-sync-off" "false") ]
     ++ lib.optionals abgleichAn [ snCli abgleich verbinden ];
@@ -234,4 +250,5 @@ lib.mkIf (e.desktop == "kde") {
     wantedBy = [ "graphical-session.target" ];
     serviceConfig = { Type = "oneshot"; ExecStart = "${neuLaden}/bin/widgets-reload --merken"; };
   };
-}
+})
+]

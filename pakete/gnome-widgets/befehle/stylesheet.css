@@ -1,0 +1,77 @@
+/* Befehls-Notiz (GNOME): gelbe Karte wie unter KDE. */
+.bn-menue { padding: 0; }
+.bn-menue:hover, .bn-menue:active { background-color: transparent; }
+.bn-karte {
+  width: 440px; max-height: 720px; spacing: 6px; padding: 10px 12px;
+  background-color: #FFF8D8; color: #2D2A20; border-radius: 12px; border: 1px solid #E8D68A;
+}
+.bn-reiter { spacing: 4px; }
+.bn-tab { padding: 5px 12px; border-radius: 8px; font-size: 14px; color: #6F6750; }
+.bn-tab:hover, .bn-tab:focus { background-color: #F7DC6F; }
+.bn-tab-aktiv { background-color: #FBE58A; color: #2D2A20; font-weight: bold; }
+.bn-hinweis { font-size: 12px; color: #6F6750; padding-left: 4px; }
+.bn-suche, .bn-neu, .bn-kommentar {
+  background-color: #FFFDF3; color: #2D2A20; border: 1px solid #E8D68A; border-radius: 8px;
+  padding: 5px 10px; font-size: 13px; caret-color: #2D2A20; selection-background-color: #F7DC6F; selected-color: #2D2A20;
+}
+.bn-suche:focus, .bn-neu:focus, .bn-kommentar:focus { border-color: #B9770E; }
+.bn-suche StLabel.hint-text, .bn-neu StLabel.hint-text, .bn-kommentar StLabel.hint-text, .bn-notizen-text StLabel.hint-text { color: #A89F80; }
+.bn-inhalt { spacing: 4px; padding: 2px 4px 8px 2px; }
+.bn-abschnitt { padding: 8px 2px 2px 2px; border-radius: 6px; }
+.bn-abschnitt:hover { background-color: rgba(185, 119, 14, 0.08); }
+.bn-abschnitt-titel { font-size: 12px; font-weight: bold; color: #B9770E; }
+.bn-abschnitt-zusatz { font-size: 11px; color: #6F6750; }
+.bn-tag { padding-top: 8px; }
+.bn-todo { spacing: 8px; padding: 2px 0; }
+.bn-haken {
+  width: 18px; height: 18px; border-radius: 5px; border: 2px solid #B9770E;
+  background-color: #FFFDF3; color: white; font-weight: bold; font-size: 12px; padding: 0;
+}
+.bn-haken-an { background-color: #2E8B57; border-color: #2E8B57; }
+.bn-todo-text { font-size: 14px; }
+.bn-erledigt { color: #A39B7E; }
+.bn-weg { font-size: 16px; color: #CFC5A0; padding: 0 4px; }
+.bn-weg:hover { color: #B23A2A; }
+.bn-eintrag { spacing: 10px; padding: 2px 0; }
+.bn-befehl { background-color: #FFFDF3; border: 1px solid #DCC77A; border-radius: 6px; padding: 3px 8px; max-width: 230px; }
+.bn-befehl:hover, .bn-befehl:focus { background-color: #FFF3C4; }
+.bn-befehl-text { font-family: monospace; font-size: 13px; font-weight: bold; color: #2D2A20; }
+.bn-kopier { color: #B9770E; padding-left: 6px; }
+.bn-tasten { spacing: 3px; }
+.bn-taste {
+  font-size: 12px; font-weight: bold; color: #2D2A20; padding: 2px 7px; border-radius: 5px;
+  background-color: #FFFDF3; border: 1px solid #DCC77A; border-bottom-width: 3px;
+}
+.bn-plus-zeichen { font-size: 11px; color: #6F6750; }
+.bn-beschreibung { font-size: 13px; padding-top: 4px; }
+.bn-blass { font-size: 12px; color: #6F6750; }
+.bn-mitte { text-align: center; padding-top: 12px; }
+.bn-text { font-size: 12px; }
+.bn-mono { font-family: monospace; font-size: 11px; }
+.bn-notizen { min-height: 420px; background-color: #1E1E1E; border-radius: 8px; padding: 10px; }
+.bn-notizen-text {
+  background-color: transparent; border: none; box-shadow: none; padding: 0; color: #D4D4D4;
+  font-family: monospace; font-size: 13px; caret-color: #D4D4D4;
+}
+.bn-notizen-text:focus { box-shadow: none; border: none; }
+.bn-status { font-size: 11px; color: #FFFFFF; background-color: #007ACC; padding: 3px 8px; border-radius: 0 0 8px 8px; }
+.bn-heute { background-color: #FFFDF3; border: 1px solid #E8D68A; border-radius: 10px; padding: 10px 12px; spacing: 8px; }
+.bn-summe { font-size: 20px; font-weight: bold; }
+.bn-plus { color: #2E8B57; }
+.bn-minus { color: #B23A2A; }
+.bn-knopf { font-size: 12px; padding: 3px 10px; border-radius: 6px; background-color: #FBE58A; color: #2D2A20; }
+.bn-knopf:hover, .bn-knopf:focus { background-color: #F7DC6F; }
+.bn-trade { background-color: #FFFDF3; border: 1px solid #E8D68A; border-radius: 10px; padding: 8px 10px; spacing: 4px; }
+.bn-trade-kopf { spacing: 8px; }
+.bn-symbol { font-size: 14px; font-weight: bold; }
+.bn-richtung { font-size: 11px; font-weight: bold; color: white; padding: 1px 6px; border-radius: 5px; }
+.bn-long { background-color: #2E8B57; }
+.bn-short { background-color: #B23A2A; }
+.bn-ergebnis { font-size: 14px; font-weight: bold; }
+.bn-video { spacing: 8px; }
+.bn-abspielen { background-color: #3B82C4; color: white; font-size: 12px; font-weight: bold; padding: 3px 9px; border-radius: 6px; }
+.bn-abspielen:hover { background-color: #2F6FB0; }
+.bn-trade-unten { spacing: 8px; }
+.bn-plan { font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid #DCC77A; color: #2D2A20; }
+.bn-plan-an { background-color: #2E8B57; border-color: #2E8B57; color: white; }
+.bn-meldung { background-color: #2D2A20; color: white; font-size: 13px; padding: 6px 14px; border-radius: 16px; }

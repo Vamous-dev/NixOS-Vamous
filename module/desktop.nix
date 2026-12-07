@@ -117,6 +117,9 @@ in
         ] ++ lib.optionals e.fensterKacheln [ "pop-shell@system76.com" ] ++ lib.optionals e.headset [ "HeadsetControl@lauinger-clan.de" ]
           ++ lib.optionals e.hellDunkelAutomatisch [ "nightthemeswitcher@romainvigier.fr" ]
           ++ lib.optionals (e.protonMenue or true) [ "proton-menue@nixos-vamous" ] # eigenes Proton-Menü (module/schreibtisch-widgets.nix)
+          ++ lib.optionals (e.wetterWidget or true) [ "wetter@nixos-vamous" ] # Wetter ohne Ort (module/schreibtisch-widgets.nix)
+          ++ lib.optionals (e.aufnahmeMenue or true) [ "aufnahme@nixos-vamous" ] # Aufnahme-Menü (module/aufnahme-menue.nix)
+          ++ [ "befehle@nixos-vamous" ] # Befehls-Notiz (module/befehls-notiz.nix)
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
           ]));

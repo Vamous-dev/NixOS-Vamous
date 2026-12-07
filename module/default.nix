@@ -38,6 +38,7 @@
     ./proton-apps.nix
     ./ki-menue.nix
     ./cme-liquiditaet.nix
+    ./plasma-webengine.nix
     ./aufnahme-menue.nix
     ./spotify-menue.nix
     ./pc-anpassen.nix

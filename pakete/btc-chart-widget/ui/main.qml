@@ -4,7 +4,7 @@
 // btcChartSymbol / btcChartZeitrahmen (einstellungen.nix).
 import QtQuick
 import QtQuick.Layouts
-import QtWebEngine
+import QtWebEngine // Pfad dazu: module/plasma-webengine.nix
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 

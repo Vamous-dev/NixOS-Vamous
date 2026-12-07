@@ -35,6 +35,7 @@
     { name = "OneNote"; url = "https://www.onenote.com/notebooks"; } # keine Linux-App von Microsoft
     { name = "DeepL"; url = "https://www.deepl.com/translator"; }
     { name = "GitHub"; url = "https://github.com"; }
+    { name = "Meine NixOS-Config (GitHub)"; url = "https://github.com/Vamous-dev/NixOS-Vamous"; }
     { name = "Proton Mail Login"; url = "https://mail.proton.me"; } # führt zum Login, wenn nicht angemeldet
     { name = "Gmail Login"; url = "https://mail.google.com"; }
     { name = "Proton Drive"; url = "https://drive.proton.me"; }

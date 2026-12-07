@@ -3,7 +3,37 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Tray icons gone for good, Proton menu in the dock, warmer night light
+## 2026-12-07 – Version 5.39: US news widget, tray icons gone for good, arrangement per monitor, CME lot 100
+
+**US news widget with countdown and alarm**
+
+- New desktop widget **US-News** (and dock icon after CME): the red (high impact) US news
+  from Forex Factory with a countdown to the next one and an alarm before it. Everything is
+  set in the widget itself. Placed once on the upper desktop in a free column, nothing else
+  is moved.
+- The news alarm now runs as one small background service (`news-wecker`) instead of
+  many timers; old news timers are stopped.
+
+**Desktop arrangement is fixed per monitor**
+
+- The arrangement of the desktop widgets is now tied to the **monitor itself** (its name and
+  serial number), not to the connector or the screen number. Extra monitors do not change it.
+- The current arrangement is saved once automatically and is restored at **every login and
+  after every update**. Moved something on purpose? Run `desktop-save-layout` once.
+- If a monitor runs with a different resolution, widgets keep their distance to the nearest
+  edge (right stays right, bottom stays bottom).
+- New: `desktop-show-layout` shows which monitor is where and what is saved.
+- Limits: desktop icons (files and folders) are placed by Plasma itself and are not covered.
+  Tested with simulated monitors only.
+
+**CME widget: only the chart with lot size 100**
+
+- The CME widget now saves only the chart with lot size 100, cut cleanly (before, the whole
+  page was saved and lot size 5 was ticked too).
+- Interest rate futures ZT, ZF, ZN, TN, ZB and UB are in `cmeProdukte`, product buttons get
+  their own row. After the update press ⟳ in the widget once.
+
+**Tray icons gone for good, Proton menu in the dock, warmer night light**
 
 - Claude, Bitwarden and Ferdium vanish from the right side completely, also while they
   run (they are in the dock). Power management and "Helligkeit & Farbe" go into the
@@ -14,6 +44,14 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - Proton menu: no longer next to the clock, now a dock icon right after the AI menu
   (fold-out window like the AI menu).
 - Night light: 3400 K in the evening (was 3500 K), 6500 K by day, one-hour transition.
+
+**Privacy**
+
+- No personal names in the config files any more. The upload check now only looks at
+  commits that are new (not already on GitHub), also for a new branch.
+- The GitHub check can also look for private words (first name, login name, device models)
+  without them being in the repo: they go into the encrypted GitHub secret `PRIVAT_WOERTER`
+  (one word per line). Without the secret this step is skipped.
 
 ## 2026-12-07 – Version 5.38: updates from GitHub always build
 

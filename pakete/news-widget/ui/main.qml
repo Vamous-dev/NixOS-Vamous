@@ -87,6 +87,7 @@ PlasmoidItem {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: kompakt.rest !== ""
                 text: kompakt.rest
                 anchors.verticalCenter: parent.verticalCenter

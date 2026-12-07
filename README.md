@@ -78,7 +78,7 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - ClamAV, filesystem snapshots, Vorta backups, weekly health check, optional pentest toolset.
 
 ### Desktop and hardware
-- KDE Plasma 6 on the PC with fixed 3-monitor layout (recognised by EDID, re-applied on hot-plug), same wallpaper on all screens from a curated collection.
+- KDE Plasma 6 on the PC with fixed 3-monitor layout (recognised by EDID, re-applied on hot-plug), same wallpaper on all screens: a dynamic wallpaper that follows the sun (default), or a curated collection.
 - **Spectacle** for screenshots (`Alt+S`) and screen recording (`Meta+Shift+R`).
 - Kdenlive, OBS, VLC, mpv, FreeTube (Flatpak, updated daily), Spotify.
 - **Headset** tray app (battery, sidetone, EQ, lights) built on HeadsetControl. Elgato capture, gamepads, printers and scanners without driver hunting.
@@ -200,7 +200,7 @@ CHANGELOG.md             every change
 | [07 Windows programs](anleitung/07-windows-programme.md) | Windows programs and their Linux counterparts |
 | [08 Programs](anleitung/08-programme.md) | What is installed and why, plus setup tips (browser, Ferdium, Obsidian, Loom ...) |
 | [09 Speed and gaming](anleitung/09-geschwindigkeit-und-gaming.md) | CachyOS kernel, schedulers, Steam, Proton-GE, Gamescope |
-| [10 Wallpapers](anleitung/10-hintergrundbilder.md) | Wallpaper sources and licenses |
+| [10 Wallpapers](anleitung/10-hintergrundbilder.md) | Dynamic (sun-following) wallpapers, sources and licenses |
 | [11 New devices](anleitung/11-neue-geraete.md) | Connecting monitors, mice, keyboards, printers |
 | [12 Program overview](anleitung/12-programme-uebersicht.md) | Every app and where it comes from (nixpkgs, Flatpak, AppImage, web) |
 | [13 First steps](anleitung/13-erste-schritte.md) | Checklist after the first login (sign-ins, 2FA, sync) |

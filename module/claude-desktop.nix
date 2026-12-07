@@ -20,6 +20,9 @@ lib.mkIf e.claudeDesktop {
       desktopName = "Claude";
       exec = "claude-desktop-starten %U";
       icon = "claude-desktop";
+      # Damit das laufende Claude-Fenster auf diesem Dock-Symbol landet
+      # und nicht als zweites Symbol ganz rechts
+      startupWMClass = "Claude";
       categories = [ "Office" "Utility" ];
       mimeTypes = [ "x-scheme-handler/claude" ]; # Login-Rückleitung aus dem Browser
     })

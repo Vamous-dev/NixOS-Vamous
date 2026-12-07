@@ -9,6 +9,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   topic folders, each with a German README.md and a copy to read. An overview sits on top.
   Kept up to date at login and after `system-apply`; your own files in it stay. Command
   `scripts-folder`, switch `skripteOrdner`.
+- Command note: `config-update` is described as it works now (new version from GitHub).
 
 ## 2026-12-07 – Version 5.32: sharper widget text, bigger panel clock, tidier tray
 

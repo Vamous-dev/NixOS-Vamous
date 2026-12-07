@@ -437,24 +437,37 @@ symbol_holen() {
   command -v wrestool >/dev/null || return 0
   mkdir -p "$ordner" "$(dirname "$starter")"
   local tmp; tmp="$(mktemp -d)"
-  # Alle Symbolgruppen der .exe auspacken und das größte Bild nehmen: bei Sierra Chart
-  # ist das die Weltkugel, die Windows auf dem Schreibtisch zeigt.
-  if wrestool -x -t 14 "$exe" -o "$tmp" 2>/dev/null; then
-    local ico groesste
-    for ico in "$tmp"/*.ico; do
-      [[ -e "$ico" ]] || continue
-      icotool -x -o "$tmp" "$ico" 2>/dev/null || true
-    done
-    groesste="$( { ls -S "$tmp"/*.png 2>/dev/null || true; } | head -n 1)"
-    if [[ -n "$groesste" ]]; then
-      cp -f "$groesste" "$png"
-      rm -f "$ordner/$id.png" "$ordner/$id-v2.png" # Bilder älterer Versionen
-      local system="/run/current-system/sw/share/applications/$id.desktop"
-      if [[ -f "$system" ]]; then
-        sed "s|^Icon=.*|Icon=$png|" "$system" > "$starter"
-        update-desktop-database "$(dirname "$starter")" 2>/dev/null || true
-      fi
+  # Alle Symbolgruppen der .exe einzeln auspacken (eine kaputte Gruppe stört so nicht)
+  # und das größte Bild nehmen: bei Sierra Chart die Weltkugel wie auf dem Windows-Schreibtisch.
+  local liste zeile name ico groesste
+  liste="$(wrestool -l -t 14 "$exe" 2>/dev/null || true)"
+  echo "Symbole in $(basename "$exe"): $(printf '%s\n' "$liste" | grep -c . || true) Gruppen" >&2
+  while IFS= read -r zeile; do
+    name="$(sed -n 's/.*--name=\([^ ]*\).*/\1/p' <<<"$zeile")"
+    name="${name//\'/}"
+    [[ -n "$name" ]] || continue
+    wrestool -x -t 14 -n "$name" "$exe" > "$tmp/gruppe-${name//[^A-Za-z0-9_]/_}.ico" 2>/dev/null || true
+  done <<<"$liste"
+  # Ersatz: einzelne Bilder (RT_ICON), falls die Gruppen nichts liefern
+  if ! ls "$tmp"/*.ico >/dev/null 2>&1 || [[ -z "$(find "$tmp" -name '*.ico' -size +0 2>/dev/null)" ]]; then
+    wrestool -x -t 3 -o "$tmp" "$exe" 2>/dev/null || true
+  fi
+  for ico in "$tmp"/*.ico; do
+    [[ -s "$ico" ]] || continue
+    icotool -x -o "$tmp" "$ico" 2>/dev/null || true
+  done
+  groesste="$( { ls -S "$tmp"/*.png 2>/dev/null || true; } | head -n 1)"
+  if [[ -n "$groesste" ]]; then
+    cp -f "$groesste" "$png"
+    rm -f "$ordner/$id.png" "$ordner/$id-v2.png" # Bilder älterer Versionen
+    local system="/run/current-system/sw/share/applications/$id.desktop"
+    if [[ -f "$system" ]]; then
+      sed "s|^Icon=.*|Icon=$png|" "$system" > "$starter"
+      update-desktop-database "$(dirname "$starter")" 2>/dev/null || true
     fi
+  elif [[ -s "$ordner/$id-v2.png" && -f "/run/current-system/sw/share/applications/$id.desktop" ]]; then
+    # Nichts gefunden: das Bild einer älteren Version behalten, nicht auf das Ersatz-Symbol fallen
+    sed "s|^Icon=.*|Icon=$ordner/$id-v2.png|" "/run/current-system/sw/share/applications/$id.desktop" > "$starter"
   fi
   rm -rf "$tmp"
   return 0
@@ -480,6 +493,7 @@ sierra_nummern() {
   (( hoechste > 1 )) || return 0
   ordner="$HOME/.local/share/icons/trading"
   basis="$ordner/sierrachart-v3.png"
+  [[ -s "$basis" ]] || basis="$ordner/sierrachart-v2.png"
   [[ -s "$basis" ]] || return 0
   command -v magick >/dev/null || return 0
   for (( n = 1; n <= hoechste; n++ )); do

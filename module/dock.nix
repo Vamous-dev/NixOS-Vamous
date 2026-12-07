@@ -47,8 +47,11 @@ let
     name = "dock-reset";
     runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice kdePackages.kconfig systemd ];
     text = ''
-      sanft=0
+      sanft=0; nur_leiste=0; neustart=0
       [ "''${1:-}" = "--sanft" ] && sanft=1
+      # --leiste: nur die Symbole neben der Uhr aufräumen (läuft nach dem Anmelden mehrmals,
+      # weil Programme wie Bitwarden oder Claude ihr Symbol erst später anmelden)
+      [ "''${1:-}" = "--leiste" ] && nur_leiste=1
       stand="$HOME/.local/state/nixos-config"
       merker="$stand/dock-${kennung}"
       mkdir -p "$stand"
@@ -61,11 +64,11 @@ let
       if grep -qs 'icons/trading/sierrachart' "$s" && ! grep -qs 'sierrachart-v3.png' "$s"; then rm -f "$s"; fi
       # Nummern-Starter einer früheren Version (sierrachart-2 ...) gibt es nicht mehr
       rm -f "$HOME"/.local/share/applications/sierrachart-[0-9]*.desktop
-      if [ -x /run/current-system/sw/bin/trading-icons ]; then
+      if [ "$nur_leiste" = 0 ] && [ -x /run/current-system/sw/bin/trading-icons ]; then
         /run/current-system/sw/bin/trading-icons || true
         kbuildsycoca6 >/dev/null 2>&1 || true
       fi
-      if [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
+      if [ "$nur_leiste" = 0 ] && [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
 
       # Ältere Versionen haben ein falsches Sierra-Chart-Symbol aus der .exe geholt.
       # Diese Kopie entfernen; beim nächsten Start von Sierra Chart wird das echte geholt.
@@ -119,24 +122,48 @@ let
       # Sie landen im kleinen Pfeil-Menü (^), sind also nicht weg: dort Rechtsklick →
       # "Immer anzeigen" holt eines zurück. Programme mit eigenem Tray-Symbol (z. B. Claude)
       # werden über ihren Namen gefunden, wenn sie gerade laufen.
+      sni_wert() {
+        local w
+        if w="$(qdbus "$1" "$2" "org.kde.StatusNotifierItem.$3" 2>/dev/null)" && [ "''${w#Error}" = "$w" ]; then
+          printf '%s' "$w"; return 0
+        fi
+        if w="$(qdbus "$1" "$2" org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierItem "$3" 2>/dev/null)" && [ "''${w#Error}" = "$w" ]; then
+          printf '%s' "$w"; return 0
+        fi
+        return 0
+      }
       leiste_aufraeumen() {
         local namen=${lib.escapeShellArg (builtins.toJSON (e.leisteAusblenden or [ ]))}
         [ "$namen" = "[]" ] && return 0
-        local ids="" eintrag dienst pfad id titel
+        local ids="" eintrag dienst pfad id titel pid comm app befehl
         for eintrag in $(qdbus org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
             org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems 2>/dev/null | tr ',' ' '); do
           dienst="''${eintrag%%/*}"; pfad="/''${eintrag#*/}"
           [ "$pfad" = "/$eintrag" ] && pfad="/StatusNotifierItem"
-          id="$(qdbus "$dienst" "$pfad" org.kde.StatusNotifierItem.Id 2>/dev/null || true)"
-          titel="$(qdbus "$dienst" "$pfad" org.kde.StatusNotifierItem.Title 2>/dev/null || true)"
-          [ -n "$id" ] && ids="$ids$id"$'\t'"$titel"$'\n'
+          # Electron-Programme beantworten die einfache Abfrage nicht („UnknownMethod“),
+          # dann über die allgemeine Eigenschaften-Abfrage, zuletzt aus dem Pfad
+          id="$(sni_wert "$dienst" "$pfad" Id)"
+          [ -n "$id" ] || id="''${pfad##*/}"
+          titel="$(sni_wert "$dienst" "$pfad" Title)"
+          # Welches Programm steckt dahinter? Electron-Programme (Bitwarden, Claude, Wave ...)
+          # melden alle dieselbe Kennung chrome_status_icon_1. Plasma unterscheidet sie
+          # inzwischen als „Kennung@Programm“, darum auch den Programmnamen ermitteln.
+          pid="$(qdbus org.freedesktop.DBus / org.freedesktop.DBus.GetConnectionUnixProcessID "$dienst" 2>/dev/null || true)"
+          comm=""; app=""; befehl=""
+          if [ -n "$pid" ] && [ -r "/proc/$pid/comm" ]; then
+            comm="$(cat "/proc/$pid/comm" 2>/dev/null || true)"
+            befehl="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+            app="$(printf '%s' "$befehl" | grep -o '[^ /]*/[^ /]*\.asar' | head -n 1 | cut -d/ -f1 || true)"
+            [ -n "$app" ] || app="$(printf '%s' "$comm" | sed 's/^\.//; s/-wrapped$//; s/-wrap$//')"
+          fi
+          [ -n "$id" ] && ids="$ids$id"$'\t'"$titel"$'\t'"$comm"$'\t'"$app"$'\t'"''${befehl//$'\t'/ }"$'\n'
         done
         local sni
-        sni="$(printf '%s' "$ids" | ${pkgs.jq}/bin/jq -Rsc 'split("\n") | map(select(length > 0) | split("\t") | {id: .[0], titel: (.[1] // "")})')"
+        sni="$(printf '%s' "$ids" | ${pkgs.jq}/bin/jq -Rsc 'split("\n") | map(select(length > 0) | split("\t") | {id: .[0], titel: (.[1] // ""), comm: (.[2] // ""), app: (.[3] // ""), befehl: (.[4] // "")})')"
         # Zur Info: welche Programme gerade ein Symbol neben der Uhr haben
         if [ -n "$ids" ]; then
-          echo "Programme mit Symbol neben der Uhr (Kennung / Name):"
-          printf '%s' "$ids" | sed 's/^/   /; s/\t/  \/  /'
+          echo "Symbole neben der Uhr gerade (Kennung / Name / Programm):"
+          printf '%s' "$ids" | cut -f1,2,4 | sed 's/^/   /; s/\t/  \/  /g'
         fi
         local ergebnis
         ergebnis="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
@@ -148,36 +175,74 @@ let
           function gesucht(s) {
             return namen.some(function (n) {
               var klein = n.toLowerCase();
-              return s.id.toLowerCase().indexOf(klein) >= 0 || s.titel.toLowerCase().indexOf(klein) >= 0;
+              return [s.id, s.titel, s.comm, s.app].some(function (f) { return f.toLowerCase().indexOf(klein) >= 0; })
+                || s.befehl.toLowerCase().indexOf("/" + klein) >= 0 || s.befehl.toLowerCase().indexOf("-" + klein) >= 0;
             });
           }
           var weg = namen.slice();
+          var gefunden = [];
+          function dazu(x) { if (x && weg.indexOf(x) < 0) weg.push(x); }
           sni.forEach(function (s) {
-            var alle = sni.filter(function (x) { return x.id == s.id; }).every(gesucht);
-            if (gesucht(s) && alle && weg.indexOf(s.id) < 0) weg.push(s.id);
+            if (!gesucht(s)) return;
+            gefunden.push(s.titel || s.app || s.id);
+            // Plasmas eigene Unterscheidung „Kennung@Programm“ (eindeutig je Programm)
+            dazu(s.id + "@" + s.app);
+            if (s.comm && !/\.asar/.test(s.befehl)) dazu(s.id + "@" + s.comm);
+            // die nackte Kennung nur, wenn kein anderes (gewünschtes) Programm sie teilt
+            if (sni.filter(function (x) { return x.id == s.id; }).every(gesucht)) dazu(s.id);
           });
+          var entfernt = [];
+          var geaendert = false;
           function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
           panels().forEach(function (p) {
             p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
               var c = desktopById(t.readConfig("SystrayContainmentId"));
               if (!c) { return; }
               // Miniprogramme, die ganz aus der Leiste sollen (nicht nur ins Pfeil-Menü)
-              var raus = ["org.kde.merkuro.contact.applet"];
-              c.widgets().forEach(function (w) { if (raus.indexOf(w.type) >= 0) w.remove(); });
+              // (alles mit „contact“ im Namen: Kontakte aus Merkuro/KAddressBook)
+              function rausDamit(x) { return /contact/i.test(x); }
+              c.widgets().forEach(function (w) { if (rausDamit(w.type)) { entfernt.push(w.type); w.remove(); } });
               c.currentConfigGroup = ["General"];
-              c.writeConfig("extraItems", liste(c, "extraItems").filter(function (x) { return raus.indexOf(x) < 0; }));
-              var zeigen = liste(c, "shownItems").filter(function (x) { return weg.indexOf(x) < 0; });
+              var extra = liste(c, "extraItems");
+              extra.forEach(function (x) { if (rausDamit(x) && entfernt.indexOf(x) < 0) entfernt.push(x); });
+              c.writeConfig("extraItems", extra.filter(function (x) { return !rausDamit(x); }));
+              var bekannt = liste(c, "knownItems");
+              if (bekannt.length) c.writeConfig("knownItems", bekannt.filter(function (x) { return !rausDamit(x); }));
+              var zeigenAlt = liste(c, "shownItems");
+              var zeigen = zeigenAlt.filter(function (x) { return weg.indexOf(x) < 0; });
               var versteckt = liste(c, "hiddenItems");
+              var anzahlVorher = versteckt.length;
               weg.forEach(function (x) { if (versteckt.indexOf(x) < 0) versteckt.push(x); });
+              if (zeigen.length != zeigenAlt.length || versteckt.length != anzahlVorher) geaendert = true;
               c.writeConfig("shownItems", zeigen);
               c.writeConfig("hiddenItems", versteckt);
               c.reloadConfig();
             });
           });
-          print("LEISTE-OK " + weg.join(" "));
+          if (entfernt.length) geaendert = true;
+          print("LEISTE-OK|" + gefunden.join(", ") + "|" + entfernt.join(", ") + (geaendert ? "|NEU" : "|"));
         ' 2>&1)" || true
-        echo "Leiste neben der Uhr: $ergebnis"
+        case "$ergebnis" in
+          *LEISTE-OK*)
+            local gef ent
+            gef="$(printf '%s' "$ergebnis" | sed -n 's/.*LEISTE-OK|\([^|]*\)|.*/\1/p')"
+            ent="$(printf '%s' "$ergebnis" | sed -n 's/.*LEISTE-OK|[^|]*|\([^|]*\)|.*/\1/p')"
+            case "$ergebnis" in *"|NEU"*) neustart=1 ;; esac
+            if [ -n "$gef" ]; then echo "✅ Neben der Uhr ins Pfeil-Menü verschoben: $gef"
+            else echo "ℹ️  Neben der Uhr: keines der auszublendenden Programme läuft gerade (wird beim nächsten Start ausgeblendet)"; fi
+            [ -z "$ent" ] || echo "✅ Aus der Leiste entfernt: $ent" ;;
+          *) echo "⚠️  Leiste neben der Uhr nicht erreichbar: $ergebnis" ;;
+        esac
       }
+      # Die Leiste übernimmt ausgeblendete Symbole und eine neue Anordnung zuverlässig erst
+      # nach einem Neustart der Arbeitsfläche (dauert 2-3 Sekunden, Fenster bleiben offen).
+      oberflaeche_neu() {
+        [ "$neustart" = 1 ] || return 0
+        echo "↻ Arbeitsfläche wird kurz neu geladen, damit die Leiste die Änderungen zeigt ..."
+        systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 \
+          || echo "⚠️  Neu laden ging nicht. Einmal ab- und wieder anmelden."
+      }
+      if [ "$nur_leiste" = 1 ]; then leiste_aufraeumen; oberflaeche_neu; exit 0; fi
 
       vorher_datei="$stand/dock-liste.json"
       vorher="$(cat "$vorher_datei" 2>/dev/null || echo '${builtins.toJSON frueher}')"
@@ -215,12 +280,49 @@ let
       ${lib.optionalString (e.eigeneUhr or true) ''
       # Eigene Uhr: steht in der Leiste noch die KDE-Uhr, jetzt ersetzen (Schritt in
       # schreibtisch-einrichten, ersetzt nur, wo unsere Uhr noch fehlt)
-      if [ "$sanft" = 0 ]; then
-        rm -f "$stand/eigene-uhr-v1"
-        systemctl --user start schreibtisch-einrichten.service >/dev/null 2>&1 || true
-        echo "Uhr unten rechts: geprüft (Städte, Wetter, Kalender)"
-      fi
+      # (wartet, bis das Einrichten fertig ist, damit die Uhr danach in die Mitte kann)
+      [ "$sanft" = 0 ] && rm -f "$stand/eigene-uhr-v1"
+      timeout 120 systemctl --user start schreibtisch-einrichten.service >/dev/null 2>&1 || true
+      # Leiste in drei Teile: links das Dock, in der Mitte Datum und Uhrzeit, rechts der Rest.
+      # Zwei dehnbare Abstandhalter links und rechts der Uhr halten sie genau in der Mitte.
+      mitte="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+        var neu = false;
+        panels().forEach(function (p) {
+          var ws = p.widgets();
+          var uhr = ws.filter(function (w) { return w.type == "org.nixosconfig.uhr"; })[0];
+          var dock = ws.filter(function (w) { return w.type == "org.kde.plasma.icontasks" || w.type == "org.kde.plasma.taskmanager"; })[0];
+          if (!uhr || !dock) return;
+          var sortiert = ws.slice().sort(function (a, b) { return a.index - b.index; });
+          var abst = sortiert.filter(function (w) { return w.type == "org.kde.plasma.panelspacer"; });
+          var rest = sortiert.filter(function (w) { return w.type != "org.kde.plasma.panelspacer" && w.id != uhr.id; });
+          var pos = rest.indexOf(dock);
+          // schon richtig? (Abstand, Uhr, Abstand direkt hinter dem Dock)
+          var soll = rest.slice(0, pos + 1).map(function (w) { return w.id; });
+          var ist = sortiert.map(function (w) { return w.id; });
+          if (abst.length == 2) {
+            soll = soll.concat([abst[0].id, uhr.id, abst[1].id]).concat(rest.slice(pos + 1).map(function (w) { return w.id; }));
+            if (soll.join(";") == ist.join(";")) return;
+          }
+          abst.forEach(function (w) { w.remove(); });
+          var a1 = p.addWidget("org.kde.plasma.panelspacer");
+          var a2 = p.addWidget("org.kde.plasma.panelspacer");
+          [a1, a2].forEach(function (a) { a.currentConfigGroup = ["General"]; a.writeConfig("expanding", true); });
+          var reihe = rest.slice(0, pos + 1).concat([a1, uhr, a2]).concat(rest.slice(pos + 1));
+          reihe.forEach(function (w, i) { w.index = i; });
+          p.currentConfigGroup = ["General"];
+          p.writeConfig("AppletOrder", reihe.map(function (w) { return w.id; }).join(";"));
+          p.reloadConfig();
+          neu = true;
+        });
+        print(neu ? "MITTE-NEU" : "MITTE-OK");
+      ' 2>&1)" || true
+      case "$mitte" in
+        *MITTE-NEU*) echo "✅ Datum und Uhrzeit stehen jetzt in der Mitte der Leiste"; neustart=1 ;;
+        *MITTE-OK*) echo "✅ Datum und Uhrzeit: in der Mitte der Leiste" ;;
+        *) echo "⚠️  Uhr in die Mitte setzen ging nicht: $mitte" ;;
+      esac
       ''}
+      oberflaeche_neu
       case "$ausgabe" in
         *"DOCK-OK 0"*|"") echo "Dock: keine Taskleiste gefunden ($ausgabe)"; exit 1 ;;
         *DOCK-OK*)
@@ -242,6 +344,22 @@ lib.mkMerge [
         Type = "oneshot";
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 10"; # warten, bis die Taskleiste da ist
         ExecStart = "${kdeSkript}/bin/dock-reset --sanft";
+      };
+    };
+    # Symbole neben der Uhr ausblenden: 1 und 4 Minuten nach dem Anmelden noch einmal,
+    # denn Bitwarden, Claude & Co. melden ihr Symbol erst an, wenn sie gestartet sind.
+    systemd.user.services.leiste-aufraeumen = {
+      description = "Symbole neben der Uhr ausblenden (leisteAusblenden)";
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${kdeSkript}/bin/dock-reset --leiste";
+      };
+    };
+    systemd.user.timers.leiste-aufraeumen = {
+      wantedBy = [ "graphical-session.target" ];
+      timerConfig = {
+        OnActiveSec = [ "1min" "4min" ];
+        AccuracySec = "10s";
       };
     };
   })

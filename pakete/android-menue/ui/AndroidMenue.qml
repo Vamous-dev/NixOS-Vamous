@@ -37,13 +37,13 @@ Item {
             Knopf { anchors.horizontalCenter: parent.horizontalCenter; text: "Android einrichten"; betont: true; onClicked: menue.einrichten() }
         }
 
-        // ── Noch keine Apps ──
+        // ── Noch keine Apps (nur der Play Store) ──
         Text {
             width: parent.width; wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            visible: menue.eingerichtet && menue.geladen && menue.apps.length === 0
+            visible: menue.eingerichtet && menue.geladen && menue.apps.length <= 1
             color: menue.textFarbe; opacity: 0.7; font.pixelSize: 12
-            text: "Noch keine Android-Apps. Unten im Play Store holen."
+            text: "Noch keine Android-Apps. Auf Play Store klicken und installieren, sie erscheinen dann hier."
         }
 
         // ── Apps ──
@@ -79,8 +79,8 @@ Item {
                             color: menue.gruen
                             Text {
                                 anchors.centerIn: parent
-                                color: "#0B3D22"; font.bold: true; font.pixelSize: 18
-                                text: modelData.name.charAt(0).toUpperCase()
+                                color: "#0B3D22"; font.bold: true; font.pixelSize: modelData.store ? 22 : 18
+                                text: modelData.store ? "▶" : modelData.name.charAt(0).toUpperCase()
                             }
                         }
                     }
@@ -97,27 +97,12 @@ Item {
                         id: kachelMaus
                         anchors.fill: parent
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: menue.oeffnen(modelData.paket)
+                        onClicked: modelData.store ? menue.store() : menue.oeffnen(modelData.paket)
                     }
                 }
             }
         }
 
-        // ── Play Store ──
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: menue.eingerichtet
-            color: menue.textFarbe
-            opacity: storeMaus.containsMouse ? 1 : 0.55
-            font.pixelSize: 11
-            text: "+ Apps holen (Play Store)"
-            MouseArea {
-                id: storeMaus
-                anchors.fill: parent; anchors.margins: -6
-                hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: menue.store()
-            }
-        }
     }
 
     component Knopf: Rectangle {

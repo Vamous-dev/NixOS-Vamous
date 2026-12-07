@@ -134,8 +134,8 @@ in
       message = "\n❌ newsWichtigkeit: erlaubt sind \"High\" (rot), \"Medium\" (orange), \"Low\" (gelb), \"Holiday\".";
     }
     {
-      assertion = builtins.all (a: lib.elem a [ "sierrachart" "claude" "brave" "ironbeam" "obs" "signal" "thunderbird" ]) (e.autostart or [ ]);
-      message = "\n❌ autostart: erlaubt sind nur \"sierrachart\" \"claude\" \"brave\" \"ironbeam\" \"obs\" \"signal\" \"thunderbird\".";
+      assertion = builtins.all (a: lib.elem a [ "sierrachart" "claude" "brave" "wave" "ironbeam" "obs" "signal" "thunderbird" ]) (e.autostart or [ ]);
+      message = "\n❌ autostart: erlaubt sind nur \"sierrachart\" \"claude\" \"brave\" \"wave\" \"ironbeam\" \"obs\" \"signal\" \"thunderbird\".";
     }
     {
       assertion = builtins.all (w: builtins.isAttrs w && w ? zeit && w ? zeitzone && w ? text

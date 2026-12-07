@@ -86,6 +86,7 @@ let
     obs = "obs";
     signal = "signal-desktop";
     thunderbird = "thunderbird";
+    wave = "waveterm"; # öffnet deine Tabs vom letzten Mal wieder
   };
   autostartEintrag = a: pkgs.makeAutostartItem {
     name = "autostart-${a}";
@@ -162,7 +163,7 @@ in
   };
 
   environment.systemPackages =
-    map autostartEintrag (lib.remove "sierrachart" e.autostart)
+    map autostartEintrag (lib.subtractLists ([ "sierrachart" ] ++ lib.optional (!(e.waveTerminal or false)) "wave") e.autostart)
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 
   # Sierra Chart: fester Bildschirm, maximiert (KDE-Fensterregel)

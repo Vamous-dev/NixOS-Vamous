@@ -137,6 +137,7 @@ Item {
         border.color: aktiv ? akzent : nw.linie
         border.width: 1
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: chipText
             anchors.centerIn: parent
             text: chip.label
@@ -180,7 +181,7 @@ Item {
                 width: 28; height: 28; radius: 8
                 color: knopfMaus.containsMouse ? "#2AFFFFFF" : "#14FFFFFF"
                 border.color: nw.linie
-                Text { anchors.centerIn: parent; text: modelData; color: nw.text; font.pixelSize: 16 }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: modelData; color: nw.text; font.pixelSize: 16 }
                 MouseArea {
                     id: knopfMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: {
@@ -192,6 +193,7 @@ Item {
             }
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: 64; height: 28
             verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
             text: st.wert === 0 && st.nullText !== "" ? st.nullText : st.wert + " " + st.einheit
@@ -237,10 +239,12 @@ Item {
         Column {
             anchors { left: punkt.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 text: (es.waehrungen && es.waehrungen.length === 1 ? es.waehrungen[0].replace("USD", "US") : "") + " NEWS"
                 color: nw.text; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: 2.5
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 text: "Forex Factory · " + (es.wichtigkeit && es.wichtigkeit.length === 1 && es.wichtigkeit[0] === "High" ? "nur rot" : "gefiltert")
                 color: nw.blass; font.pixelSize: 11; font.letterSpacing: 0.5
             }
@@ -284,11 +288,13 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
             spacing: 6
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 text: nw.naechste.length === 0 ? "KEINE ROTEN NEWS MEHR DIESE WOCHE"
                     : (nw.laeuft ? "● JETZT" : "NÄCHSTE  ·  " + nw.tagName(nw.naechste[0].zeit).split("  ·  ")[0] + " " + nw.uhr(nw.naechste[0].zeit) + " Uhr")
                 color: nw.laeuft ? nw.text : "#FFB3BA"; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.5
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: nw.naechste.length > 0
                 text: nw.naechste.length > 0 ? (nw.laeuft ? "LIVE" : nw.countdown(nw.naechste[0].zeit)) : ""
                 color: nw.text; font.family: nw.mono; font.pixelSize: 38; font.weight: Font.Bold
@@ -301,12 +307,14 @@ Item {
                     spacing: 8
                     Rectangle { width: 4; height: 18; radius: 2; color: nw.farbe(modelData.wichtig); anchors.verticalCenter: parent.verticalCenter }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         width: parent.width - 120
                         text: modelData.titel; elide: Text.ElideRight
                         color: nw.text; font.pixelSize: 14; font.weight: Font.DemiBold
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         width: 100; horizontalAlignment: Text.AlignRight
                         text: (modelData.prognose ? "P " + modelData.prognose : "") + (modelData.vorher ? "   V " + modelData.vorher : "")
                         color: nw.blass; font.pixelSize: 11; font.family: nw.mono
@@ -332,10 +340,12 @@ Item {
                     y: 2; width: 2; height: 12; color: nw.text
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     y: 13; anchors.left: parent.left
                     text: "−60 Min."; color: nw.blass; font.pixelSize: 10
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     y: 13; anchors.right: parent.right
                     text: es.an ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher" + (nw.d && nw.d.handy ? ", PC + Handy)" : ")") : "Wecker aus"
                     color: es.an ? nw.text : nw.blass; font.pixelSize: 10
@@ -357,6 +367,7 @@ Item {
             width: liste.width
             spacing: 0
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: nw.ev.length === 0
                 width: parent.width; topPadding: 20
                 horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
@@ -373,6 +384,7 @@ Item {
                     readonly property bool neuerTag: index === 0 || nw.tagKey(nw.ev[index - 1].zeit) !== nw.tagKey(modelData.zeit)
                     readonly property bool vorbei: modelData.zeit < nw.jetzt - 120000
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         visible: zeile.neuerTag
                         topPadding: index === 0 ? 2 : 12; bottomPadding: 4
                         text: nw.tagName(zeile.modelData.zeit)
@@ -385,6 +397,7 @@ Item {
                         color: zeileMaus.containsMouse ? "#14FFFFFF" : "transparent"
                         MouseArea { id: zeileMaus; anchors.fill: parent; hoverEnabled: true }
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             id: zeitText
                             x: 6; anchors.verticalCenter: parent.verticalCenter
                             text: nw.uhr(zeile.modelData.zeit)
@@ -398,12 +411,14 @@ Item {
                         Column {
                             anchors { left: balken.right; leftMargin: 10; right: glocke.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 width: parent.width; elide: Text.ElideRight
                                 text: (nw.es.waehrungen && nw.es.waehrungen.length > 1 ? zeile.modelData.waehrung + "  " : "") + zeile.modelData.titel
                                 color: nw.text; font.pixelSize: 13
                                 font.strikeout: false
                             }
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 visible: zeile.modelData.prognose !== "" || zeile.modelData.vorher !== ""
                                 text: "Prognose " + (zeile.modelData.prognose || "–") + "   ·   Vorher " + (zeile.modelData.vorher || "–")
                                 color: nw.blass; font.pixelSize: 10; font.family: nw.mono
@@ -453,8 +468,8 @@ Item {
                     id: links
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - rechts.width - 8
-                    Text { text: titel; color: nw.text; font.pixelSize: 13; font.weight: Font.DemiBold }
-                    Text { visible: unter !== ""; text: unter; color: nw.blass; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: titel; color: nw.text; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: unter !== ""; text: unter; color: nw.blass; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
                 }
                 Item {
                     id: rechts
@@ -547,6 +562,7 @@ Item {
 
     // ── Fuß ──
     Text {
+        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
         id: fuss
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; bottomMargin: 10 }
         horizontalAlignment: Text.AlignHCenter

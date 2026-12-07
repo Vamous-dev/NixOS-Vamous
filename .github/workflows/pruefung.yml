@@ -17,6 +17,28 @@ jobs:
       - name: Code holen
         uses: actions/checkout@v7.0.1
 
+      # Datenschutz: private Wörter (Vorname, Anmeldename, Gerätemodelle) stehen NICHT
+      # im Repo, sondern im verschlüsselten GitHub-Secret PRIVAT_WOERTER (ein Wort pro Zeile,
+      # Einstellungen → Secrets and variables → Actions). Ohne Secret wird der Schritt übersprungen.
+      - name: Private Wörter prüfen (Dateien und Commit-Texte dieser Änderung)
+        env:
+          PRIVAT_WOERTER: ${{ secrets.PRIVAT_WOERTER }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          if [ -z "$PRIVAT_WOERTER" ]; then echo "::notice::Secret PRIVAT_WOERTER fehlt, Prüfung übersprungen."; exit 0; fi
+          liste="$(mktemp)"; printf '%s\n' "$PRIVAT_WOERTER" | sed 's/\r$//' | grep -v '^\s*$' > "$liste"
+          treffer=0
+          if git grep -I -i -w -q -F -f "$liste" -- . ; then
+            echo "::error::Ein privates Wort steht in einer Datei:"; git grep -I -i -w -l -F -f "$liste" -- . | sed 's/^/   /'; treffer=1
+          fi
+          git fetch -q --deepen=50 origin "$GITHUB_REF" 2>/dev/null || true
+          if [ -n "$VORHER" ] && git cat-file -e "$VORHER" 2>/dev/null; then bereich="$VORHER..HEAD"; else bereich="-1 HEAD"; fi
+          if git log --format=%B $bereich | grep -i -w -q -F -f "$liste"; then
+            echo "::error::Ein privates Wort steht in einer Commit-Nachricht dieser Änderung."; treffer=1
+          fi
+          rm -f "$liste"
+          exit $treffer
+
       - name: Nix installieren
         uses: cachix/install-nix-action@v32.1.0
         with:

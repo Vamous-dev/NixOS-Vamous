@@ -1,11 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- KI-Menü: großes und kleines Funkeln (eigenes Symbol, kein Firmenlogo) -->
+  <!-- KI-Menü: Schrift „AI“ auf blau-lila Feld (eigenes Symbol, kein Firmenlogo).
+       Buchstaben als Linien gezeichnet, damit sie auch ganz klein in der Leiste scharf bleiben. -->
   <defs>
     <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7AA2FF"/>
-      <stop offset="1" stop-color="#B46CFF"/>
+      <stop offset="0" stop-color="#4F7DF3"/>
+      <stop offset="1" stop-color="#9B4DF0"/>
     </linearGradient>
   </defs>
-  <path fill="url(#v)" d="M28 6 C30 20 36 26 50 28 C36 30 30 36 28 50 C26 36 20 30 6 28 C20 26 26 20 28 6 Z"/>
-  <path fill="url(#v)" d="M48 38 C49 44 52 47 58 48 C52 49 49 52 48 58 C47 52 44 49 38 48 C44 47 47 44 48 38 Z"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#v)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 49 L25.5 16 L36.5 49"/>
+    <path d="M19 38 L32 38"/>
+    <path d="M49 16 L49 49"/>
+  </g>
 </svg>

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.29: AI menu with a clear "AI" icon
+
+- The AI menu icon (dock and next to the clock) now shows the letters **AI** in white on a
+  blue-purple tile instead of the sparkle, so it is recognisable at a glance. New icon name
+  `nixos-ki-menue-ai`, so KDE does not keep showing the old cached picture.
+
 ## 2026-12-07 – Version 5.28: PC performance widget in detail
 
 - **PC-Leistung** now shows much more: every core as its own column (blue = performance

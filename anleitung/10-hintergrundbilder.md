@@ -17,6 +17,38 @@ wurden aussortiert.
 **Auswählen:** Rechtsklick auf den Desktop → „Hintergrund festlegen“ (KDE) bzw.
 Einstellungen → Hintergrund (GNOME).
 
+## Live-Chart als Hintergrund (Standard)
+
+Auf jedem Bildschirm füllt ein **Live-BTC-Chart** (TradingView) den Schreibtisch. Er liegt
+hinter allen Fenstern wie ein Hintergrund, ist aber bedienbar: anklicken, Mausrad zum Zoomen,
+ziehen zum Verschieben, Zeitrahmen und Symbol oben im Chart umstellen. Deine
+Schreibtisch-Widgets (Uhren, Wetter, Kalender, Notizen) liegen darüber.
+
+**Knopf neben der Uhr** (Bild-Symbol): „BTC-Chart“, „Bilder: alle 30 Min wechseln“ oder
+„Nächstes Bild“. Deine Wahl bleibt nach einem Neustart erhalten. Im Terminal:
+
+```bash
+wallpaper-mode chart
+```
+
+```bash
+wallpaper-mode rotate
+```
+
+```bash
+wallpaper-mode next
+```
+
+Einstellungen in `einstellungen.nix`: `btcChart` (an/aus), `btcChartSymbol`
+(TradingView-Schreibweise, z.B. `"BINANCE:BTCUSDT"`), `btcChartZeitrahmen` (`"15"`, `"60"`, `"D"` …),
+`btcChartAdresse` (eine andere Chart-Seite, z.B. `"https://..."`, statt TradingView).
+
+Gut zu wissen: Der Chart ist eine echte Webseite. Je Bildschirm braucht er etwa so viel wie ein
+Browser-Tab (Arbeitsspeicher, etwas Grafik), auch wenn Fenster davor liegen. Wer ihn nicht
+braucht, schaltet mit dem Knopf auf Bilder um, dann läuft nichts mehr. Desktop-Symbole auf einem
+Bildschirm liegen unter dem Chart (die Widgets nicht). TradingView sieht dabei deine IP-Adresse,
+wie beim normalen Aufruf im Browser.
+
 ## Dynamischer Hintergrund (folgt der Sonne)
 
 Auf dem PC (KDE) ist ein **dynamischer Hintergrund** eingestellt: **alle 30 Minuten ein anderes** von 136

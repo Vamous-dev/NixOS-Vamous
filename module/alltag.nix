@@ -61,8 +61,28 @@ let
   gnomeUhren = map (z: staedte.${z}) (lib.filter (z: staedte ? ${z}) e.weltuhren);
 
   # ── KDE-Fensterregeln ──
+  hauptMonitor = lib.findFirst (m: (m.prioritaet or 0) == 1) null (e.monitore or [ ]);
   kwinRegeln =
-    lib.optional (e.sierraChart && e.sierraChartBildschirm >= 0) {
+    # Kooha liegt wie ein Schreibtisch-Element oben links unter allen Fenstern
+    # (Startplatz unter dem Rechner; du kannst es verschieben).
+    lib.optional ((e.kooha or false) && hauptMonitor != null) {
+      id = "kooha";
+      text = ''
+        [kooha]
+        Description=Kooha: auf dem Schreibtisch, unter allen Fenstern
+        wmclass=.*[Kk]ooha.*
+        wmclassmatch=3
+        position=${toString (hauptMonitor.x + 40)},${toString (hauptMonitor.y + 560)}
+        positionrule=3
+        below=true
+        belowrule=2
+        skiptaskbar=true
+        skiptaskbarrule=2
+        skipswitcher=true
+        skipswitcherrule=2
+      '';
+    }
+    ++ lib.optional (e.sierraChart && e.sierraChartBildschirm >= 0) {
       id = "sierrachart";
       text = ''
         [sierrachart]

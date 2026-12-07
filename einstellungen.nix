@@ -249,8 +249,9 @@
   # Dock-Symbol (Sierra-Symbol mit Zahl 1, 2, 3 ...). Instanz 1 = Ordner SierraChart,
   # 2, 3 ... = Sierras eigene Instanzen (in Sierra: File → New Instance, Ordner
   # SierraChart/SierraChartInstance_2 ...) oder weitere Ordner wie drive_c/SierraChart2.
-  # 1 = nur ein Symbol wie bisher.
-  sierraInstanzen = 2;
+  # Öffnest du mehr (z. B. Instanz 10), zeigt das Dock auch dafür das Symbol mit der Zahl
+  # (bis 20; Rechtsklick auf Sierra Chart → „Instanz N starten“). 1 = nur ein Symbol.
+  sierraInstanzen = 3;
   # Tägliche Sicherung der Sierra-Chart-Daten (23:30), nur wenn die Platte angeschlossen ist.
   # Ordner auf der externe SSD (Name der Platte steht im Dateimanager). "" = aus.
   sierraChartSicherung = "/run/media/nutzer/SSD/SierraChart-Sicherung";

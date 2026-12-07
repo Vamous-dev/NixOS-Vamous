@@ -242,15 +242,20 @@ die Zwischenablage, zum schnellen Verschicken. Einmal einrichten: in Proton Meet
 „Meine Räume“ beim „Persönlichen Meetingraum“ auf „Kopieren“, dann im Menü einfügen. Der
 Link bleibt nur auf diesem PC. Im Hintergrund läuft nichts. Aus: `protonMenue = false;`
 
-### CME Liquidity Tool (Symbol neben der Uhr)
+### CME Liquidity Tool (auf dem Schreibtisch)
 
-Neben der Uhr sitzt ein dunkelblaues Symbol mit grünen und roten Balken. Ein Klick
-öffnet das **CME Liquidity Tool** (Liquidität, Spread und Markttiefe pro Kontrakt) in
-einem kleinen eigenen Fenster, ohne Brave. Ein zweiter Klick klappt es wieder weg, deine
-Ansicht bleibt. Beim ersten Mal meldest du dich mit deinem kostenlosen CME-Konto an, das
-Login bleibt gespeichert. Die **Menge (QTY / Lot Size) steht beim Öffnen auf 100**. Du
-kannst sie im Tool jederzeit ändern. Andere Voreinstellung: `cmeMenge = 50;` in den
-Einstellungen. Befehl: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
+Das **CME Liquidity Tool** (Liquidität, Spread und Markttiefe pro Kontrakt) sitzt als
+Widget direkt auf dem Schreibtisch, wie Wetter und Befehls-Notiz. Verschieben und
+Größe ändern wie bei jedem Widget. Oben im Widget: ⌂ Startseite, ⟳ neu laden, − und +
+für kleinere oder größere Schrift. Beim ersten Mal meldest du dich mit deinem
+kostenlosen CME-Konto an, das Login bleibt gespeichert (eigenes Profil, nicht Brave).
+Die **Menge (QTY / Lot Size) steht beim Laden auf 100**. Du kannst sie im Tool jederzeit
+ändern. Andere Voreinstellung: `cmeMenge = 50;` in den Einstellungen.
+Auf GNOME geht das nicht auf dem Schreibtisch: dort öffnet ein Symbol oben rechts ein
+kleines Fenster. Befehl für das Fenster: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
+
+In Brave gibt es dazu den Lesezeichen-Ordner **CME**: Liquidity Tool, Anleitung und die
+CME-Dokumentation auf Atlassian (Client Systems Wiki, Liquidity-Tool-Datensätze).
 
 ### Standard Notes
 

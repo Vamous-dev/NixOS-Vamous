@@ -103,9 +103,10 @@ let
       cat <<TEXT
       WAS LIEGT WO
         ~/nixos-config            die Konfiguration (Git, geht auf GitHub, ohne persoenlich.nix)
-        Dokumente/Claude          ALLES von Claude: Chats, Projekte, Gedächtnis, Artefakte, Exporte
+        Dokumente/Obsidian        ALLES von Claude (Obsidian-Tresor): Claude-Chats, -Projekte,
+                                  -Gedächtnis, -Artefakte, -Exporte, Mini-Programme
         Dokumente/Mini-Programme  deine kleinen Skripte (pc-customize)
-        Dokumente/Obsidian        Obsidian-Tresor (darin "Claude" = Verknüpfung auf Dokumente/Claude)
+        Dokumente/Archive         alte Config-ZIPs (aufräumen: zip-cleanup)
         Dokumente/NixOS-Configs   hier die Config-ZIPs speichern (nixos-config-update)
         Dokumente/Books, Whitepapers  Bücher und Papers
         Dokumente/Kindle-Dokumente    PDFs vom Kindle (kindle-usb)
@@ -121,6 +122,28 @@ let
       eza --tree --level="''${1:-2}" --only-dirs --icons=auto "$dok" 2>/dev/null || ls -R "$dok"
       echo
       echo "Tiefer schauen: folders 3"
+    '';
+  };
+
+  # Befehl "zip-cleanup": alte nixos-config-ZIPs in den Papierkorb (die neuesten bleiben)
+  zipAufraeumen = pkgs.writeShellApplication {
+    name = "zip-cleanup";
+    runtimeInputs = with pkgs; [ findutils coreutils glib xdg-user-dirs ];
+    text = ''
+      behalten="''${1:-3}"
+      dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+      [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
+      dl="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
+      [ -n "$dl" ] && [ "$dl" != "$HOME" ] || dl="$HOME/Downloads"
+      mapfile -t alle < <(find "$dok" "$dl" -maxdepth 3 -type f -iname 'nixos-config*.zip' -printf '%T@\t%p\n' 2>/dev/null | sort -rn | cut -f2-)
+      echo "Gefunden: ''${#alle[@]} Config-ZIPs. Die neuesten $behalten bleiben."
+      n=0
+      for f in "''${alle[@]}"; do
+        n=$((n + 1))
+        [ "$n" -le "$behalten" ] && { echo "  bleibt: $f"; continue; }
+        gio trash "$f" && echo "  → Papierkorb: $f"
+      done
+      echo "Fertig. Versehentlich gelöscht? Im Papierkorb wiederherstellen."
     '';
   };
 
@@ -208,7 +231,7 @@ in
     };
   };
 
-  environment.systemPackages = [ ordnerUebersicht ] ++
+  environment.systemPackages = [ ordnerUebersicht zipAufraeumen ] ++
     map autostartEintrag (lib.subtractLists ([ "sierrachart" ] ++ lib.optional (!(e.waveTerminal or false)) "wave") e.autostart)
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 

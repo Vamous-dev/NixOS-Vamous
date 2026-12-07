@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.15: 136 dynamic wallpapers, new one every 30 minutes
+
+- **136 dynamic wallpapers** instead of 12: a large collection (landscapes, cities, rooms,
+  graphics), GNOME and KDE day/night pairs. Pictures with logos or mascots of other systems are
+  left out, names are neutral. All are built once at 4K (download about 850 MB, takes a few minutes).
+- New default `dynamischerHintergrund = "Zufall";`: a different dynamic wallpaper every
+  `hintergrundDiashowMinuten` minutes (30), same on all screens. Mojave is left out of the rotation.
+- `wallpaper-dynamic Zufall` picks one at random right away, `wallpaper-dynamic list` shows all.
+
 ## 2026-12-07 – Version 5.14: Meta+Ctrl+V types passwords into any Android field
 
 - The clipboard reaches Android (`android-clipboard-push --test` says OK), but some fields,

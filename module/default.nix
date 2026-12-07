@@ -32,6 +32,7 @@
     ./arbeitsfenster.nix
     ./schreibtisch.nix
     ./befehls-notiz.nix
+    ./schreibtisch-widgets.nix
     ./pc-anpassen.nix
     ./uebersetzer.nix
     ./obsidian.nix

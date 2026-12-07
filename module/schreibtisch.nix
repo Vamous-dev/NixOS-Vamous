@@ -191,6 +191,46 @@ let
       echo "Befehls-Notiz: $ausgabe"
       case "$ausgabe" in *BEFEHLE-OK*) touch "$stand/befehls-notiz-v1" ;; esac
     fi
+    ${lib.optionalString (e.wetterWidget or true) ''
+    # Wetter-Widget ohne Ortsanzeige: ersetzt einmal das KDE-Wetter (Schreibtisch und
+    # Leiste), sonst kommt es rechts neben die Befehls-Notiz. Danach frei verschiebbar.
+    if [ ! -e "$stand/wetter-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.wetter";
+        var da = false;
+        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
+        desktops().forEach(function (dd) {
+          dd.widgets("org.kde.plasma.weather").forEach(function (w) {
+            var g = w.geometry;
+            if (!da) {
+              if (!dd.addWidget(typ, g.x, g.y, Math.max(g.width, 320), Math.max(g.height, 330))) return;
+              da = true;
+            }
+            w.remove();
+          });
+        });
+        if (!da && d.addWidget(typ, 800, 140, 320, 330)) da = true;
+        if (da) panels().forEach(function (p) { p.widgets("org.kde.plasma.weather").forEach(function (w) { w.remove(); }); });
+        print(da ? "WETTER-OK" : "WETTER-FEHLT");
+      ''} 2>&1)" || true
+      echo "Wetter-Widget: $ausgabe"
+      case "$ausgabe" in *WETTER-OK*) touch "$stand/wetter-v1" ;; esac
+    fi
+    ''}
+    ${lib.optionalString (e.kalenderWidget or true) ''
+    # Kalender-Widget: einmal anlegen (unter dem Wetter), danach frei verschiebbar.
+    if [ ! -e "$stand/kalender-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.kalender";
+        var da = false;
+        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
+        if (!da && d.addWidget(typ, 800, 490, 560, 600)) da = true;
+        print(da ? "KALENDER-OK" : "KALENDER-FEHLT");
+      ''} 2>&1)" || true
+      echo "Kalender-Widget: $ausgabe"
+      case "$ausgabe" in *KALENDER-OK*) touch "$stand/kalender-v1" ;; esac
+    fi
+    ''}
   '';
 
   # Rechtsklick auf den Papierkorb: "Papierkorb leeren" statt nur "Leeren".
@@ -235,7 +275,7 @@ lib.mkIf (e.desktop == "kde") {
             head -c 300 "$f" | tr '\n' ' '; echo
           done
           echo "--- Notiz-Widgets ---"
-          grep -n 'noteId\|plugin=org.kde.plasma.notes\|plugin=org.nixosconfig.befehle' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>&1 || true
+          grep -n 'noteId\|plugin=org.kde.plasma.notes\|plugin=org.nixosconfig' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>&1 || true
           echo "--- Befehls-Widget: Fehlermeldungen von Plasma ---"
           ls -la /run/current-system/sw/share/plasma/plasmoids/org.nixosconfig.befehle/contents/ui 2>&1 || true
           journalctl --user -b --no-pager -o short 2>&1 | grep -iE 'befehle|Notiz\.qml|inhalt\.js' | tail -n 40 || true

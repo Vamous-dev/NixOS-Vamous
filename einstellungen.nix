@@ -120,6 +120,7 @@
   notizenAbgleich = true; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
   hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet); Klick darauf = Bericht für Claude
   hitzeWarnungAb = 92; # ab wie viel Grad gewarnt wird (ab etwa 97 bremst der PC)
+  hitzeAufzeichnung = true; # Hitze-Woche: zeichnet je Minute Temperatur, P-/E-Kern-Last und Verursacher auf; Bericht mit heat-week
   temperaturWidget = true; # CPU-Temperatur als Kurve: Widget auf dem Schreibtisch (GNOME: oben in der Leiste), Wave-Knopf "Hitze", Befehl heat-watch
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
   ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)

@@ -59,6 +59,10 @@ def argumente(liste):
     return p.parse_args(liste)
 
 
+# Format der gespeicherten Bilder: 2 = nur der Chart (Lot Size 100), zugeschnitten.
+# Ändert sich das Format, holt das Widget die Bilder einmal neu.
+FORMAT = 2
+
 # Nächstes Bild: im Hauptrahmen direkt, im eingebetteten Tool (iframe) per Nachricht
 WEITER = (
     "window.__nixosCmeWeiter && window.__nixosCmeWeiter();"
@@ -134,14 +138,17 @@ class CmeFenster(Gtk.Application):
             alt = json.loads((self.ordner / "stand.json").read_text())
         except (OSError, ValueError):
             pass
-        if not a.immer and alt.get("status") == "ok" and time.time() - alt.get("zeit", 0) < 12 * 3600:
+        neu = alt.get("format") == FORMAT
+        if not a.immer and neu and alt.get("status") == "ok" and time.time() - alt.get("zeit", 0) < 12 * 3600:
             print("CME: Werte sind aktuell, nichts zu tun.")
             return 0
-        self.stand = {"zeit": alt.get("zeit", 0), "bilder": alt.get("bilder", {}), "status": "laeuft"}
+        # Bilder in altem Format (ganze Seite statt Chart) nicht weiter anzeigen
+        self.stand = {"zeit": alt.get("zeit", 0) if neu else 0, "bilder": alt.get("bilder", {}) if neu else {},
+                      "status": "laeuft", "format": FORMAT}
         self.skripte(a, "window.__nixosCme = Object.assign(window.__nixosCme || {}, {sammeln: true});")
         self.haupt = self.fenster(a.start, breite=1280, hoehe=1100)
         self.hold()
-        GLib.timeout_add_seconds(600, self.abbrechen, "zeit")  # spätestens nach 10 Minuten
+        GLib.timeout_add_seconds(1500, self.abbrechen, "zeit")  # spätestens nach 25 Minuten (30 Bilder)
         return 0
 
     def stand_schreiben(self, status):

@@ -26,7 +26,11 @@ PlasmoidItem {
         { kurz: "tiefe", name: "Book Depth" }
     ]
     readonly property string bildName: produkt + "-" + analyse
-    readonly property bool hatBild: stand.bilder !== undefined && stand.bilder[bildName] !== undefined
+    // Format 2 = nur der Chart mit Lot Size 100. Ältere Bilder (ganze Seite) nicht zeigen,
+    // sondern einmal von selbst neu holen.
+    readonly property bool neuesFormat: stand.format === 2
+    property bool neuGeholt: false
+    readonly property bool hatBild: neuesFormat && stand.bilder !== undefined && stand.bilder[bildName] !== undefined
 
     readonly property color grund: "#E61B2230"
     readonly property color schrift: "#F2F4F8"
@@ -45,6 +49,11 @@ PlasmoidItem {
                 root.heim = teile[0].trim();
                 try { root.stand = JSON.parse(teile[1] || "{}"); } catch (e) { root.stand = {}; }
                 root.holtGerade = (teile[2] || "").trim() === "laeuft";
+                if (!root.neuesFormat && !root.holtGerade && !root.neuGeholt && root.stand.bilder !== undefined) {
+                    root.neuGeholt = true;
+                    root.ausfuehren("systemctl --user start --no-block cme-sammeln-jetzt.service");
+                    root.holtGerade = true;
+                }
             }
             shell.disconnectSource(quelle);
         }
@@ -64,8 +73,8 @@ PlasmoidItem {
     }
 
     fullRepresentation: Rectangle {
-        Layout.minimumWidth: 420
-        Layout.minimumHeight: 300
+        Layout.minimumWidth: 280
+        Layout.minimumHeight: 220
         Layout.preferredWidth: 820
         Layout.preferredHeight: 560
         color: root.grund
@@ -95,9 +104,11 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 spacing: 4
                 Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "CME Liquidity"; color: root.schrift; font.bold: true; font.pixelSize: 13; Layout.rightMargin: 6 }
-                Item { Layout.fillWidth: true }
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideRight
                     color: root.blass
                     font.pixelSize: 11
                     text: root.holtGerade ? "holt gerade …" : (root.stand.zeit ? "Stand " + root.zeitText(root.stand.zeit) : "")
@@ -119,7 +130,8 @@ PlasmoidItem {
                     }
                 }
             }
-            RowLayout {
+            // Analyse-Knöpfe und Hinweis: brechen um, wenn das Widget schmal ist
+            Flow {
                 Layout.fillWidth: true
                 spacing: 4
                 Repeater {
@@ -131,8 +143,7 @@ PlasmoidItem {
                         onGeklickt: Plasmoid.configuration.analyse = modelData.kurz
                     }
                 }
-                Item { Layout.fillWidth: true }
-                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; color: root.blass; font.pixelSize: 11; text: "1D · Lot Size 100 · Chicago" }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; color: root.blass; font.pixelSize: 11; height: 24; verticalAlignment: Text.AlignVCenter; leftPadding: 6; text: "1D · Lot Size 100 · Chicago" }
             }
 
             Rectangle {

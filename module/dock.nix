@@ -44,7 +44,7 @@ let
   #    dann bleiben Symbole, die du selbst angeheftet hast, hinten dran)
   kdeSkript = pkgs.writeShellApplication {
     name = "dock-reset";
-    runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice kdePackages.kconfig ];
     text = ''
       sanft=0
       [ "''${1:-}" = "--sanft" ] && sanft=1
@@ -54,11 +54,15 @@ let
       # Beim Anmelden nur einmal pro Listen-Version, dock-reset immer
       if [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
 
-      # Ältere Versionen haben das Sierra-Chart-Symbol aus der .exe geholt (eine Weltkugel).
-      # Diese Kopie entfernen, damit das eigene Symbol aus der Konfiguration gilt.
+      # Ältere Versionen haben ein falsches Sierra-Chart-Symbol aus der .exe geholt.
+      # Diese Kopie entfernen; beim nächsten Start von Sierra Chart wird das echte geholt.
       if grep -qs 'icons/trading/sierrachart.png' "$HOME/.local/share/applications/sierrachart.desktop"; then
         rm -f "$HOME/.local/share/applications/sierrachart.desktop" "$HOME/.local/share/icons/trading/sierrachart.png"
       fi
+      # Spotify setzt seinen Fensternamen erst spät ("Spotify") und landete so als zweites
+      # Symbol im Dock. Diese Zuordnung sagt der Leiste, dass es zu spotify.desktop gehört.
+      kwriteconfig6 --file taskmanagerrulesrc --group Mapping --key Spotify spotify || true
+      kwriteconfig6 --file taskmanagerrulesrc --group Mapping --key spotify spotify || true
       # Startmenü-Verzeichnis neu einlesen, sonst kennt die Leiste neue Starter
       # (Trennstriche, Android-Apps) noch nicht und lässt sie weg
       kbuildsycoca6 >/dev/null 2>&1 || true

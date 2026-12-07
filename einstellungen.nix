@@ -106,7 +106,7 @@
   kalenderWidget = true; # Kalender auf dem Schreibtisch: Termine + Erinnerungen aus Proton Calendar (Link im Widget einfügen)
   protonMenue = true; # kleines Proton-Symbol neben der Uhr: Klick klappt Mail, Kalender, Drive, Docs, Sheets, Meet auf
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)
-  notizenAbgleich = false; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
+  notizenAbgleich = true; # VERSUCH: Tab "Notizen" gleicht mit Standard Notes ab (Notiz "PC-Notizblock"). An/aus mit notes-sync-on / notes-sync-off
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

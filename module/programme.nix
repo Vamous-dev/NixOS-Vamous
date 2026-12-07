@@ -50,6 +50,27 @@ in
     ++ wenn e.appStore [ "com.github.tchx84.Flatseal" ] # Rechte der Flatpaks einstellen
     ++ e.flatpakProgramme;
 
+  # FreeTube aktuell halten: 2 Minuten nach dem Start und danach alle 3 Stunden
+  # nach einer neuen Version schauen (YouTube ändert oft etwas, FreeTube zieht schnell nach).
+  # Die neue Version gilt beim nächsten Öffnen von FreeTube. Sofort: freetube-repair
+  systemd.services.freetube-aktualisieren = lib.mkIf e.freetube {
+    description = "FreeTube auf die neueste Version bringen";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.flatpak}/bin/flatpak update -y --noninteractive io.freetubeapp.FreeTube";
+    };
+  };
+  systemd.timers.freetube-aktualisieren = lib.mkIf e.freetube {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "3h";
+      Persistent = true;
+    };
+  };
+
   programs.firefox = lib.mkIf e.firefox {
     enable = true;
     languagePacks = [ "de" "en-US" ];

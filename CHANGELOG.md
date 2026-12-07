@@ -39,6 +39,18 @@ Git-Verlauf (`system-log`) und auf GitHub.
   (^). List `leisteAusblenden` in einstellungen.nix; right-click → "Always show" brings
   one back. `dock-reset` also lists which programs have an icon there.
 
+**CPU temperature as a curve (desktop, GNOME bar, Wave)**
+
+- New desktop widget **CPU-Temperatur** (above the weather widget, then movable): big
+  current temperature in colour (green, yellow, orange, red from the warning level), a curve
+  of the last 10 minutes, CPU load as a faint area behind it, and which program works the
+  most. A click copies the heat report for Claude (same as `heat-report`).
+- GNOME: the temperature sits in the top bar, a click shows the same curve.
+- Wave: new button **Hitze** = `heat-watch`, the curve in the terminal (also usable anywhere).
+- Costs almost nothing: the PC watcher already reads the temperature; it now writes it every
+  5 seconds into a tiny file in memory (no SSD writes). Widget, GNOME bar and Wave only read
+  that file, nothing measures twice. Switch: `temperaturWidget`.
+
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**

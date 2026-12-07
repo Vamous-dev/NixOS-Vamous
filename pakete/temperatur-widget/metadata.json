@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.temperatur",
+        "Name": "CPU-Temperatur",
+        "Description": "Aktuelle CPU-Temperatur mit Kurve der letzten 10 Minuten. Klick = Hitze-Bericht für Claude",
+        "Icon": "temperature-normal",
+        "Category": "System Information",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -11,6 +11,10 @@
 #   (auch: hitze-bericht). Kurzer Bericht ohne Persönliches (Temperatur-Verlauf,
 #   größte CPU-Verbraucher, Drosselung, Lüfter, Update ja/nein) → Zwischenablage
 #   und Dokumente/hitze-bericht.txt, einfach bei Claude einfügen.
+# Temperatur-Kurve (temperaturWidget): der Wächter schreibt alle 5 Sekunden
+#   Temperatur + CPU-Last der letzten 10 Minuten in eine winzige Datei im
+#   Arbeitsspeicher. Daraus zeichnen das Schreibtisch-Widget, die GNOME-Leiste
+#   und  heat-watch  (Wave-Knopf "Hitze") ihre Kurve. Gemessen wird nur einmal.
 # Nachsehen, was der Wächter gemeldet hat:  journalctl --user -u system-waechter
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
@@ -19,6 +23,7 @@ let
   e = einstellungen;
   hitze = e.hitzeWarnung or true;
   sierra = (e.sierraWaechter or true) && (e.sierraChart or true);
+  temperatur = e.temperaturWidget or true;
   waechter = pkgs.writers.writePython3Bin "system-waechter" { flakeIgnore = [ "E501" "W503" ]; }
     (builtins.readFile ../werkzeuge/system-waechter.py);
   werkzeuge = with pkgs; [ libnotify procps wl-clipboard ];
@@ -27,9 +32,15 @@ let
     export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
     exec ${waechter}/bin/system-waechter --bericht "$@"
   '';
+  # Temperatur-Kurve im Terminal (Wave-Knopf "Hitze")
+  kurve = name: pkgs.writeShellScriptBin name ''
+    export HITZE_AB=${toString (e.hitzeWarnungAb or 92)}
+    exec ${waechter}/bin/system-waechter --live "$@"
+  '';
 in
-lib.mkIf (hitze || sierra) {
-  environment.systemPackages = lib.optionals hitze [ (bericht "heat-report") (bericht "hitze-bericht") ];
+lib.mkIf (hitze || sierra || temperatur) {
+  environment.systemPackages = lib.optionals (hitze || temperatur) [ (bericht "heat-report") (bericht "hitze-bericht") ]
+    ++ lib.optionals temperatur [ (kurve "heat-watch") (kurve "hitze-kurve") ];
 
   systemd.user.services.system-waechter = {
     description = "PC-Wächter: warnt bei Hitze und bei Problemen mit Sierra Chart";
@@ -41,6 +52,7 @@ lib.mkIf (hitze || sierra) {
       HITZE = if hitze then "1" else "0";
       HITZE_AB = toString (e.hitzeWarnungAb or 92);
       SIERRA = if sierra then "1" else "0";
+      TEMPERATUR = if temperatur then "1" else "0";
     };
     serviceConfig = {
       ExecStart = "${waechter}/bin/system-waechter";

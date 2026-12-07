@@ -2,6 +2,7 @@
 // Speichert To-dos, Notizen und Trade-Kommentare in den Widget-Einstellungen
 // (~/.config/plasma-org.kde.plasma.desktop-appletsrc), liest die Trades aus
 // ~/Videos/Trades/trades.jsonl (schreibt der Dienst trade-aufnahme).
+// Tabs: 0 Befehle, 1 Shortcuts, 2 Notizen, 3 Trades
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -29,10 +30,11 @@ PlasmoidItem {
             leser.disconnectSource(quelle);
         }
     }
-    // Trades neu einlesen: alle 5 Sekunden, solange der Tab "Trades" offen ist
+    // Trades neu einlesen: nur solange der Tab "Trades" offen ist, alle 10 Sekunden.
+    // Sonst läuft im Hintergrund nichts (kein Timer, keine Abfrage).
     Timer {
-        interval: 5000; repeat: true; triggeredOnStart: true
-        running: Plasmoid.configuration.tab === 2
+        interval: 10000; repeat: true; triggeredOnStart: true
+        running: Plasmoid.configuration.tab === 3
         onTriggered: leser.connectSource(root.leseBefehl)
     }
 

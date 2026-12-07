@@ -62,7 +62,7 @@ Item {
 
     // Zusammenfassung für heute
     property var heute: {
-        var z = { n: 0, plus: 0, minus: 0, dollar: 0, ticks: 0 };
+        var z = { n: 0, plus: 0, minus: 0, dollar: 0, ticks: 0, dauer: 0, laengste: 0 };
         var h = new Date().toDateString();
         for (var i = 0; i < trades.length; i++) {
             var t = trades[i];
@@ -71,6 +71,8 @@ Item {
             if (t.dollar > 0) z.plus++; else if (t.dollar < 0) z.minus++;
             z.dollar += t.dollar || 0;
             z.ticks += (t.ticks || 0) * (t.menge || 1);
+            z.dauer += t.dauer || 0;
+            z.laengste = Math.max(z.laengste, t.dauer || 0);
         }
         return z;
     }
@@ -91,7 +93,7 @@ Item {
 
             // Heute
             Rectangle {
-                width: parent.width; height: 58; radius: 10
+                width: parent.width; height: heute.n > 0 ? 74 : 58; radius: 10
                 color: f.pille; border.color: f.kante
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
@@ -104,6 +106,11 @@ Item {
                         text: heute.n === 0 ? "noch nichts gehandelt"
                             : heute.plus + " Gewinner · " + heute.minus + " Verlierer · " + vorzeichen(Math.round(heute.ticks * 10) / 10) + " Ticks"
                         font.pixelSize: 13; color: f.tinte
+                    }
+                    Text {
+                        visible: heute.n > 0
+                        text: "Dauer Ø " + dauer(Math.round(heute.dauer / Math.max(1, heute.n))) + " · längster " + dauer(heute.laengste)
+                        font.pixelSize: 12; color: f.blass
                     }
                 }
                 Text {
@@ -222,7 +229,7 @@ Item {
                                 textFormat: Text.StyledText
                                 text: "Ein <b>" + zahl(eintrag.t.einstieg) + "</b> " + uhr(eintrag.t.start)
                                     + "  →  Aus <b>" + zahl(eintrag.t.ausstieg) + "</b> " + uhr(eintrag.t.ende)
-                                    + "  · " + dauer(eintrag.t.dauer)
+                                    + "  · Dauer <b>" + dauer(eintrag.t.dauer) + "</b>"
                                 font.pixelSize: 12; color: f.tinte
                             }
                             // Zeile 3: bester / schlechtester Moment

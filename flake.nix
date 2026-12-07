@@ -47,6 +47,8 @@
           eigenerPfad = builtins.replaceStrings [ "/run/media/nutzer/" ] [ "/run/media/${e.benutzername}/" ];
         in
         e // {
+          # "plasma" ist dasselbe wie "kde" (KDE Plasma)
+          desktop = if e.desktop == "plasma" then "kde" else e.desktop;
           sierraChartSicherung = eigenerPfad e.sierraChartSicherung;
           obsAufnahmeOrdner = eigenerPfad e.obsAufnahmeOrdner;
         };

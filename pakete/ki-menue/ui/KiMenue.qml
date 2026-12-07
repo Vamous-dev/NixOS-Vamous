@@ -1,7 +1,9 @@
-// KI-Menü: alle KI-Assistenten als Kacheln (eigenes Symbol + Name).
-// Unter dem Namen steht klein, ob es die echte App ist oder das KI-Fenster.
-// Ein Klick öffnet die KI. Nur QtQuick.
+// KI-Menü: alle KI-Assistenten als Kacheln (echtes Logo + Name).
+// Logo = Symbol der echten App bzw. Logo der Seite (ki-app holt es einmal).
+// Solange es fehlt: farbiges Feld mit Zeichen. Unter dem Namen steht klein
+// „App“, „Fenster“ oder ein Hinweis wie „ohne Konto“. Ein Klick öffnet die KI.
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 Item {
     id: menue
@@ -40,16 +42,27 @@ Item {
                         anchors.fill: parent; anchors.margins: 2; radius: 8
                         color: Qt.rgba(menue.textFarbe.r, menue.textFarbe.g, menue.textFarbe.b, kachelMaus.containsMouse ? 0.12 : 0)
                     }
-                    Rectangle {
+                    Item {
                         id: bild
-                        width: 40; height: 40; radius: 10
+                        width: 40; height: 40
                         anchors.horizontalCenter: parent.horizontalCenter; y: 7
-                        color: modelData.farbe
-                        Text {
-                            anchors.centerIn: parent
-                            color: "white"; font.bold: true
-                            font.pixelSize: modelData.zeichen.length > 1 ? 15 : 20
-                            text: modelData.zeichen
+                        Kirigami.Icon {
+                            id: logo
+                            anchors.fill: parent
+                            visible: modelData.symbol !== "" && valid
+                            source: modelData.symbol === "" ? "" : modelData.symbol.charAt(0) === "/" ? "file://" + modelData.symbol : modelData.symbol
+                        }
+                        // Ersatz, solange es noch kein echtes Logo gibt
+                        Rectangle {
+                            anchors.fill: parent; radius: 10
+                            visible: !logo.visible
+                            color: modelData.farbe
+                            Text {
+                                anchors.centerIn: parent
+                                color: "white"; font.bold: true
+                                font.pixelSize: modelData.zeichen.length > 1 ? 15 : 20
+                                text: modelData.zeichen
+                            }
                         }
                     }
                     Text {
@@ -66,7 +79,7 @@ Item {
                         anchors.top: name.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: menue.textFarbe; opacity: 0.5; font.pixelSize: 9
-                        text: modelData.art === "app" ? "App" : "Fenster"
+                        text: modelData.hinweis ? modelData.hinweis : modelData.art === "app" ? "App" : "Fenster"
                     }
                     MouseArea {
                         id: kachelMaus

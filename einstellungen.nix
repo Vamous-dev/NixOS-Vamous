@@ -116,6 +116,7 @@
   hitzeWarnung = true; # Meldung, wenn der PC zu heiß wird (mit dem Programm, das am meisten rechnet)
   hitzeWarnungAb = 92; # ab wie viel Grad gewarnt wird (ab etwa 97 bremst der PC)
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
+  ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

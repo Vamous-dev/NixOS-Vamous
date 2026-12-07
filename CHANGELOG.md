@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Android menu: Contacts and Messages hidden
+
+- The Android menu no longer shows Contacts and Messages (Android's own apps). New list
+  `androidAusblenden` in einstellungen.nix: write the name as shown in the menu to hide more.
+  Play Store and your own apps stay. Hidden apps stay in the start menu.
+
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**

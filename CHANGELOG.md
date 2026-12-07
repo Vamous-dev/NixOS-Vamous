@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.86: GitHub directly in the Brave bookmarks bar
+
+- New list `leistenLinks` in persoenlich.nix: single links placed directly in the
+  Brave bookmarks bar (one click, no folder). GitHub is the first one.
+- Added only once: if you delete it in Brave, it stays deleted.
+
 ## 2026-12-07 – Version 4.85: command note gets "Notizen" and "Trades" tabs
 
 - New tab "Notizen": free note field that looks like VS Code (dark, line numbers,

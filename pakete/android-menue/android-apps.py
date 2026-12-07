@@ -28,7 +28,7 @@ KINDLE_MERKER = HOME / ".local/state/nixos-config/kindle-eingerichtet"
 STORE = "com.android.vending"
 
 # Android-eigene Programme (Einstellungen, Dateien, Uhr ...) nicht zeigen.
-# Der Play Store hat unten einen eigenen kleinen Knopf.
+# Der Play Store steht immer als LETZTE Kachel da (zum Installieren neuer Apps).
 VERSTECKT = {
     STORE,
     "com.android.settings", "com.android.documentsui", "com.android.gallery3d",
@@ -79,7 +79,10 @@ def apps():
     if KINDLE not in gefunden and KINDLE_MERKER.exists():
         logo = SYMBOLE / f"{KINDLE}.png"
         gefunden[KINDLE] = {"paket": KINDLE, "name": "Kindle", "symbol": str(logo) if logo.is_file() else ""}
-    return sorted(gefunden.values(), key=lambda a: a["name"].lower())
+    liste = sorted(gefunden.values(), key=lambda a: a["name"].lower())
+    logo = SYMBOLE / f"{STORE}.png"
+    liste.append({"paket": STORE, "name": "Play Store", "symbol": str(logo) if logo.is_file() else "", "store": True})
+    return liste
 
 
 FENSTER = ["plasmawindowed", "org.nixosconfig.android"]

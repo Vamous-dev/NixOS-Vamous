@@ -1,5 +1,6 @@
 // Android-Menü für GNOME: Symbol oben rechts (neben WLAN/Ton), ein Klick zeigt alle
-// installierten Android-Apps (Waydroid) mit Symbol. Ein Klick auf eine App startet sie.
+// installierten Android-Apps (Waydroid) mit Symbol. Ein Klick auf eine App startet sie,
+// die letzte Kachel „Play Store“ öffnet den Play Store zum Installieren neuer Apps.
 // Gegenstück zum KDE-Widget pakete/android-menue. Die Liste kommt vom Befehl
 // „android-apps“ und wird nur beim Aufklappen gelesen. Läuft nichts im Hintergrund.
 import Clutter from 'gi://Clutter';
@@ -79,8 +80,8 @@ class AndroidKnopf extends PanelMenu.Button {
             this._spalte.add_child(k);
             return;
         }
-        if (apps.length === 0 && !leise)
-            this._spalte.add_child(this._hinweis('Noch keine Android-Apps. Unten im Play Store holen.'));
+        if (apps.length <= 1 && !leise)
+            this._spalte.add_child(this._hinweis('Noch keine Android-Apps. Auf Play Store klicken und installieren, sie erscheinen dann hier.'));
 
         let reihe = null;
         apps.forEach((app, i) => {
@@ -96,7 +97,7 @@ class AndroidKnopf extends PanelMenu.Button {
             } else {
                 bild = new St.Bin({
                     style_class: 'android-ersatz', x_align: Clutter.ActorAlign.CENTER,
-                    child: new St.Label({text: (app.name || '?').charAt(0).toUpperCase(), x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: true, y_expand: true}),
+                    child: new St.Label({text: app.store ? '▶' : (app.name || '?').charAt(0).toUpperCase(), x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: true, y_expand: true}),
                 });
             }
             inhalt.add_child(bild);
@@ -104,13 +105,9 @@ class AndroidKnopf extends PanelMenu.Button {
             name.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
             inhalt.add_child(name);
             kachel.set_child(inhalt);
-            kachel.connect('clicked', () => this._starten(['open', app.paket]));
+            kachel.connect('clicked', () => this._starten(app.store ? ['store'] : ['open', app.paket]));
             reihe.add_child(kachel);
         });
-
-        const store = new St.Button({style_class: 'android-store', label: '+ Apps holen (Play Store)', can_focus: true, x_align: Clutter.ActorAlign.CENTER});
-        store.connect('clicked', () => this._starten(['store']));
-        this._spalte.add_child(store);
     }
 
     _hinweis(text) {

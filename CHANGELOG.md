@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.95: Proton menu on GNOME too
+
+- The Proton menu now also works on GNOME devices (GNOME 48 to 51) as a small
+  GNOME Shell extension: icon at the top right, same apps, same "copy Meet link"
+  button. The config picks the right one by itself: KDE devices get the Plasma
+  widget, GNOME devices get the extension (pakete/proton-menue-gnome). Same switch
+  `protonMenue`. On GNOME the Meet link is stored in dconf, only on that PC.
+- Both versions now say "Inoffiziell, kein Produkt von Proton AG". Own icons, no
+  Proton logos.
+
 ## 2026-12-07 – Version 4.94: experiment: Notes tab syncs with Standard Notes
 
 - The "Notizen" tab of the command note can sync with one Standard Notes note called

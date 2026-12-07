@@ -26,6 +26,11 @@ ziel="$dok/trading-log.txt"
       echo "(no Wine environment yet)"
     fi
   done
+  for p in sierrachart ironbeam; do
+    echo
+    echo "=== last start of $p (output) ==="
+    tail -n 80 "$PROTOKOLL_ORDNER/$p.log" 2>/dev/null || echo "(not started yet)"
+  done
   echo
   echo "=== our log (Sierra/Ironbeam lines) ==="
   grep -iE 'sierra|ironbeam' "$PROTOKOLL" 2>/dev/null | tail -n 40

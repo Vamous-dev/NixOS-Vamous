@@ -1,4 +1,7 @@
 # sierrachart-start   (old name: sierrachart-starten)
+# Everything this command prints also goes to a log file (for trading-log)
+exec > >(tee -a "$PROTOKOLL_ORDNER/sierrachart.log") 2>&1
+echo "=== sierrachart-start $(date '+%d.%m.%Y %H:%M:%S') ==="
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEDEBUG=-all
 ORDNER="$WINEPREFIX/drive_c/SierraChart"

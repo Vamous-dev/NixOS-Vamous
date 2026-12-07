@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Kindle with your own PDFs (not yet numbered)
+
+- Kindle for Web (read.amazon.de) never shows personal documents ("Send to Kindle" PDFs), and
+  Kindle for PC is discontinued since June 2026. New: the real Android Kindle app in Waydroid,
+  in its own window, with books AND documents, like the Kindle itself (`kindleApp = true`).
+- Dock: "Kindle (mit PDFs)". First click opens a guided one-time setup (`kindle-setup`):
+  downloads Android (~1 GB), adds the ARM translator (libhoudini), registers with Google once,
+  installs Kindle from the Play Store.
+- New `kindle-usb`: copies PDFs straight from a Kindle on the USB cable to
+  `Dokumente/Kindle-Dokumente` (works right away, no account).
+- The Kindle web app stays as it is.
+
 ## 2026-12-07 – Version 4.71: translator always reachable, chat translation
 
 - Crow Translate no longer stops at "instance has been rate limited": `translator-repair`

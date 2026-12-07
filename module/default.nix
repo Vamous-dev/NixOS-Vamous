@@ -15,6 +15,7 @@
     ./windows.nix
     ./browser.nix
     ./webapps.nix
+    ./kindle.nix
     ./nachtlicht-wecker.nix
     ./alltag.nix
     ./news-wecker.nix

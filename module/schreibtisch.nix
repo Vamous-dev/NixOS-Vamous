@@ -312,52 +312,18 @@ let
       case "$ausgabe" in *TEMPERATUR-OK*) touch "$stand/temperatur-v1" ;; esac
     fi
     ''}
-    ${lib.optionalString (e.leistungWidget or true) ''
-    # Leistungs-Widget: einmal anlegen, links neben dem Temperatur-Widget (sonst neben
-    # dem Wetter). Danach frei verschiebbar.
-    if [ ! -e "$stand/leistung-v1" ]; then
+    # PC Performance sitzt seit 5.40 im Dock (Symbol „PC Performance“, klappt auf und zu),
+    # nicht mehr auf dem Schreibtisch: das alte Schreibtisch-Widget einmal entfernen.
+    if [ ! -e "$stand/leistung-weg-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''
-        var typ = "org.nixosconfig.leistung";
-        var da = false;
-        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
-        ["org.nixosconfig.temperatur", "org.nixosconfig.wetter"].forEach(function (nachbar) {
-          desktops().forEach(function (dd) {
-            if (da) return;
-            dd.widgets(nachbar).forEach(function (w) {
-              if (da) return;
-              var g = w.geometry;
-              var x = g.x - 380, y = g.y;
-              if (x < 0) { x = g.x; y = g.y + g.height + 10; }
-              if (dd.addWidget(typ, x, y, 360, 530)) da = true;
-            });
-          });
-        });
-        if (!da && d.addWidget(typ, 800, 140, 360, 530)) da = true;
-        print(da ? "LEISTUNG-OK" : "LEISTUNG-FEHLT");
-      ''} 2>&1)" || true
-      echo "Leistungs-Widget: $ausgabe"
-      case "$ausgabe" in *LEISTUNG-OK*) touch "$stand/leistung-v1" "$stand/leistung-v2" ;; esac
-    fi
-    # v2: das Widget ist größer geworden (mehr Details). Ein schon vorhandenes, kleines
-    # einmal an derselben Stelle in der neuen Größe neu anlegen.
-    if [ -e "$stand/leistung-v1" ] && [ ! -e "$stand/leistung-v2" ]; then
-      ausgabe="$(${skriptAusfuehren ''
-        var typ = "org.nixosconfig.leistung";
-        var ok = true;
         desktops().forEach(function (dd) {
-          dd.widgets(typ).forEach(function (w) {
-            var g = w.geometry;
-            if (g.height >= 500) return;
-            w.remove();
-            if (!dd.addWidget(typ, g.x, g.y, 360, 530)) ok = false;
-          });
+          dd.widgets("org.nixosconfig.leistung").forEach(function (w) { w.remove(); });
         });
-        print(ok ? "LEISTUNG2-OK" : "LEISTUNG2-FEHLT");
+        print("LEISTUNG-WEG-OK");
       ''} 2>&1)" || true
-      echo "Leistungs-Widget v2: $ausgabe"
-      case "$ausgabe" in *LEISTUNG2-OK*) touch "$stand/leistung-v2" ;; esac
+      echo "PC Performance vom Schreibtisch: $ausgabe"
+      case "$ausgabe" in *LEISTUNG-WEG-OK*) touch "$stand/leistung-weg-v1" ;; esac
     fi
-    ''}
     ${lib.optionalString (e.kalenderWidget or true) ''
     # Kalender-Widget: einmal anlegen (unter dem Wetter), danach frei verschiebbar.
     if [ ! -e "$stand/kalender-v1" ]; then
@@ -438,7 +404,7 @@ let
     ''}
     ${lib.optionalString (e.newsWecker or true) ''
     # US-News (Forex Factory + Wecker): einmal auf den oberen Schreibtisch legen, in die
-    # erste freie Spalte von rechts (neben PC Performance/CME). Andere Miniprogramme werden
+    # erste freie Spalte von rechts (neben CME). Andere Miniprogramme werden
     # nie verschoben. Danach frei verschiebbar; desktop-save-layout merkt sich den Platz.
     if [ ! -e "$stand/news-widget-v1" ]; then
       ausgabe="$(${skriptAusfuehren ''

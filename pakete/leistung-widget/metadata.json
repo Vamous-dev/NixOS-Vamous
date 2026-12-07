@@ -3,7 +3,7 @@
         "Id": "org.nixosconfig.leistung",
         "Name": "PC Performance",
         "Description": "CPU (Leistungs- und Effizienzkerne), Arbeitsspeicher, Grafik und Temperatur mit kleinen Kurven der letzten 10 Minuten",
-        "Icon": "utilities-system-monitor",
+        "Icon": "nixos-pc-performance",
         "Category": "System Information",
         "License": "MIT",
         "Version": "1.0",

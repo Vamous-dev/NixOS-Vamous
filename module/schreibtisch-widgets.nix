@@ -18,7 +18,7 @@
 #                               nur die Datei des PC-Wächters (alle 5 s). Klick = Hitze-
 #                               Bericht für Claude in der Zwischenablage.
 #                               GNOME: Temperatur oben in der Leiste, Klick = Kurve.
-#   PC Performance (leistungWidget) – CPU gesamt + Leistungs-/Effizienzkerne + Takt, RAM,
+#   PC Performance (leistungWidget) – Symbol im Dock (klappt auf/zu): CPU gesamt + Leistungs-/Effizienzkerne + Takt, RAM,
 #                               Grafik (Auslastung, Takt) und Temperatur, je mit Balken
 #                               und Mini-Kurve. Liest dieselbe Datei des PC-Wächters,
 #                               misst nicht selbst. Klick = KDE-Systemmonitor.
@@ -56,7 +56,34 @@ let
   kalender = paket "kalender" ../pakete/kalender-widget;
   temperatur = paket "temperatur" ../pakete/temperatur-widget;
   temperaturAn = e.temperaturWidget or true;
-  leistung = paket "leistung" ../pakete/leistung-widget;
+  # PC Performance: kein Schreibtisch-Widget mehr, sondern ein Dock-Symbol. Ein Klick
+  # klappt es als kleines Fenster über dem Dock auf, ein zweiter Klick schließt es.
+  # Solange es zu ist, läuft davon nichts (der Wächter misst ohnehin).
+  leistung = pkgs.runCommand "pc-performance" { } ''
+    ziel=$out/share/plasma/plasmoids/org.nixosconfig.leistung
+    mkdir -p $ziel/contents/ui $ziel/contents/config $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/leistung-widget}/metadata.json $ziel/metadata.json
+    cp ${../pakete/leistung-widget}/ui/*.qml $ziel/contents/ui/
+    cp ${../pakete/leistung-widget}/config/main.xml $ziel/contents/config/main.xml
+    cp ${../pakete/leistung-widget}/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-pc-performance.svg
+    install -Dm755 /dev/stdin $out/bin/pc-performance <<'ENDE'
+    #!${pkgs.bash}/bin/bash
+    if ${pkgs.procps}/bin/pkill -f '^plasmawindowed org.nixosconfig.leistung( |$)'; then exit 0; fi
+    exec ${pkgs.util-linux}/bin/setsid plasmawindowed org.nixosconfig.leistung >/dev/null 2>&1 </dev/null
+    ENDE
+    install -Dm644 /dev/stdin $out/share/applications/pc-performance.desktop <<'ENDE'
+    [Desktop Entry]
+    Type=Application
+    Name=PC Performance
+    GenericName=CPU, RAM, Grafik, Temperatur
+    Exec=$out/bin/pc-performance
+    Icon=nixos-pc-performance
+    Categories=System;Monitor;
+    Keywords=leistung;cpu;ram;gpu;temperatur;performance;
+    StartupWMClass=plasmawindowed
+    ENDE
+    substituteInPlace $out/share/applications/pc-performance.desktop --replace-fail '$out' "$out"
+  '';
   leistungAn = e.leistungWidget or true;
   # Eigene Uhr für die Leiste (Städte, Wetter, Kalender), nutzt das Wettersymbol mit
   uhr = pkgs.runCommand "uhr-widget" { } ''

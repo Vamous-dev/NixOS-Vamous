@@ -37,6 +37,10 @@ let
   ];
   kennung = builtins.hashString "sha256" (builtins.toJSON [ liste (e.leisteAusblenden or [ ]) ]);
 
+  # Miniprogramme, die ganz aus dem Systembereich sollen (Kontakte; Proton sitzt im Dock)
+  leisteRaus = [ "org.kde.merkuro.contact.applet" ]
+    ++ lib.optional (e.protonMenue or true) "org.nixosconfig.proton";
+
   launcherListe = builtins.toJSON (map (d: "applications:${d}") liste);
 
   # dock-reset: bringt das Dock SOFORT in die Reihenfolge aus dockProgramme.
@@ -122,117 +126,37 @@ let
       # Sie landen im kleinen Pfeil-Menü (^), sind also nicht weg: dort Rechtsklick →
       # "Immer anzeigen" holt eines zurück. Programme mit eigenem Tray-Symbol (z. B. Claude)
       # werden über ihren Namen gefunden, wenn sie gerade laufen.
-      sni_wert() {
-        local w
-        if w="$(qdbus "$1" "$2" "org.kde.StatusNotifierItem.$3" 2>/dev/null)" && [ "''${w#Error}" = "$w" ]; then
-          printf '%s' "$w"; return 0
-        fi
-        if w="$(qdbus "$1" "$2" org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierItem "$3" 2>/dev/null)" && [ "''${w#Error}" = "$w" ]; then
-          printf '%s' "$w"; return 0
-        fi
-        return 0
-      }
+      # Symbole neben der Uhr ausblenden (Liste leisteAusblenden in einstellungen.nix).
+      # Programme mit eigenem Symbol (Bitwarden, Claude, Ferdium ...) verschwinden ganz,
+      # auch während sie laufen; Miniprogramme wie die Energieverwaltung kommen ins
+      # Pfeil-Menü (^). Plasma schreibt seine Einstellungen beim Beenden zurück, darum
+      # wird die Datei direkt bearbeitet, während die Arbeitsfläche 2-3 Sekunden aus ist.
       leiste_aufraeumen() {
-        local namen=${lib.escapeShellArg (builtins.toJSON (e.leisteAusblenden or [ ]))}
-        [ "$namen" = "[]" ] && return 0
-        local ids="" eintrag dienst pfad id titel pid comm app befehl
-        for eintrag in $(qdbus org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
-            org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems 2>/dev/null | tr ',' ' '); do
-          dienst="''${eintrag%%/*}"; pfad="/''${eintrag#*/}"
-          [ "$pfad" = "/$eintrag" ] && pfad="/StatusNotifierItem"
-          # Electron-Programme beantworten die einfache Abfrage nicht („UnknownMethod“),
-          # dann über die allgemeine Eigenschaften-Abfrage, zuletzt aus dem Pfad
-          id="$(sni_wert "$dienst" "$pfad" Id)"
-          [ -n "$id" ] || id="''${pfad##*/}"
-          titel="$(sni_wert "$dienst" "$pfad" Title)"
-          # Welches Programm steckt dahinter? Electron-Programme (Bitwarden, Claude, Wave ...)
-          # melden alle dieselbe Kennung chrome_status_icon_1. Plasma unterscheidet sie
-          # inzwischen als „Kennung@Programm“, darum auch den Programmnamen ermitteln.
-          pid="$(qdbus org.freedesktop.DBus / org.freedesktop.DBus.GetConnectionUnixProcessID "$dienst" 2>/dev/null || true)"
-          comm=""; app=""; befehl=""
-          if [ -n "$pid" ] && [ -r "/proc/$pid/comm" ]; then
-            comm="$(cat "/proc/$pid/comm" 2>/dev/null || true)"
-            befehl="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
-            app="$(printf '%s' "$befehl" | grep -o '[^ /]*/[^ /]*\.asar' | head -n 1 | cut -d/ -f1 || true)"
-            [ -n "$app" ] || app="$(printf '%s' "$comm" | sed 's/^\.//; s/-wrapped$//; s/-wrap$//')"
-          fi
-          [ -n "$id" ] && ids="$ids$id"$'\t'"$titel"$'\t'"$comm"$'\t'"$app"$'\t'"''${befehl//$'\t'/ }"$'\n'
-        done
-        local sni
-        sni="$(printf '%s' "$ids" | ${pkgs.jq}/bin/jq -Rsc 'split("\n") | map(select(length > 0) | split("\t") | {id: .[0], titel: (.[1] // ""), comm: (.[2] // ""), app: (.[3] // ""), befehl: (.[4] // "")})')"
-        # Zur Info: welche Programme gerade ein Symbol neben der Uhr haben
-        if [ -n "$ids" ]; then
-          echo "Symbole neben der Uhr gerade (Kennung / Name / Programm):"
-          printf '%s' "$ids" | cut -f1,2,4 | sed 's/^/   /; s/\t/  \/  /g'
-        fi
-        local ergebnis
-        ergebnis="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-          var namen = '"$namen"';
-          var sni = '"$sni"';
-          // Gesuchte Namen → Kennungen in der Leiste. Teilen sich mehrere Programme eine
-          // Kennung (Electron, z. B. Claude und Bitwarden), nur ausblenden, wenn ALLE davon
-          // auf der Liste stehen (sonst würde ein gewünschtes Symbol mit verschwinden).
-          function gesucht(s) {
-            return namen.some(function (n) {
-              var klein = n.toLowerCase();
-              return [s.id, s.titel, s.comm, s.app].some(function (f) { return f.toLowerCase().indexOf(klein) >= 0; })
-                || s.befehl.toLowerCase().indexOf("/" + klein) >= 0 || s.befehl.toLowerCase().indexOf("-" + klein) >= 0;
-            });
-          }
-          var weg = namen.slice();
-          var gefunden = [];
-          function dazu(x) { if (x && weg.indexOf(x) < 0) weg.push(x); }
-          sni.forEach(function (s) {
-            if (!gesucht(s)) return;
-            gefunden.push(s.titel || s.app || s.id);
-            // Plasmas eigene Unterscheidung „Kennung@Programm“ (eindeutig je Programm)
-            dazu(s.id + "@" + s.app);
-            if (s.comm && !/\.asar/.test(s.befehl)) dazu(s.id + "@" + s.comm);
-            // die nackte Kennung nur, wenn kein anderes (gewünschtes) Programm sie teilt
-            if (sni.filter(function (x) { return x.id == s.id; }).every(gesucht)) dazu(s.id);
-          });
-          var entfernt = [];
-          var geaendert = false;
-          function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
-          panels().forEach(function (p) {
-            p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
-              var c = desktopById(t.readConfig("SystrayContainmentId"));
-              if (!c) { return; }
-              // Miniprogramme, die ganz aus der Leiste sollen (nicht nur ins Pfeil-Menü)
-              // (alles mit „contact“ im Namen: Kontakte aus Merkuro/KAddressBook)
-              function rausDamit(x) { return /contact/i.test(x); }
-              c.widgets().forEach(function (w) { if (rausDamit(w.type)) { entfernt.push(w.type); w.remove(); } });
-              c.currentConfigGroup = ["General"];
-              var extra = liste(c, "extraItems");
-              extra.forEach(function (x) { if (rausDamit(x) && entfernt.indexOf(x) < 0) entfernt.push(x); });
-              c.writeConfig("extraItems", extra.filter(function (x) { return !rausDamit(x); }));
-              var bekannt = liste(c, "knownItems");
-              if (bekannt.length) c.writeConfig("knownItems", bekannt.filter(function (x) { return !rausDamit(x); }));
-              var zeigenAlt = liste(c, "shownItems");
-              var zeigen = zeigenAlt.filter(function (x) { return weg.indexOf(x) < 0; });
-              var versteckt = liste(c, "hiddenItems");
-              var anzahlVorher = versteckt.length;
-              weg.forEach(function (x) { if (versteckt.indexOf(x) < 0) versteckt.push(x); });
-              if (zeigen.length != zeigenAlt.length || versteckt.length != anzahlVorher) geaendert = true;
-              c.writeConfig("shownItems", zeigen);
-              c.writeConfig("hiddenItems", versteckt);
-              c.reloadConfig();
-            });
-          });
-          if (entfernt.length) geaendert = true;
-          print("LEISTE-OK|" + gefunden.join(", ") + "|" + entfernt.join(", ") + (geaendert ? "|NEU" : "|"));
-        ' 2>&1)" || true
-        case "$ergebnis" in
-          *LEISTE-OK*)
-            local gef ent
-            gef="$(printf '%s' "$ergebnis" | sed -n 's/.*LEISTE-OK|\([^|]*\)|.*/\1/p')"
-            ent="$(printf '%s' "$ergebnis" | sed -n 's/.*LEISTE-OK|[^|]*|\([^|]*\)|.*/\1/p')"
-            case "$ergebnis" in *"|NEU"*) neustart=1 ;; esac
-            if [ -n "$gef" ]; then echo "✅ Neben der Uhr ins Pfeil-Menü verschoben: $gef"
-            else echo "ℹ️  Neben der Uhr: keines der auszublendenden Programme läuft gerade (wird beim nächsten Start ausgeblendet)"; fi
-            [ -z "$ent" ] || echo "✅ Aus der Leiste entfernt: $ent" ;;
-          *) echo "⚠️  Leiste neben der Uhr nicht erreichbar: $ergebnis" ;;
+        local plan ausgabe
+        plan="$(mktemp)"
+        ausgabe="$(LEISTE_NAMEN=${lib.escapeShellArg (builtins.toJSON (e.leisteAusblenden or [ ]))} \
+          LEISTE_RAUS=${lib.escapeShellArg (builtins.toJSON leisteRaus)} \
+          ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} pruefen "$plan" 2>&1)" || true
+        printf '%s\n' "$ausgabe" | grep -v '^AENDERUNG$\|^GLEICH$' || true
+        case "$ausgabe" in
+          *AENDERUNG*)
+            echo "↻ Arbeitsfläche lädt kurz neu (2-3 Sekunden, Fenster bleiben offen) ..."
+            if systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1; then
+              sleep 1
+              ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} schreiben "$plan" >/dev/null 2>&1 || true
+              systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || true
+              for _ in $(seq 1 30); do
+                qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+                sleep 1
+              done
+              echo "✅ Symbole neben der Uhr aufgeräumt"
+            else
+              echo "⚠️  Arbeitsfläche ließ sich nicht neu laden. Einmal ab- und wieder anmelden."
+            fi ;;
+          *GLEICH*) echo "✅ Symbole neben der Uhr: schon aufgeräumt" ;;
+          *) echo "⚠️  Symbole neben der Uhr: $ausgabe" ;;
         esac
+        rm -f "$plan"
       }
       # Die Leiste übernimmt ausgeblendete Symbole und eine neue Anordnung zuverlässig erst
       # nach einem Neustart der Arbeitsfläche (dauert 2-3 Sekunden, Fenster bleiben offen).
@@ -404,8 +328,8 @@ lib.mkMerge [
         ExecStart = "${kdeSkript}/bin/dock-reset --sanft";
       };
     };
-    # Symbole neben der Uhr ausblenden: 1 und 4 Minuten nach dem Anmelden noch einmal,
-    # denn Bitwarden, Claude & Co. melden ihr Symbol erst an, wenn sie gestartet sind.
+    # Symbole neben der Uhr ausblenden: 1 und 4 Minuten nach dem Anmelden und dann alle
+    # 10 Minuten, denn Bitwarden, Claude & Co. melden ihr Symbol erst an, wenn sie laufen.
     systemd.user.services.leiste-aufraeumen = {
       description = "Symbole neben der Uhr ausblenden (leisteAusblenden)";
       serviceConfig = {
@@ -417,6 +341,9 @@ lib.mkMerge [
       wantedBy = [ "graphical-session.target" ];
       timerConfig = {
         OnActiveSec = [ "1min" "4min" ];
+        # danach alle 10 Minuten: auch Programme, die erst später gestartet werden
+        # (z. B. Claude), verschwinden so von selbst. Neu geladen wird nur bei Änderung.
+        OnUnitActiveSec = "10min";
         AccuracySec = "10s";
       };
     };

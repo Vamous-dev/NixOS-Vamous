@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Tray icons gone for good, Proton menu in the dock, warmer night light
+
+- Claude, Bitwarden and Ferdium vanish from the right side completely, also while they
+  run (they are in the dock). Power management and "Helligkeit & Farbe" go into the
+  arrow menu. Plasma keeps its settings in memory and wrote the old ones back, so
+  `dock-reset` now edits the panel file directly while the desktop is off for 2-3 s
+  (new `werkzeuge/leiste-aufraeumen.py`). Runs after login, after `system-apply` and
+  every 10 minutes; reloads only if something changed.
+- Proton menu: no longer next to the clock, now a dock icon right after the AI menu
+  (fold-out window like the AI menu).
+- Night light: 3400 K in the evening (was 3500 K), 6500 K by day, one-hour transition.
+
 ## 2026-12-07 – Version 5.38: updates from GitHub always build
 
 - 5.37 stopped on your PC with "fehlt: braveStartOrdner, lesezeichenUmsortieren,

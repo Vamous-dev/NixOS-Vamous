@@ -179,6 +179,7 @@ PlasmoidItem {
                         color: "#333"
                         text: root.holtGerade ? "Die Werte werden gerade geholt …"
                             : root.stand.status === "login" ? "Bitte einmal auf „Live“ klicken und bei CME anmelden. Danach holt der PC die Werte jeden Abend um " + vorgabe.zeit + " Uhr von selbst."
+                            : (root.stand.fehler && root.stand.fehler[root.bildName]) ? "Der Chart für " + root.produkt + " ließ sich diesmal nicht ausschneiden. Bitte einmal ⟳ drücken. Klappt es wieder nicht: Befehl cme-log ausführen und mir das Ergebnis schicken. Bis dahin zeigt „Live“ die Seite."
                             : "Noch keine Werte für " + root.produkt + ". Der PC holt sie jeden Abend um " + vorgabe.zeit + " Uhr (oder jetzt mit ⟳). Beim ersten Mal: „Live“ öffnen und bei CME anmelden."
                     }
                 }

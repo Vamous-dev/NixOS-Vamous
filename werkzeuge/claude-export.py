@@ -2,8 +2,8 @@
 
 Nimmt eine ZIP-Datei:
   - claude.ai-Datenexport (conversations.json, projects.json): eine Notiz pro Chat
-    und pro Projekt, in "Claude-Chats" und "Claude-Projekte".
-  - ZIP mit .md-Dateien (z. B. das Projekt-Gedächtnis): landen in "Claude-Gedächtnis".
+    und pro Projekt, in "Chats" und "Projekte".
+  - ZIP mit .md-Dateien (z. B. das Projekt-Gedächtnis): landen in "Gedächtnis".
 Vorhandene Notizen werden aktualisiert, nichts anderes wird gelöscht.
 """
 import json
@@ -51,7 +51,7 @@ def chats(daten, ziel):
             wer = "Ich" if m.get("sender") == "human" else "Claude"
             zeit = (m.get("created_at") or "")[:16].replace("T", " ")
             zeilen += [f"## {wer} ({zeit})", "", text, ""]
-        schreiben(os.path.join(ziel, "Claude-Chats", f"{datum} {name} {kennung}".strip() + ".md"), "\n".join(zeilen))
+        schreiben(os.path.join(ziel, "Chats", f"{datum} {name} {kennung}".strip() + ".md"), "\n".join(zeilen))
         anzahl += 1
     return anzahl
 
@@ -67,7 +67,7 @@ def projekte(daten, ziel):
             zeilen += ["## Anweisungen", "", p["prompt_template"], ""]
         for d in p.get("docs") or []:
             zeilen += [f"## Datei: {d.get('filename', '')}", "", d.get("content", ""), ""]
-        schreiben(os.path.join(ziel, "Claude-Projekte", name + ".md"), "\n".join(zeilen))
+        schreiben(os.path.join(ziel, "Projekte", name + ".md"), "\n".join(zeilen))
         anzahl += 1
     return anzahl
 
@@ -88,7 +88,7 @@ def main():
                 gefunden["Projekte"] += projekte(json.loads(z.read(info)), ziel)
             elif basis.endswith(".md"):
                 name = dateiname(basis[:-3], "Notiz") + ".md"
-                schreiben(os.path.join(ziel, "Claude-Gedächtnis", name), z.read(info).decode("utf-8", "replace"))
+                schreiben(os.path.join(ziel, "Gedächtnis", name), z.read(info).decode("utf-8", "replace"))
                 gefunden["Gedächtnis-Notizen"] += 1
     if not any(gefunden.values()):
         sys.exit("In der ZIP war nichts Passendes (kein Claude-Export, keine .md-Dateien).")

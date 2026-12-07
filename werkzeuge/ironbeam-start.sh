@@ -31,6 +31,14 @@ if pgrep -f -i 'ironbeam[^ ]*\.exe' >/dev/null 2>&1; then
     "Look in the taskbar. Hanging? Run 'ironbeam-stop' in the terminal, then click Ironbeam again." || true
   exit 0
 fi
+# Is Ironbeam open on another PC in the home network? (ironbeam-nachbar service)
+stand="${XDG_RUNTIME_DIR:-/tmp}/ironbeam-nachbar.json"
+if [[ -f "$stand" ]] && (( $(date +%s) - $(stat -c %Y "$stand") < 30 )) \
+  && sed 's/.*"andere": //' "$stand" | grep -q '"verbunden": true'; then
+  notify-send -u critical -i office-chart-line "Ironbeam is still open on your other PC" \
+    "Close it there first, otherwise the login here can break the session." || true
+  echo "WARNING: Ironbeam is still connected on another PC."
+fi
 protokoll "IRONBEAM started"
 symbol_holen "$EXE" ironbeam || true
 cd "$(dirname "$EXE")"

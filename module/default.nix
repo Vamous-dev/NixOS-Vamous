@@ -13,6 +13,7 @@
     ./gaming.nix
     ./emulatoren.nix
     ./windows.nix
+    ./ironbeam-nachbar.nix
     ./browser.nix
     ./webapps.nix
     ./kindle.nix

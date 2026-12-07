@@ -1,9 +1,16 @@
 # ──────────────────────────────────────────────────────────────────────
-# Obsidian mit deinem Tresor "Obsidian" in Dokumente.
-# Darin: Claude-Gedächtnis, Claude-Chats, Claude-Projekte.
+# Alles von Claude an EINEM Ort: Dokumente/Claude
+#   Chats/        alte Chats (eine Notiz pro Chat)
+#   Projekte/     Projekte mit Anweisungen und Dateien
+#   Gedächtnis/   feste Fakten und Entscheidungen
+#   Artefakte/    Dokumente, Seiten, Bilder, die Claude für dich gemacht hat
+#   Exporte/      die Original-ZIPs der Claude-Datenexporte
+#   Mini-Programme → Verknüpfung zu Dokumente/Mini-Programme (pc-customize)
+# Obsidian: Tresor Dokumente/Obsidian, darin "Claude" = Verknüpfung auf diesen Ordner.
 #   claude-export-import            → nimmt die neueste ZIP aus Downloads
 #   claude-export-import DATEI.zip  → nimmt genau diese ZIP
-# Claude im Terminal liest den Tresor:  claude-memory
+# Claude im Terminal liest den Ordner:  claude-memory
+# Alles bleibt privat auf deinem PC (nichts davon geht auf GitHub).
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -16,19 +23,23 @@ let
     dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
     [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
     tresor="$dok/Obsidian"
+    zentral="$dok/Claude"
+    : "$tresor" "$zentral"
   '';
 
   # Anleitung für Claude im Tresor (nur anlegen, wenn sie fehlt)
   claudeMd = pkgs.writeText "CLAUDE.md" ''
-    # Mein Gedächtnis-Tresor (Obsidian)
+    # Mein Claude-Ordner
 
-    - `Claude-Gedächtnis/`: feste Fakten und Entscheidungen aus den Projekten. Zuerst lesen.
-    - `Claude-Projekte/`: Projekte mit Anweisungen und Dateien.
-    - `Claude-Chats/`: alte Chats, eine Notiz pro Chat (Dateiname beginnt mit dem Datum).
-    - Alles andere sind meine eigenen Notizen.
+    - `Gedächtnis/`: feste Fakten und Entscheidungen aus den Projekten. Zuerst lesen.
+    - `Projekte/`: Projekte mit Anweisungen und Dateien.
+    - `Chats/`: alte Chats, eine Notiz pro Chat (Dateiname beginnt mit dem Datum).
+    - `Artefakte/`: Dokumente, Seiten und Bilder, die Claude gemacht hat.
+    - `Exporte/`: Original-ZIPs der Claude-Datenexporte (nicht ändern).
+    - `Mini-Programme/`: meine kleinen Skripte.
 
-    Antworte auf Deutsch. Entscheidungen aus Claude-Gedächtnis nicht neu aufrollen.
-    Neue wichtige Fakten darfst du als Notiz in Claude-Gedächtnis ergänzen.
+    Antworte auf Deutsch. Entscheidungen aus Gedächtnis nicht neu aufrollen.
+    Neue wichtige Fakten darfst du als Notiz in Gedächtnis ergänzen.
   '';
 
   uebernehmen = pkgs.writeShellApplication {
@@ -47,8 +58,9 @@ let
         exit 1
       fi
       echo "Nehme: $datei"
-      mkdir -p "$tresor"
-      claude-export-umwandeln "$datei" "$tresor"
+      mkdir -p "$zentral/Exporte"
+      cp -n "$datei" "$zentral/Exporte/" || true
+      claude-export-umwandeln "$datei" "$zentral"
     '';
   };
 
@@ -57,8 +69,8 @@ let
     runtimeInputs = with pkgs; [ coreutils xdg-user-dirs ];
     text = ''
       ${tresorFinden}
-      mkdir -p "$tresor"
-      cd "$tresor"
+      mkdir -p "$zentral"
+      cd "$zentral"
       exec claude "$@"
     '';
   };
@@ -71,11 +83,30 @@ lib.mkIf (e.obsidian or true) {
     description = "Obsidian-Tresor anlegen";
     wantedBy = [ "default.target" ];
     serviceConfig.Type = "oneshot";
-    path = with pkgs; [ coreutils xdg-user-dirs ];
+    path = with pkgs; [ coreutils findutils gnugrep xdg-user-dirs ];
     script = ''
       ${tresorFinden}
-      mkdir -p "$tresor/Claude-Gedächtnis" "$tresor/Claude-Chats" "$tresor/Claude-Projekte"
-      [ -e "$tresor/CLAUDE.md" ] || install -m 644 ${claudeMd} "$tresor/CLAUDE.md"
+      # Zentraler Claude-Ordner (nur anlegen, nie etwas überschreiben)
+      for n in Chats Projekte Gedächtnis Artefakte Exporte; do mkdir -p "$zentral/$n"; done
+      [ -e "$zentral/CLAUDE.md" ] || install -m 644 ${claudeMd} "$zentral/CLAUDE.md"
+      mkdir -p "$dok/Mini-Programme"
+      [ -e "$zentral/Mini-Programme" ] || ln -s ../Mini-Programme "$zentral/Mini-Programme"
+      # Früher lagen Chats/Projekte/Gedächtnis im Obsidian-Tresor → einmal herüberholen
+      # (vorhandene Dateien werden nie überschrieben), leere alte Ordner entfernen
+      mkdir -p "$tresor"
+      for n in Chats Projekte Gedächtnis; do
+        alt="$tresor/Claude-$n"
+        [ -d "$alt" ] && [ ! -L "$alt" ] || continue
+        find "$alt" -mindepth 1 -maxdepth 1 -exec mv -n -t "$zentral/$n" {} + 2>/dev/null || true
+        rmdir "$alt" 2>/dev/null || true
+      done
+      # In Obsidian sichtbar: Tresor/Claude zeigt auf Dokumente/Claude
+      [ -e "$tresor/Claude" ] || ln -s ../Claude "$tresor/Claude"
+      # alte Anleitung im Tresor nur entfernen, wenn sie unverändert von uns ist
+      if [ -f "$tresor/CLAUDE.md" ] && grep -q '^# Mein Gedächtnis-Tresor (Obsidian)$' "$tresor/CLAUDE.md" \
+         && [ "$(wc -l < "$tresor/CLAUDE.md")" -le 12 ]; then
+        mv -f "$tresor/CLAUDE.md" "$tresor/CLAUDE.md.alt"
+      fi
       konf="$HOME/.config/obsidian/obsidian.json"
       if [ ! -e "$konf" ]; then
         mkdir -p "$(dirname "$konf")"

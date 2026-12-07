@@ -80,6 +80,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `sierrachart-start` | Starts Sierra Chart (installs itself the first time) |
 | `sierrachart-install [folder]` | (Re)installs Sierra Chart, or takes over your Windows Sierra Chart folder |
 | `sierrachart-stop` | Closes Sierra Chart completely (also invisible, hanging parts). Use it when no window appears, then click Sierra Chart again |
+| `ironbeam-stop` | Closes Ironbeam completely (also when it hangs or shows an error). Then click Ironbeam again |
 | `sierrachart-only` | Minimises every window except Sierra Chart (also `Meta+Esc`) |
 | `ironbeam-start` | Starts the Ironbeam app (installs itself the first time) |
 | `ironbeam-install` | (Re)installs the Ironbeam app |

@@ -24,7 +24,21 @@ if [[ -z "$EXE" ]]; then
     exit 1
   fi
 fi
+# Already running? Don't start a second copy (it would only show an error).
+if pgrep -f -i 'ironbeam[^ ]*\.exe' >/dev/null 2>&1; then
+  echo "Ironbeam is already running."
+  notify-send -i office-chart-line "Ironbeam is already running" \
+    "Look in the taskbar. Hanging? Run 'ironbeam-stop' in the terminal, then click Ironbeam again." || true
+  exit 0
+fi
 protokoll "IRONBEAM started"
 symbol_holen "$EXE" ironbeam || true
 cd "$(dirname "$EXE")"
-exec wine "$EXE"
+# IMPORTANT: Ironbeam is an Electron app. Under Wine it crashes with
+# "A JavaScript error occurred in the main process: Error: open EBADF ... getStderr"
+# when its output goes into a pipe (like our log). Wine hands it a broken handle.
+# Known Wine workaround: input and output to /dev/null.
+rc=0
+wine "$EXE" </dev/null >/dev/null 2>&1 || rc=$?
+echo "Ironbeam ended (exit code $rc)."
+protokoll "IRONBEAM ended (code $rc)"

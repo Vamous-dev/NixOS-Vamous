@@ -29,7 +29,10 @@ let
     children = map (u: { name = lib.removePrefix "www." (builtins.elemAt (lib.splitString "/" u) 2); url = u; }) e.browserStartseiten;
   }
   # Einzelne Links direkt in der Lesezeichenleiste (ohne Ordner), z. B. GitHub
-  ++ (e.leistenLinks or [ ]);
+  ++ (e.leistenLinks or [ ])
+  # YouTube für Unterhaltung, immer direkt in der Leiste (zusätzlich zu FreeTube).
+  # Nur einmal eingetragen: löschst du es in Brave, kommt es nicht wieder.
+  ++ [ { name = "YouTube"; url = "https://www.youtube.com/"; } ];
   daten = pkgs.writeText "brave-lesezeichen.json" (builtins.toJSON ordner);
   kennung = builtins.substring 0 12 (builtins.hashString "sha256" (builtins.toJSON ordner));
 

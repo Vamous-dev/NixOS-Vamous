@@ -145,7 +145,7 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
 ## KI-Menü (alle KIs an einer Stelle)
 
-Im Dock sitzt das Symbol **KI** (Roboterkopf). Auf GNOME sitzt es oben rechts.
+Im Dock sitzt das Symbol **KI** (Netz aus Punkten). Auf GNOME sitzt es oben rechts.
 Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 
 - **Echte App:** Claude, Lumo und ChatGPT (offizielle App von OpenAI, braucht ein Konto).

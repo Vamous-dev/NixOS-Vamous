@@ -73,6 +73,13 @@ let
         /run/current-system/sw/bin/trading-icons || true
         kbuildsycoca6 >/dev/null 2>&1 || true
       fi
+      # Dockprogramme als Popup (KWin-Skript nixos-dockpopup): KWin lädt es erst nach
+      # einem "reconfigure", das passiert hier einmal, falls es noch nicht läuft.
+      if [ -d /run/current-system/sw/share/kwin/scripts/nixos-dockpopup ] \
+        && [ "$(qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded nixos-dockpopup 2>/dev/null || true)" = false ]; then
+        qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        echo "✅ Dockprogramme klappen jetzt über ihrem Symbol auf"
+      fi
       if [ "$nur_leiste" = 0 ] && [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
 
       # Ältere Versionen haben ein falsches Sierra-Chart-Symbol aus der .exe geholt.
@@ -322,8 +329,22 @@ let
       esac
     '';
   };
+  # Dockprogramme (KI, Proton, PC Performance, US-News, Android ...) klappen wie die
+  # Menüs neben der Uhr direkt über ihrem Symbol auf: KWin-Skript pakete/dock-popup
+  dockPopup = pkgs.runCommand "nixos-dockpopup" { } ''
+    mkdir -p $out/share/kwin/scripts
+    cp -r ${../pakete/dock-popup} $out/share/kwin/scripts/nixos-dockpopup
+  '';
 in
 lib.mkMerge [
+  (lib.mkIf (e.desktop == "kde" && (e.dockPopups or true)) {
+    environment.systemPackages = [ dockPopup ];
+    environment.etc."xdg/kwinrc".text = lib.mkAfter ''
+
+      [Plugins]
+      nixos-dockpopupEnabled=true
+    '';
+  })
   (lib.mkIf (e.desktop == "kde" && e.dockProgramme != [ ]) {
     environment.systemPackages = [ kdeSkript desktopRepair ] ++ lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
     systemd.user.services.dock-einrichten = {

@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Dock menus pop up above their icon
+
+- AI menu, Proton, PC Performance, US News and the Android menu now open like the menus next
+  to the clock: no title bar, as big as their content, right above the dock icon you clicked.
+  A click next to it or on another window closes it; a second click on the icon too.
+- Done by a small KWin script (`pakete/dock-popup`); `dock-reset` switches it on once.
+
 ## 2026-12-07 – Desktop restarts made safe, new command desktop-repair
 
 - After 5.49 the desktop (panel, wallpaper) could vanish: several helpers (widgets-reload,

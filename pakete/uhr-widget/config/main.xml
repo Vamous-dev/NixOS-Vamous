@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Weitere Städte (Zeitzonen-Kennungen wie America/New_York), Reihenfolge wie angezeigt -->
+    <entry name="zonen" type="StringList"><default>Europe/London,America/New_York,America/Panama,Asia/Dubai</default></entry>
+    <!-- Lage für das Wetter, auf 0,1 Grad gerundet. Wird nie angezeigt. Leer = noch nicht eingerichtet -->
+    <entry name="lage" type="String"><default></default></entry>
+    <!-- letzte Wetterdaten (JSON), damit beim Aufklappen sofort etwas da ist -->
+    <entry name="letzteDaten" type="String"><default></default></entry>
+    <!-- Wetter-Ansicht: 0 Heute, 1 drei Tage -->
+    <entry name="wetterAnsicht" type="Int"><default>0</default></entry>
+  </group>
+</kcfg>

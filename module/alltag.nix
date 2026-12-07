@@ -362,7 +362,7 @@ in
   # mit Städtenamen statt Kürzeln wie "GMT-5"). Einmal pro Fassung der Liste weltuhren.
   # Was du selbst in der Uhr hinzufügst (Klick auf die Uhr → "Wechseln …" →
   # "Zeitzonen hinzufügen …"), bleibt erhalten.
-  systemd.user.services.weltuhren = lib.mkIf (kde && e.weltuhren != [ ]) {
+  systemd.user.services.weltuhren = lib.mkIf (kde && e.weltuhren != [ ] && !(e.eigeneUhr or true)) {
     description = "Weltuhren in die KDE-Uhr eintragen";
     wantedBy = [ "graphical-session.target" ];
     after = [ "plasma-plasmashell.service" ];

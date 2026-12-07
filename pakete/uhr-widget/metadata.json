@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.uhr",
+        "Name": "Uhr mit Städten und Wetter",
+        "Description": "Uhr für die Leiste: beim Klick Städte mit UTC/GMT-Abstand (mit Plus-Knopf), Wetter vom Vormittag bis Abend oder 3 Tage, und der Kalender",
+        "Icon": "preferences-system-time",
+        "Category": "Date and Time",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "panel", "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

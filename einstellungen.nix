@@ -71,6 +71,9 @@
   vscodium = true; # VS Code ohne Microsoft-Tracking (empfohlen)
   vscode = false; # Original von Microsoft
   calibre = true; # E-Books, "An Kindle senden" per E-Mail
+  # Echte Kindle-App (Android) mit ALLEN Büchern UND deinen PDFs, wie auf dem Kindle.
+  # Erster Klick auf "Kindle (mit PDFs)" richtet sie ein: anleitung/17-kindle.md
+  kindleApp = true;
 
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal
@@ -297,11 +300,11 @@
     "org.kde.dolphin" "waveterm" "bitwarden"
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
-    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Aufnehmen
-    "io.freetubeapp.FreeTube" "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
+    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Kindle, Aufnehmen
+    "io.freetubeapp.FreeTube" "ferdium" "thunderbird" "obsidian" "kindle-app" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
-  # Mullvad Browser, Loom, Kindle, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
+  # Mullvad Browser, Loom, Kindle-Web-App, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

@@ -25,7 +25,7 @@ let
     bitbox = "bool"; blockstreamGreen = "bool"; sparrow = "bool"; electrum = "bool";
     feather = "bool"; moneroGui = "bool"; walletsAbschotten = "bool";
     onlyoffice = "bool"; libreoffice = "bool"; obsidian = "bool"; cursor = "bool";
-    vscodium = "bool"; vscode = "bool"; calibre = "bool";
+    vscodium = "bool"; vscode = "bool"; calibre = "bool"; kindleApp = "bool";
     claudeCode = "bool"; claudeDesktop = "bool"; handy = "bool";
     tradingview = "bool";
     aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool";

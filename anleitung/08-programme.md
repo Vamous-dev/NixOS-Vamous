@@ -145,10 +145,8 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 
 ## Kindle
 
-Eine Kindle-App für Linux gibt es von Amazon nicht. Im Dock ist **Kindle** deshalb Amazons
-Kindle-Leser (read.amazon.de) im eigenen Fenster: einmal mit dem Amazon-Konto anmelden,
-dann sind alle gekauften Bücher da. Eigene PDFs/EPUBs schickst du über das Lesezeichen
-**Send to Kindle** (privater Ordner) an dein Konto.
+Im Dock ist **Kindle (mit PDFs)**: die echte Android-Kindle-App mit allen gekauften Büchern
+und deinen eigenen PDFs. Einrichtung und Tipps: [17-kindle.md](17-kindle.md).
 
 ## Übersetzer (Crow Translate)
 

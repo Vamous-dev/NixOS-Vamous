@@ -93,8 +93,6 @@
     # Loom hat keine Linux-App. Das ist die echte Loom-Seite als eigenes Fenster.
     # Aufnehmen geht über die Loom-Erweiterung in Brave (anleitung/08-programme.md).
     { name = "Loom"; url = "https://www.loom.com/looms/videos"; }
-    # Kindle hat keine Linux-App. Das ist Amazons Kindle-Leser im eigenen Fenster.
-    { name = "Kindle"; url = "https://read.amazon.de"; }
   ];
 
   # Eigene Ordner direkt in der Lesezeichenleiste (neben "Meine Lesezeichen").

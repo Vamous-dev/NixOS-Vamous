@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.61: Wave at login, FreeTube in the dock and always up to date
+
+- Wave starts automatically after login and reopens your tabs (`autostart` now knows `"wave"`).
+- FreeTube is in the dock again (right side, before Ferdium).
+- FreeTube checks for a new version 2 minutes after boot and then every 3 hours
+  (before: once a day). The new version is used the next time you open FreeTube.
+  Right away: `freetube-repair`.
+
 ## 2026-12-07 – Version 4.60: Updates work inside Wave
 
 - Wave no longer runs in a sealed-off AppImage environment. It is unpacked and adapted to

@@ -85,7 +85,11 @@ class KiKnopf extends PanelMenu.Button {
             const kachel = new St.Button({style_class: 'ki-kachel', can_focus: true, x_expand: true});
             const inhalt = senkrecht({x_align: Clutter.ActorAlign.CENTER});
             const farbe = /^#[0-9A-Fa-f]{6}$/.test(ki.farbe) ? ki.farbe : '#5B7CFA';
-            inhalt.add_child(new St.Bin({
+            // Echtes Logo (Symbol der App oder Logo der Seite), sonst farbiges Feld
+            const logo = ki.symbol && (ki.symbol.charAt(0) !== '/' || GLib.file_test(ki.symbol, GLib.FileTest.EXISTS));
+            if (logo) {
+                inhalt.add_child(new St.Icon({gicon: Gio.icon_new_for_string(ki.symbol), icon_size: 40, x_align: Clutter.ActorAlign.CENTER}));
+            } else inhalt.add_child(new St.Bin({
                 style_class: 'ki-bild', style: `background-color: ${farbe};${ki.zeichen.length > 1 ? ' font-size: 15px;' : ''}`,
                 x_align: Clutter.ActorAlign.CENTER,
                 child: new St.Label({text: ki.zeichen, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: true, y_expand: true}),
@@ -93,7 +97,7 @@ class KiKnopf extends PanelMenu.Button {
             const name = new St.Label({style_class: 'ki-name', text: ki.name, x_align: Clutter.ActorAlign.CENTER});
             name.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
             inhalt.add_child(name);
-            inhalt.add_child(new St.Label({style_class: 'ki-art', text: ki.art === 'app' ? 'App' : 'Fenster', x_align: Clutter.ActorAlign.CENTER}));
+            inhalt.add_child(new St.Label({style_class: 'ki-art', text: ki.hinweis || (ki.art === 'app' ? 'App' : 'Fenster'), x_align: Clutter.ActorAlign.CENTER}));
             kachel.set_child(inhalt);
             kachel.connect('clicked', () => this._starten(ki.id));
             reihe.add_child(kachel);

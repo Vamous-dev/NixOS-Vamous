@@ -10,6 +10,7 @@
 # - Links zu anderen Seiten öffnen sich im normalen Browser. Anmelden über
 #   Google/Apple/Microsoft/X klappt im Fenster.
 # - Downloads landen in ~/Downloads.
+# - Merkt sich das Logo der Seite fürs KI-Menü (~/.local/share/ki-fenster/logos).
 #
 # Aufruf: ki-fenster LISTE.json KI-ID
 # HIER MUSST DU NICHTS ÄNDERN. Welche KIs es gibt: kiListe in einstellungen.nix.
@@ -60,6 +61,7 @@ class KiFenster(Gtk.Application):
         cookies.set_persistent_storage(str(daten / "cookies.sqlite"), WebKit.CookiePersistentStorage.SQLITE)
         cookies.set_accept_policy(WebKit.CookieAcceptPolicy.NO_THIRD_PARTY)
         self.sitzung.connect("download-started", self.download)
+        self.sitzung.get_website_data_manager().set_favicons_enabled(True)  # Logo fürs KI-Menü
 
     def do_command_line(self, befehl):
         args = befehl.get_arguments()[1:]
@@ -130,6 +132,7 @@ class KiFenster(Gtk.Application):
         w.set_child(v)
         if ki_id:
             self.offen[ki_id] = w
+            v.connect("notify::favicon", lambda wv, _p: self.logo_merken(ki_id, wv))
             def zu(_w):
                 self.offen.pop(ki_id, None)
                 return False
@@ -138,6 +141,17 @@ class KiFenster(Gtk.Application):
             v.load_uri(url)
         w.present()
         return v
+
+    def logo_merken(self, ki_id, v):
+        # Logo der Seite fürs KI-Menü merken, wenn ki-app noch keins holen konnte
+        ordner = Path(GLib.get_user_data_dir()) / "ki-fenster" / "logos"
+        if any((ordner / f"{ki_id}{e}").exists() for e in (".png", ".svg", ".ico", ".jpg", ".webp")):
+            return
+        bild = v.get_favicon()
+        if bild is None or bild.get_width() < 32:
+            return
+        ordner.mkdir(parents=True, exist_ok=True)
+        bild.save_to_png(str(ordner / f"{ki_id}.png"))
 
     def entscheiden(self, _v, entscheidung, typ):
         if typ == WebKit.PolicyDecisionType.NAVIGATION_ACTION:

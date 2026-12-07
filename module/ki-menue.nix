@@ -2,8 +2,8 @@
 # KI-Menü: alle KI-Assistenten an einer Stelle (Symbol neben der Uhr und im Dock).
 #   Claude      – echte App (claudeDesktop)
 #   Lumo        – echte App von Proton (lumoApp)
-#   ChatGPT     – schlankes KI-Fenster, Fragen gehen OHNE Konto.
-#                 Mit chatgptApp = true die offizielle App (braucht Konto).
+#   ChatGPT     – offizielle App von OpenAI (chatgptApp, braucht Konto).
+#   ChatGPT „ohne Konto“ – dasselbe im KI-Fenster: Fragen ohne Anmeldung.
 #   Perplexity, Grok, Z.ai – gibt es nicht als offizielle Linux-App. Sie öffnen
 #                 sich im „KI-Fenster“: ein kleines eigenes Fenster (WebKit, wie
 #                 Safari) mit EIGENEM Profil. Kein Brave, kein Brave-Verlauf,
@@ -19,13 +19,15 @@ let
   gnome = e.desktop == "gnome";
   proton = e.protonMenue or true;
   lumoApp = proton && (e.lumoApp or true);
-  chatgptApp = e.chatgptApp or false;
+  chatgptApp = e.chatgptApp or true;
 
-  # Bekannte KIs. Eigene Symbole (farbiges Feld mit Zeichen), keine Firmenlogos.
+  # Bekannte KIs. Das Menü zeigt das echte Logo (Symbol der App bzw. Logo der
+  # Seite, einmal geholt). Zeichen + Farbe sind nur der Ersatz, solange es fehlt.
   bekannt = {
     claude     = { name = "Claude";     url = "https://claude.ai/";             domains = [ "claude.ai" "anthropic.com" ];  zeichen = "✳"; farbe = "#D97757"; app = lib.optionalString (e.claudeDesktop or false) "claude-desktop-starten"; };
     lumo       = { name = "Lumo";       url = "https://lumo.proton.me/";        domains = [ "proton.me" ];                   zeichen = "✦"; farbe = "#8A5CF6"; app = if lumoApp then "lumo-desktop" else lib.optionalString proton "proton-app lumo"; };
     chatgpt    = { name = "ChatGPT";    url = "https://chatgpt.com/";           domains = [ "chatgpt.com" "openai.com" "oaistatic.com" "oaiusercontent.com" ]; zeichen = "◎"; farbe = "#10A37F"; app = lib.optionalString chatgptApp "chatgpt"; };
+    chatgpt-gast = { name = "ChatGPT";  url = "https://chatgpt.com/";           domains = [ "chatgpt.com" "openai.com" "oaistatic.com" "oaiusercontent.com" ]; zeichen = "◎"; farbe = "#10A37F"; app = ""; hinweis = "ohne Konto"; symbolApp = "chatgpt"; };
     perplexity = { name = "Perplexity"; url = "https://www.perplexity.ai/";     domains = [ "perplexity.ai" ];               zeichen = "✲"; farbe = "#20808D"; app = ""; };
     grok       = { name = "Grok";       url = "https://grok.com/";              domains = [ "grok.com" "x.ai" "x.com" ];     zeichen = "Gk"; farbe = "#5A5F66"; app = ""; };
     zai        = { name = "Z.ai";       url = "https://chat.z.ai/";             domains = [ "z.ai" ];                        zeichen = "Z"; farbe = "#3B5BDB"; app = ""; };
@@ -36,12 +38,14 @@ let
     copilot    = { name = "Copilot";    url = "https://copilot.microsoft.com/"; domains = [ "copilot.microsoft.com" "microsoft.com" "bing.com" ]; zeichen = "Co"; farbe = "#0F6CBD"; app = ""; };
   };
 
+  bekanntMitHinweis = lib.mapAttrs (_: k: { hinweis = ""; } // k) bekannt;
+
   # Eigener Eintrag: { name = "Mistral"; url = "https://chat.mistral.ai/"; }
   # (zeichen und farbe gehen auch, sonst Anfangsbuchstabe in Blau)
   klein = s: lib.toLower (lib.replaceStrings [ " " "." "_" ] [ "-" "" "-" ] s);
   eintragAus = x:
     if builtins.isString x then
-      (if bekannt ? ${x} then bekannt.${x} // { id = x; }
+      (if bekannt ? ${x} then bekanntMitHinweis.${x} // { id = x; }
        else throw "kiListe: \"${x}\" kenne ich nicht. Bekannt: ${lib.concatStringsSep ", " (lib.attrNames bekannt)}. Eigene so: { name = \"Name\"; url = \"https://...\"; }")
     else
       let
@@ -57,8 +61,11 @@ let
         zeichen = x.zeichen or (lib.toUpper (lib.substring 0 1 x.name));
         farbe = x.farbe or "#5B7CFA";
         app = "";
+        hinweis = x.hinweis or "";
       };
-  kis = map eintragAus (e.kiListe or [ "claude" "lumo" "chatgpt" "perplexity" "grok" "zai" ]);
+  # „ChatGPT ohne Konto“ nur zusätzlich zur App (ohne App ist ChatGPT schon das Fenster)
+  kis = lib.filter (k: k.id != "chatgpt-gast" || chatgptApp)
+    (map eintragAus (e.kiListe or [ "claude" "lumo" "chatgpt" "chatgpt-gast" "perplexity" "grok" "zai" ]));
   liste = pkgs.writeText "ki-liste.json" (builtins.toJSON { inherit kis; });
 
   # Das schlanke KI-Fenster (ein Programm für alle KIs, eigenes Profil)
@@ -117,7 +124,7 @@ let
     install -Dm644 /dev/stdin $out/share/applications/nixos-ki-${k.id}.desktop <<'ENDE'
     [Desktop Entry]
     Type=Application
-    Name=${k.name}
+    Name=${k.name}${lib.optionalString (k.hinweis != "") " (${k.hinweis})"}
     Comment=KI im eigenen schlanken Fenster, getrennt von Brave
     Exec=${kiApp}/bin/ki-app open ${k.id}
     Icon=nixos-ki-${k.id}

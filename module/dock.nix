@@ -36,49 +36,88 @@ let
   ];
   kennung = builtins.hashString "sha256" (builtins.toJSON liste);
 
-  kdeSkript = pkgs.writeShellScript "dock-einrichten" ''
-    merker="$HOME/.local/state/nixos-config/dock-${kennung}"
-    [ -e "$merker" ] && exit 0
-    # Ältere Versionen haben das Sierra-Chart-Symbol aus der .exe geholt (eine Weltkugel).
-    # Diese Kopie entfernen, damit das eigene Symbol aus der Konfiguration gilt.
-    if ${pkgs.gnugrep}/bin/grep -qs 'icons/trading/sierrachart.png' "$HOME/.local/share/applications/sierrachart.desktop"; then
-      ${pkgs.coreutils}/bin/rm -f "$HOME/.local/share/applications/sierrachart.desktop" "$HOME/.local/share/icons/trading/sierrachart.png"
-    fi
-    # Was die Konfiguration beim letzten Mal ins Dock gelegt hat. Was davon jetzt
-    # nicht mehr in der Liste steht, kommt raus. Deine eigenen Einträge bleiben.
-    vorher_datei="$HOME/.local/state/nixos-config/dock-liste.json"
-    vorher="$(cat "$vorher_datei" 2>/dev/null || echo '${builtins.toJSON frueher}')"
-    ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-      var neu = ${builtins.toJSON (map (d: "applications:${d}") liste)};
-      var vorher = '"$vorher"';
-      panels().forEach(function (p) {
-        p.widgets().forEach(function (w) {
-          if (w.type != "org.kde.plasma.icontasks" && w.type != "org.kde.plasma.taskmanager") return;
-          w.currentConfigGroup = ["General"];
-          var alt = w.readConfig("launchers", "");
-          alt = (typeof alt === "string") ? (alt ? alt.split(",") : []) : alt;
-          // Unsere Reihenfolge zuerst, deine eigenen Einträge dahinter
-          var liste = neu.slice();
-          alt.forEach(function (n) { if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n); });
-          w.writeConfig("launchers", liste);
-          // Laufende Programme auf ihrem Dock-Symbol zeigen, nicht als zweites Symbol daneben
-          w.writeConfig("separateLaunchers", false);
-          w.writeConfig("groupingStrategy", 1);
+  launcherListe = builtins.toJSON (map (d: "applications:${d}") liste);
+
+  # dock-reset: bringt das Dock SOFORT in die Reihenfolge aus dockProgramme.
+  #   dock-reset          → genau deine Liste, alles andere fliegt aus dem Dock
+  #   (der Dienst beim Anmelden / nach system-apply ruft es mit --sanft auf:
+  #    dann bleiben Symbole, die du selbst angeheftet hast, hinten dran)
+  kdeSkript = pkgs.writeShellApplication {
+    name = "dock-reset";
+    runtimeInputs = with pkgs; [ coreutils gnugrep procps kdePackages.qttools kdePackages.kservice ];
+    text = ''
+      sanft=0
+      [ "''${1:-}" = "--sanft" ] && sanft=1
+      stand="$HOME/.local/state/nixos-config"
+      merker="$stand/dock-${kennung}"
+      mkdir -p "$stand"
+      # Beim Anmelden nur einmal pro Listen-Version, dock-reset immer
+      if [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
+
+      # Ältere Versionen haben das Sierra-Chart-Symbol aus der .exe geholt (eine Weltkugel).
+      # Diese Kopie entfernen, damit das eigene Symbol aus der Konfiguration gilt.
+      if grep -qs 'icons/trading/sierrachart.png' "$HOME/.local/share/applications/sierrachart.desktop"; then
+        rm -f "$HOME/.local/share/applications/sierrachart.desktop" "$HOME/.local/share/icons/trading/sierrachart.png"
+      fi
+      # Startmenü-Verzeichnis neu einlesen, sonst kennt die Leiste neue Starter
+      # (Trennstriche, Android-Apps) noch nicht und lässt sie weg
+      kbuildsycoca6 >/dev/null 2>&1 || true
+
+      # Warten, bis die Leiste da ist (nach dem Anmelden oder einem Neustart der Oberfläche)
+      for _ in $(seq 1 45); do
+        qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+        sleep 2
+      done
+
+      vorher_datei="$stand/dock-liste.json"
+      vorher="$(cat "$vorher_datei" 2>/dev/null || echo '${builtins.toJSON frueher}')"
+      ausgabe="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+        var neu = ${launcherListe};
+        var vorher = '"$vorher"';
+        var sanft = '"$sanft"' == 1;
+        var anzahl = 0;
+        panels().forEach(function (p) {
+          p.widgets().forEach(function (w) {
+            if (w.type != "org.kde.plasma.icontasks" && w.type != "org.kde.plasma.taskmanager") return;
+            w.currentConfigGroup = ["General"];
+            var alt = w.readConfig("launchers", "");
+            alt = (typeof alt === "string") ? (alt ? alt.split(",") : []) : alt;
+            // Unsere Reihenfolge zuerst; sanft: deine eigenen Einträge dahinter
+            var liste = neu.slice();
+            if (sanft) {
+              alt.forEach(function (n) { if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n); });
+            }
+            w.writeConfig("launchers", liste);
+            // Laufende Programme auf ihrem Dock-Symbol zeigen, nicht als zweites Symbol daneben
+            w.writeConfig("separateLaunchers", false);
+            w.writeConfig("groupingStrategy", 1);
+            w.reloadConfig();
+            anzahl++;
+          });
         });
-      });' && mkdir -p "$(dirname "$merker")" && touch "$merker" \
-      && echo '${builtins.toJSON (map (d: "applications:${d}") liste)}' > "$vorher_datei"
-  '';
+        print("DOCK-OK " + anzahl);
+      ' 2>&1)" || true
+      case "$ausgabe" in
+        *"DOCK-OK 0"*|"") echo "Dock: keine Taskleiste gefunden ($ausgabe)"; exit 1 ;;
+        *DOCK-OK*)
+          touch "$merker"
+          echo '${launcherListe}' > "$vorher_datei"
+          echo "✅ Dock neu geordnet: ${lib.concatStringsSep ", " (lib.filter (p: !(istAbstand p)) e.dockProgramme)}" ;;
+        *) echo "Dock: Fehler: $ausgabe"; exit 1 ;;
+      esac
+    '';
+  };
 in
 lib.mkMerge [
   (lib.mkIf (e.desktop == "kde" && e.dockProgramme != [ ]) {
-    environment.systemPackages = lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
+    environment.systemPackages = [ kdeSkript ] ++ lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
     systemd.user.services.dock-einrichten = {
       description = "Feste Programme in der Taskleiste";
       wantedBy = [ "graphical-session.target" ];
       serviceConfig = {
         Type = "oneshot";
-        ExecStartPre = "${pkgs.coreutils}/bin/sleep 20"; # warten, bis die Taskleiste da ist
-        ExecStart = kdeSkript;
+        ExecStartPre = "${pkgs.coreutils}/bin/sleep 10"; # warten, bis die Taskleiste da ist
+        ExecStart = "${kdeSkript}/bin/dock-reset --sanft";
       };
     };
   })

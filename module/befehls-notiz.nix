@@ -31,6 +31,7 @@ let
         { befehl = "terminal-claude"; text = "Claude im eigenen Terminal, ebenso nur Dokumente"; }
         { befehl = "pc-customize"; text = "Claude passt den PC an"; }
         { befehl = "folders"; text = "was liegt wo"; }
+        { befehl = "dock-reset"; text = "Dock sofort in die feste Reihenfolge bringen"; }
         { text = "<b>Dokumente/Obsidian</b> – alle Claude-Chats, Projekte, Gedächtnis, Artefakte"; }
         { befehl = "zip-cleanup"; text = "alte ZIPs weg"; }
         { befehl = "freetube-repair"; text = "FreeTube spielt nichts ab"; }

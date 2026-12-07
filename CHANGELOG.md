@@ -24,6 +24,16 @@ Git-Verlauf (`system-log`) und auf GitHub.
   `androidAusblenden` in einstellungen.nix: write the name as shown in the menu to hide more.
   Play Store and your own apps stay. Hidden apps stay in the start menu.
 
+**Dock order applies right away, new command `dock-reset`**
+
+- The new dock order only came after logging out and in again. `system-apply` now
+  rearranges the dock right away, and `dock-reset` puts it into the order from
+  `dockProgramme` at any time (with dividers, hand-pinned extras removed).
+- Before writing the dock it refreshes the start-menu index, so the dividers and the
+  Android-Apps icon are known to the panel.
+- Claude: the open Claude window now sits on its dock icon instead of a second Claude
+  icon at the far right.
+
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**
@@ -64,7 +74,6 @@ Git-Verlauf (`system-log`) und auf GitHub.
   (or `hitze-bericht`).
 - The message now stays until you close it, so it can still be clicked.
 
-
 ## 2026-12-07 – Version 5.18: weather: noon, afternoon, evening and a 3-day view
 
 - The weather widget now has a switch under the current weather: "Heute" shows noon
@@ -72,7 +81,6 @@ Git-Verlauf (`system-log`) und auf GitHub.
   chance; "3 Tage" shows the same three times for today, tomorrow and the day after;
   "7 Tage" is the old week view. After 21:00 "Heute" already shows tomorrow.
 - Same in the GNOME weather menu. Still never shows the place.
-
 
 ## 2026-12-07 – Version 5.17: new dock, Android menu, Ironbeam warning for your other PC
 

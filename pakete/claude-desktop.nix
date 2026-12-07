@@ -127,6 +127,9 @@ let
         notify-send "Claude ist noch nicht installiert" "Einmal im Terminal:  claude-desktop-install"
         exit 0
       fi
+      # Fenster-Kennung = Name des Starters, damit das Dock das laufende Fenster
+      # dem Claude-Symbol zuordnet (sonst zweites Claude-Symbol ganz rechts)
+      export CHROME_DESKTOP=claude-desktop.desktop
       exec ${umgebung}/bin/claude-umgebung -c "exec \"$programm\" --ozone-platform-hint=auto \"\$@\"" claude "$@"
     '';
   };

@@ -19,7 +19,7 @@
   # ─── 1. ÜBER DICH ────────────────────────────────────────────────────
   # Login-Name (klein, ohne Leerzeichen). Das Einrichtungs-Skript prüft ihn.
   # Anmeldename: steht PRIVAT in persoenlich.nix (wird automatisch eingetragen).
-  benutzername = "nutzer";
+  benutzername = "puter";
   anzeigename = "Nutzer";
 
   # ─── 2. SPRACHE UND REGION ───────────────────────────────────────────

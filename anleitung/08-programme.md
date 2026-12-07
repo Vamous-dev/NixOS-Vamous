@@ -148,16 +148,19 @@ eigenen Datenbank, und jeder Dienst braucht ohnehin deine Anmeldung.
 Neben der Uhr sitzt ein Symbol mit der Schrift **AI**, im Dock das Symbol **KI** (gleich hinter Claude).
 Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 
-- **Echte App:** Claude und Lumo.
-- **KI-Fenster:** ChatGPT, Perplexity, Grok, Z.ai. Für sie gibt es keine offizielle Linux-App
-  (ChatGPT hat eine Vorschau-App, die aber ein Konto braucht). Das KI-Fenster ist ein kleines
-  eigenes Fenster mit eigenem Profil: kein Brave-Verlauf, Logins bleiben gespeichert,
-  ChatGPT geht dort auch ohne Konto.
-- Unter jedem Namen steht klein **App** oder **Fenster**.
+- **Echte App:** Claude, Lumo und ChatGPT (offizielle App von OpenAI, braucht ein Konto).
+- **ChatGPT „ohne Konto“:** dasselbe ChatGPT im KI-Fenster, dort kannst du ohne Anmeldung fragen.
+- **KI-Fenster:** Perplexity, Grok, Z.ai. Von ihnen gibt es keine offizielle Linux-App für den
+  Chat (Stand Dezember 2026). Das KI-Fenster ist ein kleines eigenes Fenster mit eigenem Profil:
+  kein Brave-Verlauf, Logins bleiben gespeichert.
+- **Echte Logos:** Apps zeigen ihr eigenes Symbol. Für die Fenster holt das Menü das Logo
+  einmal von der Seite (bleibt nur auf diesem PC). Bis dahin steht dort ein farbiges Feld.
+  Neu holen: `ki-app logos`.
+- Unter jedem Namen steht klein **App**, **Fenster** oder **ohne Konto**.
 - Mehr oder andere KIs: in `einstellungen.nix` die Liste `kiListe` ändern, z. B. `"gemini"`,
   `"mistral"`, `"deepseek"`, `"copilot"` dazuschreiben, oder eine eigene:
   `{ name = "Name"; url = "https://..."; }`. Danach `system-apply`.
-- Offizielle ChatGPT-App statt Fenster: `chatgptApp = true;`
+- ChatGPT nur im Fenster, ohne die App: `chatgptApp = false;`
 
 ## Kindle
 

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.65: Wave settings apply right away
+
+- `system-apply` / `nixos-config-update` now apply the Wave settings (X and Claude buttons,
+  X as web start page) immediately, not only at the next login.
+- Note: a web window that is already open keeps its page. Only new web windows start with X.
+
 ## 2026-12-07 – Version 4.64: Wave leaner, wave-log
 
 - Wave keeps only the 3 most recently used tabs in memory (was 10), no transparency or blur

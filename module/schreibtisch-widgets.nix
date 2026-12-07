@@ -18,6 +18,11 @@
 #   Kalender – derselbe Freigabe-Link landet im eingebauten GNOME-Kalender (Menü der
 #              Uhr, App „Kalender“, Erinnerungen als GNOME-Meldung). Link eintragen:
 #              calendar-link (oder er ist schon da, weil ihn das KDE-Widget gespeichert hat)
+#   Spotify-Menü (spotifyMenue) – grünes Symbol neben der Uhr. Ein Klick zeigt,
+#                               was läuft (Cover, Titel), Zurück/Pause/Weiter
+#                               und „Spotify öffnen“ (offizielle App). Liest
+#                               Spotify über MPRIS, läuft nichts im Hintergrund.
+#                               GNOME: pakete/spotify-menue-gnome.
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -43,6 +48,16 @@ let
     cp ${../pakete/proton-menue}/config/main.xml $ziel/contents/config/main.xml
     cp ${../pakete/proton-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-proton-menue.svg
   '';
+
+  spotify = pkgs.runCommand "spotify-menue" { } ''
+    ziel=$out/share/plasma/plasmoids/org.nixosconfig.spotify
+    mkdir -p $ziel/contents/ui $ziel/contents/config $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/spotify-menue}/metadata.json $ziel/metadata.json
+    cp ${../pakete/spotify-menue}/ui/*.qml $ziel/contents/ui/
+    cp ${../pakete/spotify-menue}/config/main.xml $ziel/contents/config/main.xml
+    cp ${../pakete/spotify-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-spotify-menue.svg
+  '';
+  spotifyMenue = (e.spotifyMenue or true) && (e.spotify or false);
 
   # Holt die Termine (nur lesen) und gibt sie dem Widget als JSON
   kalenderAbruf = pkgs.writers.writePython3Bin "kalender-abruf"
@@ -91,9 +106,11 @@ in
       lib.optional (e.wetterWidget or true) wetter
       ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ]
       ++ lib.optional (e.protonMenue or true) proton
+      ++ lib.optional spotifyMenue spotify
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
     ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })
     ++ lib.optional (gnome && (e.wetterWidget or true)) wetterGnome
-    ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ];
+    ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ]
+    ++ lib.optional (gnome && spotifyMenue) (pkgs.callPackage ../pakete/spotify-menue-gnome { });
 }

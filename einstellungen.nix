@@ -122,10 +122,12 @@
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
-  spotify = false; # offizielle Spotify-App (groß). Statt dessen: spotifyMini
-  # Spotify ganz schlank: kleines Fenster (Suche + Wiedergabe, ~400x700) im Dock,
-  # Vor/Zurück/Pause unten rechts in der Leiste (Medien-Symbol) und mit den Medientasten.
-  # Geht auch mit kostenlosem Spotify-Konto.
+  spotify = true; # offizielle Spotify-App (im Dock). Spielt sicher ab (eigener Kopierschutz,
+                  # kein Brave nötig), geht auch mit kostenlosem Spotify-Konto.
+  spotifyMenue = true; # grünes Spotify-Symbol neben der Uhr: Klick zeigt Cover/Titel,
+                       # Zurück/Pause/Weiter und „Spotify öffnen“ (wie das Proton-Menü)
+  # Notlösung: Spotify-Web-Player als kleines Brave-Fenster (Startmenü „Spotify Mini“,
+  # nicht im Dock). Braucht in Brave eingeschaltetes Widevine, sonst geht Play nicht.
   spotifyMini = true;
 
   # ─── 10. PROGRAMME ANDERER SYSTEME ───────────────────────────────────
@@ -321,7 +323,7 @@
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
     # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Kindle, Audible, Aufnehmen
-    "io.freetubeapp.FreeTube" "spotify-mini" "ferdium" "thunderbird" "obsidian" "kindle-app" "android-audible" "org.kde.spectacle"
+    "io.freetubeapp.FreeTube" "spotify" "ferdium" "thunderbird" "obsidian" "kindle-app" "android-audible" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
   # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.

@@ -48,6 +48,7 @@ PlasmoidItem {
                 spacing: 12
                 width: parent.width - 40
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
@@ -57,6 +58,7 @@ PlasmoidItem {
                     font.bold: true
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
@@ -67,7 +69,7 @@ PlasmoidItem {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 220; height: 36; radius: 8
                     color: knopf.containsMouse ? "#3D8BF2" : "#2B6CC4"
-                    Text { anchors.centerIn: parent; text: "Im Fenster öffnen"; color: "white"; font.bold: true }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: "Im Fenster öffnen"; color: "white"; font.bold: true }
                     MouseArea {
                         id: knopf
                         anchors.fill: parent

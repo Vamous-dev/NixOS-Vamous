@@ -73,8 +73,10 @@
   vscode = false; # Original von Microsoft
   calibre = true; # E-Books, "An Kindle senden" per E-Mail
   # Echte Kindle-App (Android) mit ALLEN Büchern UND deinen PDFs, wie auf dem Kindle.
-  # Erster Klick auf "Kindle (mit PDFs)" richtet sie ein: anleitung/17-kindle.md
+  # Erster Klick auf Kindle (Android-Menü neben der Uhr) richtet sie ein: anleitung/17-kindle.md
   kindleApp = true;
+  androidMenue = true; # grünes App-Raster neben der Uhr: Klick zeigt ALLE Android-Apps (Kindle,
+                       # Audible, alles aus dem Play Store) mit Symbol, Klick startet die App
 
   # ─── 7. KI ───────────────────────────────────────────────────────────
   claudeCode = true; # Claude im Terminal
@@ -325,8 +327,9 @@
     "org.kde.dolphin" "waveterm" "bitwarden"
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
-    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Kindle, Audible, Aufnehmen
-    "io.freetubeapp.FreeTube" "spotify" "ferdium" "thunderbird" "obsidian" "kindle-app" "android-audible" "org.kde.spectacle"
+    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Aufnehmen
+    # (Kindle, Audible und alle anderen Android-Apps: Android-Menü neben der Uhr)
+    "io.freetubeapp.FreeTube" "spotify" "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
   # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.

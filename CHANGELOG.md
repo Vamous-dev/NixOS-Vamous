@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Android menu next to the clock
+
+- New **Android menu** (green app grid next to the clock, like the Proton and Spotify menus;
+  on GNOME top right): one click shows ALL installed Android apps with their own icon
+  (Kindle, Audible, everything from the Play Store). Click starts the app, Android boots
+  by itself if needed. New apps show up on their own. "+ Apps holen" opens the Play Store.
+  Android's own system apps (Settings, Files, Clock ...) stay out. Switch: `androidMenue`.
+- Kindle and Audible are no longer in the dock, they live in the Android menu now.
+  Both stay in the start menu and as commands (`kindle`, `audible`).
+- The menu only reads files when it opens (`android-apps`), nothing runs in the background.
+
 ## 2026-12-07 – Version 5.17: warning when Ironbeam is open on your other PC
 
 - New background service `ironbeam-nachbar`: the PCs in your home network tell each other

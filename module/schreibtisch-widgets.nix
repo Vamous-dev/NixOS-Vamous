@@ -23,6 +23,11 @@
 #                               und „Spotify öffnen“ (offizielle App). Liest
 #                               Spotify über MPRIS, läuft nichts im Hintergrund.
 #                               GNOME: pakete/spotify-menue-gnome.
+#   Android-Menü (androidMenue) – grünes App-Raster neben der Uhr. Ein Klick
+#                               zeigt alle installierten Android-Apps (Waydroid,
+#                               auch Kindle) mit Symbol, Klick startet die App.
+#                               Liest nur Dateien, Android muss nicht laufen.
+#                               GNOME: pakete/android-menue-gnome.
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -58,6 +63,16 @@ let
     cp ${../pakete/spotify-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-spotify-menue.svg
   '';
   spotifyMenue = (e.spotifyMenue or true) && (e.spotify or false);
+
+  android = pkgs.runCommand "android-menue" { } ''
+    ziel=$out/share/plasma/plasmoids/org.nixosconfig.android
+    mkdir -p $ziel/contents/ui $ziel/contents/config $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/android-menue}/metadata.json $ziel/metadata.json
+    cp ${../pakete/android-menue}/ui/*.qml $ziel/contents/ui/
+    cp ${../pakete/android-menue}/config/main.xml $ziel/contents/config/main.xml
+    cp ${../pakete/android-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-android-menue.svg
+  '';
+  androidMenue = (e.androidMenue or true) && (e.kindleApp or false);
 
   # Holt die Termine (nur lesen) und gibt sie dem Widget als JSON
   kalenderAbruf = pkgs.writers.writePython3Bin "kalender-abruf"
@@ -107,10 +122,12 @@ in
       ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ]
       ++ lib.optional (e.protonMenue or true) proton
       ++ lib.optional spotifyMenue spotify
+      ++ lib.optional androidMenue android
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
     ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })
     ++ lib.optional (gnome && (e.wetterWidget or true)) wetterGnome
     ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ]
-    ++ lib.optional (gnome && spotifyMenue) (pkgs.callPackage ../pakete/spotify-menue-gnome { });
+    ++ lib.optional (gnome && spotifyMenue) (pkgs.callPackage ../pakete/spotify-menue-gnome { })
+    ++ lib.optional (gnome && androidMenue) (pkgs.callPackage ../pakete/android-menue-gnome { });
 }

@@ -205,6 +205,26 @@ def anwenden(plan, gruppen, reihenfolge):
                     del gruppen[x]
                     reihenfolge.remove(x)
                 geaendert = True
+    # Miniprogramme, die raus sollen, aber direkt in der Leiste stehen (früher landeten
+    # z. B. Proton-Menü und Co. dort, weil Plasma 6.8 keinen eigenen Systembereich mehr hat)
+    for a in [x for x in list(gruppen) if re.fullmatch(r"\[Containments\]\[\d+\]\[Applets\]\[\d+\]", x)]:
+        if a not in gruppen:
+            continue
+        plugins = [p.strip()[len("plugin="):] for p in gruppen[a] if p.strip().startswith("plugin=")]
+        if not any(x in raus for x in plugins):
+            continue
+        for x in [x for x in list(gruppen) if x == a or x.startswith(a + "[")]:
+            del gruppen[x]
+            reihenfolge.remove(x)
+        m = re.fullmatch(r"(\[Containments\]\[\d+\])\[Applets\]\[(\d+)\]", a)
+        allg = m.group(1) + "[General]"
+        if allg in gruppen:
+            z = gruppen[allg]
+            for i, zeile in enumerate(z):
+                if zeile.startswith("AppletOrder="):
+                    ids = [x for x in zeile[len("AppletOrder="):].split(";") if x and x != m.group(2)]
+                    z[i] = "AppletOrder=" + ";".join(ids)
+        geaendert = True
     return geaendert
 
 

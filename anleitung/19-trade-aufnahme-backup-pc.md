@@ -12,6 +12,44 @@ Sierra Chart ─► „Trade offen“  ──LAN/WLAN──►  OBS startet Aufn
 Sierra Chart ─► „flat“          ──────────►  OBS stoppt, Video heißt 7.12.26_09.15_Trade-1.mp4
 ```
 
+## Woher weiß der PC, dass du gerade einen Trade gemacht hast?
+
+Sierra Chart hat eine eingebaute Schnittstelle („DTC-Server“), über die andere Programme auf
+demselben PC deine Positionen abfragen dürfen. Der Trading-PC fragt dort alle 2 Sekunden
+„Ist eine Position offen?“ und bekommt Änderungen zusätzlich sofort gemeldet. Sobald eine Position
+offen ist, geht innerhalb von etwa 1 Sekunde „Trade offen“ an den Backup-PC. Er **liest nur**,
+er sendet nie Orders, und von außen ist die Schnittstelle nicht erreichbar.
+
+**Einmalig in Sierra Chart einschalten (am Trading-PC):**
+**Global Settings → Sierra Chart Server Settings** → Reiter **DTC Protocol Server**:
+
+| Feld | Wert |
+|---|---|
+| Enable DTC Protocol Server | **Yes** |
+| Listening Port | **11099** |
+| Allow Trading | **Yes** (sonst gibt Sierra Chart keine Positionen heraus; es wird trotzdem nie gehandelt) |
+| Allowed Incoming IPs | **Local Computer Only** |
+| Automatically Use JSON Compact Encoding | **No** |
+
+OK klicken, fertig. (Dasselbe steht in anleitung/06-sierra-chart.md.)
+
+## Vorlauf: die Sekunden VOR dem Einstieg
+
+Weil die Aufnahme erst startet, wenn die Position schon offen ist, würde der Moment vor dem
+Einstieg fehlen. Deshalb hält OBS am Backup-PC ständig die **letzten 30 Sekunden** im
+Arbeitsspeicher („Wiederholungspuffer“). Beim Einstieg wird dieser Puffer gespeichert, also hast
+du pro Trade **zwei Dateien**:
+
+- `7.12.26_09.15_Trade-1_Vorlauf.mp4` – die 30 Sekunden vor dem Einstieg
+- `7.12.26_09.15_Trade-1.mp4` – vom Einstieg bis flat
+
+Was es kostet: Der Backup-PC kodiert das Elgato-Bild **dauerhaft** mit (meist über die
+Grafikkarte, also wenig Last) und braucht dafür etwa 100 bis 500 MB Arbeitsspeicher. Auf der
+Platte landet nur etwas, wenn wirklich ein Trade stattfindet. Der Trading-PC merkt davon nichts.
+Länger oder kürzer: oben in `trade-aufnahme-empfaenger.ps1` die Zahl bei `$Vorlauf` ändern
+(0 = aus), dann `trade-aufnahme-einrichten.cmd` nochmal doppelklicken.
+Fällt der Backup-PC aus und der Trading-PC springt ein, gibt es dort keinen Vorlauf.
+
 ## Warum OBS und nicht das Elgato-Programm?
 
 Aufgenommen wird **die Elgato-Karte**, nur das Programm dafür ist OBS. Für das Elgato-Programm
@@ -27,12 +65,16 @@ in OBS (Szene „Trade-Aufnahme“; Rechtsklick ins Bild → „Vollbild-Projekt
 
 ## Einrichten am Backup-PC (Windows, einmalig, etwa 5 Minuten)
 
+Installiert wird nur **OBS Studio** (kostenlos, falls noch nicht da, automatisch) und ein kleines
+Skript, das unsichtbar im Hintergrund läuft. Dazu kommt eine Firewall-Freigabe, damit die
+Start/Stopp-Meldungen aus dem Heimnetz ankommen. Kein Konto, kein Abo, kein Admin-Dauerzugriff.
+
 1. Den Ordner `windows` vom Trading-PC (`~/nixos-config/windows`) auf einen USB-Stick kopieren
    oder die Dateien aus dem Ordner `windows` auf GitHub herunterladen.
 2. Am Backup-PC **`trade-aufnahme-einrichten.cmd`** doppelklicken.
    Warnt Windows („Der Computer wurde geschützt“): **Weitere Informationen → Trotzdem ausführen**.
 3. Das Fenster führt dich durch alles:
-   - Fehlt OBS, wird es installiert.
+   - Fehlt OBS, wird es installiert und öffnet sich einmal (Assistent abbrechen, OBS schließen).
    - Läuft OBS gerade, bittet es dich, OBS kurz zu schließen.
    - Windows fragt einmal nach Admin-Rechten (Firewall-Freigabe nur fürs Heimnetz): **Ja**.
 4. OBS startet danach von selbst unten rechts im Infobereich. Fragt OBS nach dem

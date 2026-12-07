@@ -51,6 +51,15 @@ let
   kalender = paket "kalender" ../pakete/kalender-widget;
   temperatur = paket "temperatur" ../pakete/temperatur-widget;
   temperaturAn = e.temperaturWidget or true;
+  # Eigene Uhr für die Leiste (Städte, Wetter, Kalender), nutzt das Wettersymbol mit
+  uhr = pkgs.runCommand "uhr-widget" { } ''
+    ziel=$out/share/plasma/plasmoids/org.nixosconfig.uhr
+    mkdir -p $ziel/contents/ui $ziel/contents/config
+    cp ${../pakete/uhr-widget}/metadata.json $ziel/metadata.json
+    cp ${../pakete/uhr-widget}/ui/*.qml $ziel/contents/ui/
+    cp ${../pakete/wetter-widget}/ui/WetterSymbol.qml $ziel/contents/ui/
+    cp ${../pakete/uhr-widget}/config/main.xml $ziel/contents/config/main.xml
+  '';
 
   proton = pkgs.runCommand "proton-menue" { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.proton
@@ -135,6 +144,7 @@ in
       ++ lib.optional spotifyMenue spotify
       ++ lib.optional androidMenue android
       ++ lib.optional temperaturAn temperatur
+      ++ lib.optional (e.eigeneUhr or true) uhr
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
     ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })

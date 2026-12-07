@@ -283,7 +283,12 @@
   # Ein Klick auf die Uhr zeigt sie mit Städtenamen. Namen: Kontinent/Stadt
   # (GNOME kennt: Panama, New_York, Chicago, London, Berlin, Tokyo)
   # Stadt hinzufügen ohne Config: Klick auf die Uhr → "Wechseln …" → "Zeitzonen hinzufügen …"
-  weltuhren = [ "Europe/London" "America/New_York" "America/Panama" ];
+  weltuhren = [ "Europe/London" "America/New_York" "America/Panama" "Asia/Dubai" ];
+  # Eigene Uhr unten rechts statt der KDE-Uhr: beim Klick Städte (Ort, Uhrzeit, Abstand zu
+  # UTC/GMT) mit Knopf "＋ Stadt", das Wetter (Vormittag bis Abend, Schalter "3 Tage")
+  # und der Kalender. Die Städte aus weltuhren werden einmal übernommen.
+  # false = wieder die normale KDE-Uhr.
+  eigeneUhr = true;
   # Uhren direkt auf dem KDE-Schreibtisch (je eine beschriftete Uhr).
   # [ ] = keine (die Städte stehen in der Uhr unten rechts). Beispiel: [ "America/New_York" ]
   schreibtischUhren = [ ];

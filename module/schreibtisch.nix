@@ -588,6 +588,67 @@ let
         touch "$stand/uhren-v10-${builtins.hashString "md5" (builtins.toJSON uhren)}" ;;
       esac
     fi
+    ${lib.optionalString (e.eigeneUhr or true) ''
+    # Eigene Uhr (org.nixosconfig.uhr) an die Stelle der KDE-Uhr in der Leiste setzen.
+    # Übernimmt die Städte aus weltuhren und die selbst hinzugefügten Zeitzonen der alten
+    # Uhr, dazu den Wetter-Ort aus dem Wetter-Widget (nie angezeigt). Einmal.
+    if [ ! -e "$stand/eigene-uhr-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.uhr";
+        var staedte = ${builtins.toJSON e.weltuhren};
+        // Wetter-Ort aus dem Wetter-Widget übernehmen
+        var lage = "";
+        desktops().forEach(function (dd) {
+          dd.widgets("org.nixosconfig.wetter").forEach(function (w) {
+            w.currentConfigGroup = ["General"];
+            var l = String(w.readConfig("lage", ""));
+            if (l && !lage) lage = l;
+          });
+        });
+        var n = 0, schon = 0;
+        panels().forEach(function (p) {
+          if (p.widgets(typ).length > 0) { schon++; return; }
+          p.widgets("org.kde.plasma.digitalclock").forEach(function (alt) {
+            alt.currentConfigGroup = ["Appearance"];
+            var z = alt.readConfig("selectedTimeZones", "");
+            z = (typeof z === "string") ? (z ? z.split(",") : []) : z;
+            var liste = staedte.slice();
+            z.forEach(function (x) { if (x && x != "Local" && x != "Europe/Berlin" && liste.indexOf(x) < 0) liste.push(x); });
+            var stelle = -1;
+            try { stelle = alt.index; } catch (e) { }
+            var neu = p.addWidget(typ);
+            if (!neu) return;
+            neu.currentConfigGroup = ["General"];
+            neu.writeConfig("zonen", liste);
+            if (lage) neu.writeConfig("lage", lage);
+            neu.reloadConfig();
+            // an die alte Stelle (direkt rechts neben den Symbolen) setzen
+            var gesetzt = false;
+            if (typeof stelle === "number" && stelle >= 0) {
+              try { neu.index = stelle; gesetzt = true; } catch (e) { }
+            }
+            if (!gesetzt) {
+              try {
+                p.currentConfigGroup = ["General"];
+                var ordnung = String(p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x; });
+                var i = ordnung.indexOf(String(alt.id));
+                if (i >= 0) {
+                  ordnung = ordnung.filter(function (x) { return x != String(neu.id); });
+                  ordnung.splice(ordnung.indexOf(String(alt.id)), 0, String(neu.id));
+                  p.writeConfig("AppletOrder", ordnung.join(";"));
+                }
+              } catch (e) { print(e); }
+            }
+            alt.remove();
+            n++;
+          });
+        });
+        print("UHR-OK " + n + " ersetzt, " + schon + " schon da");
+      ''} 2>&1)" || true
+      echo "Eigene Uhr: $ausgabe"
+      case "$ausgabe" in *"UHR-OK 0 ersetzt, 0 schon"*) ;; *UHR-OK*) touch "$stand/eigene-uhr-v1" ;; esac
+    fi
+    ''}
     # Uhren v9: einmal neu mittig ausrichten, auch wenn die Berliner Uhr schon von
     # Hand entfernt wurde (sonst bleibt an ihrer Stelle eine Lücke)
     if [ -e "$stand/uhren-v8" ] && [ ! -e "$stand/uhren-v9" ]; then

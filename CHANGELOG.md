@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – New clock bottom right: cities, weather and calendar in one
+
+- KDE's clock in the panel is replaced by our own (`eigeneUhr`, false = KDE clock again).
+  Click it and you see on the left: the cities with place name first, then the time and
+  the distance to UTC/GMT (e.g. "New York · UTC−5 · GMT−5"), plus a line with world time
+  (UTC/GMT). Dubai is added. "＋ Stadt" adds a city (type a name, e.g. Tokio), the ✕ on
+  a row removes it. Below: the weather for morning, noon, afternoon and evening, the
+  switch "3 Tage" shows the next three days. On the right the calendar as before.
+- The weather uses the place from the weather widget (never shown). Your own time zones
+  from the old clock are taken over.
+
 ## 2026-12-07 – Version 5.23: Wallpaper button: dynamic, mixed or static pictures, next and random
 
 - The wallpaper button next to the clock now offers: **BTC-Chart**, **Bilder: alle 30 Min wechseln**,

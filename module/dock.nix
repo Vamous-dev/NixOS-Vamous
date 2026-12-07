@@ -10,11 +10,7 @@
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
-  # Mehrere Sierra-Instanzen: "sierrachart" steht für alle (1, 2, 3 ... nebeneinander)
-  dockListe = lib.concatMap (p:
-    if p == "sierrachart" && (e.sierraInstanzen or 1) > 1
-    then [ p ] ++ map (n: "sierrachart-${toString n}") (lib.range 2 (e.sierraInstanzen or 1))
-    else [ p ]) e.dockProgramme;
+  dockListe = e.dockProgramme;
   liste = map (p: "${p}.desktop") dockListe;
   # Trennstriche: unsichtbare Starter mit einem feinen senkrechten Strich als Symbol.
   # Ein Klick darauf tut nichts. Im Startmenü tauchen sie nicht auf.
@@ -49,7 +45,7 @@ let
   #    dann bleiben Symbole, die du selbst angeheftet hast, hinten dran)
   kdeSkript = pkgs.writeShellApplication {
     name = "dock-reset";
-    runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice kdePackages.kconfig ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice kdePackages.kconfig systemd ];
     text = ''
       sanft=0
       [ "''${1:-}" = "--sanft" ] && sanft=1
@@ -57,6 +53,18 @@ let
       merker="$stand/dock-${kennung}"
       mkdir -p "$stand"
       # Beim Anmelden nur einmal pro Listen-Version, dock-reset immer
+      # Echte Programm-Symbole aus Sierra Chart/Ironbeam holen, sobald sie installiert sind
+      # (vorher erst beim nächsten Start des Programms). Schnell, wenn schon erledigt.
+      # Sierra-Starter früherer Versionen (falsches Bild, Zahl auf der Haupt-Instanz) weg;
+      # trading-icons legt ihn gleich mit der Weltkugel neu an
+      s="$HOME/.local/share/applications/sierrachart.desktop"
+      if grep -qs 'icons/trading/sierrachart' "$s" && ! grep -qs 'sierrachart-v3.png' "$s"; then rm -f "$s"; fi
+      # Nummern-Starter einer früheren Version (sierrachart-2 ...) gibt es nicht mehr
+      rm -f "$HOME"/.local/share/applications/sierrachart-[0-9]*.desktop
+      if [ -x /run/current-system/sw/bin/trading-icons ]; then
+        /run/current-system/sw/bin/trading-icons || true
+        kbuildsycoca6 >/dev/null 2>&1 || true
+      fi
       if [ "$sanft" = 1 ] && [ -e "$merker" ]; then exit 0; fi
 
       # Ältere Versionen haben ein falsches Sierra-Chart-Symbol aus der .exe geholt.
@@ -68,6 +76,35 @@ let
       # Symbol im Dock. Diese Zuordnung sagt der Leiste, dass es zu spotify.desktop gehört.
       kwriteconfig6 --file taskmanagerrulesrc --group Mapping --key Spotify spotify || true
       kwriteconfig6 --file taskmanagerrulesrc --group Mapping --key spotify spotify || true
+      # Läuft Spotify gerade, fragt KWin nach seiner echten Fensterkennung und ordnet auch
+      # die dem Dock-Symbol zu (sonst steht Spotify doppelt im Dock).
+      spotify_zuordnen() {
+        pgrep -x spotify >/dev/null 2>&1 || return 0
+        local js id k
+        js="$(mktemp --suffix=.js)"
+        cat > "$js" <<'JS'
+      const fenster = workspace.windowList ? workspace.windowList() : workspace.clientList();
+      for (const w of fenster) {
+        const t = [w.resourceClass, w.resourceName, w.desktopFileName].join("|");
+        if (/spotify/i.test(t) && !/brave/i.test(t)) print("DOCKFENSTER|" + t);
+      }
+      JS
+        qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript dockfenster >/dev/null 2>&1 || true
+        id="$(qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$js" dockfenster 2>/dev/null || true)"
+        if [ -n "$id" ]; then
+          qdbus org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run >/dev/null 2>&1 \
+            || qdbus org.kde.KWin "/$id" org.kde.kwin.Script.run >/dev/null 2>&1 || true
+          sleep 1
+          qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript dockfenster >/dev/null 2>&1 || true
+        fi
+        rm -f "$js"
+        for k in $(journalctl --user --since "-20s" -o cat 2>/dev/null | grep -o 'DOCKFENSTER|[^ ]*' | cut -d'|' -f2- | tr '|' '\n' | sort -u); do
+          [ -n "$k" ] && [ "$k" != spotify ] || continue
+          echo "Spotify-Fenster heißt \"$k\" → gehört zum Dock-Symbol spotify"
+          kwriteconfig6 --file taskmanagerrulesrc --group Mapping --key "$k" spotify || true
+        done
+      }
+      spotify_zuordnen || true
       # Startmenü-Verzeichnis neu einlesen, sonst kennt die Leiste neue Starter
       # (Trennstriche, Android-Apps) noch nicht und lässt sie weg
       kbuildsycoca6 >/dev/null 2>&1 || true
@@ -152,7 +189,11 @@ let
             // Unsere Reihenfolge zuerst; sanft: deine eigenen Einträge dahinter
             var liste = neu.slice();
             if (sanft) {
-              alt.forEach(function (n) { if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n); });
+              alt.forEach(function (n) {
+                // Sierra-Instanzen 2, 3 ... nie fest anheften (erscheinen nur, solange sie laufen)
+                if (/sierrachart(_64_[0-9]+\.exe|-[0-9]+)\.desktop$/.test(n)) return;
+                if (liste.indexOf(n) < 0 && vorher.indexOf(n) < 0) liste.push(n);
+              });
             }
             w.writeConfig("launchers", liste);
             // Laufende Programme auf ihrem Dock-Symbol zeigen, nicht als zweites Symbol daneben

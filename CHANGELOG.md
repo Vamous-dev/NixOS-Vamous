@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.08: desktop clocks without a gap
+
+- The remaining clocks (New York, London, Panama) are set once more evenly and centred, also
+  when the Berlin clock was already removed by hand. Positions are saved afterwards. By hand
+  any time:  `clocks-align`
+
 ## 2026-12-07 – Version 5.07: safe updates, no crash messages at login
 
 - `config-update`, `system-apply` and `system-update` keep running when the terminal window

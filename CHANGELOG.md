@@ -5,7 +5,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
 
 ## 2026-12-07 – Bigger panel clock, Bitwarden and Claude into the tray menu
 
-- Time and date of the panel clock are bigger (time bold), like KDE's own clock.
+- Time and date of the panel clock are bigger (time semi-bold, date clearly readable).
 - Bitwarden and Claude go into the small arrow menu next to the clock. Both share one
   tray name (Electron), so they are hidden only when both are on `leisteAusblenden`.
 

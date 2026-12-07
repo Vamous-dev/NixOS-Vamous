@@ -15,7 +15,9 @@ let
   ] ++ (e.weitereLesezeichenOrdner or [ ]) ++ lib.optional (e.browserStartseiten != [ ]) {
     name = "Start";
     children = map (u: { name = lib.removePrefix "www." (builtins.elemAt (lib.splitString "/" u) 2); url = u; }) e.browserStartseiten;
-  };
+  }
+  # Einzelne Links direkt in der Lesezeichenleiste (ohne Ordner), z. B. GitHub
+  ++ (e.leistenLinks or [ ]);
   daten = pkgs.writeText "brave-lesezeichen.json" (builtins.toJSON ordner);
   kennung = builtins.substring 0 12 (builtins.hashString "sha256" (builtins.toJSON ordner));
 
@@ -188,14 +190,22 @@ let
     with open("${daten}", encoding="utf-8") as f:
         daten = json.load(f)
     neu = []
+    in_leiste = {k.get("url") for k in leiste.get("children", []) if "url" in k}
     for o in daten:
+        if "url" in o:
+            # Link direkt in der Leiste: nur einmal eintragen (gelöscht bleibt gelöscht)
+            if o["url"] not in in_leiste and ("leiste:" + o["url"]) not in gemerkt:
+                neu.append(baue(o))
+            continue
         if o["name"] in vorhanden:
             ergaenze(vorhanden[o["name"]], o["children"])
         else:
             neu.append(baue(o))
     leiste["children"] = neu + leiste.get("children", [])
     with open(gemerkt_datei, "w", encoding="utf-8") as f:
-        json.dump(sorted(gemerkt | {u for o in daten for u in links(o)}), f, indent=1)
+        ordner_links = {u for o in daten if "url" not in o for u in links(o)}
+        leisten_links = {"leiste:" + o["url"] for o in daten if "url" in o}
+        json.dump(sorted(gemerkt | ordner_links | leisten_links), f, indent=1)
     inhalt.pop("checksum", None)  # Brave rechnet die Prüfsumme selbst neu
 
     os.makedirs(profil, exist_ok=True)

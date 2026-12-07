@@ -98,6 +98,11 @@
   # Eigene Ordner direkt in der Lesezeichenleiste (neben "Meine Lesezeichen").
   # Gibt es den Ordner in Brave schon, kommen nur die Links dazu, die dort noch fehlen.
   # Was du in Brave löschst, kommt nicht wieder.
+  # Einzelne Links direkt in der Lesezeichenleiste (ohne Ordner, ein Klick)
+  leistenLinks = [
+    { name = "GitHub"; url = "https://github.com"; }
+  ];
+
   weitereLesezeichenOrdner = [
     { name = "Entertainment"; children = [ ]; }
   ];

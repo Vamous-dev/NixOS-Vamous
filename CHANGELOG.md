@@ -3,15 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 4.75: one folder for everything Claude, command folders
+## 2026-12-07 – Version 4.75: Obsidian = one place for everything Claude, folders, zip-cleanup
 
-- New `Dokumente/Claude` with `Chats`, `Projekte`, `Gedächtnis`, `Artefakte`, `Exporte`
-  and a link to `Mini-Programme`. Created on update, nothing is ever overwritten, stays
-  private on the PC.
-- Chats/projects/memory that were in the Obsidian vault move there once (no overwriting).
-  Obsidian shows the folder as `Claude`. `claude-export-import` writes there and keeps the
-  original ZIP in `Exporte`; `claude-memory` starts Claude in it.
+- The Obsidian vault (`Dokumente/Obsidian`) is the one place for everything Claude:
+  `Claude-Chats`, `Claude-Projekte`, `Claude-Gedächtnis`, plus new `Claude-Artefakte`,
+  `Claude-Exporte` and a link to `Mini-Programme`. Nothing is overwritten, stays private.
+- `claude-export-import` keeps the original ZIP in `Claude-Exporte`.
 - New command `folders`: what lives where, plus a tree of Dokumente.
+- New command `zip-cleanup`: old nixos-config ZIPs to the trash, the newest 3 stay.
 
 ## 2026-12-07 – Version 4.74: Claude in Wave, limited to Dokumente
 

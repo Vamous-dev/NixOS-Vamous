@@ -187,7 +187,7 @@ let
   # Startet Kindle. Erster Klick: Einrichtung im Terminal.
   start = pkgs.writeShellApplication {
     name = "kindle";
-    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid setup androidFix ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify kdePackages.konsole waydroid setup androidFix wl-clipboard clipboardPush ];
     text = gemeinsam + ''
       if [[ ! -e "${merker}" ]]; then
         if [[ -t 0 ]]; then exec kindle-setup; fi
@@ -211,6 +211,8 @@ let
         mkdir -p "$(dirname "$ziel")"
         cp "$logo" "$ziel" || true
       fi
+      # Aktuelle PC-Zwischenablage gleich nach Android
+      wl-paste --no-newline --type text 2>/dev/null | android-clipboard-push || true
       exec waydroid app launch ${paket}
     '';
   };
@@ -377,6 +379,56 @@ let
     noDisplay = true;
   };
 
+
+  # ── Zwischenablage PC → Android (normales Strg+V in Android-Apps) ──
+  clipboardPython = pkgs.python3.withPackages (p: [ p.gbinder-python ]);
+  clipboardPush = pkgs.writeShellApplication {
+    name = "android-clipboard-push";
+    runtimeInputs = with pkgs; [ coreutils wl-clipboard ];
+    # timeout: schläft Android gerade, wartet es nicht ewig
+    text = ''
+      exec timeout 5 ${clipboardPython}/bin/python3 -I ${../werkzeuge/android-clipboard.py} "$@"
+    '';
+  };
+
+  # ── Android bremsen, damit Sierra Chart & Co. immer Vorrang haben ──
+  # Android bekommt nur einen kleinen Anteil der Rechenleistung, wenn der PC
+  # ausgelastet ist (cpu.weight 20 statt 100), und höchstens 4 Kerne.
+  # LXC legt Android in eine eigene Gruppe, die systemd nicht kennt. Darum
+  # setzt dieser kleine Dienst die Grenzen alle 30 Sekunden (kostet nichts).
+  bremse = pkgs.writeShellScript "android-bremse" ''
+    for g in /sys/fs/cgroup/lxc.payload.waydroid /sys/fs/cgroup/*/lxc.payload.waydroid /sys/fs/cgroup/*/*/lxc.payload.waydroid; do
+      [ -d "$g" ] || continue
+      eltern="$(${pkgs.coreutils}/bin/dirname "$g")"
+      ${pkgs.gnugrep}/bin/grep -qw cpu "$eltern/cgroup.subtree_control" 2>/dev/null \
+        || echo "+cpu" > "$eltern/cgroup.subtree_control" 2>/dev/null || true
+      [ -w "$g/cpu.weight" ] && [ "$(cat "$g/cpu.weight")" != "20" ] && echo 20 > "$g/cpu.weight"
+      [ -w "$g/cpu.max" ] && [ "$(cat "$g/cpu.max")" != "400000 100000" ] && echo "400000 100000" > "$g/cpu.max"
+      [ -w "$g/io.weight" ] && echo "default 20" > "$g/io.weight" 2>/dev/null
+    done
+    exit 0
+  '';
+
+  # Schläft Android (keine Android-App offen) länger als 15 Minuten, wird es
+  # ganz beendet. Das gibt auch den Arbeitsspeicher frei. Der nächste Klick
+  # auf eine Android-App startet es wieder (ca. 20 Sekunden).
+  schlafen = pkgs.writeShellApplication {
+    name = "android-schlafen";
+    runtimeInputs = with pkgs; [ coreutils gnugrep waydroid ];
+    text = ''
+      merk="''${XDG_RUNTIME_DIR:-/tmp}/android-schlaeft-seit"
+      if waydroid status 2>/dev/null | grep -q "FROZEN"; then
+        [[ -e "$merk" ]] || date +%s > "$merk"
+        if (( $(date +%s) - $(cat "$merk") >= 900 )); then
+          waydroid session stop >/dev/null 2>&1 || true
+          rm -f "$merk"
+        fi
+      else
+        rm -f "$merk"
+      fi
+    '';
+  };
+
   eintrag = pkgs.makeDesktopItem {
     name = "kindle-app";
     desktopName = "Kindle (mit PDFs)";
@@ -398,6 +450,42 @@ in
 lib.mkIf e.kindleApp {
   virtualisation.waydroid.enable = true;
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
-    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools ];
+    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush ];
   xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";
+
+  # Jede neue PC-Zwischenablage (z.B. Passwort aus Bitwarden) sofort nach Android
+  systemd.user.services.android-zwischenablage = {
+    description = "Zwischenablage PC nach Android (Strg+V in Android-Apps)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${clipboardPush}/bin/android-clipboard-push";
+      Restart = "always";
+      RestartSec = 5;
+      Nice = 10;
+    };
+  };
+
+  # Android bremsen (siehe oben)
+  systemd.services.android-bremse = {
+    description = "Android (Waydroid) bekommt wenig Rechenleistung";
+    serviceConfig = { Type = "oneshot"; ExecStart = bremse; };
+  };
+  systemd.timers.android-bremse = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnBootSec = "1min"; OnUnitActiveSec = "30s"; AccuracySec = "5s"; };
+  };
+  # Der Waydroid-Dienst selbst mit niedriger Priorität
+  systemd.services.waydroid-container.serviceConfig = { Nice = 10; CPUWeight = 20; IOWeight = 20; };
+
+  # Android nach 15 Minuten ohne Android-App ganz beenden
+  systemd.user.services.android-schlafen = {
+    description = "Android beenden, wenn länger keine Android-App offen ist";
+    serviceConfig = { Type = "oneshot"; ExecStart = "${schlafen}/bin/android-schlafen"; };
+  };
+  systemd.user.timers.android-schlafen = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnActiveSec = "5min"; OnUnitActiveSec = "5min"; };
+  };
 }

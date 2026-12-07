@@ -1,4 +1,4 @@
-// Plasma-Hülle des KI-Menüs (Symbol neben der Uhr, klappt beim Klick auf).
+// Plasma-Hülle des KI-Menüs (öffnet sich als kleines Fenster über dem Dock-Symbol „KI“).
 // Aussehen steht in KiMenue.qml. Die Liste kommt vom Befehl „ki-app“ (liest nur
 // eine Datei). Läuft nichts im Hintergrund: die Liste wird nur beim Aufklappen gelesen.
 import QtQuick
@@ -9,7 +9,7 @@ import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
-    Plasmoid.icon: "nixos-ki-menue-ai"
+    Plasmoid.icon: "nixos-ki-menue-bot"
     toolTipMainText: "KI"
     toolTipSubText: "Klick zeigt alle KI-Assistenten"
 

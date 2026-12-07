@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────────────
-# KI-Menü: alle KI-Assistenten an einer Stelle (Symbol neben der Uhr und im Dock).
+# KI-Menü: alle KI-Assistenten an einer Stelle (Dock-Symbol „KI“; GNOME: oben rechts).
 #   Claude      – echte App (claudeDesktop)
 #   Lumo        – echte App von Proton (lumoApp)
 #   ChatGPT     – offizielle App von OpenAI (chatgptApp, braucht Konto).
@@ -38,7 +38,11 @@ let
     copilot    = { name = "Copilot";    url = "https://copilot.microsoft.com/"; domains = [ "copilot.microsoft.com" "microsoft.com" "bing.com" ]; zeichen = "Co"; farbe = "#0F6CBD"; app = ""; };
   };
 
-  bekanntMitHinweis = lib.mapAttrs (_: k: { hinweis = ""; } // k) bekannt;
+  # Echte Logos, fest mitgeliefert (pakete/ki-logos.nix): Symbolname nixos-ki-logo-<name>
+  kiLogos = pkgs.callPackage ../pakete/ki-logos.nix { };
+  logoFuer = id: let basis = lib.removeSuffix "-gast" id; in
+    lib.optionalString (lib.elem basis kiLogos.namen) "nixos-ki-logo-${basis}";
+  bekanntMitHinweis = lib.mapAttrs (id: k: { hinweis = ""; logo = logoFuer id; } // k) bekannt;
 
   # Eigener Eintrag: { name = "Mistral"; url = "https://chat.mistral.ai/"; }
   # (zeichen und farbe gehen auch, sonst Anfangsbuchstabe in Blau)
@@ -62,6 +66,7 @@ let
         farbe = x.farbe or "#5B7CFA";
         app = "";
         hinweis = x.hinweis or "";
+        logo = "";
       };
   # „ChatGPT ohne Konto“ nur zusätzlich zur App (ohne App ist ChatGPT schon das Fenster)
   kis = lib.filter (k: k.id != "chatgpt-gast" || chatgptApp)
@@ -106,7 +111,7 @@ let
   # Startmenü-Einträge nur für die KIs im Fenster (echte Apps haben ihren eigenen)
   imFenster = lib.filter (k: k.app == "" && !(k.id == "lumo" && proton)) kis;
   eintraege = pkgs.runCommand "ki-eintraege" { } (''
-    install -Dm644 ${../pakete/ki-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-ki-menue-ai.svg
+    install -Dm644 ${../pakete/ki-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-ki-menue-bot.svg
     # Dock-Symbol „KI“: öffnet das Menü als kleines Fenster (KDE), nochmal klicken schließt es
     install -Dm644 /dev/stdin $out/share/applications/ki-apps.desktop <<'ENDE'
     [Desktop Entry]
@@ -114,7 +119,7 @@ let
     Name=KI
     GenericName=Alle KI-Assistenten
     Exec=${kiApp}/bin/ki-app menu
-    Icon=nixos-ki-menue-ai
+    Icon=nixos-ki-menue-bot
     Categories=Utility;
     Keywords=ki;ai;chat;claude;lumo;chatgpt;perplexity;grok;
     StartupWMClass=plasmawindowed
@@ -127,7 +132,7 @@ let
     Name=${k.name}${lib.optionalString (k.hinweis != "") " (${k.hinweis})"}
     Comment=KI im eigenen schlanken Fenster, getrennt von Brave
     Exec=${kiApp}/bin/ki-app open ${k.id}
-    Icon=nixos-ki-${k.id}
+    Icon=${if k.logo != "" then k.logo else "nixos-ki-${k.id}"}
     Categories=Office;Utility;
     StartupWMClass=org.nixosconfig.KiFenster
     ENDE
@@ -142,7 +147,7 @@ let
   '';
 in
 lib.mkIf an {
-  environment.systemPackages = [ kiFenster kiApp eintraege ]
+  environment.systemPackages = [ kiFenster kiApp eintraege kiLogos ]
     ++ lib.optional chatgptApp pkgs.chatgpt
     ++ lib.optional kde plasmoid
     ++ lib.optional gnome (pkgs.callPackage ../pakete/ki-menue-gnome { });

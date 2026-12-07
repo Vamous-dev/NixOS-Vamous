@@ -2,15 +2,13 @@
     "KPlugin": {
         "Id": "org.nixosconfig.ki",
         "Name": "KI-Menü",
-        "Description": "Kleines Aufklapp-Menü neben der Uhr: alle KI-Assistenten (Claude, Lumo, ChatGPT, Perplexity, Grok, Z.ai ...), ein Klick öffnet die echte App oder ein schlankes eigenes Fenster",
-        "Icon": "nixos-ki-menue-ai",
+        "Description": "KI-Menü fürs Dock-Symbol „KI“: alle KI-Assistenten (Claude, Lumo, ChatGPT, Perplexity, Grok, Z.ai ...), ein Klick öffnet die echte App oder ein schlankes eigenes Fenster",
+        "Icon": "nixos-ki-menue-bot",
         "Category": "Application Launchers",
         "License": "MIT",
         "Version": "1.0",
         "Authors": [ { "Name": "NixOS-Vamous" } ]
     },
     "KPackageStructure": "Plasma/Applet",
-    "X-Plasma-API-Minimum-Version": "6.0",
-    "X-Plasma-NotificationArea": "true",
-    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

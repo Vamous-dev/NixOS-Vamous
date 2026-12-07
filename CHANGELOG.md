@@ -14,6 +14,8 @@ Git-Verlauf (`system-log`) und auf GitHub.
   message if anything stops. `trading-log` never stops halfway and includes the traces.
 - Own icons for Sierra Chart and Ironbeam in the dock; after installation the real
   program icon is taken from the .exe.
+- Wave buttons: X shows the real X logo, Claude a star (Wave only knows Font Awesome
+  icons, there is no Claude logo), Claude Chat a terminal symbol.
 
 ## 2026-12-07 – Version 4.75: Obsidian = one place for everything Claude, folders, zip-cleanup
 

@@ -102,7 +102,7 @@
     { name = "Entertainment"; children = [ ]; }
   ];
 
-  # Sierra-Chart-Tastenkürzel für die gelbe Haftnotiz auf dem Schreibtisch
+  # Sierra-Chart-Tastenkürzel für die Befehls-Notiz auf dem Schreibtisch
   # (so wie du sie in Sierra Chart eingestellt hast). Leer [ ] = kein Abschnitt.
   sierraKuerzel = [
     { taste = "Strg+1"; aktion = "Buy"; }

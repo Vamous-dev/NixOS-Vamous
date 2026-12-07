@@ -69,6 +69,62 @@ let
   };
   kde = e.desktop == "kde";
 
+  # Hintergrund auf einem Bildschirm geändert → gilt sofort für ALLE Bildschirme.
+  # Lauscht auf Änderungen der Plasma-Einstellungen und gleicht den Hintergrund an
+  # (Art + Bild + alle Einstellungen, auch beim dynamischen Hintergrund).
+  angleichen = pkgs.writeShellApplication {
+    name = "wallpaper-sync";
+    runtimeInputs = with pkgs; [ coreutils inotify-tools kdePackages.qttools ];
+    text = ''
+      datei="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+      stand="$HOME/.local/state/nixos-config/hintergrund-stand"
+      mkdir -p "$(dirname "$stand")"
+      js() { qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1" 2>/dev/null || true; }
+      # je Bildschirm eine Zeile: id|plugin|Bild
+      lesen() {
+        js 'desktops().forEach(function (d) {
+          d.currentConfigGroup = ["Wallpaper", d.wallpaperPlugin, "General"];
+          print(d.id + "|" + d.wallpaperPlugin + "|" + d.readConfig("Image", "") + "\n");
+        });' | grep '|' | sort
+      }
+      abgleich() {
+        local jetzt alt quelle
+        jetzt="$(lesen)"
+        [ -n "$jetzt" ] || return 0
+        alt="$(cat "$stand" 2>/dev/null || true)"
+        if [ -z "$alt" ]; then printf '%s\n' "$jetzt" > "$stand"; return 0; fi
+        [ "$jetzt" = "$alt" ] && return 0
+        # Der Bildschirm, dessen Hintergrund sich geändert hat, ist die Vorlage
+        quelle="$(comm -23 <(printf '%s\n' "$jetzt") <(printf '%s\n' "$alt") | head -n 1 | cut -d'|' -f1)"
+        if [ -n "$quelle" ] && [ "$(printf '%s\n' "$jetzt" | cut -d'|' -f2- | sort -u | wc -l)" -gt 1 ]; then
+          js "var q = desktopById($quelle); if (q) {
+            var plugin = q.wallpaperPlugin;
+            q.currentConfigGroup = ['Wallpaper', plugin, 'General'];
+            var keys = q.configKeys, werte = {};
+            for (var i = 0; i < keys.length; i++) { werte[keys[i]] = q.readConfig(keys[i]); }
+            desktops().forEach(function (d) {
+              if (d.id == q.id) { return; }
+              d.wallpaperPlugin = plugin;
+              d.currentConfigGroup = ['Wallpaper', plugin, 'General'];
+              for (var k in werte) { d.writeConfig(k, werte[k]); }
+              d.reloadConfig();
+            });
+          }" >/dev/null
+          sleep 1
+          jetzt="$(lesen)"
+        fi
+        printf '%s\n' "$jetzt" > "$stand"
+      }
+      sleep 5
+      abgleich
+      while true; do
+        inotifywait -qq -e close_write,moved_to "$(dirname "$datei")" --include 'plasma-org\.kde\.plasma\.desktop-appletsrc' || sleep 5
+        sleep 2
+        abgleich
+      done
+    '';
+  };
+
   # ── Dynamischer Hintergrund (folgt der Sonne), Schalter: dynamischerHintergrund ──
   dyn = import ../pakete/dynamische-hintergruende { inherit pkgs; };
   dynAn = kde && e.dynamischerHintergrund != "";
@@ -135,6 +191,20 @@ lib.mkIf e.hintergrundbilder {
         ${dynBefehl}/bin/wallpaper-dynamic "$soll" \
           && mkdir -p "$(dirname "$merker")" && echo "$soll" > "$merker"
       '';
+    };
+  };
+
+  systemd.user.services.hintergrund-angleichen = lib.mkIf kde {
+    description = "Hintergrund-Wechsel auf alle Bildschirme übertragen";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStartPre = "${pkgs.coreutils}/bin/sleep 20"; # warten, bis Plasma da ist
+      ExecStart = "${angleichen}/bin/wallpaper-sync";
+      Restart = "on-failure";
+      RestartSec = 30;
+      Nice = 10;
     };
   };
 

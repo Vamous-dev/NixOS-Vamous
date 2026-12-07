@@ -160,6 +160,15 @@ let
         print("DOCK-OK " + anzahl);
       ' 2>&1)" || true
       leiste_aufraeumen
+      ${lib.optionalString (e.eigeneUhr or true) ''
+      # Eigene Uhr: steht in der Leiste noch die KDE-Uhr, jetzt ersetzen (Schritt in
+      # schreibtisch-einrichten, ersetzt nur, wo unsere Uhr noch fehlt)
+      if [ "$sanft" = 0 ]; then
+        rm -f "$stand/eigene-uhr-v1"
+        systemctl --user start schreibtisch-einrichten.service >/dev/null 2>&1 || true
+        echo "Uhr unten rechts: geprüft (Städte, Wetter, Kalender)"
+      fi
+      ''}
       case "$ausgabe" in
         *"DOCK-OK 0"*|"") echo "Dock: keine Taskleiste gefunden ($ausgabe)"; exit 1 ;;
         *DOCK-OK*)

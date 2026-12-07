@@ -245,18 +245,21 @@ Item {
                                 visible: !!eintrag.t.video
                                 Rectangle {
                                     id: abspielen
+                                    // Video liegt auf dem Backup-PC: nur Name zeigen, nicht abspielen
+                                    property bool woanders: (eintrag.t.video || "").indexOf("Backup-PC:") === 0
                                     width: at.implicitWidth + 18; height: 22; radius: 6
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: am.containsMouse ? "#2F6FB0" : "#3B82C4"
-                                    Text { id: at; anchors.centerIn: parent; text: "▶  Video"; color: "white"; font.pixelSize: 12; font.bold: true }
-                                    MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    color: abspielen.woanders ? f.pille : (am.containsMouse ? "#2F6FB0" : "#3B82C4")
+                                    Text { id: at; anchors.centerIn: parent; text: abspielen.woanders ? "Video auf Backup-PC" : "▶  Video"
+                                        color: abspielen.woanders ? f.blass : "white"; font.pixelSize: 12; font.bold: true }
+                                    MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; enabled: !abspielen.woanders; cursorShape: Qt.PointingHandCursor
                                         onClicked: Qt.openUrlExternally("file://" + eintrag.t.video) }
                                 }
                                 Text {
                                     anchors.left: abspielen.right; anchors.leftMargin: 8
                                     anchors.right: pfadKopie.left; anchors.rightMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: (eintrag.t.video || "").split("/").pop()
+                                    text: (eintrag.t.video || "").replace("Backup-PC: ", "").split("/").pop()
                                     elide: Text.ElideMiddle
                                     font.family: f.mono; font.pixelSize: 11; color: f.blass
                                 }

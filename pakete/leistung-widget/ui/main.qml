@@ -1,7 +1,8 @@
-// PC Performance: Fenster, das das Dock-Symbol aufklappt (plasmawindowed). Aussehen in Performance.qml.
+// PC Performance: Symbol rechts in der Leiste, Klick klappt es auf wie das WLAN-Menü.
+// Aussehen in Performance.qml.
 // Misst NICHT selbst: liest alle 5 Sekunden $XDG_RUNTIME_DIR/pc-temperatur.json (schreibt der
 // PC-Wächter) und berührt dabei pc-performance-offen. Nur solange diese Datei frisch ist, rechnet
-// der Wächter die Programm-Tabelle; ist das Fenster zu, läuft dafür nichts.
+// der Wächter die Programm-Tabelle; ist das Menü zu, läuft dafür nichts.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -11,7 +12,11 @@ import org.kde.plasma.plasma5support as P5Support
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
+    // In der Leiste: Symbol, Klick klappt auf. Als eigenes Fenster/auf dem Schreibtisch: alles zeigen.
+    preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Planar ? fullRepresentation : compactRepresentation
+    Plasmoid.icon: "nixos-pc-performance-tacho"
+    toolTipMainText: "PC Performance"
+    toolTipSubText: "CPU, RAM, Grafik, Temperatur"
 
     property string daten: ""
     readonly property string leseBefehl: "R=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}\"; touch \"$R/pc-performance-offen\"; cat \"$R/pc-temperatur.json\" 2>/dev/null; true"
@@ -26,7 +31,9 @@ PlasmoidItem {
         }
     }
     Timer {
-        interval: 5000; repeat: true; running: true; triggeredOnStart: true
+        interval: 5000; repeat: true; triggeredOnStart: true
+        // nur messen lassen, solange das Menü offen ist
+        running: root.expanded || Plasmoid.formFactor === PlasmaCore.Types.Planar
         onTriggered: leser.connectSource(root.leseBefehl)
     }
 

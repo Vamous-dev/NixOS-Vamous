@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Dock programs on the right, they pop up like the Wi-Fi menu
+
+- AI menu, Proton, PC Performance, US News, alarm, Android and Spotify now sit as their own
+  icons at the right end of the panel, in a fixed order (`leisteMenues` in einstellungen.nix).
+  A click opens them right above the icon like the Wi-Fi menu: no title bar, as big as the
+  content, a click elsewhere closes them. They are no longer in the left dock.
+- PC Performance has a new icon (a gauge) and only measures while it is open.
+
 ## 2026-12-07 – Version 5.53: Android: F-Droid and Aurora Store (verified), apps come back after a reinstall
 
 - F-Droid and Aurora Store are installed automatically once Android runs (`android-stores`).

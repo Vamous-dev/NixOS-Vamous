@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 4.86: command note gets a "Shortcuts" tab, uses less memory
+## 2026-12-07 – Version 4.87: command note gets a "Shortcuts" tab, uses less memory
 
 - New tab "Shortcuts": all keyboard shortcuts (recording, translating, programs,
   windows, Sierra Chart) moved out of "Befehle", grouped and searchable.

@@ -199,9 +199,21 @@ Umschalten mit **Strg+1** bis **Strg+4** oder Strg+Tab.
 Sicherheit: Das Terminal im Browser ist nur von diesem PC aus erreichbar und mit einem
 zufälligen Passwort geschützt. Andere Webseiten können sich nicht damit verbinden.
 
-## Haftnotizen, Papierkorb, Taschenrechner auf dem Hintergrund
+## Befehls-Notiz, Papierkorb, Taschenrechner auf dem Hintergrund
 
-Auf dem Hauptmonitor liegen eine **Haftnotiz**, der **Papierkorb** und ein **Taschenrechner**.
+Auf dem Hauptmonitor liegen die **Befehls-Notiz**, der **Papierkorb** und ein **Taschenrechner**.
 Du kannst sie mit der Maus verschieben und an der Ecke größer ziehen.
-Weitere Haftnotiz: Rechtsklick auf den Hintergrund → „Miniprogramme hinzufügen“ → „Notizen“
+
+Die Befehls-Notiz ist ein eigenes kleines Widget (sehr sparsam, nur QtQuick):
+
+- **Klick auf einen Befehl** kopiert ihn. Im Terminal mit Strg+Umschalt+V
+  (oder Rechtsklick → Einfügen) einfügen, Enter.
+- **Suche** oben: tippe z. B. `sierra`, `video` oder `Meta`, Esc leert die Suche.
+- **Meine To-dos**: Aufgabe unten eintippen, Enter. Kästchen anklicken = erledigt
+  (durchgestrichen), × = löschen. Die Liste bleibt nach einem Neustart erhalten.
+- Klick auf eine Überschrift klappt den Abschnitt zu oder auf.
+- Neue Befehle kommen in `module/befehls-notiz.nix` (Liste „abschnitte“), die
+  Sierra-Kürzel privat in `persoenlich.nix` (`sierraKuerzel`).
+
+Normale Haftnotiz dazu: Rechtsklick auf den Hintergrund → „Miniprogramme hinzufügen“ → „Notizen“
 auf den Hintergrund ziehen. Farbe der Notiz: Rechtsklick auf die Notiz.

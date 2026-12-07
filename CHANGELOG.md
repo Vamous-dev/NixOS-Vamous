@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.83: new command note with copy buttons and to-dos
+
+- The yellow sticky note "Wichtige Befehle" is replaced by an own small desktop widget
+  (QtQuick only, no browser engine): same place, same size, same commands and keys.
+- Every command is a numbered button: one click copies it to the clipboard.
+- Keys are shown as keycaps, sections have underlined headings and can be folded.
+- Search field at the top, and "Meine To-dos" to tick off own tasks (saved).
+- The old note text stays as a file in ~/.local/share/plasma_notes.
+
 ## 2026-12-07 – Version 4.82: Android apps: keyboard, passwords, more apps
 
 - New `android-fix` (runs once by itself on the next Kindle click): on-screen keyboard off,

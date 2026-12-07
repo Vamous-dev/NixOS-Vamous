@@ -1,4 +1,7 @@
 # ironbeam-start   (old name: ironbeam-starten)
+# Everything this command prints also goes to a log file (for trading-log)
+exec > >(tee -a "$PROTOKOLL_ORDNER/ironbeam.log") 2>&1
+echo "=== ironbeam-start $(date '+%d.%m.%Y %H:%M:%S') ==="
 export WINEPREFIX="$HOME/.local/share/wine-ironbeam"
 export WINEDEBUG=-all
 EXE="$(find "$WINEPREFIX/drive_c" -iname '*ironbeam*.exe' -not -iname '*unins*' -not -iname '*setup*' -not -iname '*update*' 2>/dev/null | head -n 1)"

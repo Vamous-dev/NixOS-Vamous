@@ -3,8 +3,9 @@ solange am Trading-PC ein Trade offen ist.
 
 Der Trading-PC ruft jede Sekunde ins Heimnetz (UDP-Broadcast, Port 47812), ob ein Trade
 offen ist und wie das Video heißen soll (werkzeuge/trade-aufnahme.py). Dieser Dienst hört
-mit, startet und stoppt die Aufnahme der Capture-Karte (ffmpeg) und meldet alle 3 Sekunden
-zurück, ob er bereit ist und aufnimmt. Dasselbe macht auf Windows
+mit, startet und stoppt die Aufnahme der Capture-Karte (ffmpeg) und meldet regelmäßig
+zurück, ob er bereit ist und aufnimmt (sofort nach Start/Stopp, sonst alle 10 s, beim Aufnehmen
+alle 2 s). Einen Vorlauf (Sekunden vor dem Einstieg) gibt es hier nicht. Dasselbe macht auf Windows
 windows/trade-aufnahme-empfaenger.ps1 (dort mit OBS).
 
 Einstellungen über Umgebungsvariablen (alle optional):
@@ -174,7 +175,7 @@ def main():
                 if not aufnahme.laeuft() and name != fehlgeschlagen:
                     try:
                         aufnahme.starten(name)
-                        fehler = ""
+                        fehler, gesendet = "", 0.0
                         melden("Aufnahme läuft", name)
                     except (OSError, RuntimeError) as f:
                         fehler, fehlgeschlagen = str(f), name
@@ -182,6 +183,7 @@ def main():
             elif not m.get("offen"):
                 if aufnahme.laeuft():
                     melden("Flat – Aufnahme gespeichert", str(aufnahme.stoppen()))
+                    gesendet = 0.0
                 fehlgeschlagen = fehler = ""  # beim nächsten Trade neu versuchen
         if aufnahme.prozess is not None and not aufnahme.laeuft():
             fehler = "Aufnahme ist abgebrochen (Details: Videos/Trades/.trade-aufnahme.log)"
@@ -190,7 +192,7 @@ def main():
         if aufnahme.laeuft() and time.time() - letzte_nachricht > STILLE_MAX:
             melden("Trading-PC meldet sich nicht mehr", "Aufnahme nach 10 Minuten beendet: " + str(aufnahme.stoppen()))
 
-        if time.time() - gesendet >= 3:
+        if time.time() - gesendet >= (2 if aufnahme.laeuft() else 10):
             gesendet = time.time()
             video, _ = karte()
             try:

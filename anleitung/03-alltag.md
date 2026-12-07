@@ -158,8 +158,8 @@ eine kurze Meldung. Videos: **Videos/Trades**, Name `5.12.26_16:04_Trade-1.mp4`
 (Nummer zählt pro Tag). Einmalige Einstellung in Sierra Chart: anleitung/06-sierra-chart.md.
 
 **Aufnahme auf dem Backup-PC:** Ist der Backup-PC mit der Elgato eingerichtet, nimmt er auf und
-speichert dort (der Trading-PC hat dann keine Last). Ist er aus, nimmt der Trading-PC selbst auf
-und sagt das oben rechts. Einrichten und Schalter: anleitung/19-trade-aufnahme-backup-pc.md.
+speichert dort (Standard: der Trading-PC nimmt dann gar nicht auf). Ist der Backup-PC aus,
+gibt es für diesen Trade kein Video und oben rechts eine dringende Meldung. Einrichten und Schalter: anleitung/19-trade-aufnahme-backup-pc.md.
 
 Ausschalten: in einstellungen.nix `tradeAufnahme = false;`, dann `system-apply`.
 

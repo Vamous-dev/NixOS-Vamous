@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.84: Haruna instead of VLC
+
+- VLC is replaced by Haruna, KDE's own video player (built on mpv): fits the desktop,
+  lighter, nicer. It opens all videos and audio files by default (Dolphin double-click,
+  Spectacle/Kooha recordings).
+
 ## 2026-12-07 – Version 4.83: new command note with copy buttons and to-dos
 
 - The yellow sticky note "Wichtige Befehle" is replaced by an own small desktop widget

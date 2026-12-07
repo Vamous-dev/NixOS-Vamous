@@ -104,7 +104,7 @@
   kooha = true; # Kooha liegt immer auf dem Schreibtisch (unter den Fenstern), Videos: Datum_Uhrzeit_Kooha
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
   videoschnitt = true; # Kdenlive
-  videoPlayer = true; # VLC (einfacher Allrounder)
+  videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
   freetube = true; # YouTube ohne Google-Tracking (als Flatpak: täglich aktuell). Notfall: freetube-repair
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),

@@ -29,8 +29,31 @@ rm -f "$liste"
 # If it is, and this PC has no commits of its own, take it straight from GitHub:
 # your private files (persoenlich.nix, geraete/, hardware/) are never touched.
 gh_version=""
+gh_da=""
 if git -C "$KONFIG" remote get-url origin >/dev/null 2>&1 \
-  && timeout 60 git -C "$KONFIG" fetch -q origin main 2>/dev/null \
+  && timeout 60 git -C "$KONFIG" fetch -q origin main 2>/dev/null; then
+  gh_da=1
+fi
+# Claude cleaned the GitHub history once (e.g. to remove a personal name): then this PC
+# and GitHub have the same files but different commits. If the files of this PC are
+# exactly a state that exists on GitHub (no own changes), move onto GitHub's clean
+# history. The old local history stays as a branch on this PC and is never uploaded.
+if [[ -n "$gh_da" ]] \
+  && ! git -C "$KONFIG" merge-base --is-ancestor HEAD origin/main 2>/dev/null \
+  && ! git -C "$KONFIG" merge-base --is-ancestor origin/main HEAD 2>/dev/null \
+  && [[ -z "$(git -C "$KONFIG" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+  baum="$(git -C "$KONFIG" rev-parse 'HEAD^{tree}')"
+  gleich="$(git -C "$KONFIG" log -n 500 --format='%H %T' origin/main | awk -v t="$baum" '$2 == t { print $1; exit }')"
+  if [[ -n "$gleich" ]]; then
+    alt="local-before-$(date +%Y%m%d-%H%M)"
+    git -C "$KONFIG" branch -f "$alt" HEAD
+    git -C "$KONFIG" reset -q --hard "$gleich"
+    gruen "✓ GitHub's cleaned history taken over (same files, new commits)."
+    echo "  (Old local history kept as branch $alt on this PC, it is never uploaded.)"
+    protokoll "CONFIG-UPDATE: cleaned GitHub history taken over, old history in $alt"
+  fi
+fi
+if [[ -n "$gh_da" ]] \
   && ! git -C "$KONFIG" merge-base --is-ancestor origin/main HEAD 2>/dev/null \
   && git -C "$KONFIG" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
   gh_version="$(git -C "$KONFIG" show origin/main:CHANGELOG.md 2>/dev/null | sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' | head -n 1)"

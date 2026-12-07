@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.43: GitHub upload works again after the history cleanup, US news in English
+
+- After the GitHub history was cleaned, your PC said "GitHub upload STOPPED: GitHub has
+  changes this PC doesn't have". This ZIP moves your PC onto the cleaned history once
+  (same files, new commits). Your old local history stays on the PC as a branch
+  `local-before-…` and is never uploaded. After that the upload works as usual.
+- From now on `config-update` does this by itself from GitHub too, if it happens again.
+- US news widget, panel and alarm messages are in English.
+
 ## 2026-12-07 – Version 5.42: quieter build
 
 - The build no longer warns "diese Skripte fehlen in werkzeuge/skripte-liste.nix": the two

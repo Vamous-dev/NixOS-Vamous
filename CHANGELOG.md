@@ -3,6 +3,19 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI menu: real logos, real apps first
+
+- **Real logos** in the AI menu: real apps show their own icon (from their start menu entry),
+  the AI windows show the site's own logo, fetched once and kept only on this PC
+  (`~/.local/share/ki-fenster/logos`, never in the repo). Until then the coloured tile stays.
+  The AI window also keeps the site's icon when it opens. Command: `ki-app logos`.
+- **Real apps first:** ChatGPT now opens the official ChatGPT app from OpenAI (`chatgptApp = true`,
+  needs an account). New tile **ChatGPT "ohne Konto"** (`chatgpt-gast`) keeps questions without an
+  account in the AI window. Checked again (December 2026): Perplexity, Grok chat and Z.ai still
+  have no official Linux app, they stay in the AI window.
+
+## 2026-12-07 – AI menu: clear "AI" icon
+
 ## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order, sound in trade videos
 
 - **Sierra Chart** shows the real globe icon from SierraChart_64.exe again (as on

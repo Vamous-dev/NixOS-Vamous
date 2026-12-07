@@ -29,6 +29,7 @@ import time
 HITZE = os.environ.get("HITZE", "1") == "1"
 HITZE_AB = float(os.environ.get("HITZE_AB", "92"))
 SIERRA = os.environ.get("SIERRA", "1") == "1"
+TEMPERATUR = os.environ.get("TEMPERATUR", "1") == "1"  # Temperatur-Verlauf für Widget und Wave
 # Für Tests umstellbar
 PROC = os.environ.get("WAECHTER_PROC", "/proc")
 SYS = os.environ.get("WAECHTER_SYS", "/sys")
@@ -37,6 +38,7 @@ DATEN = os.path.expanduser(os.environ.get(
     "WAECHTER_DATEN", "~/.local/share/wine-sierrachart/drive_c/SierraChart/Data"))
 FAKTOR = float(os.environ.get("WAECHTER_FAKTOR", "1"))  # Zeiten teilen (Tests)
 TAKT = 20 / FAKTOR
+KURZ = 5 / FAKTOR  # Temperatur für Widget/Wave alle 5 Sekunden (nur eine Datei lesen)
 
 
 def log(text):
@@ -675,22 +677,129 @@ class Sierra:
                 self.fluss_dauer = 0.0
 
 
+# ── Temperatur-Verlauf (für das Schreibtisch-Widget, GNOME und Wave) ──────────
+KURVE = LAUF + "/pc-temperatur.json"
+PUNKTE = 120  # 120 × 5 s = 10 Minuten
+
+
+class Kurve:
+    """Alle 5 s: Temperatur + CPU-Last in eine kleine Datei im Arbeitsspeicher (tmpfs).
+    Kostet pro Takt zwei winzige Lesezugriffe, kein Programmstart."""
+
+    def __init__(self):
+        self.punkte = []
+        self.cpu_vorher = cpu_gesamt()
+
+    def schreiben(self, jetzt, hitze):
+        t = temperatur()
+        cpu = cpu_gesamt()
+        d_ges = cpu[1] - self.cpu_vorher[1]
+        last = round(100 * (cpu[0] - self.cpu_vorher[0]) / d_ges) if d_ges > 0 else 0
+        self.cpu_vorher = cpu
+        self.punkte = (self.punkte + [[round(jetzt), round(t) if t is not None else None, last]])[-PUNKTE:]
+        top, update = "", False
+        if hitze and hitze.verlauf:
+            letzte = hitze.verlauf[-1]
+            update = letzte["update"]
+            if letzte["top"] and letzte["top"][0][1] >= 3:
+                top = f"{letzte['top'][0][0]} ({letzte['top'][0][1]:.0f} %)"
+        try:
+            with open(KURVE + ".neu", "w") as f:
+                json.dump({"jetzt": t, "cpu": last, "ab": HITZE_AB, "top": top, "update": update,
+                           "punkte": self.punkte}, f)
+            os.replace(KURVE + ".neu", KURVE)
+        except OSError:
+            pass
+
+
+def farbe(t):
+    if t is None:
+        return ""
+    return "\033[32m" if t < 70 else "\033[33m" if t < 85 else "\033[38;5;208m" if t < HITZE_AB else "\033[31m"
+
+
+def live_anzeige():
+    """heat-watch: Temperatur als Kurve im Terminal (Wave-Knopf „Hitze“). Strg+C beendet."""
+    stufen = " ▁▂▃▄▅▆▇█"
+    eigene = None
+    print("\033[?25l", end="")
+    try:
+        while True:
+            try:
+                with open(KURVE) as f:
+                    d = json.load(f)
+                if time.time() - d["punkte"][-1][0] > 30:
+                    raise ValueError("alt")
+            except (OSError, ValueError, KeyError, IndexError):
+                # Wächter-Dienst läuft nicht: selbst messen (nur solange dieses Fenster offen ist)
+                t = temperatur()
+                eigene = ((eigene or []) + [[round(time.time()), round(t) if t is not None else None, 0]])[-PUNKTE:]
+                d = {"jetzt": t, "cpu": None, "top": "", "update": False, "ab": HITZE_AB, "punkte": eigene}
+            breite, hoehe = shutil.get_terminal_size((80, 24))
+            breite = max(breite - 8, 20)
+            zeilen = max(min(hoehe - 8, 16), 4)
+            werte = [p[1] for p in d["punkte"]][-breite:]
+            unten, oben_ = 30, 105
+            aus = ["\033[H\033[2J"]
+            t = d.get("jetzt")
+            kopf = f"  CPU-Temperatur: {farbe(t)}\033[1m{t:.0f} °C\033[0m" if t is not None else "  CPU-Temperatur: nicht lesbar"
+            if d.get("cpu") is not None:
+                kopf += f"    CPU-Last: {d['cpu']} %"
+            aus.append(kopf)
+            aus.append(f"  Am meisten rechnet: {d['top']}" if d.get("top") else "  Kein Programm rechnet auffällig viel.")
+            if d.get("update"):
+                aus.append("  \033[36mGerade läuft ein NixOS-Update – Hitze ist dabei normal.\033[0m")
+            aus.append("")
+            for z in range(zeilen, 0, -1):
+                grenze = unten + (oben_ - unten) * z / zeilen
+                schritt = (oben_ - unten) / zeilen
+                beschr = f"{grenze:4.0f}°" if z in (zeilen, (zeilen + 1) // 2, 1) else "     "
+                reihe = []
+                for w in werte:
+                    if w is None:
+                        reihe.append(" ")
+                        continue
+                    fuell = (w - (grenze - schritt)) / schritt
+                    zeichen = "█" if fuell >= 1 else stufen[max(int(fuell * 8), 0)] if fuell > 0 else " "
+                    reihe.append(farbe(w) + zeichen + "\033[0m" if zeichen != " " else " ")
+                aus.append(f"{beschr} ┤" + "".join(reihe))
+            aus.append("      └" + "─" * len(werte))
+            aus.append(f"       letzte {max(len(werte) * 5 // 60, 1)} min, alle 5 s neu.   Rot ab {d.get('ab', HITZE_AB):.0f} °C, ab etwa 97 °C bremst der PC.")
+            aus.append("       Bericht für Claude: heat-report     Beenden: Strg+C")
+            print("\n".join(aus), flush=True)
+            time.sleep(5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        print("\033[?25h", end="")
+
+
 def main():
     if "--bericht" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-report", "hitze-bericht"):
         bericht_ausgeben()
         return
-    hitze, sierra = Hitze(), Sierra()
-    log(f"Wächter läuft (Hitze {'ab %.0f °C' % HITZE_AB if HITZE else 'aus'}, Sierra {'an' if SIERRA else 'aus'})")
+    if "--live" in sys.argv or os.path.basename(sys.argv[0]) in ("heat-watch", "hitze-kurve"):
+        live_anzeige()
+        return
+    hitze, sierra = (Hitze() if HITZE else None), Sierra()
+    kurve = Kurve() if TEMPERATUR else None
+    log(f"Wächter läuft (Hitze {'ab %.0f °C' % HITZE_AB if HITZE else 'aus'}, Sierra {'an' if SIERRA else 'aus'}, "
+        f"Temperatur-Kurve {'an' if kurve else 'aus'})")
+    naechste = 0.0
     while True:
         jetzt = time.time()
         try:
-            if HITZE:
-                hitze.pruefen(jetzt)
-            if SIERRA:
-                sierra.pruefen(jetzt)
+            if jetzt >= naechste:
+                naechste = jetzt + TAKT - 0.5
+                if hitze:
+                    hitze.pruefen(jetzt)
+                if SIERRA:
+                    sierra.pruefen(jetzt)
+            if kurve:
+                kurve.schreiben(jetzt, hitze)
         except Exception as fehler:  # noqa: BLE001 – der Wächter soll nie abstürzen
             log(f"Fehler: {fehler!r}")
-        time.sleep(TAKT)
+        time.sleep(KURZ if kurve else TAKT)
 
 
 if __name__ == "__main__":

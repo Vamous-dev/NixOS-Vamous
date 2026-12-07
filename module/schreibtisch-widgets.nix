@@ -13,6 +13,11 @@
 #                               festen Meet-Link. Läuft nichts im Hintergrund.
 #                               Auf GNOME kommt automatisch die GNOME-Fassung
 #                               (pakete/proton-menue-gnome), Symbol oben rechts.
+#   Temperatur (temperaturWidget) – CPU-Temperatur groß + Kurve der letzten 10 Minuten,
+#                               CPU-Last als blasse Fläche. Misst nicht selbst, liest
+#                               nur die Datei des PC-Wächters (alle 5 s). Klick = Hitze-
+#                               Bericht für Claude in der Zwischenablage.
+#                               GNOME: Temperatur oben in der Leiste, Klick = Kurve.
 # GNOME hat keine Schreibtisch-Widgets, darum dort:
 #   Wetter   – Erweiterung oben in der Leiste (pakete/gnome-widgets/wetter), ohne Ort
 #   Kalender – derselbe Freigabe-Link landet im eingebauten GNOME-Kalender (Menü der
@@ -44,6 +49,8 @@ let
   '';
   wetter = paket "wetter" ../pakete/wetter-widget;
   kalender = paket "kalender" ../pakete/kalender-widget;
+  temperatur = paket "temperatur" ../pakete/temperatur-widget;
+  temperaturAn = e.temperaturWidget or true;
 
   proton = pkgs.runCommand "proton-menue" { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.proton
@@ -97,6 +104,11 @@ let
     mkdir -p $ziel
     cp ${../pakete/gnome-widgets/wetter}/* $ziel/
   '';
+  temperaturGnome = pkgs.runCommand "gnome-shell-extension-temperatur" { passthru.extensionUuid = "temperatur@nixos-vamous"; } ''
+    ziel=$out/share/gnome-shell/extensions/temperatur@nixos-vamous
+    mkdir -p $ziel
+    cp ${../pakete/gnome-widgets/temperatur}/* $ziel/
+  '';
   kalenderGnome = pkgs.writers.writePython3Bin "kalender-gnome" { flakeIgnore = [ "E501" ]; }
     (builtins.readFile ../werkzeuge/kalender-gnome.py);
   kalenderLink = pkgs.writeShellApplication {
@@ -122,10 +134,12 @@ in
       ++ lib.optional (e.protonMenue or true) proton
       ++ lib.optional spotifyMenue spotify
       ++ lib.optional androidMenue android
+      ++ lib.optional temperaturAn temperatur
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
     ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })
     ++ lib.optional (gnome && (e.wetterWidget or true)) wetterGnome
+    ++ lib.optional (gnome && temperaturAn) temperaturGnome
     ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ]
     ++ lib.optional (gnome && spotifyMenue) (pkgs.callPackage ../pakete/spotify-menue-gnome { })
     ++ lib.optional (gnome && androidMenue) (pkgs.callPackage ../pakete/android-menue-gnome { });

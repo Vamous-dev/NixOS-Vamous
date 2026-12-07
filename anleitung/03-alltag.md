@@ -289,3 +289,22 @@ angezeigt. Aus: `kalenderWidget = false;`
 
 Normale Haftnotiz dazu: Rechtsklick auf den Hintergrund → „Miniprogramme hinzufügen“ → „Notizen“
 auf den Hintergrund ziehen. Farbe der Notiz: Rechtsklick auf die Notiz.
+
+## Oberfläche wechseln (Plasma, GNOME, COSMIC)
+
+Jedes Gerät hat seine eigene Oberfläche. Sie steht ganz oben in `geraete/<gerät>.nix`
+(`desktop = "kde";`). Am einfachsten wechselst du im Terminal:
+
+```
+desktop-switch
+```
+zeigt, was gerade läuft. Wechseln:
+```
+desktop-switch plasma
+```
+```
+desktop-switch gnome
+```
+Danach einmal ab- und wieder anmelden. Programme, Dateien und Einstellungen bleiben.
+Befehls-Notiz, Wetter, Kalender und Proton-Menü gibt es auf Plasma als Widgets und
+auf GNOME als Erweiterungen (soweit schon gebaut).

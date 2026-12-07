@@ -38,7 +38,7 @@ Everything a user may change lives in three files. Everything else is plumbing.
 |---|---|
 | [`einstellungen.nix`](einstellungen.nix) | **All machines.** 100+ on/off switches (apps, privacy, updates), dock order, keyboard shortcuts, autostart, workspaces, window layout, alarms, trading hours, wallpaper rotation |
 | `persoenlich.nix` | **Private, git-ignored.** Brave bookmarks (with folders), Brave home page, web apps. Public template: [`persoenlich-beispiel.nix`](persoenlich-beispiel.nix) |
-| [`geraete/<machine>.nix`](geraete/) | Per machine: desktop, kernel and CPU scheduler, monitors (EDID name, resolution, refresh rate, position, rotation, HDR, VRR), keyboard, hostname |
+| [`geraete/<machine>.nix`](geraete/) | Per machine: desktop (`plasma`/`kde`, `gnome` or `cosmic`, switch with `desktop-switch`), kernel and CPU scheduler, monitors (EDID name, resolution, refresh rate, position, rotation, HDR, VRR), keyboard, hostname |
 
 Builds use `path:` flake references, so the git-ignored `persoenlich.nix` is still used locally.
 Without it (e.g. in a fresh clone or in CI) the example file is used.

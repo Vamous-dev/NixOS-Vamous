@@ -12,6 +12,12 @@
 let
   e = einstellungen;
   uhren = e.schreibtischUhren or [ ];
+  sierra = e.sierraKuerzel or [ ];
+  # Sierra-Kürzel zu zweit pro Zeile, damit die Notiz kurz bleibt
+  sierraEintrag = k: "${lib.escapeXML k.taste} ${lib.escapeXML k.aktion}";
+  sierraZeilen = lib.concatMapStrings
+    (i: "<p>" + lib.concatStringsSep " · " (map sierraEintrag (lib.sublist i 2 sierra)) + "</p>\n")
+    (lib.genList (n: n * 2) ((lib.length sierra + 1) / 2));
   qdbus = "${pkgs.kdePackages.qttools}/bin/qdbus";
   skriptAusfuehren = js: ''${qdbus} org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
       var d = desktopForScreen(0) || desktops()[0];
@@ -104,14 +110,14 @@ let
       ${skriptAusfuehren ''
         var alte = ['"$alte"'];
         var neu = "${notizId}";
-        var hat = false, x = 340, y = 40, b = 420, h = 520, ersetzt = false;
+        var hat = false, x = 340, y = 40, b = 420, h = 760, ersetzt = false;
         d.widgets("org.kde.plasma.notes").forEach(function (w) {
           w.currentConfigGroup = ["General"];
           var id = String(w.readConfig("noteId", ""));
           if (id == neu) { hat = true; return; }
           if (alte.indexOf(id) >= 0) {
             var g = w.geometry;
-            if (!ersetzt) { x = g.x; y = g.y; b = Math.max(g.width, 420); h = Math.max(g.height, 520); }
+            if (!ersetzt) { x = g.x; y = g.y; b = Math.max(g.width, 420); h = Math.max(g.height, 760); }
             w.remove();
             ersetzt = true;
           }
@@ -160,6 +166,7 @@ let
     <p>Meta+G Fenster anordnen · Meta+Y übersetzen · Meta+A Arbeitsfenster</p>
     <p>Meta+B Brave · Meta+S Sierra Chart · Meta+Esc nur Sierra Chart</p>
     <p><b>NOTFALL</b>: Rettungsstick, RETTUNG.md auf GitHub · Anmeldename: ${e.benutzername}</p>
+    ${lib.optionalString (sierra != [ ]) ("<p><b>SIERRA CHART</b></p>\n" + sierraZeilen)}
     </body></html>
   '';
   spickzettel = pkgs.writeText "nixos-befehle" spickzettelText;

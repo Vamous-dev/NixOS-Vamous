@@ -101,7 +101,19 @@ let
   # Übersetzer (Crow Translate): Klick aufs Symbol unten rechts → Fenster geht
   # dort auf, wo die Maus ist (also direkt über der Leiste). Größe frei änderbar,
   # Crow merkt sich die Größe. Schließen = zurück ins Symbol.
-  kwinRegelnUebersetzer = lib.optional (e.uebersetzer or true) {
+  kwinRegelnUebersetzer = lib.optional (e.spotifyMini or false) {
+    id = "spotifymini";
+    text = ''
+      [spotifymini]
+      Description=Spotify Mini: kleines Fenster
+      wmclass=brave-open.spotify.com__-Default
+      wmclassmatch=1
+      size=420,720
+      sizerule=3
+      placement=7
+      placementrule=3
+    '';
+  } ++ lib.optional (e.uebersetzer or true) {
     id = "uebersetzer";
     text = ''
       [uebersetzer]

@@ -28,7 +28,7 @@ let
     vscodium = "bool"; vscode = "bool"; calibre = "bool"; kindleApp = "bool";
     claudeCode = "bool"; claudeDesktop = "bool"; handy = "bool";
     tradingview = "bool";
-    aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool";
+    aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool"; spotifyMini = "bool";
     bottles = "bool"; distrobox = "bool"; appImages = "bool";
     programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
     hintergrundbilder = "bool"; dynamischerHintergrund = "string";

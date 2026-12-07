@@ -21,7 +21,12 @@ let
   # Proton Mail als Web-App: die Desktop-App ist nur mit Bezahl-Abo nutzbar.
   alle = lib.optional (einstellungen.protonMail or false) {
     name = "Proton Mail"; url = "https://mail.proton.me"; id = "proton-mail";
-  } ++ einstellungen.webApps;
+  }
+  # Spotify-Mini: nur der Web-Player im kleinen Fenster statt der ganzen App
+  ++ lib.optional (einstellungen.spotifyMini or false) {
+    name = "Spotify Mini"; url = "https://open.spotify.com"; id = "spotify-mini";
+  }
+  ++ einstellungen.webApps;
 
   # Fensterklasse, die Brave im App-Modus vergibt (damit Dock-Symbol und Fenster zusammengehören)
   fensterKlasse = app:

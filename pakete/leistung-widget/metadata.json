@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.leistung",
+        "Name": "PC-Leistung",
+        "Description": "CPU (Leistungs- und Effizienzkerne), Arbeitsspeicher, Grafik und Temperatur mit kleinen Kurven der letzten 10 Minuten",
+        "Icon": "utilities-system-monitor",
+        "Category": "System Information",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

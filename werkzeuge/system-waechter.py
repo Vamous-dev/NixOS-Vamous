@@ -993,13 +993,56 @@ KURVE = LAUF + "/pc-temperatur.json"
 PUNKTE = 120  # 120 × 5 s = 10 Minuten
 
 
+def _gpu_dateien():
+    """Intel-Grafik (i915 oder xe): Datei mit der Ruhezeit (ms) und Dateien für den Takt."""
+    for karte in sorted(glob.glob(SYS + "/class/drm/card[0-9]")):
+        for ruhe, takt, maximal in (
+                (karte + "/gt/gt0/rc6_residency_ms", karte + "/gt/gt0/rps_act_freq_mhz", karte + "/gt/gt0/rps_max_freq_mhz"),
+                (karte + "/power/rc6_residency_ms", karte + "/gt_act_freq_mhz", karte + "/gt_max_freq_mhz"),
+                (karte + "/device/tile0/gt0/gtidle/idle_residency_ms", karte + "/device/tile0/gt0/freq0/act_freq",
+                 karte + "/device/tile0/gt0/freq0/max_freq")):
+            if os.path.exists(ruhe):
+                return ruhe, takt, maximal
+    return None, None, None
+
+
+def speicher_belegt():
+    """(belegt GB, gesamt GB, Auslagerung belegt GB) aus /proc/meminfo."""
+    info = {}
+    for zeile in _datei_lesen(PROC + "/meminfo").splitlines():
+        teile = zeile.split()
+        if len(teile) >= 2:
+            info[teile[0].rstrip(":")] = int(teile[1])
+    ges = info.get("MemTotal", 0)
+    belegt = ges - info.get("MemAvailable", 0)
+    swap = info.get("SwapTotal", 0) - info.get("SwapFree", 0)
+    return round(belegt / 1048576, 1), round(ges / 1048576), round(swap / 1048576, 1)
+
+
 class Kurve:
-    """Alle 5 s: Temperatur + CPU-Last in eine kleine Datei im Arbeitsspeicher (tmpfs).
-    Kostet pro Takt zwei winzige Lesezugriffe, kein Programmstart."""
+    """Alle 5 s: Temperatur, CPU (gesamt, P- und E-Kerne), Arbeitsspeicher und Grafik
+    in eine kleine Datei im Arbeitsspeicher (tmpfs). Nur ein paar Dateien lesen,
+    kein Programmstart. Daraus zeichnen Temperatur- und Leistungs-Widget."""
 
     def __init__(self):
         self.punkte = []
         self.cpu_vorher = cpu_gesamt()
+        self.kerne_vorher = cpu_je_kern()
+        self.gpu_ruhe, self.gpu_takt, self.gpu_max = _gpu_dateien()
+        self.gpu_vorher = (_zahl(self.gpu_ruhe), time.monotonic()) if self.gpu_ruhe else None
+
+    def gpu(self):
+        """(Auslastung %, Takt MHz, höchster Takt MHz). Auslastung = Zeit, in der die Grafik nicht ruht."""
+        if not self.gpu_ruhe:
+            return None, None, None
+        ruhe, zeit = _zahl(self.gpu_ruhe), time.monotonic()
+        last = None
+        if ruhe is not None and self.gpu_vorher and self.gpu_vorher[0] is not None:
+            dt = (zeit - self.gpu_vorher[1]) * 1000
+            if dt > 0:
+                last = max(0, min(100, round(100 * (1 - (ruhe - self.gpu_vorher[0]) / dt))))
+        self.gpu_vorher = (ruhe, zeit)
+        return last, _zahl(self.gpu_takt) if self.gpu_takt else None, _zahl(self.gpu_max) if self.gpu_max else None
 
     def schreiben(self, jetzt, hitze):
         t = temperatur()
@@ -1007,7 +1050,24 @@ class Kurve:
         d_ges = cpu[1] - self.cpu_vorher[1]
         last = round(100 * (cpu[0] - self.cpu_vorher[0]) / d_ges) if d_ges > 0 else 0
         self.cpu_vorher = cpu
-        self.punkte = (self.punkte + [[round(jetzt), round(t) if t is not None else None, last]])[-PUNKTE:]
+        kerne = cpu_je_kern()
+        if P_KERNE and E_KERNE:
+            p_last = last_gruppe(self.kerne_vorher, kerne, P_KERNE)[0]
+            e_last = last_gruppe(self.kerne_vorher, kerne, E_KERNE)[0]
+        else:
+            p_last, e_last = None, None
+        self.kerne_vorher = kerne
+        ram, ram_ges, swap = speicher_belegt()
+        ram_pz = round(100 * ram / ram_ges) if ram_ges else None
+        g_last, g_takt, g_max = self.gpu()
+        mhz = takt_mhz()
+        # Punkt: Zeit, Temperatur, CPU %, P %, E %, RAM %, GPU %
+        self.punkte = (self.punkte + [[round(jetzt), round(t) if t is not None else None, last,
+                                       p_last, e_last, ram_pz, g_last]])[-PUNKTE:]
+        leistung = {"p": p_last, "e": e_last, "pAnzahl": len(P_KERNE), "eAnzahl": len(E_KERNE),
+                    "kerne": KERNE, "mhz": mhz[0], "mhzMax": mhz[1],
+                    "ram": ram, "ramGesamt": ram_ges, "swap": swap,
+                    "gpu": g_last, "gpuMhz": g_takt, "gpuMhzMax": g_max}
         top, update = "", False
         if hitze and hitze.verlauf:
             letzte = hitze.verlauf[-1]
@@ -1017,7 +1077,7 @@ class Kurve:
         try:
             with open(KURVE + ".neu", "w") as f:
                 json.dump({"jetzt": t, "cpu": last, "ab": HITZE_AB, "top": top, "update": update,
-                           "punkte": self.punkte}, f)
+                           "leistung": leistung, "punkte": self.punkte}, f)
             os.replace(KURVE + ".neu", KURVE)
         except OSError:
             pass

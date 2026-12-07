@@ -18,6 +18,11 @@
 #                               nur die Datei des PC-Wächters (alle 5 s). Klick = Hitze-
 #                               Bericht für Claude in der Zwischenablage.
 #                               GNOME: Temperatur oben in der Leiste, Klick = Kurve.
+#   PC-Leistung (leistungWidget) – CPU gesamt + Leistungs-/Effizienzkerne + Takt, RAM,
+#                               Grafik (Auslastung, Takt) und Temperatur, je mit Balken
+#                               und Mini-Kurve. Liest dieselbe Datei des PC-Wächters,
+#                               misst nicht selbst. Klick = KDE-Systemmonitor.
+#                               GNOME: dieselben Werte im Temperatur-Menü oben.
 # GNOME hat keine Schreibtisch-Widgets, darum dort:
 #   Wetter   – Erweiterung oben in der Leiste (pakete/gnome-widgets/wetter), ohne Ort
 #   Kalender – derselbe Freigabe-Link landet im eingebauten GNOME-Kalender (Menü der
@@ -51,6 +56,8 @@ let
   kalender = paket "kalender" ../pakete/kalender-widget;
   temperatur = paket "temperatur" ../pakete/temperatur-widget;
   temperaturAn = e.temperaturWidget or true;
+  leistung = paket "leistung" ../pakete/leistung-widget;
+  leistungAn = e.leistungWidget or true;
   # Eigene Uhr für die Leiste (Städte, Wetter, Kalender), nutzt das Wettersymbol mit
   uhr = pkgs.runCommand "uhr-widget" { } ''
     ziel=$out/share/plasma/plasmoids/org.nixosconfig.uhr
@@ -144,12 +151,13 @@ in
       ++ lib.optional spotifyMenue spotify
       ++ lib.optional androidMenue android
       ++ lib.optional temperaturAn temperatur
+      ++ lib.optional leistungAn leistung
       ++ lib.optional (e.eigeneUhr or true) uhr
     )
     # GNOME: dieselben Proton-Apps als Erweiterung oben rechts (eingeschaltet in desktop.nix)
     ++ lib.optional (gnome && (e.protonMenue or true)) (pkgs.callPackage ../pakete/proton-menue-gnome { })
     ++ lib.optional (gnome && (e.wetterWidget or true)) wetterGnome
-    ++ lib.optional (gnome && temperaturAn) temperaturGnome
+    ++ lib.optional (gnome && (temperaturAn || leistungAn)) temperaturGnome
     ++ lib.optionals (gnome && (e.kalenderWidget or true)) [ kalenderGnome kalenderLink pkgs.gnome-calendar ]
     ++ lib.optional (gnome && spotifyMenue) (pkgs.callPackage ../pakete/spotify-menue-gnome { })
     ++ lib.optional (gnome && androidMenue) (pkgs.callPackage ../pakete/android-menue-gnome { });

@@ -3,11 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 4.86: GitHub directly in the Brave bookmarks bar
+## 2026-12-07 – Version 4.86: GitHub in the Brave bookmarks bar, new folder Privacy
 
 - New list `leistenLinks` in persoenlich.nix: single links placed directly in the
   Brave bookmarks bar (one click, no folder). GitHub is the first one.
 - Added only once: if you delete it in Brave, it stays deleted.
+- New Brave bookmark folder "Privacy": Have I Been Pwned, Mozilla Monitor, KYC Not Me,
+  Privacy Guides, Awesome Privacy.
 
 ## 2026-12-07 – Version 4.85: command note gets "Notizen" and "Trades" tabs
 

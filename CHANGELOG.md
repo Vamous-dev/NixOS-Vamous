@@ -3,10 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.41: all desktop widgets adapt to their size, GitHub history cleaned
+## 2026-12-07 – Version 5.41: widgets adapt to their size, tray really reloaded, GitHub history cleaned
 
 - Weather, temperature, PC Performance and US news grow and shrink evenly when you drag their
   size. Curves stay sharp. The command note gets a narrow layout (description under the command).
+- Tray icons: the panel is now really reloaded after it was tidied up (before, the file was
+  right but the running panel never loaded it). Test right after the update: `dock-reset --leiste`.
 - The GitHub history was rewritten once to remove a personal name. Your PC takes this over
   automatically with this ZIP (`config-update`); your old local history stays on the PC as a
   branch `local-before-…` and is never uploaded.

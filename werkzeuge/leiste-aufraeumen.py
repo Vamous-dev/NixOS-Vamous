@@ -225,6 +225,11 @@ def main():
             print("GLEICH")
             return
         gruppen, reihenfolge = lesen()
+        anzahl = len(systray_gruppen(gruppen))
+        if anzahl == 0:
+            print(f"Kein Systembereich in {DATEI} gefunden")
+            print("FEHLER")
+            return
         print("AENDERUNG" if anwenden(plan, gruppen, reihenfolge) else "GLEICH")
     elif modus == "schreiben":
         plan = json.loads(planpfad.read_text())

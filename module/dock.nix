@@ -131,40 +131,76 @@ let
       # auch während sie laufen; Miniprogramme wie die Energieverwaltung kommen ins
       # Pfeil-Menü (^). Plasma schreibt seine Einstellungen beim Beenden zurück, darum
       # wird die Datei direkt bearbeitet, während die Arbeitsfläche 2-3 Sekunden aus ist.
+      # Arbeitsfläche sicher neu starten: beenden (auch wenn sie nicht über systemd lief),
+      # warten bis sie wirklich weg ist, optional einen Befehl ausführen, wieder starten.
+      arbeitsflaeche_neu() {
+        local alt i
+        alt="$(pgrep -u "$(id -u)" -x plasmashell | head -n 1 || true)"
+        systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1 || true
+        pkill -u "$(id -u)" -x plasmashell 2>/dev/null || true
+        for i in $(seq 1 20); do
+          pgrep -u "$(id -u)" -x plasmashell >/dev/null || break
+          sleep 0.5
+          [ "$i" = 14 ] && { pkill -9 -u "$(id -u)" -x plasmashell 2>/dev/null || true; }
+        done
+        if [ "$#" -gt 0 ]; then "$@" || true; fi
+        systemctl --user reset-failed plasma-plasmashell.service >/dev/null 2>&1 || true
+        systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || true
+        sleep 3
+        if ! pgrep -u "$(id -u)" -x plasmashell >/dev/null; then
+          NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml''${NIXPKGS_QT6_QML_IMPORT_PATH:+:$NIXPKGS_QT6_QML_IMPORT_PATH}" \
+            setsid plasmashell >/dev/null 2>&1 < /dev/null &
+        fi
+        for _ in $(seq 1 30); do
+          qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+          sleep 1
+        done
+        local neu
+        neu="$(pgrep -u "$(id -u)" -x plasmashell | head -n 1 || true)"
+        if [ -n "$neu" ] && [ "$neu" != "$alt" ]; then return 0; fi
+        echo "⚠️  Arbeitsfläche ließ sich nicht neu starten. Einmal ab- und wieder anmelden."
+        return 1
+      }
+      leiste_schreiben() {
+        ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} schreiben "$1" >/dev/null 2>&1
+      }
       leiste_aufraeumen() {
-        local plan ausgabe
+        local plan ausgabe kennung_plan
         plan="$(mktemp)"
         ausgabe="$(LEISTE_NAMEN=${lib.escapeShellArg (builtins.toJSON (e.leisteAusblenden or [ ]))} \
           LEISTE_RAUS=${lib.escapeShellArg (builtins.toJSON leisteRaus)} \
           ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} pruefen "$plan" 2>&1)" || true
         printf '%s\n' "$ausgabe" | grep -v '^AENDERUNG$\|^GLEICH$' || true
+        # Merker: Diese Einstellungen hat die laufende Arbeitsfläche wirklich geladen
+        kennung_plan="$(sha256sum "$plan" | cut -c1-16)"
         case "$ausgabe" in
           *AENDERUNG*)
             echo "↻ Arbeitsfläche lädt kurz neu (2-3 Sekunden, Fenster bleiben offen) ..."
-            if systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1; then
-              sleep 1
-              ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} schreiben "$plan" >/dev/null 2>&1 || true
-              systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || true
-              for _ in $(seq 1 30); do
-                qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
-                sleep 1
-              done
+            if arbeitsflaeche_neu leiste_schreiben "$plan"; then
+              echo "$kennung_plan" > "$stand/leiste-geladen"
               echo "✅ Symbole neben der Uhr aufgeräumt"
-            else
-              echo "⚠️  Arbeitsfläche ließ sich nicht neu laden. Einmal ab- und wieder anmelden."
             fi ;;
-          *GLEICH*) echo "✅ Symbole neben der Uhr: schon aufgeräumt" ;;
+          *GLEICH*)
+            if [ "$(cat "$stand/leiste-geladen" 2>/dev/null || true)" != "$kennung_plan" ]; then
+              # steht schon in der Datei, aber die Arbeitsfläche hat es noch nicht geladen
+              echo "↻ Arbeitsfläche lädt kurz neu, damit die Leiste es übernimmt ..."
+              if arbeitsflaeche_neu; then
+                echo "$kennung_plan" > "$stand/leiste-geladen"
+                echo "✅ Symbole neben der Uhr aufgeräumt"
+              fi
+            else
+              echo "✅ Symbole neben der Uhr: schon aufgeräumt"
+            fi ;;
           *) echo "⚠️  Symbole neben der Uhr: $ausgabe" ;;
         esac
         rm -f "$plan"
       }
-      # Die Leiste übernimmt ausgeblendete Symbole und eine neue Anordnung zuverlässig erst
-      # nach einem Neustart der Arbeitsfläche (dauert 2-3 Sekunden, Fenster bleiben offen).
+      # Die Leiste übernimmt eine neue Anordnung zuverlässig erst nach einem Neustart der
+      # Arbeitsfläche (dauert 2-3 Sekunden, Fenster bleiben offen).
       oberflaeche_neu() {
         [ "$neustart" = 1 ] || return 0
         echo "↻ Arbeitsfläche wird kurz neu geladen, damit die Leiste die Änderungen zeigt ..."
-        systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 \
-          || echo "⚠️  Neu laden ging nicht. Einmal ab- und wieder anmelden."
+        arbeitsflaeche_neu || true
       }
       if [ "$nur_leiste" = 1 ]; then leiste_aufraeumen; oberflaeche_neu; exit 0; fi
 
@@ -284,11 +320,7 @@ let
         *UHR-FEHLT*)
           # Plasma kennt unsere Uhr erst nach einem Neuladen (neu installiert): neu laden, nochmal
           echo "↻ Arbeitsfläche wird neu geladen, damit die neue Uhr verfügbar ist ..."
-          systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 || true
-          for _ in $(seq 1 30); do
-            sleep 2
-            qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
-          done
+          arbeitsflaeche_neu || true
           sleep 3
           mitte="$(uhr_mitte)" ;;
       esac

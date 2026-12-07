@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.00: choose Plasma or GNOME per machine
+
+- Every machine file (geraete/<gerät>.nix) now explains the choice at the top:
+  `desktop = "plasma"` (same as "kde"), `"gnome"` or `"cosmic"`.
+- New command `desktop-switch`: shows the current desktop; `desktop-switch gnome` or
+  `desktop-switch plasma` changes it and applies the system (back to the old one if
+  it fails). Log out and in once afterwards.
+
 ## 2026-12-07 – Version 4.99: PC watchdog: heat warning and Sierra Chart watchdog
 
 - New small background service `system-waechter` (checks every 20 seconds, only reads).

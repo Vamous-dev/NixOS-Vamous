@@ -100,3 +100,6 @@ Mit `gaming = true;` (NUC) ist alles fertig, was Nobara mitbringt:
 
 Die Iris Xe im NUC ist eine Onboard-Grafik: ältere und kleinere Spiele laufen gut, große
 neue Spiele nur mit niedrigen Einstellungen. MangoHud zeigt dir die FPS (Umschalt+F12).
+
+Zelda (Breath of the Wild, Tears of the Kingdom) mit Emulatoren: siehe
+[16 – Emulatoren](16-emulatoren.md) (Schalter `spieleEmulatoren`).

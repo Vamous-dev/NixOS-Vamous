@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.56: Zelda emulators
+
+- New switch `spieleEmulatoren` (per device, on for the NUC): **Cemu** (Wii U, Breath of the Wild),
+  **Ryubing** (Switch, Tears of the Kingdom, maintained Ryujinx fork) and **Eden** (Switch, alternative).
+  All three come prebuilt from nixpkgs, nothing is compiled.
+- Folders `~/Spiele/Wii-U` and `~/Spiele/Switch` for your own game files.
+- Only the emulators are installed: games, keys and firmware come from your own console.
+  Guide: anleitung/16-emulatoren.md (where files go, honest performance on Iris Xe).
+
 ## 2026-12-07 – Version 4.55: Bookmark for this repository
 
 - Brave bookmark "Meine NixOS-Config (GitHub)" in "Meine Lesezeichen" points to this repository.

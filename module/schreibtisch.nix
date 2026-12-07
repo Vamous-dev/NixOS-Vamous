@@ -158,7 +158,8 @@ let
     <p><b>system-help</b> – alle Befehle · <b>system-health</b> – Gesundheitscheck</p>
     <p><b>system-log</b> – was zuletzt geändert wurde</p>
     <p><b>pc-customize</b> – Claude passt den PC an</p>
-    <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>wave-log</b> – Wave-Fehler</p>
+    <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>video</b> Link – Video in mpv</p>
+    <p><b>wave-log</b> – Wave-Fehler sammeln</p>
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>
     <p><b>TASTEN</b></p>
     <p>Alt+S Screenshot · Meta+Umschalt+R Video (Bereich, nochmal = Stopp)</p>

@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Sierra Chart globe icon, instances only while open, dock order
+## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order
 
 - **Sierra Chart** shows the real globe icon from SierraChart_64.exe again (as on
   Windows). It is fetched with `system-apply` and `dock-reset` (new command

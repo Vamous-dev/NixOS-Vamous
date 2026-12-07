@@ -36,7 +36,8 @@ let
       setsid -f flatpak run io.freetubeapp.FreeTube >/dev/null 2>&1 </dev/null
       echo
       echo "Kommt weiter \"403\"? Dann blockt YouTube gerade FreeTube (bekanntes Problem, Fix folgt"
-      echo "meist in ein paar Tagen). Bis dahin:"
+      echo "mit einer neuen FreeTube-Version, die holt sich FreeTube alle 3 Stunden). Bis dahin:"
+      echo "  • YouTube im Dock öffnen (eigenes Fenster, ohne Werbung):   youtube-fenster"
       echo "  • VPN aus oder anderen Server wählen (YouTube sperrt VPN-Adressen oft)"
       echo "  • Video im Player abspielen:   video <YouTube-Link>"
       echo "    (Link in FreeTube per Rechtsklick → YouTube-Link kopieren)"

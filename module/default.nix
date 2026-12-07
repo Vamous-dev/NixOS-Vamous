@@ -16,6 +16,7 @@
     ./ironbeam-nachbar.nix
     ./browser.nix
     ./webapps.nix
+    ./youtube-fenster.nix
     ./kindle.nix
     ./kooha.nix
     ./nachtlicht-wecker.nix

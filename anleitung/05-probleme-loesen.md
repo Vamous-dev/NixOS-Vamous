@@ -87,3 +87,11 @@ danach bei jeder Anmeldung von selbst.
 YouTube ändert öfter etwas. FreeTube aktualisiert sich zwar täglich selbst, aber im Notfall sofort:
 Terminal → `freetube-repair`. Das holt die neueste Version und startet FreeTube neu.
 Hilft das nicht: in FreeTube Einstellungen → Allgemein → „Bevorzugte API“ auf **Invidious** stellen.
+
+**Fehler „[BAD_HTTP_STATUS: 403]“ (seit Mitte November 2026):** Das liegt nicht an deinem PC und
+meist auch nicht am VPN. YouTube hat seine Wiedergabe umgebaut, FreeTube bricht dadurch bei vielen
+Videos ab, und auch die Invidious-Server sind gerade oft gesperrt. Einen Fix gibt es noch nicht.
+FreeTube holt sich alle 3 Stunden die neueste Version und läuft wieder, sobald der Fix da ist.
+Bis dahin: **YouTube im Dock** (an FreeTubes Platz). Das ist ein eigenes Fenster mit eigenem Profil,
+getrennt von Brave (kein Brave-Verlauf), die Werbung blockt Brave Shields. Einmal bei YouTube
+anmelden, dann bleibt der Login. Einzelnes Video ohne Fenster: `video <YouTube-Link>`.

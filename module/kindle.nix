@@ -393,17 +393,31 @@ let
     exit 0
   '';
 
-  # Schläft Android (keine Android-App offen) länger als 15 Minuten, wird es
-  # ganz beendet. Das gibt auch den Arbeitsspeicher frei. Der nächste Klick
-  # auf eine Android-App startet es wieder (ca. 20 Sekunden).
+  # Ist 10 Minuten lang keine Android-App offen, wird Android ganz beendet.
+  # Das gibt den Arbeitsspeicher frei (mehrere GB). Der nächste Klick auf eine
+  # Android-App startet es wieder (ca. 20 Sekunden). Das Android-Menü neben der
+  # Uhr startet Android NICHT, es liest nur Dateien.
+  # "Keine App offen": auf KDE fragt es KWin nach Fenstern "waydroid.*" (kdotool),
+  # sonst zählt nur Androids eigener Schlafmodus (FROZEN). Früher NUR FROZEN: das
+  # kam erst nach der Bildschirm-Abschaltung, darum blieb Android oft stundenlang an.
   schlafen = pkgs.writeShellApplication {
     name = "android-schlafen";
-    runtimeInputs = with pkgs; [ coreutils gnugrep waydroid ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep waydroid kdotool ];
     text = ''
       merk="''${XDG_RUNTIME_DIR:-/tmp}/android-schlaeft-seit"
-      if waydroid status 2>/dev/null | grep -q "FROZEN"; then
+      status="$(waydroid status 2>/dev/null || true)"
+      if ! grep -q "^Session:.*RUNNING" <<<"$status"; then
+        rm -f "$merk"; exit 0   # Android läuft gar nicht
+      fi
+      untaetig=0
+      if grep -q "^Container:.*FROZEN" <<<"$status"; then
+        untaetig=1
+      elif fenster="$(kdotool search --class '^waydroid' 2>/dev/null)"; then
+        [[ -z "$fenster" ]] && untaetig=1
+      fi
+      if (( untaetig )); then
         [[ -e "$merk" ]] || date +%s > "$merk"
-        if (( $(date +%s) - $(cat "$merk") >= 900 )); then
+        if (( $(date +%s) - $(cat "$merk") >= 600 )); then
           waydroid session stop >/dev/null 2>&1 || true
           rm -f "$merk"
         fi
@@ -500,14 +514,14 @@ let
     desktopName = "Android-Apps";
     genericName = "Alle Android-Apps (Kindle, Audible ...)";
     exec = "android-apps menu";
-    icon = "nixos-android-menue";
+    icon = "nixos-android-robot";
     startupWMClass = "plasmawindowed"; # Fenster gehört zum Dock-Symbol
     categories = [ "Utility" ];
     keywords = [ "android" "apps" "kindle" "audible" "waydroid" ];
   };
   androidAppsSymbol = pkgs.runCommand "android-apps-symbol" { } ''
     mkdir -p $out/share/icons/hicolor/scalable/apps
-    cp ${../pakete/android-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-android-menue.svg
+    cp ${../pakete/android-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-android-robot.svg
   '';
 
   eintrag = pkgs.makeDesktopItem {
@@ -566,13 +580,13 @@ lib.mkIf e.kindleApp {
   # Der Waydroid-Dienst selbst mit niedriger Priorität
   systemd.services.waydroid-container.serviceConfig = { Nice = 10; CPUWeight = 20; IOWeight = 20; };
 
-  # Android nach 15 Minuten ohne Android-App ganz beenden
+  # Android nach 10 Minuten ohne Android-App ganz beenden (Prüfung jede Minute)
   systemd.user.services.android-schlafen = {
     description = "Android beenden, wenn länger keine Android-App offen ist";
     serviceConfig = { Type = "oneshot"; ExecStart = "${schlafen}/bin/android-schlafen"; };
   };
   systemd.user.timers.android-schlafen = {
     wantedBy = [ "timers.target" ];
-    timerConfig = { OnActiveSec = "5min"; OnUnitActiveSec = "5min"; };
+    timerConfig = { OnActiveSec = "1min"; OnUnitActiveSec = "1min"; AccuracySec = "10s"; };
   };
 }

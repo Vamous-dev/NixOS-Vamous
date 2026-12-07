@@ -10,7 +10,7 @@ import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
-    Plasmoid.icon: "nixos-android-menue"
+    Plasmoid.icon: "nixos-android-robot"
     toolTipMainText: "Android-Apps"
     toolTipSubText: "Klick zeigt alle Android-Apps"
 

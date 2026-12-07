@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Dock: Claude and Android out, real Sierra Chart icon, one Spotify
+## 2026-12-07 – Version 5.24: new clock with cities, weather and calendar; tidier dock
+
+**Dock: Claude and Android out, real Sierra Chart icon, one Spotify**
 
 - Claude, Kindle and the Android-Apps icon are no longer pinned (Claude is in the AI menu, the
   Android menu with Kindle sits next to the clock). FreeTube stays. Tor Browser is now
@@ -13,7 +15,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   from the config stays as fallback.
 - Spotify no longer shows twice in the dock (pinned + running).
 
-## 2026-12-07 – New clock bottom right: cities, weather and calendar in one
+**New clock bottom right: cities, weather and calendar in one**
 
 - KDE's clock in the panel is replaced by our own (`eigeneUhr`, false = KDE clock again).
   Click it and you see on the left: the cities with place name first, then the time and

@@ -412,6 +412,11 @@ let
         touch "$stand/uhren-v8" ;;
       esac
     fi
+    # Uhren v9: einmal neu mittig ausrichten, auch wenn die Berliner Uhr schon von
+    # Hand entfernt wurde (sonst bleibt an ihrer Stelle eine Lücke)
+    if [ -e "$stand/uhren-v8" ] && [ ! -e "$stand/uhren-v9" ]; then
+      ${uhrenAusrichten}/bin/clocks-align && touch "$stand/uhren-v9"
+    fi
   '';
 
   # Rechtsklick auf den Papierkorb: "Papierkorb leeren" statt nur "Leeren".

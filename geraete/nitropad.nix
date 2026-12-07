@@ -24,6 +24,7 @@
   cachyosZwischenspeicher = false;
 
   gaming = false;
+  spieleEmulatoren = false; # Zelda-Emulatoren (Cemu, Ryubing, Eden), siehe anleitung/16
   hackerTools = false; # Trading-Gerät schlank halten
   programmFirewall = "aus"; # beim Handeln keine Rückfragen-Fenster
   sierraChart = true;

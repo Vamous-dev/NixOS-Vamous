@@ -84,6 +84,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `sierrachart-only` | Minimises every window except Sierra Chart (also `Meta+Esc`) |
 | `ironbeam-start` | Starts the Ironbeam app (installs itself the first time) |
 | `ironbeam-install` | (Re)installs the Ironbeam app |
+| `cme-liquidity` | Opens the CME Liquidity Tool in its own small window (no Brave), quantity preset to 100 (`cmeMenge`). Same as the chart icon next to the clock; a second click hides it again |
 | `trading-log` | Collects everything about the Sierra Chart / Ironbeam installation into `Dokumente/trading-log.txt` and the clipboard, to send to Claude |
 | `systemctl --user status trade-aufnahme` | Is the automatic trade recording running? |
 

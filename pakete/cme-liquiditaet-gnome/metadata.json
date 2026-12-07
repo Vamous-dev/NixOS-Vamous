@@ -1,0 +1,7 @@
+{
+  "uuid": "cme-liquiditaet@nixos-vamous",
+  "name": "CME Liquidity Tool",
+  "description": "Symbol oben rechts: Klick öffnet das CME Liquidity Tool als kleines eigenes Fenster (ohne Brave). Inoffiziell, kein Produkt von CME Group.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

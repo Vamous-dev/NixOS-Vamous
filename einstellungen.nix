@@ -107,6 +107,8 @@
   wetterWidget = true; # eigenes Wetter auf dem Schreibtisch, zeigt nie den Ort (Ort einmal im Widget eintippen)
   kalenderWidget = true; # Kalender auf dem Schreibtisch: Termine + Erinnerungen aus Proton Calendar (Link im Widget einfügen)
   protonMenue = true; # kleines Proton-Symbol neben der Uhr (KDE) bzw. oben rechts (GNOME): Klick klappt Mail, Kalender, Drive, Docs, Sheets, Meet auf
+  cmeLiquiditaet = true; # CME Liquidity Tool: Symbol neben der Uhr, Klick = kleines eigenes Fenster (ohne Brave)
+  cmeMenge = 100; # Menge (QTY / Lot Size), die das CME Liquidity Tool beim Öffnen einstellt
   lumoApp = true; # Lumo (Proton-KI) als echte App, mit „Quick ask“-Minifenster. Wird beim ersten Mal gebaut (dauert einige Minuten)
   protonMailApp = false; # offizielle Proton-Mail-App (braucht Bezahl-Abo, ist schwerer). false = Mail im schlanken Proton-Fenster
   standardNotes = true; # Standard Notes (Notizen, die auch auf dem Handy sind; kostenloses Konto reicht)

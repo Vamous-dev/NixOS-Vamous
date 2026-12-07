@@ -82,6 +82,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `sierrachart-only` | Minimises every window except Sierra Chart (also `Meta+Esc`) |
 | `ironbeam-start` | Starts the Ironbeam app (installs itself the first time) |
 | `ironbeam-install` | (Re)installs the Ironbeam app |
+| `trading-log` | Collects everything about the Sierra Chart / Ironbeam installation into `Dokumente/trading-log.txt` and the clipboard, to send to Claude |
 | `systemctl --user status trade-aufnahme` | Is the automatic trade recording running? |
 
 **Volland** (options analysis) has no desktop app. It sits in the dock as a web app with its own window.

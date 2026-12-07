@@ -232,6 +232,8 @@ class CmeFenster(Gtk.Application):
                 bild.save_to_png(str(roh))
                 pix = GdkPixbuf.Pixbuf.new_from_file(str(roh))
                 b = d.get("bereich") or {}
+                name = "".join(c for c in d.get("name", "bild") if c.isalnum() or c in "-_")
+                zugeschnitten = False
                 if d.get("frame") == "oben" and b.get("w", 0) > 100 and b.get("seite"):
                     f = pix.get_width() / b["seite"]
                     x, y = max(0, int(b["x"] * f)), max(0, int(b["y"] * f))
@@ -239,10 +241,19 @@ class CmeFenster(Gtk.Application):
                     h = min(int(b["h"] * f), pix.get_height() - y)
                     if w > 50 and h > 50:
                         pix = pix.new_subpixbuf(x, y, w, h)
-                name = "".join(c for c in d.get("name", "bild") if c.isalnum() or c in "-_")
-                pix.savev(str(self.ordner / f"{name}.png"), "png", [], [])
-                roh.unlink(missing_ok=True)
-                self.stand["bilder"][name] = {"ok": d.get("ok", {}), "zeit": int(time.time())}
+                        zugeschnitten = True
+                if zugeschnitten:
+                    pix.savev(str(self.ordner / f"{name}.png"), "png", [], [])
+                    roh.unlink(missing_ok=True)
+                    self.stand["bilder"][name] = {"ok": d.get("ok", {}), "zeit": int(time.time())}
+                    self.stand.setdefault("fehler", {}).pop(name, None)
+                else:
+                    # Nie wieder die ganze, winzige Seite im Widget: Bild nur zur Fehlersuche
+                    # aufheben (NAME-ganz.png), im Widget steht ein Hinweis.
+                    roh.replace(self.ordner / f"{name}-ganz.png")
+                    self.stand["bilder"].pop(name, None)
+                    self.stand.setdefault("fehler", {})[name] = {"grund": "kein-zuschnitt", "bereich": b, "frame": d.get("frame")}
+                    print("CME: Chart nicht ausgeschnitten:", name, json.dumps(b))
             except GLib.Error as fehler:
                 print("CME: Bild fehlgeschlagen:", fehler)
             view.evaluate_javascript(WEITER, -1, None, None, None, None, None)

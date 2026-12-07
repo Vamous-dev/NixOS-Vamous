@@ -82,6 +82,23 @@ let
       echo "CME: hole die Charts jetzt (dauert 1-3 Minuten) ..."
       exec $out/bin/cme-sammeln --immer
       ENDE
+      # cme-log: alles zur Fehlersuche in Dokumente/cme-log.txt und in die Zwischenablage
+      cat > $out/bin/cme-log <<ENDE
+      #!${pkgs.runtimeShell}
+      ziel="\$HOME/Dokumente/cme-log.txt"
+      mkdir -p "\$HOME/Dokumente"
+      {
+        echo "== CME-Log \$(date '+%d.%m.%Y %H:%M') =="
+        echo "== Dateien =="; ls -la "${ablage}" 2>&1
+        echo "== stand.json =="; cat "${ablage}/stand.json" 2>&1
+        echo "== letzte Läufe =="
+        journalctl --user -u cme-sammeln.service -u cme-sammeln-jetzt.service -n 120 --no-pager 2>&1 | ${pkgs.gnugrep}/bin/grep -v '"status": "bild"' | cut -c1-400
+        echo "== Bild-Meldungen (gekürzt) =="
+        journalctl --user -u cme-sammeln.service -u cme-sammeln-jetzt.service -n 400 --no-pager 2>&1 | ${pkgs.gnugrep}/bin/grep '"status": "bild"' | tail -6 | cut -c1-600
+      } > "\$ziel"
+      ${pkgs.wl-clipboard}/bin/wl-copy < "\$ziel" 2>/dev/null || true
+      echo "Gespeichert in \$ziel und in die Zwischenablage kopiert (Strg+V zum Einfügen)."
+      ENDE
       chmod +x $out/bin/*
       ln -s cme-liquidity $out/bin/cme-liquiditaet
       install -Dm644 ${../pakete/cme-liquiditaet/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-cme-liquiditaet.svg

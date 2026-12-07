@@ -396,19 +396,29 @@
     # Arbeiten: Terminal (Wave), Dateien, Tor Browser, Brave
     "waveterm" "org.kde.dolphin" "tor-browser" "brave-browser"
     "abstand-1"
-    # Mail, Passwörter und das KI-Menü (alle KIs, auch Claude)
-    "thunderbird" "bitwarden" "ki-apps" "proton-apps"
+    # Mail und Passwörter
+    "thunderbird" "bitwarden"
     "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
     # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
-    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet" "nixos-news-wecker"
+    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
     "abstand-3"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.
     "ferdium" "webapp-x" "youtube" "spotify"
-    "abstand-4"
-    # PC Performance: CPU, RAM, Grafik, Temperatur (klappt auf, zweiter Klick zu)
-    "pc-performance"
+  ];
+
+  # Dockprogramme = klappen beim Klick wie das WLAN-Menü direkt über ihrem Symbol auf.
+  # Sie stehen rechts in der Leiste (ganz außen), in dieser Reihenfolge. Links im Dock
+  # geht das technisch nicht (dort öffnen Symbole nur Fenster). dock-reset ordnet sie.
+  leisteMenues = [
+    "org.nixosconfig.ki"        # KI: alle Assistenten
+    "org.nixosconfig.proton"    # Proton: Mail, Kalender, Drive ...
+    "org.nixosconfig.leistung"  # PC Performance: CPU, RAM, Grafik, Temperatur
+    "org.nixosconfig.news"      # US-News mit Countdown
+    "org.nixosconfig.wecker"    # Wecker (PC + Handy)
+    "org.nixosconfig.android"   # Android-Apps
+    "org.nixosconfig.spotify"   # Spotify ohne Fenster
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
   # Android-Apps und Kindle (Menü neben der Uhr), Obsidian, Audible, Spectacle

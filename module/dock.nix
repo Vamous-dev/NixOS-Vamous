@@ -38,8 +38,9 @@ let
   kennung = builtins.hashString "sha256" (builtins.toJSON [ liste (e.leisteAusblenden or [ ]) ]);
 
   # Miniprogramme, die ganz aus dem Systembereich sollen (Kontakte; Proton sitzt im Dock)
-  leisteRaus = [ "org.kde.merkuro.contact.applet" ]
-    ++ lib.optional (e.protonMenue or true) "org.nixosconfig.proton";
+  leisteRaus = [ "org.kde.merkuro.contact.applet" ];
+  # Dockprogramme rechts in der Leiste (klappen auf wie WLAN), siehe einstellungen.nix
+  leisteMenues = e.leisteMenues or [ ];
 
   launcherListe = builtins.toJSON (map (d: "applications:${d}") liste);
 
@@ -310,6 +311,70 @@ let
         *) echo "⚠️  Uhr in die Mitte setzen ging nicht: $mitte" ;;
       esac
       case "$mitte" in *UHR-NEU*) touch "$stand/eigene-uhr-v1" ;; esac
+      ''}
+      ${lib.optionalString (leisteMenues != [ ]) ''
+      # Dockprogramme (KI, Proton, PC Performance ...) als eigene Symbole ganz rechts in
+      # der Leiste: Klick klappt sie wie das WLAN-Menü direkt darüber auf. Nur die, deren
+      # Miniprogramm installiert ist; Doppelte werden entfernt.
+      menues_rechts() {
+        local liste="" m
+        for m in ${lib.escapeShellArgs leisteMenues}; do
+          [ -d "/run/current-system/sw/share/plasma/plasmoids/$m" ] && liste="$liste\"$m\","
+        done
+        qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var menues = [''${liste%,}];"'
+        var meldung = [];
+        panels().forEach(function (p) {
+          var ws = p.widgets();
+          var dock = ws.filter(function (w) { return w.type == "org.kde.plasma.icontasks" || w.type == "org.kde.plasma.taskmanager"; })[0];
+          if (!dock) return;
+          var neu = false;
+          menues.forEach(function (typ) {
+            var da = ws.filter(function (w) { return w.type == typ; });
+            da.slice(1).forEach(function (w) { w.remove(); neu = true; });
+            if (da.length == 0) {
+              var w = p.addWidget(typ);
+              if (w) neu = true; else meldung.push("MENUE-FEHLT:" + typ);
+            }
+          });
+          ws = p.widgets();
+          p.currentConfigGroup = ["General"];
+          var ordnung = String(p.readConfig("AppletOrder", "")).split(";");
+          function stelle(w) {
+            var i = ordnung.indexOf(String(w.id));
+            if (i >= 0) return i;
+            return (typeof w.index === "number") ? 1000 + w.index : 2000 + Number(w.id);
+          }
+          var sortiert = ws.slice().sort(function (a, b) { return stelle(a) - stelle(b); });
+          var rest = sortiert.filter(function (w) { return menues.indexOf(w.type) < 0; });
+          var hinten = [];
+          menues.forEach(function (typ) { sortiert.forEach(function (w) { if (w.type == typ) hinten.push(w); }); });
+          var reihe = rest.concat(hinten);
+          var soll = reihe.map(function (w) { return w.id; }).join(";");
+          if (!neu && soll == sortiert.map(function (w) { return w.id; }).join(";")) { meldung.push("MENUES-OK"); return; }
+          reihe.forEach(function (w, i) { w.index = i; });
+          p.currentConfigGroup = ["General"];
+          p.writeConfig("AppletOrder", soll);
+          p.reloadConfig();
+          meldung.push("MENUES-NEU");
+        });
+        print("MENUES|" + meldung.join(" "));
+        ' 2>&1 || true
+      }
+      rechts="$(menues_rechts)"
+      case "$rechts" in
+        *MENUE-FEHLT*)
+          echo "↻ Arbeitsfläche wird neu geladen, damit neue Dockprogramme verfügbar sind ..."
+          arbeitsflaeche_neu || true
+          sleep 3
+          rechts="$(menues_rechts)" ;;
+      esac
+      case "$rechts" in *MENUES-NEU*) neustart=1 ;; esac
+      case "$rechts" in
+        *MENUE-FEHLT*) echo "⚠️  Nicht alle Dockprogramme ließen sich rechts einsetzen: $rechts" ;;
+        *MENUES-NEU*) echo "✅ Dockprogramme rechts in der Leiste (klappen auf wie WLAN)" ;;
+        *MENUES-OK*) echo "✅ Dockprogramme: rechts in der Leiste" ;;
+        *) echo "⚠️  Dockprogramme rechts einsetzen ging nicht: $rechts" ;;
+      esac
       ''}
       oberflaeche_neu
       case "$ausgabe" in

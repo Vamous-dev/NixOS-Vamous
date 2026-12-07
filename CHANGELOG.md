@@ -8,8 +8,9 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - The Sierra Chart installer always uses Z:\SierraChart (greyed out). In Wine, Z: is the
   read-only Linux root, so every file failed ("Error saving downloaded files"). Now Z: points to
   drive C: in the Sierra Chart Wine environment, so Z:\SierraChart is a writable folder.
-- New command `trading-log`: collects the Sierra Chart / Ironbeam install state and logs into
-  `Dokumente/trading-log.txt` and the clipboard.
+- New command `trading-log`: collects the Sierra Chart / Ironbeam install state, logs and the
+  output of the last start into `Dokumente/trading-log.txt` and the clipboard.
+  `sierrachart-start` and `ironbeam-start` now write everything they print to a log file.
 
 ## 2026-12-07 – Version 4.68: FreeTube 403 help, command video
 

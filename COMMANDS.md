@@ -93,6 +93,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
 | `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
+| `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |
 | `claude` | Claude in the terminal |
 | `claude-desktop-install` | Installs or updates the Claude app |

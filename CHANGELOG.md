@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Audible in the dock (not yet numbered)
+
+- New dock icon "Audible" and command `audible`: the Android Audible app. First click opens
+  the Play Store at Audible to install it, after that it starts directly.
+- New `android-start package.name`: starts any Android app (starts Android first, takes the
+  PC clipboard along). Apps with their own dock icon are listed in `androidApps` in
+  module/kindle.nix.
+- Android windows now group with their dock icon (StartupWMClass waydroid.<package>).
+
 ## 2026-12-07 – Version 5.01: your machines stay private
 
 - `geraete/` and `hardware/` are now PRIVATE like `persoenlich.nix`: only on your PC and in

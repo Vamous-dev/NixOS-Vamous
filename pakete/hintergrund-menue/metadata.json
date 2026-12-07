@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.hintergrund",
+        "Name": "Hintergrund-Menü",
+        "Description": "Neben der Uhr: BTC-Chart als Hintergrund, Bilder alle 30 Minuten wechseln oder nächstes Bild",
+        "Icon": "preferences-desktop-wallpaper",
+        "Category": "Utilities",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

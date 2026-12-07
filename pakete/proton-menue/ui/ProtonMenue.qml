@@ -34,7 +34,7 @@ Item {
     }
     function gueltig(l) { return /^https:\/\/\S+$/.test(l) }
 
-    TextEdit { id: ablage; visible: false }
+    TextEdit { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: ablage; visible: false }
     Timer { id: ausblenden; interval: 1600; onTriggered: menue.kopiert = false }
 
     Column {
@@ -49,6 +49,7 @@ Item {
             visible: !menue.einrichten
             color: meetMaus.containsMouse ? Qt.lighter(menue.lila, 1.15) : menue.lila
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.centerIn: parent
                 color: "white"; font.pixelSize: 14; font.bold: true
                 text: menue.kopiert ? "Kopiert ✓"
@@ -61,6 +62,7 @@ Item {
                 onClicked: menue.meetLink !== "" ? menue.kopieren(menue.meetLink) : menue.einrichten = true
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.right: parent.right; anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 visible: menue.meetLink !== ""
@@ -80,6 +82,7 @@ Item {
             width: parent.width; spacing: 6
             visible: menue.einrichten
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.WordWrap
                 color: menue.textFarbe; font.pixelSize: 12
                 text: "In Proton Meet unter <b>Meine Räume</b> beim <b>Persönlichen Meetingraum</b> auf <b>Kopieren</b> klicken und den Link hier einfügen. Er bleibt nur auf diesem PC."
@@ -89,6 +92,7 @@ Item {
                 color: "transparent"; border.width: 1
                 border.color: feld.activeFocus ? menue.lila : Qt.rgba(menue.textFarbe.r, menue.textFarbe.g, menue.textFarbe.b, 0.3)
                 TextInput {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     id: feld
                     anchors.fill: parent; anchors.margins: 8
                     clip: true; selectByMouse: true
@@ -96,6 +100,7 @@ Item {
                     verticalAlignment: TextInput.AlignVCenter
                     onAccepted: speichern.clicked()
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.fill: parent; verticalAlignment: Text.AlignVCenter
                         visible: feld.text === ""; opacity: 0.5
                         color: menue.textFarbe; font.pixelSize: 12
@@ -134,6 +139,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter; y: 8
                         color: modelData.farbe
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             anchors.centerIn: parent
                             color: "white"; font.bold: true
                             font.pixelSize: modelData.zeichen.length > 1 ? 14 : 18
@@ -141,6 +147,7 @@ Item {
                         }
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.top: bild.bottom; anchors.topMargin: 4
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: menue.textFarbe; font.pixelSize: 11
@@ -157,6 +164,7 @@ Item {
         }
 
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: menue.textFarbe; opacity: 0.5; font.pixelSize: 10
@@ -173,7 +181,7 @@ Item {
         width: kText.implicitWidth + 20; height: 28; radius: 6
         opacity: aktiv ? 1 : 0.4
         color: betont ? menue.lila : Qt.rgba(menue.textFarbe.r, menue.textFarbe.g, menue.textFarbe.b, kMaus.containsMouse ? 0.2 : 0.1)
-        Text { id: kText; anchors.centerIn: parent; color: k.betont ? "white" : menue.textFarbe; font.pixelSize: 12; text: k.text }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: kText; anchors.centerIn: parent; color: k.betont ? "white" : menue.textFarbe; font.pixelSize: 12; text: k.text }
         MouseArea { id: kMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: k.clicked() }
     }
 }

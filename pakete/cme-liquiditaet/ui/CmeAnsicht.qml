@@ -53,12 +53,14 @@ Rectangle {
             Layout.leftMargin: 6
             spacing: 4
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 text: "CME Liquidity"
                 color: ansicht.schrift
                 font.bold: true
                 font.pixelSize: 13
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 Layout.fillWidth: true
                 text: web.loading ? "lädt …" : ""
                 color: ansicht.blass
@@ -77,6 +79,7 @@ Rectangle {
                     width: 26; height: 22; radius: 6
                     color: maus.containsMouse ? "#33FFFFFF" : "transparent"
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.centerIn: parent
                         text: modelData.zeichen
                         color: ansicht.schrift

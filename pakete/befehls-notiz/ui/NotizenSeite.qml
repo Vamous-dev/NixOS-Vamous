@@ -48,13 +48,15 @@ Rectangle {
             width: reiterText.implicitWidth + 50; height: parent.height
             color: "#1E1E1E"
             Rectangle { width: parent.width; height: 1; color: "#0078D4" }
-            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "≡"; color: "#75BEFF"; font.pixelSize: 14 }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "≡"; color: "#75BEFF"; font.pixelSize: 14 }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 id: reiterText
                 x: 28; anchors.verticalCenter: parent.verticalCenter
                 text: "Notes"; color: "#FFFFFF"; font.pixelSize: 13
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.right: parent.right; anchors.rightMargin: 9
                 anchors.verticalCenter: parent.verticalCenter
                 text: seite.gespeichert ? "×" : "●"
@@ -64,6 +66,7 @@ Rectangle {
     }
     // Pfadzeile
     Text {
+        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
         id: pfad
         anchors.top: reiterLeiste.bottom; anchors.topMargin: 3
         x: 14
@@ -81,6 +84,7 @@ Rectangle {
         Repeater {
             model: editor.lineCount
             delegate: Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 required property int index
                 y: index * seite.zeilenHoehe - flick.contentY + editor.topPadding
                 width: 34
@@ -120,6 +124,7 @@ Rectangle {
         }
 
         TextEdit {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: editor
             width: Math.max(flick.width, implicitWidth)
             height: Math.max(flick.height, implicitHeight)
@@ -149,6 +154,7 @@ Rectangle {
 
     // Leer-Hinweis
     Text {
+        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
         x: rand.width + 8; y: rand.y
         visible: editor.length === 0 && !editor.activeFocus
         text: "Hier tippen … (speichert automatisch)"
@@ -164,12 +170,14 @@ Rectangle {
         radius: 11 // untere Ecken der Karte
         Rectangle { width: parent.width; height: 12; color: parent.color }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             x: 10; anchors.verticalCenter: parent.verticalCenter
             visible: seite.abgleich === "" || seite.width > 420
             text: "Zeile " + (aktuelleZeile.zeile + 1) + ", Spalte " + (editor.cursorPosition - editor.text.lastIndexOf("\n", editor.cursorPosition - 1))
             color: "white"; font.pixelSize: 12
         }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             anchors.right: parent.right; anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             text: (seite.abgleich !== "" ? seite.abgleich + "   " : "") + (seite.gespeichert ? "gespeichert" : "…") + "   " + editor.lineCount + " Zeilen"

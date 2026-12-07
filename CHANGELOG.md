@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.77: network monitor for trading
+
+- New command `net-watch` and Wave button "Netz": every second ping to the router and
+  the internet (green/yellow/red), plus download and upload. `net-watch HOST` pings a
+  host of your choice (e.g. your broker's server). Uses almost no resources.
+
 ## 2026-12-07 – Version 4.76: Sierra Chart and Ironbeam no longer stop silently
 
 - Ironbeam never started on the first click: the search for the program file stopped

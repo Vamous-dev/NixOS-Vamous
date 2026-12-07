@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Tray icons: desktop really reloads
+
+- On 5.39 the panel file already listed Claude, Bitwarden, Ferdium and the rocket as
+  hidden, but the running desktop had never loaded it ("schon aufgeräumt"). `dock-reset`
+  now remembers which settings the running desktop has really loaded and reloads it
+  once if not. The reload stops plasmashell for sure (also when it wasn't started by
+  systemd), waits until it is gone, and starts it again; it checks that a new one runs.
+- Test right away: `dock-reset --leiste`.
+
 ## 2026-12-07 – Version 5.40: alarm on PC and phone, complete command note, PC Performance
 
 **Alarm on PC and phone**

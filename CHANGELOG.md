@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.41 (vorläufig): desktop widgets adapt to their size
+
+- **Weather, CPU temperature, PC performance**: drag the widget larger or smaller and the whole
+  content grows or shrinks with it (text, icons, curves). Before, the content kept its size and
+  was cut off or left empty space. At the standard size nothing changes.
+- **Command note**: when narrow, all four tabs stay visible and the description moves below the
+  command instead of being squeezed beside it.
+- The calendar already adapted (checked from 320 × 300 up to 770 × 700).
+- Text is drawn with the smooth renderer while a widget is enlarged or reduced, and with the
+  sharp native renderer at the standard size.
+
 ## 2026-12-07 – Version 5.40 (vorläufig): command note complete and sorted, English names everywhere
 
 - The command note on the desktop now lists all commands, sorted into sections (update and

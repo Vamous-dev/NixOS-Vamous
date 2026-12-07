@@ -117,14 +117,16 @@ Item {
             Row {
                 id: reiter
                 x: 10; y: 9
-                spacing: 4
+                // schmale Notiz: Reiter rücken zusammen, damit alle vier sichtbar bleiben
+                readonly property real eng: Math.max(0.7, Math.min(1, (kopf.width - 20) / 335))
+                spacing: eng < 1 ? 1 : 4
                 Repeater {
                     model: ["Befehle", "Shortcuts", "Notizen", "Trades"]
                     delegate: Rectangle {
                         required property string modelData
                         required property int index
                         property bool aktiv: notiz.tab === index
-                        width: rText.implicitWidth + 24; height: 30; radius: 8
+                        width: rText.implicitWidth + Math.round(24 * reiter.eng); height: 30; radius: 8
                         color: aktiv ? papier : (rMaus.containsMouse ? "#F7DC6F" : "transparent")
                         border.color: aktiv ? kante : "transparent"
                         Text {
@@ -132,7 +134,7 @@ Item {
                             id: rText
                             anchors.centerIn: parent
                             text: parent.modelData
-                            font.pixelSize: 15; font.bold: parent.aktiv
+                            font.pixelSize: Math.round(15 * reiter.eng); font.bold: parent.aktiv
                             color: parent.aktiv ? tinte : blass
                         }
                         MouseArea { id: rMaus; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -143,6 +145,8 @@ Item {
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 x: 16; y: 44
+                width: parent.width - 28
+                elide: Text.ElideRight
                 text: tab === 0 ? "Klick auf einen Befehl = kopieren, dann im Terminal einfügen"
                     : tab === 1 ? "Tastenkürzel · Meta = Windows-Taste"
                     : tab === 2 ? (notizenAbgleich === "" ? "Speichert automatisch, bleibt nur auf diesem PC"
@@ -439,7 +443,10 @@ Item {
         required property int index
         visible: passt(modelData)
         width: spalte.width
-        height: visible ? Math.max(links.height, beschreibung.implicitHeight) + 8 : 0
+        // schmale Notiz: Beschreibung unter den Befehl statt daneben
+        readonly property bool unter: spalte.width < 340 && !!(modelData.befehl || modelData.taste)
+        height: !visible ? 0 : unter ? links.height + beschreibung.implicitHeight + 12
+            : Math.max(links.height, beschreibung.implicitHeight) + 8
         property bool kopiert: false
         Timer { id: zurueck; interval: 1200; onTriggered: ein.kopiert = false }
 
@@ -463,7 +470,7 @@ Item {
             Rectangle {
                 id: befehlPille
                 visible: !!ein.modelData.befehl
-                width: Math.min(befehlText.implicitWidth, spalte.width * 0.52) + 36
+                width: Math.min(befehlText.implicitWidth, ein.unter ? spalte.width - 70 : spalte.width * 0.52) + 36
                 height: 24; radius: 6
                 color: ein.kopiert ? "#DDF2E3" : (pillenMaus.containsMouse ? "#FFF3C4" : pille)
                 border.color: ein.kopiert ? gruen : "#DCC77A"
@@ -524,9 +531,10 @@ Item {
         Text {
             renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             id: beschreibung
-            anchors.left: links.right; anchors.leftMargin: links.width > 0 ? 10 : 0
+            anchors.left: ein.unter ? nummer.right : links.right
+            anchors.leftMargin: ein.unter ? 8 : links.width > 0 ? 10 : 0
             anchors.right: parent.right
-            y: links.width > 0 ? 7 : 5
+            y: ein.unter ? links.y + links.height + 3 : links.width > 0 ? 7 : 5
             text: ein.modelData.text || ""
             wrapMode: Text.Wrap
             font.pixelSize: 13

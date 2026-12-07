@@ -30,12 +30,22 @@ PlasmoidItem {
         onTriggered: leser.connectSource(root.leseBefehl)
     }
 
-    fullRepresentation: Leistung {
-        Layout.minimumWidth: 260
-        Layout.minimumHeight: 420
+    // Passt sich der Größe an: wird das Miniprogramm größer oder kleiner gezogen,
+    // wächst oder schrumpft der ganze Inhalt mit (Grundgröße 360 × 530).
+    fullRepresentation: Item {
+        Layout.minimumWidth: 200
+        Layout.minimumHeight: 295
         Layout.preferredWidth: 360
         Layout.preferredHeight: 530
+        Leistung {
+        readonly property real zoomRoh: Math.max(0.3, Math.min(parent.width / 360, parent.height / 530))
+        zoom: Math.abs(zoomRoh - 1) < 0.06 ? 1 : zoomRoh
+        width: parent.width / zoom
+        height: parent.height / zoom
+        scale: zoom
+        transformOrigin: Item.TopLeft
         json: root.daten
         onOeffnen: leser.connectSource("plasma-systemmonitor >/dev/null 2>&1 & # " + Date.now())
+        }
     }
 }

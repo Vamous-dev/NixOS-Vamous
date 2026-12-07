@@ -37,17 +37,27 @@ PlasmoidItem {
     }
     Timer { id: zuruecksetzen; interval: 4000; onTriggered: root.berichtStand = 0 }
 
-    fullRepresentation: Temperatur {
-        Layout.minimumWidth: 240
-        Layout.minimumHeight: 170
+    // Passt sich der Größe an: wird das Miniprogramm größer oder kleiner gezogen,
+    // wächst oder schrumpft der ganze Inhalt mit (Grundgröße 320 × 210).
+    fullRepresentation: Item {
+        Layout.minimumWidth: 180
+        Layout.minimumHeight: 118
         Layout.preferredWidth: 320
         Layout.preferredHeight: 210
+        Temperatur {
+        readonly property real zoomRoh: Math.max(0.3, Math.min(parent.width / 320, parent.height / 210))
+        zoom: Math.abs(zoomRoh - 1) < 0.06 ? 1 : zoomRoh
+        width: parent.width / zoom
+        height: parent.height / zoom
+        scale: zoom
+        transformOrigin: Item.TopLeft
         json: root.daten
         berichtStand: root.berichtStand
         onBerichtAnfordern: {
             if (root.berichtStand === 1) return;
             root.berichtStand = 1;
             leser.connectSource("heat-report >/dev/null 2>&1 # " + Date.now());
+        }
         }
     }
 }

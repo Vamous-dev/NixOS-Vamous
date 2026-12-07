@@ -246,18 +246,25 @@ die Zwischenablage, zum schnellen Verschicken. Einmal einrichten: in Proton Meet
 „Meine Räume“ beim „Persönlichen Meetingraum“ auf „Kopieren“, dann im Menü einfügen. Der
 Link bleibt nur auf diesem PC. Im Hintergrund läuft nichts. Aus: `protonMenue = false;`
 
-### CME Liquidity Tool (auf dem Schreibtisch)
+### CME Liquidity Tool (auf dem Schreibtisch und im Dock)
 
-Das **CME Liquidity Tool** (Liquidität, Spread und Markttiefe pro Kontrakt) sitzt als
-Widget direkt auf dem Schreibtisch, wie Wetter und Befehls-Notiz. Verschieben und
-Größe ändern wie bei jedem Widget. Oben im Widget: ⌂ Startseite, ⟳ neu laden, − und +
-für kleinere oder größere Schrift. Beim ersten Mal meldest du dich mit deinem
-kostenlosen CME-Konto an, das Login bleibt gespeichert (eigenes Profil, nicht Brave).
-Die **Menge (QTY / Lot Size) steht beim Laden auf 100**. Du kannst sie im Tool jederzeit
-ändern. Andere Voreinstellung: `cmeMenge = 50;` in den Einstellungen.
-Dasselbe Tool gibt es als schlankes eigenes Programm im Dock (neben Volland, Symbol mit
-grünen und roten Balken): eigenes kleines Fenster, Menge 100. Auf GNOME geht das Widget
-nicht auf dem Schreibtisch: dort öffnet ein Symbol oben rechts das Fenster. Befehl: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
+**Widget auf dem Schreibtisch, ohne Webseite:** Es zeigt die Charts des CME Liquidity
+Tools als fertige Bilder. Oben wählst du das Produkt (ES, NQ, GC = Gold, CL = Öl) und
+die Analyse (Cost To Trade mit Lot Size 100, Bid-Ask Spread, Book Depth), immer 1D und
+Chicago-Handelszeit. Das Tool zeigt immer Werte bis zum **Vortag** (CME rechnet nachts
+nach). Darum holt der PC alle Charts einmal am Abend (20 Uhr) unsichtbar ab, und am
+nächsten Tag sind sie sofort da. ⟳ holt sie sofort, „Live“ oder ein Klick aufs Bild
+öffnet das echte Tool.
+
+**Im Dock (neben Volland):** das echte Tool im kleinen eigenen Fenster, ohne Brave. Es
+stellt beim Öffnen deine Ansicht ein (ES, Cost To Trade, Lot Size 100, Chicago) und
+drückt „View Chart“. Danach klickst du frei herum.
+
+**Einmal nötig:** im Fenster mit deinem kostenlosen CME-Konto anmelden. Danach klappt
+das abendliche Abholen von selbst. Werte ändern in den Einstellungen: `cmeStart`,
+`cmeProdukte`, `cmeMenge`, `cmeZeitzone`, `cmeSammelnUm`. BTC und SPY bietet das Tool
+nicht an (SPY ≈ ES). Befehle: `cme-liquidity` (Fenster), `cme-refresh` (Werte jetzt
+holen). Aus: `cmeLiquiditaet = false;`
 
 In Brave gibt es dazu den Lesezeichen-Ordner **CME**: Liquidity Tool, Anleitung und die
 CME-Dokumentation auf Atlassian (Client Systems Wiki, Liquidity-Tool-Datensätze).

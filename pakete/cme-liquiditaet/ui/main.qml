@@ -1,7 +1,8 @@
-// Plasma-Hülle des CME-Liquidity-Widgets (auf dem Schreibtisch, wie Wetter und
-// Befehls-Notiz). Inhalt und Webseite stehen in CmeAnsicht.qml.
-// Fehlt der Arbeitsfläche das Webseiten-Modul (QtWebEngine), zeigt das Widget
-// statt einer Fehlermeldung einen Knopf, der das Tool im eigenen Fenster öffnet.
+// CME Liquidity Tool auf dem Schreibtisch, OHNE Webseite: zeigt die Charts, die der
+// PC jeden Abend abholt (Dienst cme-sammeln, Bilder in ~/.local/share/nixos-config/cme).
+// Oben: Produkt (ES, NQ ...) und Analyse umschalten, ⟳ jetzt neu holen, „Live“ öffnet
+// das Tool im eigenen Fenster. Klick aufs Bild öffnet es auch.
+// Die Produktliste kommt aus einstellungen.nix (Produkte.qml wird beim Bauen erzeugt).
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -13,70 +14,157 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
+    Produkte { id: vorgabe }
+    property string heim: ""
+    property var stand: ({})
+    property bool holtGerade: false
+    property string produkt: Plasmoid.configuration.produkt || vorgabe.start
+    property string analyse: Plasmoid.configuration.analyse || "kosten"
+    readonly property var analysen: [
+        { kurz: "kosten", name: "Cost To Trade" },
+        { kurz: "spread", name: "Bid-Ask Spread" },
+        { kurz: "tiefe", name: "Book Depth" }
+    ]
+    readonly property string bildName: produkt + "-" + analyse
+    readonly property bool hatBild: stand.bilder !== undefined && stand.bilder[bildName] !== undefined
+
+    readonly property color grund: "#E61B2230"
+    readonly property color schrift: "#F2F4F8"
+    readonly property color blass: "#A7B0C0"
+    readonly property color linie: "#33FFFFFF"
+    readonly property color blau: "#2B6CC4"
+
     P5Support.DataSource {
-        id: starter
+        id: shell
         engine: "executable"
         connectedSources: []
-        onNewData: (quelle, daten) => starter.disconnectSource(quelle)
+        onNewData: (quelle, daten) => {
+            var aus = String(daten["stdout"] || "");
+            if (quelle.indexOf("STAND") >= 0) {
+                var teile = aus.split("\n---\n");
+                root.heim = teile[0].trim();
+                try { root.stand = JSON.parse(teile[1] || "{}"); } catch (e) { root.stand = {}; }
+                root.holtGerade = (teile[2] || "").trim() === "laeuft";
+            }
+            shell.disconnectSource(quelle);
+        }
+    }
+    function lesen() {
+        shell.connectSource("sh -c 'echo $HOME; echo ---; cat \"$HOME/.local/share/nixos-config/cme/stand.json\" 2>/dev/null; echo; echo ---; "
+            + "systemctl --user is-active cme-sammeln.service cme-sammeln-jetzt.service 2>/dev/null | grep -qx active && echo laeuft; true' # STAND " + Date.now());
+    }
+    function ausfuehren(befehl) { shell.connectSource("sh -c '" + befehl + " >/dev/null 2>&1 &' # " + Date.now()); }
+    Timer { interval: 60000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.lesen() }
+    Timer { interval: 5000; running: root.holtGerade; repeat: true; onTriggered: root.lesen() }
+
+    function zeitText(s) {
+        if (!s) return "";
+        var d = new Date(s * 1000);
+        return Qt.formatDateTime(d, "dd.MM. hh:mm");
     }
 
-    fullRepresentation: Item {
+    fullRepresentation: Rectangle {
         Layout.minimumWidth: 420
-        Layout.minimumHeight: 320
+        Layout.minimumHeight: 300
         Layout.preferredWidth: 820
-        Layout.preferredHeight: 640
+        Layout.preferredHeight: 560
+        color: root.grund
+        radius: 14
+        border.color: root.linie
 
-        Loader {
-            id: ansicht
-            anchors.fill: parent
-            source: "CmeAnsicht.qml"
-            onLoaded: {
-                item.zoom = Plasmoid.configuration.zoom;
-                item.zoomGeaendert.connect(z => Plasmoid.configuration.zoom = z);
-            }
+        component Knopf: Rectangle {
+            id: k
+            property string text
+            property bool an: false
+            signal geklickt()
+            implicitWidth: t.implicitWidth + 16
+            implicitHeight: 24
+            radius: 6
+            color: an ? root.blau : (m.containsMouse ? "#33FFFFFF" : "transparent")
+            border.color: an ? root.blau : root.linie
+            Text { id: t; anchors.centerIn: parent; text: k.text; color: root.schrift; font.pixelSize: 12; font.bold: k.an }
+            MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; onClicked: k.geklickt() }
         }
 
-        // Notlösung, wenn die Webseite im Widget nicht geladen werden kann
-        Rectangle {
+        ColumnLayout {
             anchors.fill: parent
-            visible: ansicht.status === Loader.Error
-            color: "#E61B2230"
-            radius: 14
-            border.color: "#33FFFFFF"
-            Column {
-                anchors.centerIn: parent
-                spacing: 12
-                width: parent.width - 40
-                Text {
-                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    color: "#F2F4F8"
-                    font.pixelSize: 15
-                    text: "CME Liquidity Tool"
-                    font.bold: true
-                }
-                Text {
-                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    color: "#A7B0C0"
-                    text: "Die Webseite lädt hier erst nach dem nächsten Anmelden.\nBis dahin: im eigenen Fenster öffnen."
-                }
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 220; height: 36; radius: 8
-                    color: knopf.containsMouse ? "#3D8BF2" : "#2B6CC4"
-                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.centerIn: parent; text: "Im Fenster öffnen"; color: "white"; font.bold: true }
-                    MouseArea {
-                        id: knopf
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: starter.connectSource("sh -c 'cme-liquidity >/dev/null 2>&1 &'")
+            anchors.margins: 8
+            spacing: 6
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Text { text: "CME Liquidity"; color: root.schrift; font.bold: true; font.pixelSize: 13; Layout.rightMargin: 6 }
+                Repeater {
+                    model: vorgabe.liste
+                    delegate: Knopf {
+                        required property string modelData
+                        text: modelData
+                        an: root.produkt === modelData
+                        onGeklickt: Plasmoid.configuration.produkt = modelData
                     }
                 }
+                Item { Layout.fillWidth: true }
+                Text {
+                    color: root.blass
+                    font.pixelSize: 11
+                    text: root.holtGerade ? "holt gerade …" : (root.stand.zeit ? "Stand " + root.zeitText(root.stand.zeit) : "")
+                }
+                Knopf { text: "⟳"; onGeklickt: { root.ausfuehren("systemctl --user start --no-block cme-sammeln-jetzt.service"); root.holtGerade = true; } }
+                Knopf { text: "Live"; onGeklickt: root.ausfuehren("cme-liquidity") }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: root.analysen
+                    delegate: Knopf {
+                        required property var modelData
+                        text: modelData.name
+                        an: root.analyse === modelData.kurz
+                        onGeklickt: Plasmoid.configuration.analyse = modelData.kurz
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Text { color: root.blass; font.pixelSize: 11; text: "1D · Lot Size 100 · Chicago" }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 8
+                color: "white"
+                clip: true
+                Image {
+                    id: bild
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    visible: root.hatBild
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                    cache: false
+                    asynchronous: true
+                    source: root.hatBild && root.heim !== ""
+                        ? "file://" + root.heim + "/.local/share/nixos-config/cme/" + root.bildName + ".png?" + root.stand.bilder[root.bildName].zeit
+                        : ""
+                }
+                Column {
+                    anchors.centerIn: parent
+                    width: parent.width - 40
+                    spacing: 8
+                    visible: !root.hatBild
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        color: "#333"
+                        text: root.holtGerade ? "Die Werte werden gerade geholt …"
+                            : root.stand.status === "login" ? "Bitte einmal auf „Live“ klicken und bei CME anmelden. Danach holt der PC die Werte jeden Abend um " + vorgabe.zeit + " Uhr von selbst."
+                            : "Noch keine Werte für " + root.produkt + ". Der PC holt sie jeden Abend um " + vorgabe.zeit + " Uhr (oder jetzt mit ⟳). Beim ersten Mal: „Live“ öffnen und bei CME anmelden."
+                    }
+                }
+                MouseArea { anchors.fill: parent; enabled: root.hatBild; cursorShape: Qt.PointingHandCursor; onClicked: root.ausfuehren("cme-liquidity") }
             }
         }
     }

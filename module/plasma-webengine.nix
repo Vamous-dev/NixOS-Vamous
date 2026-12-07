@@ -9,7 +9,7 @@
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
-  noetig = e.desktop == "kde" && ((e.cmeLiquiditaet or true) || (e.btcChart or false));
+  noetig = e.desktop == "kde" && (e.btcChart or false); # CME-Widget braucht es seit 5.34 nicht mehr
 in
 lib.mkIf noetig {
   environment.systemPackages = [ pkgs.kdePackages.qtwebengine ];

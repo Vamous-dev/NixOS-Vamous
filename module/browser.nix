@@ -33,7 +33,7 @@ let
   # YouTube für Unterhaltung, immer direkt in der Leiste (zusätzlich zu FreeTube).
   # Nur einmal eingetragen: löschst du es in Brave, kommt es nicht wieder.
   ++ lib.optional (e.youtubeInLeiste or true) { name = "YouTube"; url = "https://www.youtube.com/"; };
-  # Einmal umsortieren (persoenlich.nix: lesezeichenUmsortieren = { aufloesen = { ... }; reihenfolge = [ ... ]; loseLinks = "Ordner"; };)
+  # Einmal umsortieren (persoenlich.nix: lesezeichenUmsortieren = { aufloesen = { ... }; reihenfolge = [ ... ]; loseLinks = "Ordner"; leiste = [ { name; url; } ]; };)
   umsortieren = e.lesezeichenUmsortieren or { };
   umsortierenKennung = builtins.substring 0 12 (builtins.hashString "sha256" (builtins.toJSON umsortieren));
   daten = pkgs.writeText "brave-lesezeichen.json" (builtins.toJSON ordner);
@@ -376,6 +376,26 @@ let
         for z in {id(z): z for z in ziel_von.values()}.values():
             z["children"].sort(key=lambda k: (0, rang[norm(k["url"])]) if "url" in k and norm(k["url"]) in rang else (1, 0))
         bar.sort(key=lambda k: reihe.index(k.get("name")) if k.get("type") == "folder" and k.get("name") in reihe else len(reihe))
+
+        # Einzelne Links direkt in der Leiste (plan "leiste"): rechts hinter den Ordnern,
+        # aus jedem Ordner dorthin verschoben, nie doppelt; fehlt einer, kommt er dazu.
+        def raus(knoten, url):
+            gefunden = None
+            for k in list(knoten.get("children", [])):
+                if "url" in k and norm(k["url"]) == url:
+                    knoten["children"].remove(k)
+                    gefunden = gefunden or k
+                elif k.get("type") == "folder":
+                    gefunden = raus(k, url) or gefunden
+            return gefunden
+
+        for lk in plan.get("leiste", []):
+            k = raus(wurzeln["bookmark_bar"], norm(lk["url"]))
+            if k is None:
+                k = {"type": "url", "name": lk["name"], "url": lk["url"], "id": str(naechste_id[0]),
+                     "guid": str(uuid.uuid4()), "date_added": jetzt}
+                naechste_id[0] += 1
+            bar.append(k)
         print(f"Brave umsortiert: {bewegt} Links verschoben (Sicherung: Bookmarks.vor-umsortieren).")
 
     in_brave = set()

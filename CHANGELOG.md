@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.66: Sticky note with all commands and shortcuts, right away
+
+- The yellow note "Wichtige Befehle" now also lists the keys for screenshots and screen
+  videos, dictation, Brave and Sierra Chart, plus `freetube-repair` and `wave-log`.
+- It replaces the old note right after `nixos-config-update` (about 30 seconds later), not only
+  at the next login. Whenever the cheat sheet changes in a new version, it is renewed once in
+  the same place (the previous text is kept as `.alt`). Your own notes are never touched.
+
 ## 2026-12-07 – Version 4.65: Wave settings apply right away
 
 - `system-apply` / `nixos-config-update` now apply the Wave settings (X and Claude buttons,

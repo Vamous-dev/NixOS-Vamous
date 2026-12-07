@@ -13,7 +13,7 @@ import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
-    Plasmoid.icon: "preferences-desktop-wallpaper"
+    Plasmoid.icon: "nixos-hintergrund-menue"
     toolTipMainText: "Hintergrund"
     toolTipSubText: modus === "chart" ? "Jetzt: BTC-Chart"
         : "Jetzt: Bilder (" + auswahlText[auswahl] + "), Wechsel alle 30 Min"
@@ -37,6 +37,8 @@ PlasmoidItem {
     }
     function ausfuehren(was) {
         befehl.connectSource("wallpaper-mode " + was);
+        // vom Dock geöffnetes Menü-Fenster nach dem Klick schließen
+        befehl.connectSource("wallpaper-mode menu-close");
         if (was === "chart") root.modus = "chart";
         else root.modus = "wechsel";
         if (was === "dynamisch" || was === "gemischt" || was === "statisch") root.auswahl = was;

@@ -1,9 +1,9 @@
 {
     "KPlugin": {
         "Id": "org.nixosconfig.hintergrund",
-        "Name": "Hintergrund-Menü",
+        "Name": "Hintergrund",
         "Description": "Neben der Uhr: BTC-Chart als Hintergrund, Bilder alle 30 Minuten wechseln oder nächstes Bild",
-        "Icon": "preferences-desktop-wallpaper",
+        "Icon": "nixos-hintergrund-menue",
         "Category": "Utilities",
         "License": "MIT",
         "Version": "1.0",

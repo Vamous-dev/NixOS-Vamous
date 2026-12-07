@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Hintergrund-Menü: Bilderrahmen mit Bergen, Sonne und Chart-Linie -->
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9A3C"/>
+      <stop offset="1" stop-color="#7B3FE4"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="8" width="56" height="48" rx="8" fill="url(#himmel)"/>
+  <circle cx="44" cy="22" r="6" fill="#FFE27A"/>
+  <path d="M4 48 L20 30 L30 40 L40 28 L60 48 L60 48 A8 8 0 0 1 52 56 L12 56 A8 8 0 0 1 4 48 Z" fill="#1E1B3A"/>
+  <polyline points="9,44 18,38 25,41 34,31 41,34 55,18" fill="none" stroke="#3DDC84" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="4" y="8" width="56" height="48" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="3"/>
+</svg>

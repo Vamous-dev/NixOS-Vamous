@@ -39,7 +39,7 @@ Danach startet Kindle per Klick im Android-Menü neben der Uhr (nach dem Hochfah
 Das grüne App-Raster unten rechts neben der Uhr (GNOME: oben rechts) zeigt **alle** installierten
 Android-Apps mit ihrem Symbol: Kindle, Audible und alles, was du aus dem Play Store holst.
 Ein Klick startet die App (Android fährt dafür selbst hoch). Neue Apps erscheinen dort von
-selbst. Unten im Menü: **+ Apps holen** öffnet den Play Store. Android-eigene Programme
+selbst. Die letzte Kachel **Play Store** öffnet den Play Store zum Installieren. Android-eigene Programme
 (Einstellungen, Dateien, Uhr ...) zeigt es nicht, die stehen weiter im Startmenü.
 Dasselbe Menü gibt es auch im Dock (**Android-Apps**): Klick öffnet es als kleines Fenster,
 nochmal klicken schließt es. Schalter: `androidMenue` in `einstellungen.nix`.

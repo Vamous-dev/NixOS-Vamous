@@ -186,9 +186,9 @@
   handelszeitNichtStoeren = true;
 
   # Programme, die nach dem Anmelden automatisch starten.
-  # Möglich: "sierrachart" "claude" "brave" "ironbeam" "obs" "signal" "thunderbird"
+  # Möglich: "sierrachart" "claude" "brave" "wave" "ironbeam" "obs" "signal" "thunderbird"
   # Sierra Chart startet bei einem Absturz automatisch neu (nicht, wenn du es selbst schließt).
-  autostart = [ "sierrachart" "claude" "brave" ];
+  autostart = [ "sierrachart" "claude" "brave" "wave" ];
   # Sierra Chart immer auf diesem Bildschirm und maximiert (nur KDE).
   # Nummer 0, 1, 2 ... wie in Systemeinstellungen → Anzeige. -1 = aus.
   sierraChartBildschirm = 0;
@@ -296,11 +296,11 @@
     "org.kde.dolphin" "waveterm" "bitwarden"
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
-    # Rechts: Nachrichten, Mail, Notizen, Aufnehmen
-    "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
+    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Aufnehmen
+    "io.freetubeapp.FreeTube" "ferdium" "thunderbird" "obsidian" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
-  # Mullvad Browser, Loom, Kindle, OnlyOffice, VSCodium, X, FreeTube, Signal, Threema, Discord.
+  # Mullvad Browser, Loom, Kindle, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

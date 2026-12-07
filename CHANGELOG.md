@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.38: updates from GitHub always build
+
+- 5.37 stopped on your PC with "fehlt: braveStartOrdner, lesezeichenUmsortieren,
+  youtubeInLeiste": the new settings were only in the private file, which GitHub never
+  brings. Now every setting has a default, and anything your private persoenlich.nix does
+  not have yet is taken from the example file. An update from GitHub can no longer fail
+  because of a missing private entry.
+- After a failed build the message no longer claims "The NEW system is already running"
+  when nothing was switched (an old link from an earlier run fooled it).
+- `config-update` no longer says "No changes found" while it brings a new version.
+
 ## 2026-12-07 – Version 5.37: Brave bookmarks bar sorted into topic folders
 
 - The bookmarks bar is sorted once into topic folders: CME, Trading, AI, Mail & Cloud, Tools,

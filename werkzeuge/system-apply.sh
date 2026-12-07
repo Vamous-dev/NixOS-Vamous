@@ -22,8 +22,12 @@ fi
 done
 
 if git diff --quiet HEAD -- . 2>/dev/null && [[ -z "$(git ls-files --others --exclude-standard)" ]]; then
-  gelb "No changes found. Applying the current state again anyway."
-  echo "   Downloaded a new ZIP from Claude? Then run  config-update  instead."
+  if [[ -n "${CONFIG_UPDATE:-}" ]]; then
+    info "Building the new config version."
+  else
+    gelb "No changes found. Applying the current state again anyway."
+    echo "   New version from Claude? Then run  config-update  instead."
+  fi
 else
   info "What you changed:"
   git --no-pager diff --stat HEAD -- . || true

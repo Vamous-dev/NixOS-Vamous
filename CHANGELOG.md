@@ -5,8 +5,9 @@ Git-Verlauf (`system-log`) und auf GitHub.
 
 ## 2026-12-07 – AI and Proton menus on the left, still popping up
 
-- AI and Proton now sit on the left, right after the start menu, and still open like the
-  Wi-Fi menu (`leisteMenuesLinks` in einstellungen.nix). The others stay on the right.
+- The last dock group is now Bitwarden, Thunderbird, Proton, AI. Proton and AI sit right
+  after the last dock icon and still open like the Wi-Fi menu (`leisteMenuesLinks` in
+  einstellungen.nix). The other pop-up menus stay on the right.
 
 ## 2026-12-07 – Version 5.55: dock programs on the right, they pop up like the Wi-Fi menu
 

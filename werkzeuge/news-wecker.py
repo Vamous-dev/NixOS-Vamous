@@ -226,17 +226,90 @@ def pruefen(e):
         schreiben(ZUSTAND / "geklingelt.json", sorted(k for k in erledigt if k.split("-")[0] in aktuelle))
 
 
+# ── Gemeinsamer Wecker Handy + PC (wecker-sync) ─────────────────────
+# Ist der gemeinsame Wecker eingerichtet, trägt news-wecker die News dort ein und
+# klingelt NICHT selbst: dann klingelt es auf PC und Handy, Aus auf einem Gerät
+# schaltet beide aus. Sonst klingelt news-wecker wie bisher am PC.
+
+def sync_aktiv():
+    try:
+        return subprocess.run(["wecker-sync", "status"], capture_output=True, timeout=20).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def sync_soll(e):
+    """Welche Wecker im gemeinsamen Wecker stehen sollen: {id: (zeit_iso, titel, text)}."""
+    soll = {}
+    if not e["an"]:
+        return soll
+    jetzt = time.time() * 1000
+    stufen = [("1", int(e["minuten"]))]
+    if int(e.get("zweite") or 0) > 0:
+        stufen.append(("2", int(e["zweite"])))
+    gruppen = {}
+    for ev in ereignisse(e):
+        if not ev["stumm"]:
+            gruppen.setdefault(ev["zeit"], []).append(ev)
+    for zeit, evs in gruppen.items():
+        for stufe, minuten in stufen:
+            alarm = zeit - minuten * 60000
+            if alarm <= jetzt:
+                continue
+            i = "news-" + hashlib.sha1("".join(x["id"] for x in evs).encode()).hexdigest()[:10] + "-" + stufe
+            wann = datetime.fromtimestamp(alarm / 1000).astimezone().isoformat(timespec="seconds")
+            titel = f"🔴 News in {minuten} Min. ({uhrzeit(zeit)} Uhr)"
+            text = "\n".join(f'{x["waehrung"]} · {x["titel"]}' for x in evs)
+            soll[i] = [wann, titel, text]
+    return soll
+
+
+def sync_abgleichen(e, zwingend=False):
+    soll = sync_soll(e)
+    alt = lesen(ZUSTAND / "sync.json", {})
+    if not zwingend and soll == alt.get("soll"):
+        return
+    vorhanden = set(alt.get("soll", {}))
+    if zwingend:
+        try:
+            r = subprocess.run(["wecker-sync", "list", "--prefix", "news-"], capture_output=True, text=True, timeout=30)
+            vorhanden |= {x.get("id") for x in json.loads(r.stdout or "[]") if isinstance(x, dict)}
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+    fehler = False
+    for i, (wann, titel, text) in soll.items():
+        if alt.get("soll", {}).get(i) == [wann, titel, text] and not zwingend:
+            continue
+        r = subprocess.run(["wecker-sync", "set", "--id", i, "--at", wann, "--title", titel, "--text", text],
+                           capture_output=True, timeout=30, check=False)
+        fehler |= r.returncode != 0
+    for i in vorhanden - set(soll):
+        subprocess.run(["wecker-sync", "remove", "--id", i], capture_output=True, timeout=30, check=False)
+    if not fehler:
+        schreiben(ZUSTAND / "sync.json", {"soll": soll, "zeit": time.time()})
+
+
 def wache():
     e = einstellungen()
     ok, fehler = holen()
     if not ok and fehler and not CACHE.exists():
         subprocess.run(["notify-send", "-a", "US-News", "⚠ News-Wecker", fehler], check=False)
     # Verpasste Wecker (PC war aus) klingeln nicht nach, siehe ZU_SPAET
+    sync, sync_geprueft, voll = False, 0, 0
     while True:
         try:
             e = einstellungen()
             holen()
-            pruefen(e)
+            if time.time() - sync_geprueft > 300:  # alle 5 Min. schauen, ob eingerichtet
+                sync, sync_geprueft = sync_aktiv(), time.time()
+                schreiben(ZUSTAND / "handy.json", {"an": sync})
+            if sync:
+                zwingend = time.time() - voll > 3600  # stündlich alles abgleichen
+                sync_abgleichen(e, zwingend)
+                if zwingend:
+                    voll = time.time()
+            else:
+                pruefen(e)
         except Exception as fehler:  # noqa: BLE001
             print("Fehler:", fehler, file=sys.stderr, flush=True)
         time.sleep(15 - time.time() % 15)
@@ -252,6 +325,7 @@ def als_json():
         "einstellungen": {k: v for k, v in e.items() if k != "stumm"},
         "stand": stand,
         "fehler": info.get("fehler", ""),
+        "handy": lesen(ZUSTAND / "handy.json", {}).get("an", False),
         "ereignisse": ereignisse(e),
     }, ensure_ascii=False))
 

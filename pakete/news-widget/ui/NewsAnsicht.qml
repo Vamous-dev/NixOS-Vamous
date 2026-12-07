@@ -337,7 +337,7 @@ Item {
                 }
                 Text {
                     y: 13; anchors.right: parent.right
-                    text: es.an ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher)" : "Wecker aus"
+                    text: es.an ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher" + (nw.d && nw.d.handy ? ", PC + Handy)" : ")") : "Wecker aus"
                     color: es.an ? nw.text : nw.blass; font.pixelSize: 10
                 }
             }
@@ -469,7 +469,7 @@ Item {
 
             Ueberschrift { text: "WECKER" }
             Zeile {
-                titel: "Wecker an"; unter: "Klingelt vor jeder News in der Liste"
+                titel: "Wecker an"; unter: nw.d && nw.d.handy ? "Klingelt auf PC und Handy, Aus auf einem schaltet beide aus" : "Klingelt vor jeder News in der Liste"
                 Schalter { an: nw.es.an === true; onKlick: nw.befehl("setze an " + (nw.es.an ? "0" : "1")) }
             }
             Zeile {

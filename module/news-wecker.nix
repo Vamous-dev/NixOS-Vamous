@@ -10,6 +10,9 @@
 #     Forex Factory alle 2 Stunden (nie öfter als alle 5 Minuten, sonst sperrt
 #     Forex Factory) und klingelt rechtzeitig. Fällt der Feed aus, gilt die
 #     letzte Liste und das Widget zeigt eine Warnung.
+#   - Ist der gemeinsame Wecker Handy + PC (wecker-sync) eingerichtet, trägt der
+#     Dienst die News dort ein und klingelt nicht selbst: es klingelt auf PC und
+#     Handy, Aus auf einem Gerät schaltet beide aus.
 # Einstellungen ändert man im Widget (Zahnrad); die Werte unten in
 # einstellungen.nix sind nur der Start. Inoffiziell, kein Produkt von Forex Factory.
 # HIER MUSST DU NICHTS ÄNDERN.
@@ -31,7 +34,7 @@ let
       --add-flags "-I $out/libexec/news-wecker.py" \
       --set NEWS_VORGABE ${vorgabe} \
       --set NEWS_TOENE ${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo \
-      --suffix PATH : ${lib.makeBinPath (with pkgs; [ libnotify pipewire procps coreutils ])}
+      --suffix PATH : ${lib.makeBinPath (with pkgs; [ libnotify pipewire procps coreutils ])}:/run/current-system/sw/bin
     install -Dm644 ${../pakete/news-widget/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-news-wecker.svg
     # Dock-Symbol / Startmenü: das Widget als eigenes Fenster, nochmal klicken schließt es
     install -Dm644 /dev/stdin $out/share/applications/nixos-news-wecker.desktop <<'ENDE'

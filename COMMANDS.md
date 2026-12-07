@@ -110,6 +110,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `spotify-menu status` | What the Spotify menu sees (also `play-pause`, `next`, `volume-up`, `shuffle`, `liked` …) |
 | `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |
 | `video <link>` | Plays a YouTube video in mpv with the newest yt-dlp (when FreeTube shows error 403) |
+| `youtube-fenster` | YouTube in its own window (also the YouTube icon in the dock): own profile separate from Brave, ads blocked by Brave Shields. `youtube-fenster <link>` opens one video |
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |
 | `claude` | Claude in the terminal |
 | `claude-desktop-install` | Installs or updates the Claude app |

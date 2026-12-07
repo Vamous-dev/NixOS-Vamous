@@ -144,6 +144,8 @@
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)
   freetube = true; # YouTube ohne Google-Tracking (als Flatpak: täglich aktuell). Notfall: freetube-repair
+  youtubeFenster = true; # YouTube im eigenen Fenster (Dock), eigenes Profil getrennt von Brave, Werbung geblockt.
+                         # Ersatz, solange FreeTube „403“ zeigt (seit Nov. 2026). FreeTube bleibt im Startmenü.
   bildbearbeitung = true; # Photoshop-Ersatz: GIMP, Krita, Pinta, Inkscape (Illustrator),
                           # darktable + RawTherapee (Lightroom), Scribus (InDesign)
   elgato = true; # Stream Deck (StreamController), Webcam/Capture-Karten (Kamera-Regler)
@@ -370,9 +372,9 @@
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
     "ironbeam" "sierrachart" "webapp-volland"
     "abstand-3"
-    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Musik.
+    # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps und Kindle: Menü neben der Uhr.
-    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "spotify"
+    "ferdium" "webapp-x" "youtube" "spotify"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
   # Android-Apps und Kindle (Menü neben der Uhr), Obsidian, Audible, Spectacle

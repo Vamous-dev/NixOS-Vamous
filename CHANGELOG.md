@@ -34,6 +34,11 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - Claude: the open Claude window now sits on its dock icon instead of a second Claude
   icon at the far right.
 
+**- Next to the clock: power management (performance profile), the built-in media player**
+  (double with the Spotify menu) and Claude's star are moved into the small arrow menu
+  (^). List `leisteAusblenden` in einstellungen.nix; right-click → "Always show" brings
+  one back. `dock-reset` also lists which programs have an icon there.
+
 ## 2026-12-07 – Version 5.19: live BTC chart wallpaper, CME on the desktop, heat report
 
 **CME Liquidity Tool on the desktop, CME folder in Brave**

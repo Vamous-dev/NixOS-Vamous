@@ -141,7 +141,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `hintergrund-wechseln` | Random picture from the collection on all screens (switches the dynamic wallpaper off until the next change in the settings) |
 | `freetube-repair` | If FreeTube stops playing: updates and restarts it |
 | `headset-indicator` | Restarts the headset tray icon (Headset) |
-| `dock-reset` | Puts the dock back into the order from `dockProgramme` right now (with dividers); anything pinned by hand is removed |
+| `dock-reset` | Puts the dock back into the order from `dockProgramme` right now (with dividers); anything pinned by hand is removed. Also tidies the icons next to the clock (`leisteAusblenden`) and lists them |
 | `headsetcontrol -b` | Headset battery in the terminal |
 | `foliate` | E-book reader (EPUB), select a word to translate |
 | `kindle` | Real Kindle app with all books AND your own PDFs (sets itself up the first time, see anleitung/17-kindle.md) |

@@ -498,9 +498,10 @@ let
     ''}
     ${lib.optionalString (e.cmeLiquiditaet or true) ''
     # CME Liquidity Tool: Widget einmal auf den Schreibtisch setzen (rechts neben dem
-    # Kalender), danach frei verschiebbar. War es (Version 5.13) neben der Uhr, kommt
+    # Kalender), danach frei verschiebbar. v2: noch einmal, falls es wegen des
+    # QtWebEngine-Fehlers (bis 5.19) entfernt wurde. War es (Version 5.13) neben der Uhr, kommt
     # es dort weg.
-    if [ ! -e "$stand/cme-widget-v1" ]; then
+    if [ ! -e "$stand/cme-widget-v2" ]; then
       ausgabe="$(${skriptAusfuehren ''
         var typ = "org.nixosconfig.cme";
         function liste(c, name) { return String(c.readConfig(name, "")).split(",").filter(function (x) { return x; }); }
@@ -523,7 +524,7 @@ let
         print(da ? "CME-OK" : "CME-FEHLT");
       ''} 2>&1)" || true
       echo "CME Liquidity Tool: $ausgabe"
-      case "$ausgabe" in *CME-OK*) touch "$stand/cme-widget-v1" ;; esac
+      case "$ausgabe" in *CME-OK*) touch "$stand/cme-widget-v2" ;; esac
     fi
     ''}
     ${lib.optionalString ((e.androidMenue or true) && (e.kindleApp or false)) ''

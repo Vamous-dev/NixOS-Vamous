@@ -376,8 +376,9 @@
     # Mail und Passwörter
     "thunderbird" "bitwarden"
     "abstand-2"
-    # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
-    "ironbeam" "sierrachart" "webapp-volland"
+    # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
+    # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
+    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
     "abstand-3"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps und Kindle: Menü neben der Uhr.

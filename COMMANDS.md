@@ -99,7 +99,18 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `claude-memory` | Starts Claude in the Obsidian vault (knows all chats and notes) |
 | `claude-export-import` | Turns the newest claude.ai export or memory ZIP from Downloads into Obsidian notes (stays on the PC, never on GitHub) |
 
-## 8. Programs and helpers
+## 8. Terminal
+
+| Name in the search | Opens |
+|---|---|
+| `terminal-wave` / `console-wave` | **Wave Terminal** (main terminal, in the dock) |
+| `terminal-original` / `console-original` | KDE Konsole, the original terminal |
+| `Terminal + Claude` | Konsole with a second tab running Claude |
+
+Type `terminal` or `console` in the search (Meta key) to see them. Every command works in both.
+Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTerminal = false;` in einstellungen.nix.
+
+## 9. Programs and helpers
 
 | Command | What it does |
 |---|---|
@@ -115,7 +126,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `crow` | Translator (tray icon, German ↔ English) |
 | `s-tui` | Temperature and clock speed live |
 
-## 9. Keyboard shortcuts
+## 10. Keyboard shortcuts
 
 | Keys | Action |
 |---|---|

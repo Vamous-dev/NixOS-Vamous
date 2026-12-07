@@ -28,7 +28,7 @@ let
   e = einstellungen;
   hitze = e.hitzeWarnung or true;
   sierra = (e.sierraWaechter or true) && (e.sierraChart or true);
-  temperatur = e.temperaturWidget or true;
+  temperatur = (e.temperaturWidget or true) || (e.leistungWidget or true);
   woche = e.hitzeAufzeichnung or true;
   waechter = pkgs.writers.writePython3Bin "system-waechter" { flakeIgnore = [ "E501" "W503" ]; }
     (builtins.readFile ../werkzeuge/system-waechter.py);

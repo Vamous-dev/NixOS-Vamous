@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.10: config-update also takes new versions from GitHub
+
+- `config-update` now first looks at GitHub. If GitHub has a newer version than every ZIP in
+  Documents/Downloads (and this PC has no commits of its own), it takes it straight from
+  GitHub, builds and switches. No ZIP download needed any more. Your private files
+  (persoenlich.nix, geraete/, hardware/) are never touched.
+
 ## 2026-12-07 – Version 5.09: Notes tab: one click to connect the phone, faster sync
 
 - Not logged in to Standard Notes yet: the blue status bar of the Notes tab now says

@@ -1,0 +1,63 @@
+# ──────────────────────────────────────────────────────────────────────
+# Wave Terminal als Haupt-Terminal (Schalter: waveTerminal).
+#   Suche "terminal" oder "console" → terminal-wave / console-wave (Wave)
+#                                     terminal-original / console-original (Konsole)
+#   Dock: terminal-wave (Datei waveterm.desktop). Konsole bleibt komplett erhalten (Dolphin, Claude-Reiter).
+#   Telemetrie und Auto-Update von Wave sind aus.
+# HIER MUSST DU NICHTS ÄNDERN.
+# ──────────────────────────────────────────────────────────────────────
+{ pkgs, lib, einstellungen, ... }:
+let
+  e = einstellungen;
+  wave = import ../pakete/waveterm.nix { inherit pkgs; };
+
+  # datei = Name der .desktop-Datei. "waveterm" passt zur Fensterkennung von Wave,
+  # so landet ein offenes Wave-Fenster auf seinem Dock-Symbol statt daneben.
+  eintrag = { name, datei ? name, exec, icon, klasse, kommentar }: pkgs.makeDesktopItem {
+    inherit exec icon;
+    name = datei;
+    desktopName = name;
+    genericName = "Terminal";
+    comment = kommentar;
+    keywords = [ "terminal" "console" "konsole" "shell" "bash" "cmd" ];
+    startupWMClass = klasse;
+    categories = [ "System" "TerminalEmulator" ];
+  };
+
+  eintraege = [
+    (eintrag { name = "terminal-wave"; datei = "waveterm"; exec = "waveterm"; icon = "waveterm"; klasse = "Wave"; kommentar = "Wave Terminal"; })
+    (eintrag { name = "console-wave"; exec = "waveterm"; icon = "waveterm"; klasse = "Wave"; kommentar = "Wave Terminal"; })
+    (eintrag { name = "terminal-original"; exec = "konsole"; icon = "utilities-terminal"; klasse = "konsole"; kommentar = "KDE Konsole (original)"; })
+    (eintrag { name = "console-original"; exec = "konsole"; icon = "utilities-terminal"; klasse = "konsole"; kommentar = "KDE Konsole (original)"; })
+  ];
+
+  # Den Standard-Eintrag "Konsole" in der Suche ausblenden (dafür gibt es
+  # terminal-original / console-original). Programm und Tastenkürzel bleiben.
+  einrichten = pkgs.writeShellScript "wave-einrichten" ''
+    PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.jq pkgs.gnugrep pkgs.gnused ]}:$PATH
+    apps="$HOME/.local/share/applications"
+    mkdir -p "$apps"
+    orig=/run/current-system/sw/share/applications/org.kde.konsole.desktop
+    if [ -f "$orig" ]; then
+      { grep -v '^NoDisplay=' "$orig" | sed '/^\[Desktop Entry\]/a NoDisplay=true'; } > "$apps/org.kde.konsole.desktop"
+    fi
+    # Wave: Telemetrie und Auto-Update aus (deine anderen Wave-Einstellungen bleiben)
+    conf="$HOME/.config/waveterm"
+    mkdir -p "$conf"
+    [ -s "$conf/settings.json" ] || echo '{}' > "$conf/settings.json"
+    if jq '. + {"telemetry:enabled": false, "autoupdate:enabled": false}' "$conf/settings.json" > "$conf/settings.json.neu"; then
+      mv "$conf/settings.json.neu" "$conf/settings.json"
+    else
+      rm -f "$conf/settings.json.neu"
+    fi
+  '';
+in
+lib.mkIf (e.waveTerminal or false) {
+  environment.systemPackages = [ wave ] ++ eintraege;
+
+  systemd.user.services.wave-einrichten = {
+    description = "Wave Terminal: Suche und Datenschutz einrichten";
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = { Type = "oneshot"; ExecStart = einrichten; };
+  };
+}

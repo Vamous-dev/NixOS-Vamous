@@ -100,6 +100,12 @@ in
 {
   # WLAN ohne Energiesparen (keine Aussetzer). Kabel hat sowieso Vorrang.
   networking.networkmanager.wifi.powersave = false;
+  # Virtuelle Netzwerke (Kindle/Waydroid, Docker, VMs) nicht als "Kabelgebundene
+  # Verbindung" behandeln, sonst kommt ständig "wurde deaktiviert". Echtes LAN bleibt.
+  networking.networkmanager.unmanaged = [
+    "interface-name:veth*" "interface-name:waydroid*" "interface-name:docker*"
+    "interface-name:virbr*" "interface-name:vnet*" "interface-name:br-*"
+  ];
 
   environment.systemPackages =
     lib.optional kde nurSierra

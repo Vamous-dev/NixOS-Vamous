@@ -12,6 +12,8 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - New `Meta+Shift+Y` (`translate-chat`): type German into any chat field (WhatsApp, Telegram,
   Discord, Brave ...), press the keys, the text is replaced with English. Uses ydotool.
 - `Meta+Y` uses the same server and falls back automatically.
+- Translator icon always visible at the bottom right of the panel. Clicking it opens the
+  window right above the panel (where the mouse is), freely resizable.
 
 ## 2026-12-07 – Version 4.69: Sierra Chart installer fixed for real
 

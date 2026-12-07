@@ -78,6 +78,21 @@ let
       '';
     };
 
+  # Übersetzer (Crow Translate): Klick aufs Symbol unten rechts → Fenster geht
+  # dort auf, wo die Maus ist (also direkt über der Leiste). Größe frei änderbar,
+  # Crow merkt sich die Größe. Schließen = zurück ins Symbol.
+  kwinRegelnUebersetzer = lib.optional (e.uebersetzer or true) {
+    id = "uebersetzer";
+    text = ''
+      [uebersetzer]
+      Description=Übersetzer: Fenster an der Leiste
+      wmclass=org.kde.CrowTranslate
+      wmclassmatch=1
+      placement=7
+      placementrule=2
+    '';
+  };
+
   # ── Autostart ──
   autostartBefehl = {
     claude = "claude-desktop-starten";
@@ -167,13 +182,13 @@ in
     ++ lib.optionals gnome (with pkgs.gnomeExtensions; [ night-theme-switcher clipboard-indicator ]);
 
   # Sierra Chart: fester Bildschirm, maximiert (KDE-Fensterregel)
-  environment.etc."xdg/kwinrulesrc" = lib.mkIf (kde && kwinRegeln != [ ]) {
+  environment.etc."xdg/kwinrulesrc" = lib.mkIf (kde && kwinRegeln ++ kwinRegelnUebersetzer != [ ]) {
     text = ''
       [General]
-      count=${toString (builtins.length kwinRegeln)}
-      rules=${lib.concatMapStringsSep "," (r: r.id) kwinRegeln}
+      count=${toString (builtins.length (kwinRegeln ++ kwinRegelnUebersetzer))}
+      rules=${lib.concatMapStringsSep "," (r: r.id) (kwinRegeln ++ kwinRegelnUebersetzer)}
 
-    '' + lib.concatMapStrings (r: r.text + "\n") kwinRegeln;
+    '' + lib.concatMapStrings (r: r.text + "\n") (kwinRegeln ++ kwinRegelnUebersetzer);
   };
 
   # KDE: Hell/Dunkel nach Tageszeit (folgt dem Nachtlicht-Zeitplan)

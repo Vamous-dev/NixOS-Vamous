@@ -50,10 +50,10 @@ PlasmoidItem {
         Column {
             id: spalte
             anchors.centerIn: parent
-            Text { anchors.horizontalCenter: parent.horizontalCenter
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter
                 text: root.zwei(root.jetzt.getHours()) + ":" + root.zwei(root.jetzt.getMinutes())
                 color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.50); font.weight: Font.DemiBold; lineHeight: 0.85 }
-            Text { anchors.horizontalCenter: parent.horizontalCenter
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.jetzt, "dd.MM.yy")
                 color: Kirigami.Theme.textColor; font.pixelSize: Math.round(kompakt.height * 0.32); lineHeight: 0.85 }
         }

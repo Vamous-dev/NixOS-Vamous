@@ -63,9 +63,9 @@ Item {
         readonly property color farbe: temp ? lw.tempFarbe(wert) : lw.stufe(wert)
         width: parent ? parent.width : 0
         height: 46
-        Text { text: z.name; color: lw.blass; font.pixelSize: 12; y: 2 }
-        Text { x: 48; y: -3; text: z.gross; color: z.farbe; font.pixelSize: 18; font.bold: true }
-        Text { x: 0; y: 24; width: z.width * 0.6 - 8; text: z.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: z.name; color: lw.blass; font.pixelSize: 12; y: 2 }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 48; y: -3; text: z.gross; color: z.farbe; font.pixelSize: 18; font.bold: true }
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 0; y: 24; width: z.width * 0.6 - 8; text: z.klein; color: lw.blass; font.pixelSize: 10; elide: Text.ElideRight }
         Rectangle {
             x: 0; y: 40; width: z.width * 0.6 - 8; height: 4; radius: 2; color: "#22FFFFFF"
             Rectangle {
@@ -118,12 +118,13 @@ Item {
             model: tl.eintraege
             delegate: Item {
                 width: tl.width; height: 14
-                Text { width: tl.width * 0.6 - 8; text: modelData[0]; color: lw.text; font.pixelSize: 10; elide: Text.ElideRight; opacity: 0.85 }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; width: tl.width * 0.6 - 8; text: modelData[0]; color: lw.text; font.pixelSize: 10; elide: Text.ElideRight; opacity: 0.85 }
                 Rectangle {
                     x: tl.width * 0.6; y: 5; width: tl.width * 0.28; height: 4; radius: 2; color: "#18FFFFFF"
                     Rectangle { width: parent.width * Math.min(1, modelData[1] / tl.voll); height: 4; radius: 2; color: "#93C5FD" }
                 }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     anchors.right: parent.right
                     text: tl.gb ? lw.komma(modelData[1]) + " GB" : modelData[1] + tl.einheit
                     color: lw.blass; font.pixelSize: 10
@@ -140,8 +141,9 @@ Item {
         spacing: 6
         Item {
             width: parent.width; height: 20
-            Text { text: "PC-Leistung"; color: lw.text; font.pixelSize: 15; font.bold: true }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "PC-Leistung"; color: lw.text; font.pixelSize: 15; font.bold: true }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 text: !lw.frisch ? "PC-Wächter läuft nicht" : maus.containsMouse ? "Klick: Systemmonitor" : "letzte 10 min"
                 color: lw.blass; font.pixelSize: 10
@@ -175,6 +177,7 @@ Item {
                 }
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.top: saeulen.bottom; anchors.topMargin: 1
                 textFormat: Text.StyledText
                 text: lw.l.pAnzahl ? "jeder Kern einzeln:  <font color='" + lw.pFarbe + "'>■</font> P-Kerne (schnell)   <font color='" + lw.eFarbe + "'>■</font> E-Kerne (sparsam)" : "jeder Kern einzeln"
@@ -215,8 +218,8 @@ Item {
                 ]
                 delegate: Column {
                     width: (inhalt.width - 10) / 2
-                    Text { text: modelData[0]; color: lw.blass; font.pixelSize: 10 }
-                    Text { text: modelData[1]; color: lw.text; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: modelData[0]; color: lw.blass; font.pixelSize: 10 }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: modelData[1]; color: lw.text; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
                 }
             }
         }

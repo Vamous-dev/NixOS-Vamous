@@ -65,7 +65,7 @@ Item {
         x: 14; y: 12
         width: 430; height: parent.height - 24
 
-        Text { id: datum; text: p.wochentage[p.jetzt.getDay()] + ", " + p.jetzt.getDate() + ". " + p.monate[p.jetzt.getMonth()] + " " + p.jetzt.getFullYear()
+        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: datum; text: p.wochentage[p.jetzt.getDay()] + ", " + p.jetzt.getDate() + ". " + p.monate[p.jetzt.getMonth()] + " " + p.jetzt.getFullYear()
             color: p.text; font.pixelSize: 20 }
 
         // Kopf der Städte-Liste mit Plus-Knopf
@@ -73,13 +73,13 @@ Item {
             id: kopf
             anchors.top: datum.bottom; anchors.topMargin: 12
             width: parent.width; height: 28
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Städte"; color: p.text; font.pixelSize: 15; font.bold: true }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.verticalCenter: parent.verticalCenter; text: "Städte"; color: p.text; font.pixelSize: 15; font.bold: true }
             Rectangle {
                 id: plus
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 width: plusText.implicitWidth + 22; height: 26; radius: 13
                 color: pm.containsMouse || suche.visible ? p.hauch(0.25) : p.hauch(0.12); border.color: p.linie
-                Text { id: plusText; anchors.centerIn: parent; text: suche.visible ? "✕  Fertig" : "＋  Stadt"; color: p.text; font.pixelSize: 13 }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: plusText; anchors.centerIn: parent; text: suche.visible ? "✕  Fertig" : "＋  Stadt"; color: p.text; font.pixelSize: 13 }
                 MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: { suche.visible = !suche.visible; feld.text = ""; if (suche.visible) feld.forceActiveFocus(); } }
             }
@@ -94,9 +94,9 @@ Item {
             z: 5
             Rectangle {
                 width: parent.width; height: 30; radius: 6; color: p.grund; border.color: p.hauch(0.4)
-                TextInput { id: feld; anchors.fill: parent; anchors.margins: 7; color: p.text; font.pixelSize: 13; clip: true
+                TextInput { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: feld; anchors.fill: parent; anchors.margins: 7; color: p.text; font.pixelSize: 13; clip: true
                     onAccepted: { var t = staedte.suchen(text); if (t.length > 0) { p.zoneHinzu(t[0].zone); suche.visible = false; } }
-                    Text { visible: feld.text === ""; text: "Stadt tippen, z. B. Tokio, Sydney, Singapur …"; color: p.blass; font.pixelSize: 13 } }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: feld.text === ""; text: "Stadt tippen, z. B. Tokio, Sydney, Singapur …"; color: p.blass; font.pixelSize: 13 } }
             }
             Repeater {
                 model: staedte.suchen(feld.text)
@@ -104,8 +104,8 @@ Item {
                     required property var modelData
                     width: suche.width; height: 26; radius: 4
                     color: sm.containsMouse ? p.hauch(0.25) : p.grund
-                    Text { anchors.verticalCenter: parent.verticalCenter; x: 8; text: modelData.name; color: p.text; font.pixelSize: 13 }
-                    Text { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 8
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.verticalCenter: parent.verticalCenter; x: 8; text: modelData.name; color: p.text; font.pixelSize: 13 }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 8
                         text: modelData.zone; color: p.blass; font.pixelSize: 11 }
                     MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { p.zoneHinzu(modelData.zone); suche.visible = false; } }
@@ -130,6 +130,7 @@ Item {
                     Rectangle { anchors.fill: parent; radius: 6; color: zm.containsMouse ? p.hauch(0.07) : "transparent" }
                     MouseArea { id: zm; anchors.fill: parent; hoverEnabled: true }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         id: ort
                         x: 6; anchors.verticalCenter: parent.verticalCenter
                         width: 150; elide: Text.ElideRight
@@ -137,17 +138,20 @@ Item {
                         color: p.text; font.pixelSize: 14; font.bold: !!zeile.modelData.lokal
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.left: ort.right; anchors.leftMargin: 4; anchors.verticalCenter: parent.verticalCenter
                         text: zeile.modelData.utc ? "Weltzeit" : zeile.bekannt ? "UTC" + p.abstand(zeile.off) + " · GMT" + p.abstand(zeile.off) : "unbekannte Zeitzone"
                         color: p.blass; font.pixelSize: 12
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         id: uhr
                         anchors.right: weg.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         text: zeile.bekannt ? p.zeitIn(zeile.off) : "–"
                         color: p.text; font.pixelSize: 16; font.bold: !!zeile.modelData.lokal
                     }
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         anchors.right: uhr.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         visible: !zeile.modelData.lokal && zeile.bekannt
                         text: p.tagIn(zeile.off) !== "" ? p.tagIn(zeile.off) : (zm.containsMouse || wm.containsMouse) ? p.unterschied(zeile.off) : ""
@@ -155,6 +159,7 @@ Item {
                     }
                     // Entfernen (nur bei Städten, erscheint beim Drüberfahren)
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         id: weg
                         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
                         width: 16; horizontalAlignment: Text.AlignHCenter

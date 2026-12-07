@@ -181,8 +181,9 @@ Item {
             id: kopf
             x: 14; y: 10
             width: parent.width - 28; height: 62
-            Text { id: titel; text: "Kalender"; color: kal.text; font.pixelSize: 18; font.bold: true; opacity: kopf.width > 380 ? 1 : 0 }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: titel; text: "Kalender"; color: kal.text; font.pixelSize: 18; font.bold: true; opacity: kopf.width > 380 ? 1 : 0 }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 anchors.left: titel.left; anchors.top: titel.bottom; anchors.topMargin: 6
                 width: parent.width - nav.width - 10
                 text: kal.eingerichtet ? kal.bereichText() : "noch nicht verbunden"
@@ -201,7 +202,7 @@ Item {
                         required property int index
                         width: st.implicitWidth + 16; height: 24; radius: 7
                         color: kal.ansicht === index ? "#33FFFFFF" : (sm.containsMouse ? "#18FFFFFF" : "transparent")
-                        Text { id: st; anchors.centerIn: parent; text: parent.modelData; color: kal.ansicht === parent.index ? kal.text : blass; font.pixelSize: 12; font.bold: kal.ansicht === parent.index }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: st; anchors.centerIn: parent; text: parent.modelData; color: kal.ansicht === parent.index ? kal.text : blass; font.pixelSize: 12; font.bold: kal.ansicht === parent.index }
                         MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: { kal.ansicht = parent.index; kal.ansichtAendern(parent.index); } }
                     }
@@ -212,7 +213,7 @@ Item {
                 anchors.right: parent.right; y: 0
                 width: nt.implicitWidth + 18; height: 24; radius: 7
                 color: nm.containsMouse ? "#7D5CFF" : "#6D4AFF"
-                Text { id: nt; anchors.centerIn: parent; text: "+ Termin"; color: "white"; font.pixelSize: 12; font.bold: true }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: nt; anchors.centerIn: parent; text: "+ Termin"; color: "white"; font.pixelSize: 12; font.bold: true }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: Qt.openUrlExternally("https://calendar.proton.me/") }
             }
@@ -229,7 +230,7 @@ Item {
                         required property int index
                         width: Math.max(24, bt.implicitWidth + 14); height: 22; radius: 6
                         color: bm.containsMouse ? "#33FFFFFF" : "#18FFFFFF"
-                        Text { id: bt; anchors.centerIn: parent; text: parent.modelData; color: kal.text; font.pixelSize: parent.index === 1 ? 12 : 15 }
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: bt; anchors.centerIn: parent; text: parent.modelData; color: kal.text; font.pixelSize: parent.index === 1 ? 12 : 15 }
                         MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: kal.versatz = parent.index === 1 ? 0 : kal.versatz + parent.index - 1 }
                     }
@@ -244,6 +245,7 @@ Item {
             x: 16; width: parent.width - 32
             spacing: 8
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.Wrap
                 color: kal.text; font.pixelSize: 13; lineHeight: 1.25
                 text: "So verbindest du deinen Proton-Kalender (einmalig):\n"
@@ -255,6 +257,7 @@ Item {
                 width: parent.width; height: 30; radius: 8
                 color: "#22FFFFFF"; border.color: linkFeld.activeFocus ? akzent : linie
                 TextInput {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     id: linkFeld
                     anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
@@ -262,22 +265,23 @@ Item {
                     echoMode: TextInput.Password   // der Link ist geheim (Streaming)
                     onAccepted: if (text.trim() !== "") { kal.linkSetzen(text.trim()); text = ""; kal.einrichten = false; }
                 }
-                Text { x: 10; anchors.verticalCenter: parent.verticalCenter; visible: linkFeld.text === "" && !linkFeld.activeFocus
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 10; anchors.verticalCenter: parent.verticalCenter; visible: linkFeld.text === "" && !linkFeld.activeFocus
                     text: "Link einfügen …"; color: "#7C869A"; font.pixelSize: 13 }
             }
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 width: parent.width; wrapMode: Text.Wrap
                 color: blass; font.pixelSize: 12
                 text: "Der Link bleibt nur auf diesem PC und wird hier nie angezeigt. Wer ihn kennt, kann deine Termine lesen."
             }
             Row {
                 spacing: 14
-                Text { text: "Proton Calendar öffnen"; color: akzent; font.pixelSize: 13; font.underline: true
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "Proton Calendar öffnen"; color: akzent; font.pixelSize: 13; font.underline: true
                     MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally("https://calendar.proton.me/u/0/calendar/calendars") } }
-                Text { visible: kal.eingerichtet; text: "Abbrechen"; color: blass; font.pixelSize: 13; font.underline: true
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: kal.eingerichtet; text: "Abbrechen"; color: blass; font.pixelSize: 13; font.underline: true
                     MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: kal.einrichten = false } }
             }
-            Text { visible: !!kal.daten.fehler; text: kal.daten.fehler || ""; color: "#FF8A7A"; font.pixelSize: 12 }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: !!kal.daten.fehler; text: kal.daten.fehler || ""; color: "#FF8A7A"; font.pixelSize: 12 }
         }
 
         // ── Tag / Woche ──
@@ -307,6 +311,7 @@ Item {
                             width: parent.width - 4; height: 24; radius: 6
                             color: kal.istHeute(kopfSpalte.tag) ? "#6D4AFF" : "transparent"
                             Text {
+                                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 anchors.centerIn: parent
                                 text: kal.tagNamen[kopfSpalte.tag.getDay()] + " " + kopfSpalte.tag.getDate() + "."
                                 color: kal.istHeute(kopfSpalte.tag) ? "white" : (kopfSpalte.tag.getDay() % 6 === 0 ? blass : kal.text)
@@ -319,7 +324,7 @@ Item {
                                 required property var modelData
                                 width: kopfSpalte.width - 4; height: 18; radius: 4
                                 color: kal.farben[(modelData.kalender || 0) % kal.farben.length]
-                                Text { x: 5; width: parent.width - 8; anchors.verticalCenter: parent.verticalCenter
+                                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 5; width: parent.width - 8; anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.titel; color: "white"; font.pixelSize: 11; elide: Text.ElideRight }
                             }
                         }
@@ -344,7 +349,7 @@ Item {
                         required property int index
                         y: index * kal.stundenHoehe + 4
                         width: stunden.width; height: kal.stundenHoehe
-                        Text { width: raster.randBreite - 6; horizontalAlignment: Text.AlignRight; y: -7
+                        Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; width: raster.randBreite - 6; horizontalAlignment: Text.AlignRight; y: -7
                             text: (index < 10 ? "0" : "") + index + ":00"; color: "#7C869A"; font.pixelSize: 10; visible: index > 0 }
                         Rectangle { x: raster.randBreite; width: parent.width - raster.randBreite - 6; height: 1; color: "#14FFFFFF" }
                     }
@@ -375,6 +380,7 @@ Item {
                                 opacity: modelData.t.ende * 1000 < kal.jetzt ? 0.55 : 1
                                 clip: true
                                 Text {
+                                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                     x: 5; y: 2; width: parent.width - 8
                                     text: (parent.height > 30 || kal.tageZahl === 1 ? kal.uhr(modelData.t.start) + " " : "") + modelData.t.titel
                                     color: "white"; font.pixelSize: 11; font.bold: true
@@ -413,7 +419,7 @@ Item {
                 width: parent.width
                 spacing: 4
                 property var zeilen: listenSicht.visible ? kal.listenZeilen() : []
-                Text { visible: listenSpalte.zeilen.length === 0; topPadding: 30; width: parent.width; horizontalAlignment: Text.AlignHCenter
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: listenSpalte.zeilen.length === 0; topPadding: 30; width: parent.width; horizontalAlignment: Text.AlignHCenter
                     text: "Keine Termine in den nächsten 30 Tagen."; color: blass; font.pixelSize: 13 }
                 Repeater {
                     model: listenSpalte.zeilen
@@ -422,6 +428,7 @@ Item {
                         width: listenSpalte.width
                         spacing: 4
                         Text {
+                            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                             visible: modelData.kopf
                             topPadding: 8
                             text: kal.tagTitel(modelData.tag).toUpperCase()
@@ -430,8 +437,8 @@ Item {
                         Rectangle {
                             width: parent.width; height: 40; radius: 8; color: "#14FFFFFF"
                             Rectangle { x: 6; y: 7; width: 4; height: 26; radius: 2; color: kal.farben[(modelData.t.kalender || 0) % kal.farben.length] }
-                            Text { x: 18; y: 5; width: parent.width - 26; text: modelData.t.titel; color: kal.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
-                            Text { x: 18; y: 22; width: parent.width - 26; elide: Text.ElideRight
+                            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 18; y: 5; width: parent.width - 26; text: modelData.t.titel; color: kal.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
+                            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; x: 18; y: 22; width: parent.width - 26; elide: Text.ElideRight
                                 text: (modelData.t.ganztags ? "ganztägig" : kal.uhr(modelData.t.start) + " – " + kal.uhr(modelData.t.ende)) + (modelData.t.ort ? " · " + modelData.t.ort : "")
                                 color: blass; font.pixelSize: 12 }
                         }
@@ -447,6 +454,7 @@ Item {
             x: 14; width: parent.width - 28; height: 16
             visible: kal.eingerichtet && !kal.einrichten
             Text {
+                renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 id: fussText
                 width: parent.width - rechts.width - 10
                 elide: Text.ElideRight
@@ -459,6 +467,7 @@ Item {
                 anchors.right: parent.right
                 spacing: 12
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     text: kal.erinnerung < 0 ? "Erinnerung aus" : kal.erinnerung === 0 ? "Erinnerung zum Beginn" : "Erinnerung " + kal.erinnerung + " min vorher"
                     color: em.containsMouse ? kal.text : "#7C869A"; font.pixelSize: 11
                     MouseArea { id: em; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -468,9 +477,9 @@ Item {
                             kal.erinnerung = n; kal.erinnerungAendern(n);
                         } }
                 }
-                Text { text: "↻"; color: am.containsMouse ? kal.text : "#7C869A"; font.pixelSize: 13
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "↻"; color: am.containsMouse ? kal.text : "#7C869A"; font.pixelSize: 13
                     MouseArea { id: am; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: kal.abrufen() } }
-                Text { text: "Link ändern"; color: lm.containsMouse ? kal.text : "#7C869A"; font.pixelSize: 11
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "Link ändern"; color: lm.containsMouse ? kal.text : "#7C869A"; font.pixelSize: 11
                     MouseArea { id: lm; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: kal.einrichten = true } }
             }
         }

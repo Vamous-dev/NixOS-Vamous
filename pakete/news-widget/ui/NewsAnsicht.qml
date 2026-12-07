@@ -22,6 +22,10 @@ Item {
     readonly property var ev: d && d.ereignisse ? d.ereignisse : []
     readonly property var es: d && d.einstellungen ? d.einstellungen : ({})
     property bool einstellen: false
+    // Responsiv: schmal = Nebeneinander wird Untereinander, niedrig = Zeitstrahl weg.
+    // Schrift bleibt gleich groß, mehr Höhe zeigt mehr Zeilen.
+    readonly property bool schmal: width < 340
+    readonly property bool niedrig: height < 420
 
     Timer {
         interval: 1000; repeat: true; running: nw.visible
@@ -194,7 +198,7 @@ Item {
         }
         Text {
             renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
-            width: 64; height: 28
+            width: nw.schmal ? 44 : 64; height: 28
             verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight
             text: st.wert === 0 && st.nullText !== "" ? st.nullText : st.wert + " " + st.einheit
             color: nw.text; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -245,6 +249,7 @@ Item {
             }
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                visible: !nw.schmal || nw.width > 280
                 text: "Forex Factory · " + (es.wichtigkeit && es.wichtigkeit.length === 1 && es.wichtigkeit[0] === "High" ? "nur rot" : "gefiltert")
                 color: nw.blass; font.pixelSize: 11; font.letterSpacing: 0.5
             }
@@ -289,6 +294,7 @@ Item {
             spacing: 6
             Text {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                width: parent.width; elide: Text.ElideRight
                 text: nw.naechste.length === 0 ? "KEINE ROTEN NEWS MEHR DIESE WOCHE"
                     : (nw.laeuft ? "● JETZT" : "NÄCHSTE  ·  " + nw.tagName(nw.naechste[0].zeit).split("  ·  ")[0] + " " + nw.uhr(nw.naechste[0].zeit) + " Uhr")
                 color: nw.laeuft ? nw.text : "#FFB3BA"; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.5
@@ -297,7 +303,7 @@ Item {
                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                 visible: nw.naechste.length > 0
                 text: nw.naechste.length > 0 ? (nw.laeuft ? "LIVE" : nw.countdown(nw.naechste[0].zeit)) : ""
-                color: nw.text; font.family: nw.mono; font.pixelSize: 38; font.weight: Font.Bold
+                color: nw.text; font.family: nw.mono; font.pixelSize: nw.schmal || nw.niedrig ? 28 : 38; font.weight: Font.Bold
             }
             Repeater {
                 model: nw.naechste
@@ -308,13 +314,14 @@ Item {
                     Rectangle { width: 4; height: 18; radius: 2; color: nw.farbe(modelData.wichtig); anchors.verticalCenter: parent.verticalCenter }
                     Text {
                         renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
-                        width: parent.width - 120
+                        width: parent.width - (nw.schmal ? 12 : 120)
                         text: modelData.titel; elide: Text.ElideRight
                         color: nw.text; font.pixelSize: 14; font.weight: Font.DemiBold
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
                         renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
+                        visible: !nw.schmal
                         width: 100; horizontalAlignment: Text.AlignRight
                         text: (modelData.prognose ? "P " + modelData.prognose : "") + (modelData.vorher ? "   V " + modelData.vorher : "")
                         color: nw.blass; font.pixelSize: 11; font.family: nw.mono
@@ -324,7 +331,7 @@ Item {
             }
             // Zeitstrahl: Wecker-Punkt bis News
             Item {
-                visible: nw.naechste.length > 0 && !nw.laeuft
+                visible: nw.naechste.length > 0 && !nw.laeuft && !nw.niedrig
                 width: heldInhalt.width; height: 26
                 readonly property double spanne: 60 * 60000
                 readonly property double rest: nw.naechste.length > 0 ? nw.naechste[0].zeit - nw.jetzt : 0
@@ -347,7 +354,8 @@ Item {
                 Text {
                     renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     y: 13; anchors.right: parent.right
-                    text: es.an ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher" + (nw.d && nw.d.handy ? ", PC + Handy)" : ")") : "Wecker aus"
+                    text: !es.an ? "Wecker aus" : (nw.schmal ? "🔔 " + nw.uhr(nw.weckzeit) + " Uhr"
+                        : "🔔 " + nw.uhr(nw.weckzeit) + " Uhr (" + es.minuten + " Min. vorher" + (nw.d && nw.d.handy ? ", PC + Handy)" : ")"))
                     color: es.an ? nw.text : nw.blass; font.pixelSize: 10
                 }
             }
@@ -420,7 +428,8 @@ Item {
                             Text {
                                 renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                                 visible: zeile.modelData.prognose !== "" || zeile.modelData.vorher !== ""
-                                text: "Prognose " + (zeile.modelData.prognose || "–") + "   ·   Vorher " + (zeile.modelData.vorher || "–")
+                                width: parent.width; elide: Text.ElideRight
+                                text: nw.schmal ? "P " + (zeile.modelData.prognose || "–") + " · V " + (zeile.modelData.vorher || "–") : "Prognose " + (zeile.modelData.prognose || "–") + "   ·   Vorher " + (zeile.modelData.vorher || "–")
                                 color: nw.blass; font.pixelSize: 10; font.family: nw.mono
                             }
                         }
@@ -468,7 +477,7 @@ Item {
                     id: links
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - rechts.width - 8
-                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: titel; color: nw.text; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: titel; color: nw.text; font.pixelSize: 13; font.weight: Font.DemiBold; width: parent.width; wrapMode: Text.WordWrap }
                     Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; visible: unter !== ""; text: unter; color: nw.blass; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
                 }
                 Item {

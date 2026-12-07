@@ -59,6 +59,7 @@
     ./wave.nix
     ./datenschutz.nix
     ./hintergrundbilder.nix
+    ./skripte-ordner.nix
     ./hilfsbefehle.nix
     ./alte-befehle.nix
   ];

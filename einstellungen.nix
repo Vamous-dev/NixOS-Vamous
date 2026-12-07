@@ -275,6 +275,9 @@
   ];
   # Ordner, die in "Dokumente" immer da sein sollen (werden nur angelegt, nie gelöscht)
   dokumenteOrdner = [ "Books" "Whitepapers" "NixOS-Configs" ];
+  # Dokumente/Skripte: alle Skripte der Config nach Thema sortiert, jedes mit README
+  # (was es macht, wann es läuft). Nur Kopien zum Lesen, wird bei jedem Update erneuert.
+  skripteOrdner = true;
   # Meta+G ordnet diese Programme auf dem Hauptmonitor an (Teil des Namens genügt)
   fensterAnordnung = {
     links = [ "brave" ]; # linke Hälfte, volle Höhe

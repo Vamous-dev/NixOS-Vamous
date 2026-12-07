@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.befehle",
+        "Name": "Befehls-Notiz",
+        "Description": "Wichtige Befehle mit Kopier-Knopf, Tasten und eigene To-dos",
+        "Icon": "knotes",
+        "Category": "Utilities",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

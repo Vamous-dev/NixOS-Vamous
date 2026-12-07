@@ -82,42 +82,47 @@ let
         d.widgets("org.kde.plasma.trash").forEach(function (w) { w.locked = true; });
       ''} && touch "$stand/schreibtisch-v3"
     fi
-    # v4: Haftnotiz "Wichtige Befehle". Eine Notiz mit den alten Update-Schritten
-    # wird an gleicher Stelle durch den Spickzettel ersetzt (Original als .alt).
-    if [ ! -e "$stand/schreibtisch-v4" ]; then
-      notizen="$HOME/.local/share/plasma_notes"
-      mkdir -p "$notizen"
-      alte=""
-      for f in "$notizen"/*; do
-        [ -f "$f" ] || continue
-        case "$f" in *.alt|*/nixos-befehle) continue ;; esac
-        if grep -qE 'zip-uebernehmen|system-anwenden' "$f"; then
-          cp -f "$f" "$f.alt"
-          alte="$alte\"$(basename "$f")\","
-        fi
-      done
-      install -m 644 ${spickzettel} "$notizen/nixos-befehle"
+    # Haftnotiz "Wichtige Befehle": ersetzt an gleicher Stelle die alte Notiz mit den
+    # Update-Schritten bzw. die vorige Fassung des Spickzettels (Original als .alt).
+    # Eigene Notizen bleiben unberührt. Neue Fassung = neue Kennung (${notizId}).
+    notizen="$HOME/.local/share/plasma_notes"
+    mkdir -p "$notizen"
+    [ -e "$notizen/${notizId}" ] || install -m 644 ${spickzettel} "$notizen/${notizId}"
+    alte=""
+    for f in "$notizen"/*; do
+      [ -f "$f" ] || continue
+      n="$(basename "$f")"
+      case "$n" in *.alt|${notizId}) continue ;; esac
+      case "$n" in
+        nixos-befehle*) ;;
+        *) grep -qE 'zip-uebernehmen|system-anwenden' "$f" || continue ;;
+      esac
+      [ -e "$f.alt" ] || cp -f "$f" "$f.alt"
+      alte="$alte\"$n\","
+    done
+    if [ -n "$alte" ] || [ ! -e "$stand/notiz-${notizId}" ]; then
       ${skriptAusfuehren ''
         var alte = ['"$alte"'];
-        var hat = false, x = 340, y = 40, b = 380, h = 440, ersetzt = false;
+        var neu = "${notizId}";
+        var hat = false, x = 340, y = 40, b = 420, h = 520, ersetzt = false;
         d.widgets("org.kde.plasma.notes").forEach(function (w) {
           w.currentConfigGroup = ["General"];
           var id = String(w.readConfig("noteId", ""));
-          if (id == "nixos-befehle") hat = true;
-          if (!ersetzt && alte.indexOf(id) >= 0) {
+          if (id == neu) { hat = true; return; }
+          if (alte.indexOf(id) >= 0) {
             var g = w.geometry;
-            x = g.x; y = g.y; b = Math.max(g.width, 380); h = Math.max(g.height, 440);
+            if (!ersetzt) { x = g.x; y = g.y; b = Math.max(g.width, 420); h = Math.max(g.height, 520); }
             w.remove();
             ersetzt = true;
           }
         });
-        if (!hat) {
+        if (!hat && (ersetzt || alte.length == 0)) {
           var n = d.addWidget("org.kde.plasma.notes", x, y, b, h);
           n.currentConfigGroup = ["General"];
-          n.writeConfig("noteId", "nixos-befehle");
+          n.writeConfig("noteId", neu);
           n.reloadConfig();
         }
-      ''} && touch "$stand/schreibtisch-v4"
+      ''} && touch "$stand/notiz-${notizId}"
     fi
   '';
 
@@ -139,20 +144,27 @@ let
 
   # Gelbe Haftnotiz "Wichtige Befehle" (Spickzettel). Ersetzt einmalig die alte
   # Notiz mit den vier Update-Schritten. Die alte Notiz wird als .alt aufgehoben.
-  spickzettel = pkgs.writeText "nixos-befehle" ''
+  spickzettelText = ''
     <html><body>
     <p><b>WICHTIGE BEFEHLE</b> (im Terminal)</p>
     <p><b>nixos-config-update</b> – neue ZIP aus Dokumente einspielen</p>
     <p><b>system-rollback</b> – zurück zur letzten Version</p>
-    <p><b>system-help</b> – alle Befehle</p>
-    <p><b>system-health</b> – Gesundheitscheck</p>
+    <p><b>system-help</b> – alle Befehle · <b>system-health</b> – Gesundheitscheck</p>
     <p><b>system-log</b> – was zuletzt geändert wurde</p>
     <p><b>pc-customize</b> – Claude passt den PC an</p>
+    <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>wave-log</b> – Wave-Fehler</p>
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>
-    <p><b>TASTEN</b>: Meta+G Fenster anordnen · Meta+Y übersetzen · Alt+S Screenshot</p>
+    <p><b>TASTEN</b></p>
+    <p>Alt+S Screenshot · Meta+Umschalt+R Video (Bereich, nochmal = Stopp)</p>
+    <p>Meta+Alt+R Video (ganzer Bildschirm) · Meta+H Diktieren</p>
+    <p>Meta+G Fenster anordnen · Meta+Y übersetzen · Meta+A Arbeitsfenster</p>
+    <p>Meta+B Brave · Meta+S Sierra Chart · Meta+Esc nur Sierra Chart</p>
     <p><b>NOTFALL</b>: Rettungsstick, RETTUNG.md auf GitHub · Anmeldename: ${e.benutzername}</p>
     </body></html>
   '';
+  spickzettel = pkgs.writeText "nixos-befehle" spickzettelText;
+  # Neuer Inhalt = neue Kennung, so wird die Notiz bei jeder Änderung einmal erneuert
+  notizId = "nixos-befehle-${builtins.substring 0 8 (builtins.hashString "sha256" spickzettelText)}";
 in
 lib.mkIf (e.desktop == "kde") {
   systemd.user.services.schreibtisch-einrichten = {

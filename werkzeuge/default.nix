@@ -10,6 +10,8 @@ let
       text = ''
         AUFRAEUMEN_TAGE=${toString einstellungen.aufraeumenNachTagen}
         export AUFRAEUMEN_TAGE
+        SIERRA_INSTANZEN=${toString (einstellungen.sierraInstanzen or 1)}
+        export SIERRA_INSTANZEN
       '' + builtins.readFile ./gemeinsam.sh + "\n" + builtins.readFile datei;
     };
 
@@ -35,7 +37,7 @@ let
     (befehl "disk-recovery-key" ./disk-recovery-key.sh platte)
   ];
 
-  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils unzip gnugrep gnused xdg-utils curl libnotify icoutils desktop-file-utils procps util-linux ];
+  wine = with pkgs; [ wineWow64Packages.stableFull winetricks coreutils findutils unzip gnugrep gnused xdg-utils curl libnotify icoutils desktop-file-utils procps util-linux imagemagick ];
   sierrachart = [
     (befehl "sierrachart-install" ./sierrachart-install.sh wine)
     (befehl "sierrachart-start" ./sierrachart-start.sh wine)

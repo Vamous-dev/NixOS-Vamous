@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.27: every Sierra Chart instance has its own numbered dock icon
+
+- `sierraInstanzen = 2` (einstellungen.nix): the dock shows Sierra Chart 1, 2, ... side by
+  side, each the real Sierra icon with a red number. Click 2 → instance 2 starts (or comes
+  to the front), and its window stays on icon 2 instead of grouping with instance 1.
+- Instance 1 = folder SierraChart. 2, 3 ... = Sierra's own instances (in Sierra:
+  File → New Instance, folders SierraChartInstance_2 ...) or extra folders like
+  drive_c/SierraChart2. Missing instance: a message says how to create it.
+- How: instances 2+ start through a link SierraChart_64_N.exe (same program), so each has
+  its own window name. Command: `sierrachart-start N`.
+
 ## 2026-12-07 – Version 5.26: YouTube window in the dock, PC performance widget, ls fixed
 
 - **YouTube** now sits in the dock where FreeTube was: YouTube in its own small window

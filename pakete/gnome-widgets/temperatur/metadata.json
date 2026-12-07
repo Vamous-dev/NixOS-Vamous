@@ -1,0 +1,7 @@
+{
+  "uuid": "temperatur@nixos-vamous",
+  "name": "CPU-Temperatur",
+  "description": "CPU-Temperatur oben in der Leiste, ein Klick zeigt die Kurve der letzten 10 Minuten und kopiert auf Wunsch einen Hitze-Bericht. Gegenstück zum KDE-Temperatur-Widget.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

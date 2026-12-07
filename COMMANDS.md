@@ -101,6 +101,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `claude` | Claude Code, only in `Dokumente` and the Sierra Chart folder (switches there by itself) |
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
 | `desktop-log` | Collects sticky-note / desktop setup info into `Dokumente/desktop-log.txt` and the clipboard |
+| `heat-watch` | CPU temperature as a live curve of the last 10 minutes, with CPU load and the program working the most (also the Wave button "Hitze"). `Ctrl+C` ends it. Also `hitze-kurve` |
 | `heat-report` | PC is hot and you don't know why: short report (temperature over the last 10 minutes, biggest CPU users, throttling, fan, NixOS update yes/no, programs using the most memory) into `Dokumente/hitze-bericht.txt` and the clipboard, to send to Claude. No window titles or names in it. Same as clicking the "PC wird heiß" message. Also `hitze-bericht` |
 | `net-watch` | Live network: ping to router and internet, download/upload (also the Wave button "Netz") |
 | `spotify-login` | Sign in once for the Spotify menu (plays without a window, needs Premium) |

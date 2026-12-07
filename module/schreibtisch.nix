@@ -344,6 +344,34 @@ let
       case "$ausgabe" in *WETTER-OK*) touch "$stand/wetter-v1" ;; esac
     fi
     ''}
+    ${lib.optionalString (e.temperaturWidget or true) ''
+    # Temperatur-Widget: einmal anlegen, direkt über dem Wetter (ist dort kein Platz:
+    # links daneben). Danach frei verschiebbar.
+    if [ ! -e "$stand/temperatur-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.temperatur";
+        var da = false;
+        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
+        if (!da) {
+          desktops().forEach(function (dd) {
+            if (da) return;
+            dd.widgets("org.nixosconfig.wetter").forEach(function (w) {
+              if (da) return;
+              var g = w.geometry;
+              var x = g.x, y = g.y - 230;
+              if (y < 0) { x = g.x - 340; y = g.y; }
+              if (x < 0) { x = g.x; y = g.y + g.height + 10; }
+              if (dd.addWidget(typ, x, y, 320, 210)) da = true;
+            });
+          });
+        }
+        if (!da && d.addWidget(typ, 1140, 140, 320, 210)) da = true;
+        print(da ? "TEMPERATUR-OK" : "TEMPERATUR-FEHLT");
+      ''} 2>&1)" || true
+      echo "Temperatur-Widget: $ausgabe"
+      case "$ausgabe" in *TEMPERATUR-OK*) touch "$stand/temperatur-v1" ;; esac
+    fi
+    ''}
     ${lib.optionalString (e.kalenderWidget or true) ''
     # Kalender-Widget: einmal anlegen (unter dem Wetter), danach frei verschiebbar.
     if [ ! -e "$stand/kalender-v1" ]; then

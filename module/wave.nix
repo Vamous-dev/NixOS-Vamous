@@ -151,7 +151,9 @@ let
       "widget@leistung": { "display:order": 5, "icon": "solid@gauge-high", "label": "Leistung",
         "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "btop" } } },
       "widget@gpu": { "display:order": 6, "icon": "solid@microchip", "label": "GPU",
-        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "nvtop" } } }
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "nvtop" } } },
+      "widget@hitze": { "display:order": 7, "icon": "solid@temperature-half", "label": "Hitze",
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "heat-watch" } } }
     }
     ENDE
     fi
@@ -175,6 +177,9 @@ let
         # Knopf "GPU": Auslastung der Grafik, auch je Programm (nvtop)
         | .["widget@gpu"] //= {"display:order": 6, "icon": "solid@microchip", "label": "GPU",
           "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "nvtop"}}}
+        # Knopf "Hitze": CPU-Temperatur als Kurve der letzten 10 Minuten (heat-watch)
+        | .["widget@hitze"] //= {"display:order": 7, "icon": "solid@temperature-half", "label": "Hitze",
+          "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "heat-watch"}}}
         # Symbole: X-Logo (Marken-Symbol), Claude-Stern. Nur unsere alten Symbole
         # werden ersetzt, selbst gewählte bleiben.
         | if .["widget@x"].icon == "x-twitter" then .["widget@x"].icon = "brands@x-twitter" else . end

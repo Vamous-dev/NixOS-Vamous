@@ -4,12 +4,29 @@
 #          Änderungen an der Liste gelten ab dem nächsten Anmelden.
 #   GNOME: Favoriten im Dock (Dateien und Browser vorne, dann deine Liste).
 # Programme, die (noch) nicht installiert sind, erscheinen erst danach.
+# "abstand-1", "abstand-2" ... in der Liste = sichtbarer Trennstrich (nur KDE).
 # HIER MUSST DU NICHTS ÄNDERN. Liste: dockProgramme in einstellungen.nix
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
   liste = map (p: "${p}.desktop") e.dockProgramme;
+  # Trennstriche: unsichtbare Starter mit einem feinen senkrechten Strich als Symbol.
+  # Ein Klick darauf tut nichts. Im Startmenü tauchen sie nicht auf.
+  istAbstand = p: lib.hasPrefix "abstand-" p;
+  abstaende = lib.filter istAbstand e.dockProgramme;
+  abstandSymbol = pkgs.runCommand "dock-abstand-symbol" { } ''
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/trading-symbole/nixos-dock-trenner.svg} $out/share/icons/hicolor/scalable/apps/nixos-dock-trenner.svg
+  '';
+  abstandStarter = map (id: pkgs.makeDesktopItem {
+    name = id;
+    desktopName = "Abstand";
+    exec = "true";
+    icon = "nixos-dock-trenner";
+    noDisplay = true;
+    startupNotify = false;
+  }) abstaende;
   # Einträge, die frühere Versionen ins Dock gelegt haben (für den ersten Lauf)
   frueher = map (d: "applications:${d}.desktop") [
     "signal" "threema-desktop" "vesktop" "zapzap" "org.telegram.desktop" "org.kde.konsole"
@@ -22,6 +39,11 @@ let
   kdeSkript = pkgs.writeShellScript "dock-einrichten" ''
     merker="$HOME/.local/state/nixos-config/dock-${kennung}"
     [ -e "$merker" ] && exit 0
+    # Ältere Versionen haben das Sierra-Chart-Symbol aus der .exe geholt (eine Weltkugel).
+    # Diese Kopie entfernen, damit das eigene Symbol aus der Konfiguration gilt.
+    if ${pkgs.gnugrep}/bin/grep -qs 'icons/trading/sierrachart.png' "$HOME/.local/share/applications/sierrachart.desktop"; then
+      ${pkgs.coreutils}/bin/rm -f "$HOME/.local/share/applications/sierrachart.desktop" "$HOME/.local/share/icons/trading/sierrachart.png"
+    fi
     # Was die Konfiguration beim letzten Mal ins Dock gelegt hat. Was davon jetzt
     # nicht mehr in der Liste steht, kommt raus. Deine eigenen Einträge bleiben.
     vorher_datei="$HOME/.local/state/nixos-config/dock-liste.json"
@@ -49,6 +71,7 @@ let
 in
 lib.mkMerge [
   (lib.mkIf (e.desktop == "kde" && e.dockProgramme != [ ]) {
+    environment.systemPackages = lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
     systemd.user.services.dock-einrichten = {
       description = "Feste Programme in der Taskleiste";
       wantedBy = [ "graphical-session.target" ];
@@ -63,7 +86,8 @@ lib.mkMerge [
     programs.dconf.profiles.user.databases = [
       {
         settings."org/gnome/shell".favorite-apps =
-          lib.unique ([ "org.gnome.Nautilus.desktop" "brave-browser.desktop" ] ++ liste);
+          lib.unique ([ "org.gnome.Nautilus.desktop" "brave-browser.desktop" ]
+            ++ map (p: "${p}.desktop") (lib.filter (p: !(istAbstand p)) e.dockProgramme));
       }
     ];
   })

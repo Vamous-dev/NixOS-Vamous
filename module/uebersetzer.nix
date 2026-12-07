@@ -80,21 +80,28 @@ let
       printf '%s %s\n' "$neu" "$dienst" > "$stand"
 
       case "$dienst" in deepl) nr=2 ;; google) nr=0 ;; *) nr=3 ;; esac
-      setze Translation Instance "$neu"
-      setze MainWindow CurrentEngine "$nr"
-      # immer Deutsch → Englisch (erster Knopf links/rechts, -2 wäre "Automatisch")
-      setze Buttons Source de
-      setze Buttons CheckedSource 0
-      setze Buttons Translation en
-      setze Buttons CheckedTranslation 0
+      einstellen() {
+        setze Translation Instance "$neu"
+        setze MainWindow CurrentEngine "$nr"
+        # immer Deutsch → Englisch (erster Knopf links/rechts, -2 wäre "Automatisch")
+        setze Buttons Source de
+        setze Buttons CheckedSource 0
+        setze Buttons Translation en
+        setze Buttons CheckedTranslation 0
+        # Symbol unten rechts in der Leiste immer an
+        setze General TrayIconVisible true
+      }
+      einstellen
 
       # Crow neu starten, damit es das übernimmt (nur wenn es lief und sich was geändert hat)
       if [ "$geaendert" = 1 ] && pkill -x crow 2>/dev/null; then
         sleep 2
         # Crow schreibt beim Beenden evtl. alte Werte zurück → nochmal setzen
-        setze Translation Instance "$neu"; setze MainWindow CurrentEngine "$nr"
-        setze Buttons Source de; setze Buttons CheckedSource 0
-        setze Buttons Translation en; setze Buttons CheckedTranslation 0
+        einstellen
+        setsid -f crow >/dev/null 2>&1 || true
+      fi
+      # Symbol fehlt, weil Crow nicht läuft → starten (nur in der Sitzung)
+      if ! pgrep -x crow >/dev/null 2>&1 && [ -n "''${WAYLAND_DISPLAY:-}''${DISPLAY:-}" ]; then
         setsid -f crow >/dev/null 2>&1 || true
       fi
       case "$dienst" in deepl) name=DeepL ;; google) name=Google ;; *) name=Bing ;; esac

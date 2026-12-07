@@ -88,6 +88,26 @@ let
         d.widgets("org.kde.plasma.trash").forEach(function (w) { w.locked = true; });
       ''} && touch "$stand/schreibtisch-v3"
     fi
+    # v4: Übersetzer-Symbol (Crow Translate) unten rechts in der Leiste immer
+    # sichtbar, nicht im Pfeil-Menü versteckt. Deine anderen Symbole bleiben so.
+    if [ ! -e "$stand/schreibtisch-v4" ]; then
+      ${skriptAusfuehren ''
+        var namen = ["crow-translate", "Crow Translate", "org.kde.CrowTranslate", "crow"];
+        panels().forEach(function (p) {
+          p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
+            var c = desktopById(t.readConfig("SystrayContainmentId"));
+            if (!c) { return; }
+            c.currentConfigGroup = ["General"];
+            var zeigen = String(c.readConfig("shownItems", "")).split(",").filter(function (x) { return x; });
+            var versteckt = String(c.readConfig("hiddenItems", "")).split(",").filter(function (x) { return namen.indexOf(x) < 0 && x; });
+            namen.forEach(function (n) { if (zeigen.indexOf(n) < 0) { zeigen.push(n); } });
+            c.writeConfig("shownItems", zeigen);
+            c.writeConfig("hiddenItems", versteckt);
+            c.reloadConfig();
+          });
+        });
+      ''} && touch "$stand/schreibtisch-v4"
+    fi
     # Haftnotiz "Wichtige Befehle": ersetzt an gleicher Stelle die alte Notiz mit den
     # Update-Schritten bzw. die vorige Fassung des Spickzettels (Original als .alt).
     # Eigene Notizen bleiben unberührt. Neue Fassung = neue Kennung (${notizId}).

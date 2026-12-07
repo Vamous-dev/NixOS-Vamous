@@ -283,6 +283,13 @@
   # Ein fester Name = immer dieses Bild. "" = aus (dann wieder die normale Sammlung).
   # Ausprobieren ohne system-apply: Terminal → wallpaper-dynamic Lakeside
   dynamischerHintergrund = "Zufall";
+  # Live-Chart als Hintergrund (nur KDE): füllt jeden Bildschirm, liegt hinter den
+  # Fenstern, lässt sich aber anklicken, zoomen und umstellen. Knopf neben der Uhr:
+  # BTC-Chart / Bilder alle 30 Min wechseln / Nächstes Bild (Bilder: oben, "Zufall").
+  btcChart = true;
+  btcChartSymbol = "BITSTAMP:BTCUSD"; # TradingView-Schreibweise, z.B. "BINANCE:BTCUSDT"
+  btcChartZeitrahmen = "15"; # Minuten ("1" "5" "15" "60" "240") oder "D" = Tag
+  btcChartAdresse = ""; # eigene Seite statt TradingView, z.B. "https://..." ("" = TradingView)
 
   # Viele fertige Designs zum Durchwechseln: Catppuccin, Nord, Dracula, Gruvbox,
   # Tokyo Night, WhiteSur, Colloid, Orchis, Qogir, elementary, Pop ... + Icon-Sets

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Bigger panel clock, Bitwarden and Claude into the tray menu
+
+- Time and date of the panel clock are bigger (time bold), like KDE's own clock.
+- Bitwarden and Claude go into the small arrow menu next to the clock. Both share one
+  tray name (Electron), so they are hidden only when both are on `leisteAusblenden`.
+
 ## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order, sound in trade videos
 
 - **Sierra Chart** shows the real globe icon from SierraChart_64.exe again (as on

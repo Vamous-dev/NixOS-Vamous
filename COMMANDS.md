@@ -87,6 +87,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `cme-liquidity` | Opens the CME Liquidity Tool in its own small window (no Brave), quantity preset to 100 (`cmeMenge`). On KDE the tool also sits right on the desktop as a widget; on GNOME the icon top right opens this window |
 | `trading-log` | Collects everything about the Sierra Chart / Ironbeam installation into `Dokumente/trading-log.txt` and the clipboard, to send to Claude |
 | `systemctl --user status trade-aufnahme` | Is the automatic trade recording running? |
+| `trade-sound choose` | Pick the monitor output that goes to the Elgato, so the trade videos on the backup PC have sound (only if it is not found automatically; `trade-sound auto` undoes it) |
 | `journalctl --user -u trade-aufnahme` | What the trade recording did (incl. backup PC: ready, recording, fallback) |
 
 **Volland** (options analysis) has no desktop app. It sits in the dock as a web app with its own window.

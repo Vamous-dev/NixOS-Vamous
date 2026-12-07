@@ -21,6 +21,9 @@ let
   e = einstellungen;
   kde = e.desktop == "kde";
   ort = e.tradeAufnahmeOrt or "trading-pc";
+  tradeTon = pkgs.writers.writePython3Bin "trade-sound" { flakeIgnore = [ "E501" ]; }
+    (builtins.readFile ../werkzeuge/trade-ton.py);
+  tonAn = (e.tradeAufnahme or false) && ort != "trading-pc" && (e.tradeAufnahmeTon or true);
   empfaenger = pkgs.writers.writePython3Bin "trade-aufnahme-empfaenger" { flakeIgnore = [ "E501" ]; }
     (builtins.readFile ../werkzeuge/trade-aufnahme-empfaenger.py);
   tradeAufnahme = pkgs.writers.writePython3Bin "trade-aufnahme" { flakeIgnore = [ "E501" ]; }
@@ -75,6 +78,25 @@ lib.mkMerge [
     };
     # Rückmeldungen des Backup-PCs (nur Status, nur im Heimnetz)
     networking.firewall.allowedUDPPorts = lib.mkIf (ort != "trading-pc") [ 47812 ];
+  })
+
+  # Ton fürs Trade-Video: der Ton dieses PCs geht ZUSÄTZLICH an den Elgato-Ausgang
+  # (Headset & Co. bleiben unverändert). Aus: tradeAufnahmeTon = false;
+  (lib.mkIf tonAn {
+    environment.systemPackages = [ tradeTon ];
+    systemd.user.services.trade-ton = {
+      description = "Trade-Ton: Ton zusätzlich an die Elgato schicken (für die Videos am Backup-PC)";
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      after = [ "graphical-session.target" "pipewire.service" ];
+      path = [ pkgs.pipewire pkgs.pulseaudio pkgs.libnotify pkgs.systemd ];
+      serviceConfig = {
+        ExecStart = "${tradeTon}/bin/trade-sound";
+        Restart = "always";
+        RestartSec = 10;
+        Nice = 5;
+      };
+    };
   })
 
   # Dieser PC ist der Backup-PC mit der Elgato: nimmt auf, wenn der Trading-PC es sagt

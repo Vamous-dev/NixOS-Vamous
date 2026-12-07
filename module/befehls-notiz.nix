@@ -124,8 +124,38 @@ let
     cp ${../pakete/befehls-notiz/config/main.xml} $ziel/contents/config/main.xml
     cp ${inhalt} $ziel/contents/ui/inhalt.js
   '';
+  # Plasma lädt ein geändertes Widget erst nach einem Neustart der Arbeitsfläche.
+  # widgets-reload startet sie neu, aber nur wenn sich eines unserer Widgets
+  # (org.nixosconfig.*) seit dem letzten Mal geändert hat. system-apply ruft es auf.
+  # Fenster und Programme bleiben offen, nur Leiste und Schreibtisch blinken kurz.
+  neuLaden = pkgs.writeShellApplication {
+    name = "widgets-reload";
+    runtimeInputs = with pkgs; [ coreutils findutils systemd procps ];
+    text = ''
+      stand="$HOME/.local/state/nixos-config"
+      mkdir -p "$stand"
+      jetzt="$(find -L /run/current-system/sw/share/plasma/plasmoids -path '*/org.nixosconfig.*' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | sha256sum | cut -c1-16)"
+      vorher="$(cat "$stand/widgets-stand" 2>/dev/null || true)"
+      echo "$jetzt" > "$stand/widgets-stand"
+      # nur merken: beim Anmelden lädt Plasma sowieso alles frisch
+      [ "''${1:-}" = "--merken" ] && exit 0
+      if [ "$jetzt" = "$vorher" ] && [ "''${1:-}" != "--immer" ]; then
+        exit 0
+      fi
+      pgrep -u "$(id -u)" -x plasmashell >/dev/null || exit 0
+      echo "Desktop widgets changed: restarting the desktop shell (windows stay open) ..."
+      systemctl --user restart plasma-plasmashell.service 2>/dev/null \
+        || { pkill -u "$(id -u)" -x plasmashell; sleep 1; setsid plasmashell >/dev/null 2>&1 < /dev/null & }
+    '';
+  };
 in
 lib.mkIf (e.desktop == "kde") {
   # Name des Widgets: org.nixosconfig.befehle (module/schreibtisch.nix legt es an)
-  environment.systemPackages = [ widget ];
+  environment.systemPackages = [ widget neuLaden ];
+
+  systemd.user.services.widgets-stand-merken = {
+    description = "Stand der eigenen Schreibtisch-Widgets merken";
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = { Type = "oneshot"; ExecStart = "${neuLaden}/bin/widgets-reload --merken"; };
+  };
 }

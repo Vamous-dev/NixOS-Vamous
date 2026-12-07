@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.74: Claude in Wave, limited to Dokumente
+
+- `claude` typed in any terminal (Wave, Konsole) only works in `Dokumente` and the
+  Sierra Chart folder. Started anywhere else (e.g. the home folder), it switches to
+  `Dokumente` by itself, so Claude never sees the whole PC.
+- New Wave button "Claude Chat": opens Claude Code in a Wave block.
+- `terminal-claude` started inside Wave runs Claude right there instead of a new window.
+- Wave web button "Claude" now identifies as a mobile Chrome, because claude.ai
+  refused Wave's built-in browser ("browser could not be verified").
+
 ## 2026-12-07 – Version 4.73: Kindle with your own PDFs
 
 - Kindle for Web (read.amazon.de) never shows personal documents ("Send to Kindle" PDFs), and

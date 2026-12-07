@@ -93,6 +93,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 |---|---|
 | `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
 | `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
+| `claude` | Claude Code, only in `Dokumente` and the Sierra Chart folder (switches there by itself) |
 | `terminal-claude` | Terminal with two tabs: normal and Claude |
 | `desktop-log` | Collects sticky-note / desktop setup info into `Dokumente/desktop-log.txt` and the clipboard |
 | `wave-log` | Problems with Wave: saves Wave's messages to `Dokumente/wave-fehler.txt` and the clipboard, to send to Claude |

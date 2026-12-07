@@ -79,7 +79,8 @@ let
     '';
   };
 
-  diashow = e.hintergrundDiashowMinuten > 0 && e.hintergrundbilder && kde;
+  # Bei dynamischem Hintergrund keine Diashow (beides gleichzeitig geht nicht)
+  diashow = e.hintergrundDiashowMinuten > 0 && e.hintergrundbilder && kde && e.dynamischerHintergrund == "";
 in
 {
   environment.systemPackages =

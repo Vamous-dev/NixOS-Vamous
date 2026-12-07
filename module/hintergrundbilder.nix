@@ -2,6 +2,7 @@
 # Hintergrundbilder: große Sammlung ohne Namen/Logos anderer Distributionen.
 # Quellen & Lizenzen: anleitung/10-hintergrundbilder.md
 # Auswählen: Rechtsklick auf den Desktop → "Hintergrund" / "Hintergrund ändern".
+# Dynamisch (folgt der Sonne, nur KDE): dynamischerHintergrund, Befehl wallpaper-dynamic
 # HIER MUSST DU NICHTS ÄNDERN. Ein/aus: hintergrundbilder
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -67,9 +68,77 @@ let
     '';
   };
   kde = e.desktop == "kde";
+
+  # ── Dynamischer Hintergrund (folgt der Sonne), Schalter: dynamischerHintergrund ──
+  dyn = import ../pakete/dynamische-hintergruende { inherit pkgs; };
+  dynAn = kde && e.dynamischerHintergrund != "";
+  # Ort für den Sonnenstand (Grad). Unbekannte Zeitzone → KDE ermittelt den Ort selbst.
+  orte = {
+    "Europe/Berlin" = { lat = 52.52; lon = 13.40; };
+    "Europe/Vienna" = { lat = 48.21; lon = 16.37; };
+    "Europe/Zurich" = { lat = 47.37; lon = 8.54; };
+    "Europe/London" = { lat = 51.51; lon = -0.13; };
+    "America/New_York" = { lat = 40.71; lon = -74.01; };
+    "America/Chicago" = { lat = 41.88; lon = -87.63; };
+    "America/Panama" = { lat = 8.98; lon = -79.52; };
+    "Asia/Tokyo" = { lat = 35.68; lon = 139.69; };
+  };
+  ort = orte.${e.zeitzone} or null;
+  ortSkript = if ort == null then ''d.writeConfig("AutoDetectLocation", true);''
+    else ''d.writeConfig("AutoDetectLocation", false); d.writeConfig("ManualLatitude", ${toString ort.lat}); d.writeConfig("ManualLongitude", ${toString ort.lon});'';
+
+  # Befehl: wallpaper-dynamic [Name|list]. Setzt das Bild auf ALLEN Bildschirmen gleich.
+  dynBefehl = pkgs.writeShellApplication {
+    name = "wallpaper-dynamic";
+    runtimeInputs = [ pkgs.coreutils pkgs.kdePackages.qttools ];
+    text = ''
+      namen=(${lib.escapeShellArgs dyn.namen})
+      name="''${1:-${e.dynamischerHintergrund}}"
+      if [ "$name" = "list" ] || [ "$name" = "--help" ] || [ -z "$name" ]; then
+        echo "Dynamische Hintergründe (folgen der Sonne):"
+        printf '  %s\n' "''${namen[@]}"
+        echo "Beispiel: wallpaper-dynamic Fuji"
+        echo "Dauerhaft: dynamischerHintergrund in einstellungen.nix, dann system-apply."
+        exit 0
+      fi
+      ok=0; for n in "''${namen[@]}"; do [ "$n" = "$name" ] && ok=1; done
+      if [ "$ok" = 0 ]; then
+        echo "❌ \"$name\" gibt es nicht. Liste: wallpaper-dynamic list" >&2; exit 1
+      fi
+      bild="file:///run/current-system/sw/share/wallpapers/$name/contents/images/dynamic.avif"
+      qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+        desktops().forEach(function (d) {
+          d.wallpaperPlugin = 'com.github.zzag.dynamic';
+          d.currentConfigGroup = ['Wallpaper', 'com.github.zzag.dynamic', 'General'];
+          d.writeConfig('Image', '$bild');
+          d.writeConfig('FillMode', 2);
+          ${lib.replaceStrings [ "\"" ] [ "'" ] ortSkript}
+        });" >/dev/null
+      echo "✅ Dynamischer Hintergrund: $name (alle Bildschirme)"
+    '';
+  };
 in
 lib.mkIf e.hintergrundbilder {
-  systemd.user.services.hintergrund-wechseln = lib.mkIf kde {
+  # Dynamisch: nach dem Anmelden setzen, aber nur, wenn sich die Einstellung
+  # geändert hat. Was du danach per Rechtsklick wählst, bleibt also erhalten.
+  systemd.user.services.hintergrund-dynamisch = lib.mkIf dynAn {
+    description = "Dynamischer Hintergrund auf allen Bildschirmen";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStartPre = "${pkgs.coreutils}/bin/sleep 15"; # warten, bis Plasma da ist
+      ExecStart = pkgs.writeShellScript "hintergrund-dynamisch" ''
+        merker="$HOME/.local/state/nixos-config/hintergrund-dynamisch"
+        soll=${lib.escapeShellArg e.dynamischerHintergrund}
+        [ "$(cat "$merker" 2>/dev/null)" = "$soll" ] && exit 0
+        ${dynBefehl}/bin/wallpaper-dynamic "$soll" \
+          && mkdir -p "$(dirname "$merker")" && echo "$soll" > "$merker"
+      '';
+    };
+  };
+
+  systemd.user.services.hintergrund-wechseln = lib.mkIf (kde && !dynAn) {
     description = "Gleiches Hintergrundbild auf allen Bildschirmen";
     wantedBy = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
@@ -79,7 +148,7 @@ lib.mkIf e.hintergrundbilder {
       ExecStart = "${kdeGleich}/bin/hintergrund-wechseln";
     };
   };
-  systemd.user.timers.hintergrund-wechseln = lib.mkIf (kde && e.hintergrundDiashowMinuten > 0) {
+  systemd.user.timers.hintergrund-wechseln = lib.mkIf (kde && !dynAn && e.hintergrundDiashowMinuten > 0) {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnUnitActiveSec = "${toString e.hintergrundDiashowMinuten}min";
@@ -88,7 +157,8 @@ lib.mkIf e.hintergrundbilder {
   };
 
   environment.systemPackages = [ sammlung ] ++ lib.optional kde kdeGleich
-    ++ lib.optionals (e.desktop == "kde") [ kdeBilder ];
+    ++ lib.optionals (e.desktop == "kde") [ kdeBilder ]
+    ++ lib.optionals dynAn [ dyn.plugin dyn.bilder dynBefehl ];
   # Das Original-Paket von KDE nicht zusätzlich installieren (sonst wären die Bilder doch da)
   environment.plasma6.excludePackages = lib.mkIf kde [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   environment.pathsToLink = [ "/share/backgrounds" "/share/wallpapers" "/share/gnome-background-properties" ];

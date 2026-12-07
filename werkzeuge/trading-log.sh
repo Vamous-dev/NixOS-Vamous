@@ -1,6 +1,8 @@
 # trading-log
 #   Collects everything about the Sierra Chart and Ironbeam installation into
 #   Dokumente/trading-log.txt and the clipboard, to send to Claude.
+# Collect as much as possible, never stop halfway
+set +e +o pipefail
 dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
 [[ -n "$dok" && "$dok" != "$HOME" ]] || dok="$HOME/Dokumente"
 mkdir -p "$dok"
@@ -30,6 +32,11 @@ ziel="$dok/trading-log.txt"
     echo
     echo "=== last start of $p (output) ==="
     tail -n 80 "$PROTOKOLL_ORDNER/$p.log" 2>/dev/null || echo "(not started yet)"
+  done
+  for t in sierrachart-start sierrachart-install ironbeam-start ironbeam-install; do
+    echo
+    echo "=== step trace $t (last 60 lines) ==="
+    tail -n 60 "$PROTOKOLL_ORDNER/$t-trace.log" 2>/dev/null || echo "(none)"
   done
   echo
   echo "=== our log (Sierra/Ironbeam lines) ==="

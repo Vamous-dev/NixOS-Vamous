@@ -2,6 +2,8 @@
 # Everything this command prints also goes to a log file (for trading-log)
 exec > >(tee -a "$PROTOKOLL_ORDNER/sierrachart.log") 2>&1
 echo "=== sierrachart-start $(date '+%d.%m.%Y %H:%M:%S') ==="
+spur_an sierrachart-start
+echo "Wine: $(wine --version 2>&1 || echo missing)"
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEDEBUG=-all
 ORDNER="$WINEPREFIX/drive_c/SierraChart"
@@ -23,5 +25,6 @@ if [[ -z "$EXE" ]]; then
   fi
 fi
 protokoll "SIERRACHART started"
+symbol_holen "$EXE" sierrachart || true
 cd "$ORDNER"
 exec wine "$EXE"

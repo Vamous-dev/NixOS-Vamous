@@ -133,6 +133,26 @@ let
       ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file plasmanotifyrc --group Notifications --key PopupTimeout 6000 \
         && touch "$stand/schreibtisch-v5"
     fi
+    # v7: Medien-Steuerung (Vor/Zurück/Pause, z. B. für Spotify Mini) unten rechts
+    # in der Leiste immer sichtbar, nicht im Pfeil-Menü versteckt.
+    if [ ! -e "$stand/schreibtisch-v7" ]; then
+      ${skriptAusfuehren ''
+        var name = "org.kde.plasma.mediacontroller";
+        panels().forEach(function (p) {
+          p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
+            var c = desktopById(t.readConfig("SystrayContainmentId"));
+            if (!c) { return; }
+            c.currentConfigGroup = ["General"];
+            var zeigen = String(c.readConfig("shownItems", "")).split(",").filter(function (x) { return x; });
+            var versteckt = String(c.readConfig("hiddenItems", "")).split(",").filter(function (x) { return x && x != name; });
+            if (zeigen.indexOf(name) < 0) { zeigen.push(name); }
+            c.writeConfig("shownItems", zeigen);
+            c.writeConfig("hiddenItems", versteckt);
+            c.reloadConfig();
+          });
+        });
+      ''} && touch "$stand/schreibtisch-v7"
+    fi
     # Befehls-Notiz (eigenes Widget, module/befehls-notiz.nix) statt der gelben
     # Haftnotiz "Wichtige Befehle": einmal an derselben Stelle und in derselben Größe
     # einsetzen (auf jedem Bildschirm), danach die alte Notiz entfernen. Ihr Text

@@ -108,6 +108,32 @@ let
         });
       ''} && touch "$stand/schreibtisch-v4"
     fi
+    # v6: Die Uhren oben waagerecht in die Mitte ihres Bildschirms rücken
+    if [ ! -e "$stand/schreibtisch-v6" ]; then
+      ${skriptAusfuehren ''
+        var zonen = ${builtins.toJSON uhren};
+        desktops().forEach(function (dd) {
+          var liste = [];
+          dd.widgets("org.kde.plasma.digitalclock").forEach(function (w) {
+            w.currentConfigGroup = ["Appearance"];
+            var z = String(w.readConfig("lastSelectedTimezone", ""));
+            var i = zonen.indexOf(z);
+            if (i >= 0) { liste.push({ w: w, i: i }); }
+          });
+          if (liste.length == 0) { return; }
+          liste.sort(function (a, b) { return a.i - b.i; });
+          var breite = screenGeometry(dd.screen).width;
+          var abstand = 20, gesamt = 0;
+          liste.forEach(function (e) { gesamt += e.w.geometry.width + abstand; });
+          var x = Math.max(0, Math.round((breite - gesamt + abstand) / 2));
+          liste.forEach(function (e) {
+            var g = e.w.geometry;
+            try { e.w.geometry = new QRectF(x, g.y, g.width, g.height); } catch (err) { print(err); }
+            x += g.width + abstand;
+          });
+        });
+      ''} && touch "$stand/schreibtisch-v6"
+    fi
     # v5: Meldungen verschwinden nach 6 Sekunden von selbst (vorher blieben manche
     # stehen). Nur einmal gesetzt, in den Systemeinstellungen änderbar.
     if [ ! -e "$stand/schreibtisch-v5" ]; then

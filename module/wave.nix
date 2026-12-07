@@ -52,7 +52,7 @@ let
         if [ -z "$r" ]; then printf '\033[1;31m  weg \033[0m'
         else
           local f=32; awk -v x="$r" 'BEGIN{exit !(x>=50)}' && f=33; awk -v x="$r" 'BEGIN{exit !(x>=150)}' && f=31
-          printf '\033[1;%sm%5.0f ms\033[0m' "$f" "$r"
+          printf '\033[1;%sm%5.1f ms\033[0m' "$f" "$r"
         fi
       }
       rate() { awk -v b="$1" 'BEGIN{ if (b>=1048576) printf "%6.1f MB/s", b/1048576; else printf "%6.0f KB/s", b/1024 }'; }

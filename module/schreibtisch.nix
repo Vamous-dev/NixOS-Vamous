@@ -108,6 +108,12 @@ let
         });
       ''} && touch "$stand/schreibtisch-v4"
     fi
+    # v5: Meldungen verschwinden nach 6 Sekunden von selbst (vorher blieben manche
+    # stehen). Nur einmal gesetzt, in den Systemeinstellungen änderbar.
+    if [ ! -e "$stand/schreibtisch-v5" ]; then
+      ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file plasmanotifyrc --group Notifications --key PopupTimeout 6000 \
+        && touch "$stand/schreibtisch-v5"
+    fi
     # Haftnotiz "Wichtige Befehle".
     # Plasma speichert den Text jeder Notiz als Datei in ~/.local/share/plasma_notes
     # und lädt sie sofort neu, wenn sich die Datei ändert. Deshalb wird der Text der

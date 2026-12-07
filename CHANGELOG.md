@@ -3,10 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 4.78: only one Kindle
+## 2026-12-07 – Version 4.78: only one Kindle, quieter notifications
 
 - The Kindle web app (read.amazon.de) is gone from the dock and start menu. Only
   "Kindle (mit PDFs)" stays: it shows all bought books and your own PDFs.
+- Notifications disappear by themselves after 6 seconds.
+- Virtual network interfaces (Waydroid, Docker, VMs) are no longer handled by
+  NetworkManager, so "Kabelgebundene Verbindung 1 wurde deaktiviert" stops repeating.
 
 ## 2026-12-07 – Version 4.77: network monitor for trading
 

@@ -98,11 +98,11 @@ let
       "defwidget@sysinfo": { "display:order": -2, "icon": "chart-line", "label": "sysinfo",
         "blockdef": { "meta": { "view": "sysinfo", "sysinfo:type": "CPU + Mem" } } },
       "defwidget@processviewer": { "display:hidden": true },
-      "widget@x": { "display:order": 1, "icon": "x-twitter", "label": "X",
+      "widget@x": { "display:order": 1, "icon": "brands@x-twitter", "label": "X",
         "blockdef": { "meta": { "view": "web", "url": "https://x.com" } } },
-      "widget@claude": { "display:order": 2, "icon": "comment", "label": "Claude",
+      "widget@claude": { "display:order": 2, "icon": "solid@asterisk", "label": "Claude",
         "blockdef": { "meta": { "view": "web", "url": "https://claude.ai", "web:useragenttype": "mobile:android" } } },
-      "widget@claude-chat": { "display:order": 3, "icon": "robot", "label": "Claude Chat",
+      "widget@claude-chat": { "display:order": 3, "icon": "solid@terminal", "label": "Claude Chat",
         "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "bash -lc 'cd ~/Dokumente; claude; exec bash -l'" } } }
     }
     ENDE
@@ -110,14 +110,19 @@ let
     # Knöpfe "X" und "Claude" in der rechten Leiste (fehlende ergänzen, sonst nichts ändern)
     [ -s "$conf/widgets.json" ] || echo '{}' > "$conf/widgets.json"
     if jq '
-        .["widget@x"] //= {"display:order": 1, "icon": "x-twitter", "label": "X",
+        .["widget@x"] //= {"display:order": 1, "icon": "brands@x-twitter", "label": "X",
           "blockdef": {"meta": {"view": "web", "url": "https://x.com"}}}
-        | .["widget@claude"] //= {"display:order": 2, "icon": "comment", "label": "Claude",
+        | .["widget@claude"] //= {"display:order": 2, "icon": "solid@asterisk", "label": "Claude",
           "blockdef": {"meta": {"view": "web", "url": "https://claude.ai"}}}
         # Knopf "Claude Chat": Claude Code direkt in Wave (nur Dokumente + Sierra-Ordner)
-        | .["widget@claude-chat"] //= {"display:order": 3, "icon": "robot", "label": "Claude Chat",
+        | .["widget@claude-chat"] //= {"display:order": 3, "icon": "solid@terminal", "label": "Claude Chat",
           "blockdef": {"meta": {"view": "term", "controller": "cmd",
             "cmd": "bash -lc \"cd ~/Dokumente; claude; exec bash -l\""}}}
+        # Symbole: X-Logo (Marken-Symbol), Claude-Stern. Nur unsere alten Symbole
+        # werden ersetzt, selbst gewählte bleiben.
+        | if .["widget@x"].icon == "x-twitter" then .["widget@x"].icon = "brands@x-twitter" else . end
+        | if .["widget@claude"].icon == "comment" then .["widget@claude"].icon = "solid@asterisk" else . end
+        | if .["widget@claude-chat"].icon == "robot" then .["widget@claude-chat"].icon = "solid@terminal" else . end
         # claude.ai lehnt Wave als "nicht verifizierten Browser" ab → als Handy-Chrome melden
         | if .["widget@claude"].blockdef.meta.url == "https://claude.ai"
           then .["widget@claude"].blockdef.meta["web:useragenttype"] //= "mobile:android" else . end

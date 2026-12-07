@@ -39,12 +39,20 @@ let
   reiter = pkgs.writeText "terminal-reiter" (''
     title: Terminal;; workdir: ~;; command: bash -l
   '' + lib.optionalString e.claudeCode ''
-    title: Claude;; workdir: ~;; command: bash -lc "claude; exec bash -l"
+    title: Claude;; workdir: ~/Dokumente;; command: bash -lc "claude; exec bash -l"
   '');
   terminalStarten = pkgs.writeShellApplication {
     name = "terminal-claude";
     runtimeInputs = [ pkgs.kdePackages.konsole ];
-    text = ''exec konsole --tabs-from-file ${reiter}'';
+    # In Wave (oder einem anderen Terminal-Fenster) direkt dort Claude starten,
+    # sonst ein Konsole-Fenster mit zwei Reitern öffnen.
+    text = ''
+      if [ -t 0 ] && { [ "''${TERM_PROGRAM:-}" = waveterm ] || [ -n "''${WAVETERM_BLOCKID:-}" ]; }; then
+        cd "$HOME/Dokumente" 2>/dev/null || true
+        exec claude "$@"
+      fi
+      exec konsole --tabs-from-file ${reiter}
+    '';
   };
 in
 {

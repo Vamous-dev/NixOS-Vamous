@@ -1,9 +1,11 @@
 ﻿# Trade-Aufnahme-Empfänger für den Backup-PC (Windows)
 # Der Trading-PC (NixOS) ruft jede Sekunde ins Heimnetz (UDP, Port 47812), ob in Sierra Chart
 # ein Trade offen ist und wie das Video heißen soll. Dieses Skript hört mit und lässt OBS das
-# Bild der Elgato aufnehmen, solange der Trade offen ist. Alle 3 Sekunden meldet es dem
-# Trading-PC zurück, ob es bereit ist und aufnimmt (ist es das nicht, nimmt der Trading-PC
-# selbst auf). Videos: Videos\Trades\7.12.26_09.15_Trade-1.mp4 (Windows erlaubt kein ":").
+# Bild der Elgato aufnehmen, solange der Trade offen ist. Es meldet dem Trading-PC zurück, ob es
+# bereit ist und aufnimmt (sofort nach Start/Stopp, sonst alle 10 s, beim Aufnehmen alle 2 s).
+# Ist es das nicht, nimmt der Trading-PC selbst auf.
+# Vorlauf (Schalter tradeAufnahmeVorlauf am Trading-PC): nur wenn an, hält OBS die letzten
+# 30 Sekunden im Speicher und speichert sie beim Einstieg. Aus = bis zum Einstieg läuft nichts. Videos: Videos\Trades\7.12.26_09.15_Trade-1.mp4 (Windows erlaubt kein ":").
 # OBS wird über seine eingebaute Fernsteuerung (obs-websocket, nur auf diesem PC) gesteuert.
 # Einrichten: trade-aufnahme-einrichten.cmd doppelklicken (einmalig).
 # Protokoll: %LOCALAPPDATA%\TradeAufnahme\protokoll.txt
@@ -13,7 +15,8 @@ $PC = [Environment]::MachineName
 $Szene = 'Trade-Aufnahme'
 $Quelle = 'Elgato (Trade-Aufnahme)'
 $KartenMuster = 'elgato|4k s|game capture|cam link'
-$Vorlauf = 30      # Sekunden VOR dem Einstieg, die zusätzlich gespeichert werden (0 = aus)
+$Vorlauf = 30      # Länge des Vorlaufs in Sekunden (an/aus schaltet der Trading-PC)
+$Script:VorlaufGewuenscht = $false
 $StilleMax = 600   # Sekunden ohne Nachricht vom Trading-PC: Aufnahme sicherheitshalber beenden
 $Videos = [Environment]::GetFolderPath('MyVideos')
 if (-not $Videos) { $Videos = Join-Path $HOME 'Videos' }
@@ -105,7 +108,7 @@ function Obs-Starten($Zugang) {
     Obs-Vorlauf-Einschalten
     Log 'Starte OBS (unten rechts im Infobereich)'
     Start-Process -FilePath "$o\bin\64bit\obs64.exe" -WorkingDirectory "$o\bin\64bit" -ArgumentList @(
-        '--minimize-to-tray', '--startreplaybuffer', '--disable-shutdown-check', '--disable-missing-files-check',
+        '--minimize-to-tray', '--disable-shutdown-check', '--disable-missing-files-check',
         '--websocket_port', $Zugang.Port, '--websocket_password', $Zugang.Passwort)
 }
 
@@ -238,7 +241,7 @@ function Aufnahme-Starten($Name) {
     try { [void](Obs 'SetCurrentProgramScene' @{ sceneName = $Szene }) } catch { }
     # Erst die letzten Sekunden VOR dem Einstieg sichern (eigene Datei ..._Vorlauf), dann aufnehmen
     $Script:VorlaufGespeichert = $false
-    if ($Vorlauf -gt 0 -and (Vorlauf-Laeuft)) {
+    if ($Script:VorlaufGewuenscht -and (Vorlauf-Laeuft)) {
         try { [void](Obs 'SaveReplayBuffer'); $Script:VorlaufGespeichert = $true } catch { Log "Vorlauf: $($_.Exception.Message)" }
     }
     [void](Obs 'StartRecord')
@@ -299,6 +302,7 @@ while ($true) {
         if ($m.app -ne 'trade-aufnahme') { continue }
         $TradingPc = New-Object Net.IPEndPoint $Von.Address, $Port
         $LetzteNachricht = Get-Date
+        $Script:VorlaufGewuenscht = [bool]$m.vorlauf
         $TradeName = [string]$m.name
         if ($TradeName.Length -gt 80) { $TradeName = $TradeName.Substring(0, 80) }
         try {
@@ -310,14 +314,14 @@ while ($true) {
                         Obs-Verbinden $Zugang
                         if (-not $Script:SzeneOk) { Szene-Einrichten }
                         Aufnahme-Starten $TradeName
-                        $Fehler = ''
+                        $Fehler = ''; $Gesendet = [datetime]::MinValue
                     } catch {
                         $Fehler = $_.Exception.Message; $Fehlgeschlagen = $TradeName
                         Log "Problem beim Start: $Fehler"
                     }
                 }
             } elseif (-not $m.offen) {
-                if ($Script:Name) { Aufnahme-Stoppen }
+                if ($Script:Name) { Aufnahme-Stoppen; $Gesendet = [datetime]::MinValue }
                 $Fehlgeschlagen = ''
             }
         } catch { Log "Problem: $($_.Exception.Message)" }
@@ -329,8 +333,9 @@ while ($true) {
         try { Aufnahme-Stoppen } catch { $Script:Name = '' }
     }
 
-    # 3. Alle 3 Sekunden: bereit? und Rückmeldung an den Trading-PC
-    if (((Get-Date) - $Gesendet).TotalSeconds -ge 3) {
+    # 3. Bereit? und Rückmeldung an den Trading-PC (beim Aufnehmen alle 2 s, sonst alle 10 s)
+    $Abstand = 10; if ($Script:Name) { $Abstand = 2 }
+    if (((Get-Date) - $Gesendet).TotalSeconds -ge $Abstand) {
         $Gesendet = Get-Date
         $Bereit = $false
         $VorlaufAn = $false
@@ -343,11 +348,13 @@ while ($true) {
                 $Script:Name = ''; throw 'OBS hat die Aufnahme beendet'
             }
             if (-not (Hat-Bild)) { throw 'Kein Bild von der Elgato (Elgato-Programm schließen?)' }
-            $VorlaufAn = $false
-            if ($Vorlauf -gt 0) {
-                $VorlaufAn = Vorlauf-Laeuft
-                if (-not $VorlaufAn -and -not $Script:Name) {
-                    try { [void](Obs 'StartReplayBuffer'); $VorlaufAn = $true } catch { }
+            # Vorlauf nur, wenn am Trading-PC eingeschaltet; sonst läuft bis zum Einstieg nichts mit
+            $VorlaufAn = Vorlauf-Laeuft
+            if (-not $Script:Name) {
+                if ($Script:VorlaufGewuenscht -and -not $VorlaufAn) {
+                    try { [void](Obs 'StartReplayBuffer'); $VorlaufAn = $true; Log 'Vorlauf an' } catch { }
+                } elseif (-not $Script:VorlaufGewuenscht -and $VorlaufAn) {
+                    try { [void](Obs 'StopReplayBuffer'); $VorlaufAn = $false; Log 'Vorlauf aus' } catch { }
                 }
             }
             $Bereit = $true

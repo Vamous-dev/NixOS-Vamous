@@ -49,7 +49,11 @@ if command -v ironbeam-start >/dev/null 2>&1 && ! ironbeam_laeuft; then
     "Ironbeam is opening. Log in there first, then connect in Sierra Chart (File → Connect to Data Feed)." || true
 fi
 protokoll "SIERRACHART started"
-symbol_holen "$EXE" sierrachart || true
+# Own Sierra Chart icon from the config (the icon inside the .exe is only a globe).
+# Remove the copy that older versions took from the .exe, so the dock shows ours.
+if grep -qs 'icons/trading/sierrachart.png' "$HOME/.local/share/applications/sierrachart.desktop"; then
+  rm -f "$HOME/.local/share/applications/sierrachart.desktop" "$HOME/.local/share/icons/trading/sierrachart.png"
+fi
 cd "$ORDNER"
 echo "Starting: $EXE"
 rc=0

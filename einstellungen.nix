@@ -317,19 +317,28 @@
 
   # Fest im Dock / in der Taskleiste, GENAU in dieser Reihenfolge (von links nach rechts).
   # (Namen der Startmenü-Einträge, ohne .desktop.) Was du selbst anheftest, kommt rechts dazu.
-  # Sierra Chart: erster Klick installiert es automatisch.
+  # "abstand-1", "abstand-2", ... = feiner Trennstrich zwischen zwei Gruppen (Nummer egal,
+  # nur jede nur einmal). Ganz links davor sitzt immer das KDE-Startmenü.
+  # Sierra Chart und Ironbeam: erster Klick installiert sie automatisch.
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
-  # zwei Buchstaben vom Namen tippen, Enter (z.B. "kin" → Kindle, "x" → X).
+  # zwei Buchstaben vom Namen tippen, Enter (z.B. "bra" → Brave, "cla" → Claude).
   dockProgramme = [
-    # Links: Dateien, Terminal (Wave), Passwörter
-    "org.kde.dolphin" "waveterm" "bitwarden"
-    # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
-    "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
-    # Rechts: Videos (FreeTube), Nachrichten, Mail, Notizen, Kindle, Audible, Aufnehmen
-    "io.freetubeapp.FreeTube" "spotify" "ferdium" "thunderbird" "obsidian" "kindle-app" "android-audible" "org.kde.spectacle"
+    # Arbeiten: Terminal (Wave), Dateien
+    "waveterm" "org.kde.dolphin"
+    "abstand-1"
+    # Mail und Passwörter
+    "thunderbird" "bitwarden"
+    "abstand-2"
+    # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
+    "ironbeam" "sierrachart" "webapp-volland"
+    "abstand-3"
+    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Android-Apps, Kindle, Musik
+    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "android-apps" "kindle-app" "spotify"
   ];
-  # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
-  # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
+  # Nicht mehr im Dock, aber installiert (Startmenü): Brave (startet automatisch),
+  # Claude (läuft im Hintergrund, Symbol neben der Uhr), Obsidian, Audible, Spectacle
+  # (Bildschirmfoto: Alt+S), Arbeitsfenster (Meta+A), Proton Mail, Mullvad Browser,
+  # Loom, OnlyOffice, VSCodium, Signal, Threema, Discord.
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

@@ -1,11 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="#1f3b73"/>
-  <g stroke="#ffffff" stroke-width="2">
-    <line x1="16" y1="14" x2="16" y2="46"/><line x1="28" y1="20" x2="28" y2="52"/>
-    <line x1="40" y1="10" x2="40" y2="40"/><line x1="52" y1="18" x2="52" y2="44"/>
+  <defs>
+    <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e4fa3"/>
+      <stop offset="1" stop-color="#0b1f4a"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="url(#hg)"/>
+  <rect x="3" y="3" width="58" height="29" rx="13" fill="url(#gl)"/>
+  <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="1">
+    <line x1="10" y1="20" x2="54" y2="20"/><line x1="10" y1="32" x2="54" y2="32"/><line x1="10" y1="44" x2="54" y2="44"/>
   </g>
-  <rect x="12" y="20" width="8" height="18" fill="#2ecc71"/>
-  <rect x="24" y="28" width="8" height="16" fill="#e74c3c"/>
-  <rect x="36" y="16" width="8" height="18" fill="#2ecc71"/>
-  <rect x="48" y="24" width="8" height="12" fill="#e74c3c"/>
+  <g stroke-width="2" stroke-linecap="round">
+    <line x1="16" y1="30" x2="16" y2="50" stroke="#ff5a5f"/>
+    <line x1="27" y1="24" x2="27" y2="46" stroke="#2ee59d"/>
+    <line x1="38" y1="28" x2="38" y2="44" stroke="#ff5a5f"/>
+    <line x1="49" y1="12" x2="49" y2="36" stroke="#2ee59d"/>
+  </g>
+  <rect x="12.5" y="34" width="7" height="12" rx="1.5" fill="#ff5a5f"/>
+  <rect x="23.5" y="28" width="7" height="13" rx="1.5" fill="#2ee59d"/>
+  <rect x="34.5" y="31" width="7" height="9" rx="1.5" fill="#ff5a5f"/>
+  <rect x="45.5" y="16" width="7" height="16" rx="1.5" fill="#2ee59d"/>
+  <polyline points="12,44 27,34 38,37 52,18" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

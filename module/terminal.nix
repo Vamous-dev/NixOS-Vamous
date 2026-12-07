@@ -36,8 +36,8 @@ lib.mkIf e.terminalWerkzeuge {
 
   # Kurze Befehle für den Alltag
   programs.bash.shellAliases = {
-    ls = "eza --icons";
-    ll = "eza -l --icons --git";
+    ls = "eza --icons=auto";
+    ll = "eza -l --icons=auto --git";
     cat = "bat --paging=never";
   };
 }

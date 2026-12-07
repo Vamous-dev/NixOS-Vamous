@@ -70,12 +70,14 @@ Git-Verlauf (`system-log`) und auf GitHub.
 
 **Trade recording on the backup PC**
 
-- The trading PC tells the home network when a trade opens and when it is flat. The backup
-  PC (Windows with OBS + Elgato, set up by double-click from the `windows/` folder, or a
-  NixOS PC) records the trade, with 30 seconds before the entry. If the backup PC is off,
-  the trading PC records itself as before. Switches: `tradeAufnahmeOrt` ("backup-pc",
-  "trading-pc" or "beide"), `tradeAufnahmeRueckfall`, `tradeAufnahmeEmpfaenger`.
-  Guide: anleitung/19. The Trades tab shows "Video auf Backup-PC".
+- The trading PC tells the home network when a trade opens and when it is flat (a sign of
+  life every 10 s). The backup PC (Windows with OBS + Elgato, set up by double-click from the
+  `windows/` folder, or a NixOS PC) records the trade. The trading PC itself no longer
+  records: if the backup PC is off, you get an urgent "no video" message. Switches:
+  `tradeAufnahmeOrt` ("backup-pc", "trading-pc" or "beide"), `tradeAufnahmeRueckfall`
+  (trading PC records when the backup PC is off, default off), `tradeAufnahmeVorlauf`
+  (30 s before the entry, default off), `tradeAufnahmeEmpfaenger`. Guide: anleitung/19.
+  The Trades tab shows "Video auf Backup-PC".
 
 **YouTube in Brave**
 

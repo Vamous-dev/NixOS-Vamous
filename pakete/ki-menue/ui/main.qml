@@ -9,7 +9,7 @@ import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
-    Plasmoid.icon: "nixos-ki-menue-bot"
+    Plasmoid.icon: "nixos-ki-menue-netz"
     toolTipMainText: "KI"
     toolTipSubText: "Klick zeigt alle KI-Assistenten"
 

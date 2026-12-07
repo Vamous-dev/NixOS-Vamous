@@ -96,6 +96,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `work-window` | One Brave window with tabs: terminal, Claude, notes, X (also `Meta+A`). Switch with `Ctrl+1` to `Ctrl+4` |
 | `claude` | Claude in the terminal |
 | `claude-desktop-install` | Installs or updates the Claude app |
+| `pc-customize` | AI chat to personalize the PC: Claude in `Dokumente/Mini-Programme` writes and changes your small scripts (desktop icon **PC anpassen (Claude)**) |
 | `claude-memory` | Starts Claude in the Obsidian vault (knows all chats and notes) |
 | `claude-export-import` | Turns the newest claude.ai export or memory ZIP from Downloads into Obsidian notes (stays on the PC, never on GitHub) |
 
@@ -167,6 +168,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `ironbeam-starten` / `-installieren` | `ironbeam-start` / `-install` |
 | `notiz` | `note` |
 | `terminal-mit-claude` | `terminal-claude` |
+| `pc-anpassen` | `pc-customize` |
 | `arbeitsfenster` | `work-window` |
 | `bildschirmfoto` | `screenshot` |
 | `markierung-uebersetzen` | `translate-selection` |

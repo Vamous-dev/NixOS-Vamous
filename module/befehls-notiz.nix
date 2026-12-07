@@ -22,7 +22,7 @@ let
       titel = "Befehle";
       hinweis = "im Terminal";
       eintraege = [
-        { befehl = "nixos-config-update"; text = "neue ZIP aus Dokumente einspielen"; }
+        { befehl = "config-update"; text = "neue Version holen (von GitHub), bauen und anwenden"; }
         { befehl = "system-rollback"; text = "zurück zur letzten Version"; }
         { befehl = "system-help"; text = "alle Befehle"; }
         { befehl = "system-health"; text = "Gesundheitscheck"; }

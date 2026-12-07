@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.60: Updates work inside Wave
+
+- Wave no longer runs in a sealed-off AppImage environment. It is unpacked and adapted to
+  NixOS directly, so commands in Wave see the real system: `nixos-config-update`,
+  `system-apply` and sudo work there now (before: "Unknown machine 'unknown'").
+
 ## 2026-12-07 – Version 4.59: Command cheat sheet and safer trash
 
 - The yellow sticky note becomes a cheat sheet "Wichtige Befehle" (update, rollback, help,

@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.56: More bookmarks private
+
+- Some trading bookmarks and a bookmark folder now live only in the private persoenlich.nix,
+  removed from the public example and from the whole GitHub history.
+- Privacy check before every upload: links that exist only in your private persoenlich.nix
+  stop the upload.
+
 ## 2026-12-07 – Version 4.55: Bookmark for this repository
 
 - Brave bookmark "Meine NixOS-Config (GitHub)" in "Meine Lesezeichen" points to this repository.

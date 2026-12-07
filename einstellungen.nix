@@ -400,7 +400,7 @@
   #   "org.kde.plasma.battery"         = Energieverwaltung (Leistungsprofil)
   #   "org.kde.plasma.mediacontroller" = Medienwiedergabe (doppelt zum Spotify-Menü)
   #   "claude"                         = Claude-Sternchen (Claude sitzt fest im Dock)
-  leisteAusblenden = [ "org.kde.plasma.battery" "org.kde.plasma.mediacontroller" "claude" "bitwarden" ];
+  leisteAusblenden = [ "org.kde.plasma.battery" "org.kde.plasma.mediacontroller" "claude" "bitwarden" "ferdium" ];
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

@@ -2,7 +2,7 @@
 # Ironbeam .exe files (as on Windows) and puts them on the dock icons, without starting
 # the programs. Runs by itself with dock-reset and after system-apply.
 spur_an trading-icons
-info "Dock icons for Sierra Chart and Ironbeam"
+info "Dock-Symbole für Sierra Chart und Ironbeam"
 gefunden=0
 ordner="$HOME/.local/share/wine-sierrachart/drive_c/SierraChart"
 for kandidat in SierraChart_64.exe SierraChart.exe; do
@@ -10,10 +10,10 @@ for kandidat in SierraChart_64.exe SierraChart.exe; do
     gefunden=1
     symbol_holen "$ordner/$kandidat" sierrachart || true
     sierra_nummern || true
-    if [[ -s "$HOME/.local/share/icons/trading/sierrachart-v2.png" ]]; then
-      gruen "Sierra Chart: real icon in use"
+    if grep -qs 'icons/trading/sierrachart' "$HOME/.local/share/applications/sierrachart.desktop"; then
+      gruen "Sierra Chart: echtes Symbol (Weltkugel) aktiv"
     else
-      gelb "Sierra Chart: no icon found in $kandidat"
+      gelb "Sierra Chart: kein Symbol in $kandidat gefunden, Ersatz-Weltkugel bleibt"
     fi
     break
   fi
@@ -22,12 +22,12 @@ ironbeam_exe="$(find "$HOME/.local/share/wine-ironbeam/drive_c" -iname 'Ironbeam
 if [[ -n "$ironbeam_exe" ]]; then
   gefunden=1
   symbol_holen "$ironbeam_exe" ironbeam || true
-  if [[ -s "$HOME/.local/share/icons/trading/ironbeam-v2.png" ]]; then
-    gruen "Ironbeam: real icon in use"
+  if grep -qs 'icons/trading/ironbeam' "$HOME/.local/share/applications/ironbeam.desktop"; then
+    gruen "Ironbeam: echtes Symbol aktiv"
   else
-    gelb "Ironbeam: no icon found"
+    gelb "Ironbeam: kein Symbol in der .exe gefunden, Ersatz-Symbol bleibt"
   fi
 fi
 if (( gefunden == 0 )); then
-  rot "Neither Sierra Chart nor Ironbeam is installed yet (first click in the dock installs them)."
+  gelb "Sierra Chart und Ironbeam sind noch nicht installiert (der erste Klick im Dock installiert sie)."
 fi

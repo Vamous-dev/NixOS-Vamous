@@ -34,6 +34,41 @@ let
 
   # wave-log: die letzten Meldungen von Wave in eine Datei in Dokumente und in die
   # Zwischenablage, damit du sie Claude schicken kannst
+  # net-watch: Netzwerk fürs Trading, jede Sekunde eine Zeile:
+  # Ping zum Router und ins Internet (ms), Download/Upload. Braucht kaum Leistung.
+  # Optional eigenes Ziel (z. B. Broker-Server): net-watch HOST
+  netzAnzeige = pkgs.writeShellApplication {
+    name = "net-watch";
+    runtimeInputs = with pkgs; [ coreutils iputils iproute2 gawk ];
+    text = ''
+      ziel="''${1:-1.1.1.1}"
+      gw="$(ip route show default 2>/dev/null | awk '/default/ {print $3; exit}')"
+      dev="$(ip route show default 2>/dev/null | awk '/default/ {print $5; exit}')"
+      [ -n "$dev" ] || { echo "Keine Netzwerkverbindung."; exit 1; }
+      bytes() { awk -v d="$dev:" '$1==d {print $2, $10}' /proc/net/dev; }
+      ms() {
+        local r
+        r="$(ping -n -c1 -W1 "$1" 2>/dev/null | awk -F'time=' '/time=/{split($2,a," "); print a[1]; exit}')"
+        if [ -z "$r" ]; then printf '\033[1;31m  weg \033[0m'
+        else
+          local f=32; awk -v x="$r" 'BEGIN{exit !(x>=50)}' && f=33; awk -v x="$r" 'BEGIN{exit !(x>=150)}' && f=31
+          printf '\033[1;%sm%5.0f ms\033[0m' "$f" "$r"
+        fi
+      }
+      rate() { awk -v b="$1" 'BEGIN{ if (b>=1048576) printf "%6.1f MB/s", b/1048576; else printf "%6.0f KB/s", b/1024 }'; }
+      echo "Netz ($dev)   Router: ''${gw:-?}   Internet: $ziel   (Strg+C = Ende)"
+      read -r rx0 tx0 < <(bytes)
+      while true; do
+        sleep 1
+        read -r rx1 tx1 < <(bytes)
+        printf '\r%s  Router %s  Internet %s  ↓ %s  ↑ %s   ' "$(date +%H:%M:%S)" \
+          "$( [ -n "$gw" ] && ms "$gw" || echo '   - ')" "$(ms "$ziel")" \
+          "$(rate $((rx1 - rx0)))" "$(rate $((tx1 - tx0)))"
+        rx0=$rx1; tx0=$tx1
+      done
+    '';
+  };
+
   waveLog = pkgs.writeShellApplication {
     name = "wave-log";
     runtimeInputs = with pkgs; [ coreutils gawk xdg-user-dirs wl-clipboard procps ];
@@ -103,7 +138,9 @@ let
       "widget@claude": { "display:order": 2, "icon": "solid@asterisk", "label": "Claude",
         "blockdef": { "meta": { "view": "web", "url": "https://claude.ai", "web:useragenttype": "mobile:android" } } },
       "widget@claude-chat": { "display:order": 3, "icon": "solid@terminal", "label": "Claude Chat",
-        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "bash -lc 'cd ~/Dokumente; claude; exec bash -l'" } } }
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "bash -lc 'cd ~/Dokumente; claude; exec bash -l'" } } },
+      "widget@netz": { "display:order": 4, "icon": "solid@wifi", "label": "Netz",
+        "blockdef": { "meta": { "view": "term", "controller": "cmd", "cmd": "net-watch" } } }
     }
     ENDE
     fi
@@ -118,6 +155,9 @@ let
         | .["widget@claude-chat"] //= {"display:order": 3, "icon": "solid@terminal", "label": "Claude Chat",
           "blockdef": {"meta": {"view": "term", "controller": "cmd",
             "cmd": "bash -lc \"cd ~/Dokumente; claude; exec bash -l\""}}}
+        # Knopf "Netz": Ping und Download/Upload laufend (net-watch)
+        | .["widget@netz"] //= {"display:order": 4, "icon": "solid@wifi", "label": "Netz",
+          "blockdef": {"meta": {"view": "term", "controller": "cmd", "cmd": "net-watch"}}}
         # Symbole: X-Logo (Marken-Symbol), Claude-Stern. Nur unsere alten Symbole
         # werden ersetzt, selbst gewählte bleiben.
         | if .["widget@x"].icon == "x-twitter" then .["widget@x"].icon = "brands@x-twitter" else . end
@@ -134,7 +174,7 @@ let
   '';
 in
 lib.mkIf (e.waveTerminal or false) {
-  environment.systemPackages = [ wave waveLog ] ++ eintraege;
+  environment.systemPackages = [ wave waveLog netzAnzeige ] ++ eintraege;
 
   systemd.user.services.wave-einrichten = {
     description = "Wave Terminal: Suche und Datenschutz einrichten";

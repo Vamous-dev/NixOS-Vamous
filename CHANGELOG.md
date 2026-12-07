@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.85: command note gets "Notizen" and "Trades" tabs
+
+- New tab "Notizen": free note field that looks like VS Code (dark, line numbers,
+  current line, status bar), saves automatically, stays on this PC.
+- New tab "Trades": the automatic trade recording now writes every closed trade to
+  ~/Videos/Trades/trades.jsonl (symbol, long/short, size, entry/exit price and time,
+  duration, ticks, $, best/worst moment, video path). The tab shows today's summary
+  and each trade with a play button for the video, a comment field and "nach Plan".
+
 ## 2026-12-07 – Version 4.84: Haruna instead of VLC
 
 - VLC is replaced by Haruna, KDE's own video player (built on mpv): fits the desktop,

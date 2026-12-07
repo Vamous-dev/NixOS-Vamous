@@ -52,11 +52,29 @@ let
     startseite = ${builtins.toJSON (e.braveStartseite or "")}
     start_merker = os.path.expanduser("~/.local/state/nixos-config/brave-startseite-${builtins.substring 0 12 (builtins.hashString "sha256" (e.braveStartseite or ""))}")
     spar_merker = os.path.expanduser("~/.local/state/nixos-config/brave-speichersparen")
-    if os.path.exists(merker) and os.path.exists(pw_merker) and os.path.exists(spar_merker) and (not startseite or os.path.exists(start_merker)):
+    # Einmal aufräumen: doppelte Links und doppelte gleichnamige Ordner (Version 1)
+    putz_merker = os.path.expanduser("~/.local/state/nixos-config/brave-aufraeumen-v1")
+    if os.path.exists(merker) and os.path.exists(putz_merker) and os.path.exists(pw_merker) and os.path.exists(spar_merker) and (not startseite or os.path.exists(start_merker)):
         sys.exit(0)
-    if subprocess.run(["${pkgs.procps}/bin/pgrep", "-x", "brave"], capture_output=True).returncode == 0:
-        print("Brave läuft gerade, Lesezeichen kommen beim nächsten Anmelden.")
-        sys.exit(0)
+    if "--nur-pruefen" in sys.argv:
+        sys.exit(1)  # es gibt noch etwas einzutragen
+    # Brave schreibt seine Lesezeichen beim Beenden selbst zurück. Darum nur eintragen,
+    # wenn Brave zu ist. Beim Anmelden: sonst beim nächsten Mal. Nach system-apply
+    # (--warten): im Hintergrund warten, bis du Brave das nächste Mal schließt.
+
+
+    def brave_laeuft():
+        return subprocess.run(["${pkgs.procps}/bin/pgrep", "-x", "brave"], capture_output=True).returncode == 0
+
+
+    if brave_laeuft():
+        if "--warten" not in sys.argv:
+            print("Brave läuft gerade, Lesezeichen kommen beim nächsten Anmelden.")
+            sys.exit(0)
+        print("Brave läuft gerade: neue Lesezeichen kommen, sobald du Brave schließt.")
+        while brave_laeuft():
+            time.sleep(15)
+        time.sleep(3)  # Brave ist fertig mit Speichern
     os.makedirs(profil, exist_ok=True)
     os.makedirs(os.path.dirname(merker), exist_ok=True)
 
@@ -114,7 +132,7 @@ let
         os.replace(prefs_datei + ".neu", prefs_datei)
         open(pw_merker, "w").close()
         print("Passwort-Speichern in Brave ausgeschaltet.")
-    if os.path.exists(merker):
+    if os.path.exists(merker) and os.path.exists(putz_merker):
         sys.exit(0)
 
     jetzt = str(int((time.time() + 11644473600) * 1000000))
@@ -181,10 +199,69 @@ let
             yield from links(k)
 
 
+    # Gleiche Seite = gleicher Link, egal ob mit/ohne https://, www. oder / am Ende
+    def norm(u):
+        u = (u or "").strip().lower()
+        for vorn in ("https://", "http://"):
+            if u.startswith(vorn):
+                u = u[len(vorn):]
+        if u.startswith("www."):
+            u = u[4:]
+        return u.rstrip("/")
+
+
+    # ── Einmal aufräumen (vorher Sicherung Bookmarks.vor-aufraeumen) ──
+    # 1. Gleichnamige Ordner in der Leiste zusammenlegen (nichts geht verloren)
+    # 2. In jedem Ordner doppelte Links entfernen (der erste bleibt)
+    # 3. Im Ordner "Start" Links entfernen, die schon in einem Themen-Ordner stehen
+    #    (z. B. KI-Seiten gehören nur nach "AI"; "Meine Lesezeichen" zählt nicht)
+    if not os.path.exists(putz_merker):
+        if os.path.exists(datei):
+            with open(datei, encoding="utf-8") as f, open(datei + ".vor-aufraeumen", "w", encoding="utf-8") as g:
+                g.write(f.read())
+        weg = 0
+        bar = wurzeln["bookmark_bar"].setdefault("children", [])
+        erste = {}
+        for k in list(bar):
+            if k.get("type") != "folder":
+                continue
+            if k.get("name") in erste:
+                erste[k["name"]].setdefault("children", []).extend(k.get("children", []))
+                bar.remove(k)
+                weg += 1
+            else:
+                erste[k.get("name")] = k
+
+        def doppelte_weg(knoten):
+            global weg
+            gesehen = set()
+            rest = []
+            for k in knoten.get("children", []):
+                if "url" in k:
+                    n = norm(k["url"])
+                    if n in gesehen:
+                        weg += 1
+                        continue
+                    gesehen.add(n)
+                else:
+                    doppelte_weg(k)
+                rest.append(k)
+            knoten["children"] = rest
+
+        doppelte_weg(wurzeln["bookmark_bar"])
+        if "Start" in erste:
+            themen = [k for k in bar if k is not erste["Start"] and k.get("type") == "folder" and k.get("name") != "Meine Lesezeichen"]
+            sonst = {norm(u) for k in themen for u in links(k)}
+            vorher = len(erste["Start"].get("children", []))
+            erste["Start"]["children"] = [k for k in erste["Start"].get("children", []) if "url" not in k or norm(k["url"]) not in sonst]
+            weg += vorher - len(erste["Start"]["children"])
+        print(f"Brave aufgeräumt: {weg} doppelte Einträge entfernt (Sicherung: Bookmarks.vor-aufraeumen).")
+
     in_brave = set()
     for w in wurzeln.values():
         if isinstance(w, dict):
-            in_brave |= set(links(w))
+            in_brave |= {norm(u) for u in links(w)}
+    gemerkt_n = {norm(u) for u in gemerkt}
 
 
     def ergaenze(ziel, eintraege):
@@ -194,22 +271,29 @@ let
                 if gleich:
                     ergaenze(gleich[0], e["children"])
                     continue
-                if all(u in gemerkt or u in in_brave for u in links(e)) and list(links(e)):
+                if all(norm(u) in gemerkt_n or norm(u) in in_brave for u in links(e)) and list(links(e)):
                     continue
                 ziel["children"].append(baue(e))
-            elif e["url"] not in gemerkt and e["url"] not in in_brave:
+                in_brave.update(norm(u) for u in links(e))
+            elif norm(e["url"]) not in gemerkt_n and norm(e["url"]) not in in_brave:
                 ziel["children"].append(baue(e))
+                in_brave.add(norm(e["url"]))
 
 
     vorhanden = {k.get("name"): k for k in leiste.get("children", []) if k.get("type") == "folder"}
     with open("${daten}", encoding="utf-8") as f:
         daten = json.load(f)
+    # "Start" (Startseiten) bekommt keine Links, die schon in einem Themen-Ordner stehen
+    anderswo = {norm(u) for o in daten if "url" not in o and o["name"] not in ("Start", "Meine Lesezeichen") for u in links(o)}
+    for o in daten:
+        if "url" not in o and o["name"] == "Start":
+            o["children"] = [k for k in o["children"] if "url" not in k or norm(k["url"]) not in anderswo]
     neu = []
-    in_leiste = {k.get("url") for k in leiste.get("children", []) if "url" in k}
+    in_leiste = {norm(k.get("url")) for k in leiste.get("children", []) if "url" in k}
     for o in daten:
         if "url" in o:
             # Link direkt in der Leiste: nur einmal eintragen (gelöscht bleibt gelöscht)
-            if o["url"] not in in_leiste and ("leiste:" + o["url"]) not in gemerkt:
+            if norm(o["url"]) not in in_leiste and ("leiste:" + o["url"]) not in gemerkt:
                 neu.append(baue(o))
             continue
         if o["name"] in vorhanden:
@@ -229,6 +313,7 @@ let
     os.replace(datei + ".neu", datei)
     os.makedirs(os.path.dirname(merker), exist_ok=True)
     open(merker, "w").close()
+    open(putz_merker, "w").close()
     print("Lesezeichen in Brave eingetragen.")
   '';
 in
@@ -246,5 +331,10 @@ lib.mkIf e.brave {
     wantedBy = [ "graphical-session-pre.target" ];
     before = [ "graphical-session.target" ];
     serviceConfig = { Type = "oneshot"; ExecStart = "${eintragen}/bin/brave-lesezeichen"; };
+  };
+  # Nach system-apply: neue Lesezeichen sofort, oder sobald Brave geschlossen wird
+  systemd.user.services.brave-lesezeichen-warten = {
+    description = "Neue Lesezeichen in Brave eintragen, sobald Brave zu ist";
+    serviceConfig = { Type = "simple"; ExecStart = "${eintragen}/bin/brave-lesezeichen --warten"; };
   };
 }

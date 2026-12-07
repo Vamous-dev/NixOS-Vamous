@@ -100,6 +100,7 @@ Password not accepted: see [RETTUNG.md](RETTUNG.md).
 | `note` | Opens your notes (`~/Notizen/Notizen.md`) with VS Code keys: `Ctrl+S` save, `Ctrl+Q` close, `Ctrl+Z` undo, `Ctrl+F` find |
 | `note trading` | Opens a separate note file `~/Notizen/trading.md` (any name) |
 | `folders` | Shows what lives where (explanation + tree of Dokumente); `folders 3` goes deeper |
+| `scripts-folder` | Refreshes `Dokumente/Skripte`: every script of the config sorted by topic, each in its own folder with a German README (what it does, when it runs, how to start it). Read-only copies, also refreshed at login and after `system-apply` |
 | `zip-cleanup` | Moves old nixos-config ZIPs to the trash, keeps the newest 3 (`zip-cleanup 5` keeps 5) |
 | `claude` | Claude Code, only in `Dokumente` and the Sierra Chart folder (switches there by itself) |
 | `terminal-claude` | Terminal with two tabs: normal and Claude |

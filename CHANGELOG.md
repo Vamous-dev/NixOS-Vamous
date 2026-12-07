@@ -3,10 +3,29 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Version 5.40: "PC-Leistung" is now called "PC Performance"
+## 2026-12-07 – Version 5.40: alarm on PC and phone, complete command note, PC Performance
 
-- The performance widget on the desktop is now named **PC Performance** (title in the widget
-  and in the widget list). Nothing else changes, it stays where it is.
+**Alarm on PC and phone**
+
+- New alarm menu next to the clock. You set a reminder once on the PC, it rings on the PC
+  **and** on your phone (free app ntfy). Switching it off on one device switches it off on both.
+- The red US news alarms and the fixed alarms from `einstellungen.nix` are included.
+- Set up once: alarm icon → "Connect phone" → scan the QR code. Guide: `anleitung/20-wecker-pc-und-handy.md`.
+- Command `wecker-sync` (set, remove, list, status).
+
+**Command note complete and sorted, English names everywhere**
+
+- The command note on the desktop now lists all commands, sorted into sections (update and
+  system, trading, desktop and widgets, heat and network, notes and AI, programs, Android,
+  disk and rescue).
+- English names for the last German ones: `ai-app`, `ai-window`, `proton-window`,
+  `youtube-window`, `wallpaper-shuffle`, `first-steps`, `notes-sync`. The German names keep
+  working.
+- `COMMANDS.md`: `config-update` is described as it works now (fetches from GitHub).
+
+**PC Performance**
+
+- The performance widget is now named **PC Performance**. It stays where it is.
 
 ## 2026-12-07 – Version 5.39: US news widget, tray icons gone for good, arrangement per monitor, CME lot 100
 

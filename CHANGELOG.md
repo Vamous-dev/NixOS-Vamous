@@ -3,7 +3,7 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Desktop restarts made safe, new command desktop-repair
+## 2026-12-07 – Version 5.51: desktop restarts made safe, new command desktop-repair
 
 - After 5.49 the desktop (panel, wallpaper) could vanish: several helpers (widgets-reload,
   dock and panel tidy-up) could restart the desktop shell at the same time (most likely cause,

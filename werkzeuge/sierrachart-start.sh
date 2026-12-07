@@ -33,6 +33,21 @@ if pgrep -f -i 'SierraChart_64\.exe|SierraChart\.exe' >/dev/null 2>&1; then
     "No window visible? Run 'sierrachart-stop' in the terminal, then click Sierra Chart again." || true
   exit 0
 fi
+# Ironbeam first: you have to log in to Ironbeam every day before Sierra Chart can
+# connect. So if Ironbeam is set up on this PC and not running yet, start it too.
+ironbeam_laeuft() { pgrep -f -i 'ironbeam[^ ]*\.exe' >/dev/null 2>&1; }
+if [[ -n "${INVOCATION_ID:-}" ]] && command -v ironbeam-start >/dev/null 2>&1 && ! ironbeam_laeuft; then
+  # Started by the autostart right after login: Ironbeam's autostart may still be opening.
+  sleep 15
+fi
+if command -v ironbeam-start >/dev/null 2>&1 && ! ironbeam_laeuft; then
+  echo "Starting Ironbeam first ..."
+  # As its own unit, so Ironbeam keeps running when Sierra Chart is closed
+  systemd-run --user --quiet --collect "$(command -v ironbeam-start)" >/dev/null 2>&1 \
+    || setsid -f ironbeam-start >/dev/null 2>&1 </dev/null || true
+  notify-send -t 30000 -i office-chart-line "First log in to Ironbeam" \
+    "Ironbeam is opening. Log in there first, then connect in Sierra Chart (File → Connect to Data Feed)." || true
+fi
 protokoll "SIERRACHART started"
 symbol_holen "$EXE" sierrachart || true
 cd "$ORDNER"

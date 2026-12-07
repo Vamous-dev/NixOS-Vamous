@@ -8,7 +8,7 @@
 # ──────────────────────────────────────────────────────────────────────
 { lib, rustPlatform, fetchgit, fetchNpmDeps, cargo-tauri, nodejs, npmHooks
 , pkg-config, wrapGAppsHook3, openssl, webkitgtk_4_1, glib-networking, libsoup_3
-, librsvg, dbus, aws-lc }:
+, librsvg, dbus, aws-lc, libayatana-appindicator }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "lumo";
@@ -32,12 +32,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   nativeBuildInputs = [ cargo-tauri.hook nodejs npmHooks.npmConfigHook pkg-config wrapGAppsHook3 ];
   # aws-lc: die Krypto-Bibliothek, die nixpkgs für aws-lc-sys vorgibt
-  buildInputs = [ openssl aws-lc webkitgtk_4_1 glib-networking libsoup_3 librsvg dbus ];
+  buildInputs = [ openssl aws-lc webkitgtk_4_1 glib-networking libsoup_3 librsvg dbus libayatana-appindicator ];
   env.AWS_LC_SYS_USE_SYSTEM = "1";
 
   # Nur das Programm bauen, kein .deb/.rpm; Updates kommen über die Config
   tauriBuildFlags = [ "--config" ''{"bundle":{"createUpdaterArtifacts":false},"plugins":{"updater":{"endpoints":[]}}}'' ];
   doCheck = false;
+
+  # Das Tray-Symbol lädt die Bibliothek erst beim Start nach
+  preFixup = ''
+    gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libayatana-appindicator ]})
+  '';
 
   meta = {
     description = "Lumo Desktop, Protons KI-Assistent (inoffiziell gebaut)";

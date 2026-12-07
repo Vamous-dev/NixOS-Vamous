@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.89: Spotify Mini instead of the full Spotify app
+
+- New switch `spotifyMini` (on): the Spotify web player in a small window (420x720,
+  opens at the mouse), pinned in the dock. Search, playlists and playback, works with
+  a free account too. The full Spotify app is off (`spotify = false`).
+- Next/previous/pause: media icon bottom right in the panel (now always visible)
+  and the media keys on the keyboard.
+
 ## 2026-12-07 – Version 4.88: no false "UNCHANGED" alarm after an update
 
 - If the new system is running but a background service like fwupd-refresh fails

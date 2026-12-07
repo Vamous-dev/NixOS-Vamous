@@ -122,7 +122,11 @@ in
     policies = {
       DisableTelemetry = true;
       DisableAppUpdate = true; # Updates kommen mit system-update
-      OfferToSaveLogins = false; # Passwörter gehören in Bitwarden
+      # Mail-Passwörter merken: liegen im Thunderbird-Profil
+      # ~/.thunderbird auf der verschlüsselten Platte, nie im Repo/auf GitHub
+      OfferToSaveLogins = true;
+      PasswordManagerEnabled = true;
+      RequestedLocales = [ "de" ]; # Oberfläche auf Deutsch (Sprachpaket ist dabei)
     };
     preferencesStatus = "default"; # nur Startwerte, du kannst alles ändern
     preferences = {
@@ -131,6 +135,8 @@ in
       "privacy.donottrackheader.enabled" = true;
       "mailnews.message_display.disable_remote_image" = true; # keine Zählpixel
       "mail.collect_email_address_outgoing" = false;
+      "intl.locale.requested" = "de";
+      "signon.rememberSignons" = true; # Passwort beim ersten Abruf merken
     };
   };
 

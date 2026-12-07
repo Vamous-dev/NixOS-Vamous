@@ -209,6 +209,7 @@ let
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>
     <p><b>TASTEN</b></p>
     <p>Alt+S Screenshot · Meta+Umschalt+R Video (Bereich, nochmal = Stopp)</p>
+    <p>Kooha (Aufnahme) liegt auf dem Schreibtisch: Meta+D zeigt ihn</p>
     <p>Meta+Alt+R Video (ganzer Bildschirm) · Meta+H Diktieren</p>
     <p>Meta+G Fenster anordnen · Meta+Y übersetzen · Meta+A Arbeitsfenster</p>
     <p>Meta+Shift+Y – im Chat Deutsch tippen → wird Englisch (dann Enter)</p>

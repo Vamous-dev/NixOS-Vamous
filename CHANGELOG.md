@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.53: Android: F-Droid and Aurora Store (verified), apps come back after a reinstall
+
+- F-Droid and Aurora Store are installed automatically once Android runs (`android-stores`).
+  Before installing, every APK is checked with apksigner: it must be signed by the manufacturer's
+  real key (fingerprints fixed in the config). Wrong key = nothing is installed, red message.
+  Switch: `androidStores`.
+- New private list `androidWiederherstellen` (persoenlich.nix): after a reinstall, `android-restore`
+  (also at the end of the Android setup, start menu "Android-Apps zurückholen") opens every
+  missing app in the right store (Play, F-Droid, Aurora), you click Install. App data does not
+  come back this way. Your apps are already in the list (comes with the ZIP).
+
 ## 2026-12-07 – Version 5.52: dictation that works with one key
 
 - `Meta+H` now runs the new command `dictate` (old name `diktieren`). It starts Handy in the

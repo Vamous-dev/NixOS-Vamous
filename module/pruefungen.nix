@@ -28,7 +28,7 @@ let
     vscodium = "bool"; vscode = "bool"; calibre = "bool"; kindleApp = "bool";
     claudeCode = "bool"; claudeDesktop = "bool"; handy = "bool";
     tradingview = "bool";
-    aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; youtubeFenster = "bool"; bildbearbeitung = "bool"; spotify = "bool"; spotifyMini = "bool"; spotifyMenue = "bool"; cmeLiquiditaet = "bool"; cmeMenge = "int"; cmeStart = "string"; cmeProdukte = "list"; cmeZeitzone = "string"; cmeSammelnUm = "string"; androidMenue = "bool"; androidAusblenden = "list"; kiMenue = "bool"; kiListe = "list"; chatgptApp = "bool";
+    aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; youtubeFenster = "bool"; bildbearbeitung = "bool"; spotify = "bool"; spotifyMini = "bool"; spotifyMenue = "bool"; cmeLiquiditaet = "bool"; cmeMenge = "int"; cmeStart = "string"; cmeProdukte = "list"; cmeZeitzone = "string"; cmeSammelnUm = "string"; androidMenue = "bool"; androidAusblenden = "list"; androidStores = "bool"; androidWiederherstellen = "list"; kiMenue = "bool"; kiListe = "list"; chatgptApp = "bool";
     bottles = "bool"; distrobox = "bool"; appImages = "bool";
     programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
     hintergrundbilder = "bool"; dynamischerHintergrund = "string"; btcChart = "bool"; btcChartSymbol = "string"; btcChartZeitrahmen = "string"; btcChartAdresse = "string";

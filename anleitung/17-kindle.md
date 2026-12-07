@@ -66,6 +66,37 @@ android-install Datei.apk
   der Uhr. Mit deinem Amazon-Konto anmelden, Hörbücher herunterladen, fertig.
 - App deinstallieren: im Startmenü Rechtsklick auf die App > "App-Einstellungen" > Deinstallieren.
 
+## F-Droid und Aurora Store (ohne Google)
+
+Beide kommen automatisch dazu, sobald Android einmal läuft (oder im Terminal `android-stores`).
+Vor der Installation wird jede Datei geprüft: Sie muss mit dem **echten Schlüssel des
+Herstellers** signiert sein. Die Prüfsummen (SHA-256) stehen fest in der Config:
+
+- F-Droid: `43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab`
+  (veröffentlicht auf f-droid.org, "Release Channels and Signing Keys")
+- Aurora Store: `4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f`
+  (veröffentlicht im README von gitlab.com/AuroraOSS/AuroraStore, Download von dort)
+
+Passt der Schlüssel nicht, wird **nichts** installiert und eine rote Meldung erscheint.
+Updates holen sich beide danach selbst. Android installiert ein Update nur, wenn es mit
+demselben Schlüssel signiert ist. Eine APK selbst prüfen:
+
+```
+android-stores --check Datei.apk fdroid
+```
+
+Schalter: `androidStores` in `einstellungen.nix`.
+
+## Nach einer Neuinstallation: Apps zurückholen
+
+Deine Android-Apps stehen in der Liste `androidWiederherstellen` in `persoenlich.nix`
+(privat, kommt nie auf GitHub). Am Ende der Android-Einrichtung (oder Startmenü
+"Android-Apps zurückholen", Terminal `android-restore`) öffnet sich jede fehlende App
+nacheinander im richtigen Store. Du klickst nur **Installieren**, dann Enter.
+Ganz ohne Klick geht es nicht: Android fragt bei jeder App selbst nach.
+Deine Daten in den Apps (Anmeldungen, Wallets, 2FA-Codes) kommen so NICHT zurück:
+die sicherst du in der jeweiligen App (z.B. Aegis: Export, Wallets: Seed-Wörter).
+
 ## Tastatur und Passwörter
 
 Einmalig nach dem Update stellt `android-fix` Android ein (geht beim nächsten Kindle-Klick von

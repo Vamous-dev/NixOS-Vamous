@@ -158,6 +158,9 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `android-clipboard-push --test` | Checks that Android has the same clipboard as the PC (an Android app must be open) |
 | `audible` | Audible (Android app). First time: opens the Play Store to install it |
 | `android-apps` | Lists the installed Android apps (what the Android menu next to the clock shows) |
+| `android-stores` | Installs F-Droid and Aurora Store, only if the manufacturer's signing key matches |
+| `android-stores --check file.apk fdroid` | Checks whether an APK is signed by the real F-Droid (or `aurora`) key |
+| `android-restore` | After a reinstall: opens every missing Android app from your list in its store, you click Install |
 | `android-apps menu` | Opens the Android menu as a small window (same as the dock icon "Android-Apps") |
 | `android-start package.name` | Starts any installed Android app (starts Android first if needed) |
 | `android-install file.apk` | Installs an Android app from an APK file (or double-click it in Dolphin) |

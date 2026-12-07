@@ -55,7 +55,7 @@ def menue():
         starten(FENSTER)
     else:  # GNOME: dort sitzt das Menü oben rechts
         starten(["notify-send", "-a", "KI", "KI-Menü",
-                 "Das KI-Menü ist oben rechts (Symbol mit dem Funkeln)."])
+                 "Das KI-Menü ist oben rechts (Symbol mit der Schrift AI)."])
 
 
 def oeffnen(ki_id):

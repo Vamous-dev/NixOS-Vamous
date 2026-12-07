@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.wetter",
+        "Name": "Wetter (ohne Ort)",
+        "Description": "Wetter und 7-Tage-Vorschau, zeigt nie den Ortsnamen an",
+        "Icon": "weather-clear",
+        "Category": "Environment and Weather",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

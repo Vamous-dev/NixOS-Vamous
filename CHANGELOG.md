@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.26: YouTube window in the dock, clock repair button
+
+- **YouTube** now sits in the dock where FreeTube was: YouTube in its own small window
+  (Brave app mode with its own profile, separate from your normal Brave, Shields block ads,
+  no passwords saved). Reason: FreeTube shows error 403 since mid-November, a known YouTube
+  problem without a fix yet. FreeTube stays installed and keeps updating; `freetube-repair`
+  says so. Switch: `youtubeFenster`.
+- `dock-reset` also puts the new clock in place if the panel still shows KDE's old clock
+  (with "GMT-5" style names).
+
 ## 2026-12-07 – Version 5.25: new Brave bookmarks also without logging out
 
 - New bookmark folders (like **CME**) and links used to arrive only at the next login, and

@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Fix: CME Liquidity Tool and BTC chart widgets did not load
+
+- The desktop shell could not find the Qt WebEngine module ("module QtWebEngine is not
+  installed"), so web widgets stayed empty. The shell now gets the path itself
+  (module/plasma-webengine.nix); after the update the desktop restarts once by itself.
+
 ## 2026-12-07 – Version 5.20: Spotify without a window, dock fix, world clocks in the panel, temperature curve, trade recording on the backup PC, YouTube in Brave
 
 **Spotify menu plays without any window**

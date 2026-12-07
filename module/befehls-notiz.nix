@@ -52,6 +52,7 @@ let
         { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
         { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
         { befehl = "desktop-save-layout"; text = "Widget-Positionen merken, Updates verschieben nichts mehr"; }
+        { befehl = "desktop-switch"; text = "Oberfläche wechseln: plasma / gnome / cosmic"; }
       ];
     }
     # ── Tab "Shortcuts" (tab = 1) ──

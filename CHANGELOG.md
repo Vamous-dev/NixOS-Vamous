@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.88: no false "UNCHANGED" alarm after an update
+
+- If the new system is running but a background service like fwupd-refresh fails
+  (e.g. because polkit restarts at that moment), system-apply/config-update now say
+  so honestly: "The new system IS running", name the service, and still finish
+  (commit + GitHub upload). Before, it wrongly said "Your running system is UNCHANGED".
+
 ## 2026-12-07 – Version 4.87: command note gets a "Shortcuts" tab, uses less memory
 
 - New tab "Shortcuts": all keyboard shortcuts (recording, translating, programs,

@@ -3,9 +3,10 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Bigger panel clock, Bitwarden and Claude into the tray menu
+## 2026-12-07 – Bigger panel clock, Bitwarden, Claude and Contacts out of the panel
 
 - Time and date of the panel clock are bigger (time semi-bold, date clearly readable).
+- The "Contacts" widget next to the clock is gone (Merkuro, unused, removed).
 - Bitwarden and Claude go into the small arrow menu next to the clock. Both share one
   tray name (Electron), so they are hidden only when both are on `leisteAusblenden`.
 

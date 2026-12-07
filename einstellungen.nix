@@ -129,7 +129,10 @@
   #   "trading-pc" = hier (wie bisher)   "backup-pc" = auf dem Backup-PC über die Elgato
   #   "beide"      = auf beiden (zum Ausprobieren, bis der Backup-PC sicher läuft)
   tradeAufnahmeOrt = "backup-pc";
-  tradeAufnahmeRueckfall = true; # Backup-PC aus oder nimmt nicht auf: dieser PC nimmt auf (mit Meldung)
+  tradeAufnahmeRueckfall = false; # true = ist der Backup-PC aus oder nimmt nicht auf, nimmt dieser PC auf.
+                                  # false = dieser PC nimmt nie auf; dann kommt eine dringende Meldung „kein Video“
+  tradeAufnahmeVorlauf = false; # true = Backup-PC hält ständig die letzten 30 s im Speicher und speichert sie
+                                #        beim Einstieg mit (eigene Datei _Vorlauf). false = erst ab Einstieg
   tradeAufnahmeEmpfaenger = false; # NUR am Backup-PC mit NixOS: nimmt die Elgato auf, wenn der Trading-PC es sagt
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

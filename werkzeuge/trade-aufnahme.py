@@ -14,14 +14,16 @@ Einstellungen über Umgebungsvariablen (alle optional):
   BILDRATE=30              Bilder pro Sekunde
   ZEIT_TRENNER=:           Zeichen zwischen Stunde und Minute im Dateinamen
   ORT=trading-pc           wo aufgenommen wird: trading-pc | backup-pc | beide
-  RUECKFALL=1              1 = ist der Backup-PC aus oder nimmt nicht auf, nimmt dieser PC auf
+  RUECKFALL=0              1 = ist der Backup-PC aus oder nimmt nicht auf, nimmt dieser PC auf
+  VORLAUF=0                1 = Backup-PC hält die letzten 30 s im Speicher und speichert sie beim Einstieg
 
-Backup-PC (ORT=backup-pc oder beide): Dieser PC ruft alle 2 Sekunden ins Heimnetz
-(UDP-Broadcast, Port 47812), ob gerade ein Trade offen ist und wie das Video heißen soll.
+Backup-PC (ORT=backup-pc oder beide): Dieser PC ruft ins Heimnetz (UDP-Broadcast, Port 47812),
+ob gerade ein Trade offen ist und wie das Video heißen soll: sofort bei jeder Änderung, sonst
+alle 10 Sekunden als Lebenszeichen (im Trade alle 2 Sekunden). Eine Nachricht ist ~150 Byte.
 Der Backup-PC (Windows: windows/trade-aufnahme-empfaenger.ps1 mit OBS und der Elgato,
 NixOS: werkzeuge/trade-aufnahme-empfaenger.py) startet und stoppt dann dort die Aufnahme
-und meldet alle 3 Sekunden zurück, ob er bereit ist und aufnimmt. Kommt keine Antwort,
-nimmt dieser PC selbst auf (Rückfall) und sagt das mit einer Meldung.
+und meldet genauso oft zurück, ob er bereit ist und aufnimmt. Kommt keine Antwort, gibt es eine dringende Meldung
+(mit RUECKFALL=1 nimmt dann dieser PC selbst auf).
 
 Dateiname: Tag.Monat.Jahr_Stunde:Minute_Trade-Nr, z. B. 1.4.26_20:41_Trade-1.mp4
 (Startzeit des Trades, Nummer zählt pro Tag ab 1).
@@ -51,10 +53,12 @@ BILDSCHIRM = os.environ.get("BILDSCHIRM", "haupt")
 BILDRATE = int(os.environ.get("BILDRATE", "30"))
 ZEIT_TRENNER = os.environ.get("ZEIT_TRENNER", ":")
 ORT = os.environ.get("ORT", "trading-pc")
-RUECKFALL = os.environ.get("RUECKFALL", "1") == "1"
+RUECKFALL = os.environ.get("RUECKFALL", "0") == "1"
+VORLAUF = os.environ.get("VORLAUF", "0") == "1"
 NETZ_PORT = 47812
 ANTWORT_FRIST = 12.0   # so lange darf der Backup-PC zum Bestätigen des Starts brauchen
-WEG_NACH = 15.0        # ohne Rückmeldung so lange gilt der Backup-PC als aus
+WEG_NACH = 35.0        # ohne Rückmeldung so lange gilt der Backup-PC als aus (er meldet sich alle 10 s)
+WEG_IM_TRADE = 10.0    # während er aufnimmt, meldet er sich alle 2 s
 ABFRAGE_ALLE = 2.0  # Sekunden zwischen vollständigen Positionsabfragen (Sicherheitsnetz)
 
 
@@ -347,7 +351,8 @@ class Backup:
         self.offen, self.name, self.start = False, "", 0.0
 
     def da(self):
-        return time.time() - self.status_zeit < WEG_NACH
+        grenze = WEG_IM_TRADE if self.status.get("aufnahme") else WEG_NACH
+        return time.time() - self.status_zeit < grenze
 
     def bereit(self):
         return self.da() and bool(self.status.get("bereit"))
@@ -362,9 +367,9 @@ class Backup:
 
     def tick(self):
         jetzt = time.time()
-        if jetzt - self.gesendet >= (1.0 if self.offen else 2.0):
+        if jetzt - self.gesendet >= (2.0 if self.offen else 10.0):
             text = json.dumps({"app": "trade-aufnahme", "pc": self.ich, "offen": self.offen,
-                               "name": self.name, "start": int(self.start)})
+                               "name": self.name, "start": int(self.start), "vorlauf": VORLAUF})
             for ziel in ("255.255.255.255", self.adresse):
                 if ziel:
                     try:
@@ -521,7 +526,8 @@ def main():
                            "Aufnahme läuft deshalb hier." if RUECKFALL else "Dieser Trade wird NICHT aufgenommen!",
                            dringend=True)
                     backup_gemeldet = True
-                melden("Aufnahme läuft", f"{symbol} {menge:+g} ({konto}) – auf " + (" und ".join(wo) or "keinem PC"))
+                if wo:
+                    melden("Aufnahme läuft", f"{symbol} {menge:+g} ({konto}) – auf " + " und ".join(wo))
             elif offen:
                 flat_seit = None
                 # Backup-PC bestätigt den Start nicht oder fällt mitten im Trade aus: Rückfall
@@ -548,7 +554,10 @@ def main():
                     if not video and netz is not None and not backup_gemeldet:
                         video = "Backup-PC: " + name.replace(":", ".")
                     buch.speichern(video)
-                    melden("Flat – Aufnahme gespeichert", video or "(keine Aufnahme)")
+                    if video:
+                        melden("Flat – Aufnahme gespeichert", video)
+                    else:
+                        melden("Flat", "Von diesem Trade gibt es kein Video.")
             elif buch.fertig and not buch.laufend:
                 buch.speichern("")  # Trade ohne Video (Aufnahme ging nicht)
         except (OSError, ConnectionError, RuntimeError) as fehler:

@@ -15,10 +15,13 @@ Sierra Chart ─► „flat“          ──────────►  OBS s
 ## Woher weiß der PC, dass du gerade einen Trade gemacht hast?
 
 Sierra Chart hat eine eingebaute Schnittstelle („DTC-Server“), über die andere Programme auf
-demselben PC deine Positionen abfragen dürfen. Der Trading-PC fragt dort alle 2 Sekunden
-„Ist eine Position offen?“ und bekommt Änderungen zusätzlich sofort gemeldet. Sobald eine Position
-offen ist, geht innerhalb von etwa 1 Sekunde „Trade offen“ an den Backup-PC. Er **liest nur**,
-er sendet nie Orders, und von außen ist die Schnittstelle nicht erreichbar.
+demselben PC deine Positionen abfragen dürfen. Sierra Chart meldet neue Positionen dort sofort;
+zur Sicherheit fragt der Trading-PC zusätzlich alle 2 Sekunden nach. Das passiert nur innerhalb
+des Trading-PCs und kostet praktisch nichts.
+Übers Heimnetz gehen nur winzige Meldungen (je etwa 150 Byte): sofort bei „Trade offen“ und
+„flat“, sonst alle 10 Sekunden ein Lebenszeichen, damit beide wissen, dass der andere da ist.
+Der Trading-PC **liest nur**, er sendet nie Orders, und von außen ist die Schnittstelle nicht
+erreichbar.
 
 **Einmalig in Sierra Chart einschalten (am Trading-PC):**
 **Global Settings → Sierra Chart Server Settings** → Reiter **DTC Protocol Server**:
@@ -35,8 +38,9 @@ OK klicken, fertig. (Dasselbe steht in anleitung/06-sierra-chart.md.)
 
 ## Vorlauf: die Sekunden VOR dem Einstieg
 
-Weil die Aufnahme erst startet, wenn die Position schon offen ist, würde der Moment vor dem
-Einstieg fehlen. Deshalb hält OBS am Backup-PC ständig die **letzten 30 Sekunden** im
+**Standard: aus.** Die Aufnahme beginnt etwa 1 bis 3 Sekunden nach dem Einstieg, vorher läuft
+am Backup-PC nichts mit. Wer auch den Moment davor sehen will, schaltet am Trading-PC
+`tradeAufnahmeVorlauf = true;` ein. Dann hält OBS am Backup-PC ständig die **letzten 30 Sekunden** im
 Arbeitsspeicher („Wiederholungspuffer“). Beim Einstieg wird dieser Puffer gespeichert, also hast
 du pro Trade **zwei Dateien**:
 
@@ -46,9 +50,13 @@ du pro Trade **zwei Dateien**:
 Was es kostet: Der Backup-PC kodiert das Elgato-Bild **dauerhaft** mit (meist über die
 Grafikkarte, also wenig Last) und braucht dafür etwa 100 bis 500 MB Arbeitsspeicher. Auf der
 Platte landet nur etwas, wenn wirklich ein Trade stattfindet. Der Trading-PC merkt davon nichts.
-Länger oder kürzer: oben in `trade-aufnahme-empfaenger.ps1` die Zahl bei `$Vorlauf` ändern
-(0 = aus), dann `trade-aufnahme-einrichten.cmd` nochmal doppelklicken.
-Fällt der Backup-PC aus und der Trading-PC springt ein, gibt es dort keinen Vorlauf.
+Schaltest du ihn wieder aus, hält OBS sofort an (nichts läuft mehr mit). Länge ändern: oben in
+`trade-aufnahme-empfaenger.ps1` die Zahl bei `$Vorlauf`, dann `trade-aufnahme-einrichten.cmd`
+nochmal doppelklicken.
+
+**Verzögerung:** Sierra Chart meldet eine neue Position sofort, die Nachricht ins Heimnetz braucht
+Millisekunden, OBS startet in etwa einer Sekunde. Insgesamt fehlen ohne Vorlauf also etwa die
+ersten 1 bis 3 Sekunden nach dem Einstieg.
 
 ## Warum OBS und nicht das Elgato-Programm?
 
@@ -92,10 +100,11 @@ Entfernen: `trade-aufnahme-entfernen.cmd` doppelklicken. Der Trading-PC nimmt da
 
 | Schalter | Bedeutung |
 |---|---|
-| `tradeAufnahmeOrt = "backup-pc";` | Backup-PC nimmt auf (Standard) |
+| `tradeAufnahmeOrt = "backup-pc";` | nur der Backup-PC nimmt auf (Standard, dein Wunsch) |
 | `tradeAufnahmeOrt = "beide";` | beide PCs nehmen auf: zum Ausprobieren in den ersten Tagen |
 | `tradeAufnahmeOrt = "trading-pc";` | wie früher, nur der Trading-PC |
-| `tradeAufnahmeRueckfall = true;` | ist der Backup-PC aus oder nimmt nicht auf, nimmt der Trading-PC auf |
+| `tradeAufnahmeRueckfall = false;` | Standard: der Trading-PC nimmt nie auf. `true` = er springt ein, wenn der Backup-PC aus ist |
+| `tradeAufnahmeVorlauf = false;` | Standard: Aufnahme erst ab Einstieg, vorher läuft am Backup-PC nichts mit. `true` = 30 s Vorlauf (siehe oben) |
 
 Danach wie immer `system-apply`.
 
@@ -103,17 +112,19 @@ Danach wie immer `system-apply`.
 
 Das ist fest geregelt, und du siehst es immer oben rechts:
 
+Standard (`tradeAufnahmeRueckfall = false;`): Der Trading-PC nimmt **nie** auf.
+
 | Lage | Was passiert | Meldung am Trading-PC |
 |---|---|---|
 | Backup-PC an und bereit | Backup-PC nimmt auf | „Aufnahme läuft … auf BACKUP-PC“ |
-| Backup-PC aus / nicht im Netz | Trading-PC nimmt sofort selbst auf | „Backup-PC aus oder nicht erreichbar: Aufnahme läuft deshalb hier“ |
-| Backup-PC an, aber OBS/Elgato geht nicht | Trading-PC nimmt selbst auf | „Backup-PC Kein Bild von der Elgato …“ (der Grund) |
-| Backup-PC bestätigt den Start nicht innerhalb von 12 Sekunden | Trading-PC springt ein | „Backup-PC nimmt nicht auf: Aufnahme läuft ab jetzt hier“ |
-| Backup-PC fällt mitten im Trade aus | Trading-PC nimmt den Rest des Trades auf | „Backup-PC nicht mehr erreichbar …“ |
+| Backup-PC aus / nicht im Netz | **kein Video** von diesem Trade | dringend: „Backup-PC aus oder nicht erreichbar: Dieser Trade wird NICHT aufgenommen!“ |
+| Backup-PC an, aber OBS/Elgato geht nicht | **kein Video** | dringend, mit dem Grund (z. B. „Kein Bild von der Elgato“) |
+| Backup-PC bestätigt den Start nicht innerhalb von 12 Sekunden | **kein Video** | dringend: „Backup-PC nimmt nicht auf …“ |
+| Backup-PC fällt mitten im Trade aus | Video bis zum Ausfall | dringend: „Backup-PC nicht mehr erreichbar …“ |
 | Trading-PC verliert mitten im Trade das WLAN | Backup-PC nimmt weiter auf (bis „flat“ kommt, höchstens 10 Minuten Funkstille) | – |
 
-Mit `tradeAufnahmeRueckfall = false;` springt der Trading-PC nie ein; dann kommt in diesen Fällen
-eine **dringende** Meldung „Dieser Trade wird NICHT aufgenommen!“.
+Mit `tradeAufnahmeRueckfall = true;` springt in den Fällen mit „kein Video“ stattdessen der
+Trading-PC ein und nimmt selbst auf.
 
 Außerdem kommt eine Meldung, sobald der Backup-PC auftaucht („Backup-PC bereit“) oder verschwindet.
 

@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.48: PC Performance looks like the system monitor
+
+- The **PC Performance** window from the dock now has the scope of the KDE system monitor
+  overview, in a darker, more compact look: rings for CPU (with performance and efficiency
+  cores and every core), graphics, RAM and swap; cards for disks (read/write and how full),
+  network and temperature with a 10-minute curve; chips for temperature, watts, fan and clock;
+  a program table with CPU, memory, read and write (click a column to sort).
+  "Systemmonitor ↗" opens the KDE system monitor (network per program is only there).
+- Light: the program table is only measured while the window is open.
+- Program names: wrapped KDE programs show their real name (no more ".plasmashell-wr").
+
 ## 2026-12-07 – Version 5.47: example bookmarks neutral, safer takeover of a cleaned history
 
 - The public example file `persoenlich-beispiel.nix` no longer contains the router address

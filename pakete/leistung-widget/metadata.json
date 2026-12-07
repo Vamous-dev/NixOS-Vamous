@@ -2,7 +2,7 @@
     "KPlugin": {
         "Id": "org.nixosconfig.leistung",
         "Name": "PC Performance",
-        "Description": "CPU (Leistungs- und Effizienzkerne), Arbeitsspeicher, Grafik und Temperatur mit kleinen Kurven der letzten 10 Minuten",
+        "Description": "PC Performance: CPU, Grafik, Arbeitsspeicher, Datenträger, Netz, Temperatur und Programme – klappt aus dem Dock auf",
         "Icon": "nixos-pc-performance",
         "Category": "System Information",
         "License": "MIT",

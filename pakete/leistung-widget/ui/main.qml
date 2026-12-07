@@ -1,7 +1,7 @@
-// Plasma-Hülle des Leistungs-Widgets. Aussehen steht in Leistung.qml.
-// Misst NICHT selbst: liest alle 5 Sekunden dieselbe kleine Datei wie das
-// Temperatur-Widget ($XDG_RUNTIME_DIR/pc-temperatur.json, schreibt der PC-Wächter).
-// Klick = KDE-Systemmonitor (zeigt jedes Programm einzeln).
+// PC Performance: Fenster, das das Dock-Symbol aufklappt (plasmawindowed). Aussehen in Performance.qml.
+// Misst NICHT selbst: liest alle 5 Sekunden $XDG_RUNTIME_DIR/pc-temperatur.json (schreibt der
+// PC-Wächter) und berührt dabei pc-performance-offen. Nur solange diese Datei frisch ist, rechnet
+// der Wächter die Programm-Tabelle; ist das Fenster zu, läuft dafür nichts.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -14,7 +14,7 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
 
     property string daten: ""
-    readonly property string leseBefehl: "cat \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/pc-temperatur.json\" 2>/dev/null; true"
+    readonly property string leseBefehl: "R=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}\"; touch \"$R/pc-performance-offen\"; cat \"$R/pc-temperatur.json\" 2>/dev/null; true"
 
     P5Support.DataSource {
         id: leser
@@ -30,22 +30,21 @@ PlasmoidItem {
         onTriggered: leser.connectSource(root.leseBefehl)
     }
 
-    // Passt sich der Größe an: wird das Miniprogramm größer oder kleiner gezogen,
-    // wächst oder schrumpft der ganze Inhalt mit (Grundgröße 360 × 530).
+    // Wächst mit, wenn das Fenster größer gezogen wird (Grundgröße 780 × 640)
     fullRepresentation: Item {
-        Layout.minimumWidth: 200
-        Layout.minimumHeight: 295
-        Layout.preferredWidth: 360
-        Layout.preferredHeight: 530
-        Leistung {
-        readonly property real zoomRoh: Math.max(0.3, Math.min(parent.width / 360, parent.height / 530))
-        zoom: Math.abs(zoomRoh - 1) < 0.06 ? 1 : zoomRoh
-        width: parent.width / zoom
-        height: parent.height / zoom
-        scale: zoom
-        transformOrigin: Item.TopLeft
-        json: root.daten
-        onOeffnen: leser.connectSource("plasma-systemmonitor >/dev/null 2>&1 & # " + Date.now())
+        Layout.minimumWidth: 520
+        Layout.minimumHeight: 430
+        Layout.preferredWidth: 780
+        Layout.preferredHeight: 640
+        Performance {
+            readonly property real zoomRoh: Math.max(0.5, Math.min(parent.width / 780, parent.height / 640))
+            zoom: Math.abs(zoomRoh - 1) < 0.04 ? 1 : zoomRoh
+            width: parent.width / zoom
+            height: parent.height / zoom
+            scale: zoom
+            transformOrigin: Item.TopLeft
+            json: root.daten
+            onSystemmonitor: leser.connectSource("plasma-systemmonitor >/dev/null 2>&1 & # " + Date.now())
         }
     }
 }

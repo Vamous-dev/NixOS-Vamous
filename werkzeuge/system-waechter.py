@@ -90,6 +90,7 @@ NAMEN = {
     "fwupdmgr": "Firmware-Prüfung (fwupd)", "flatpak": "Flatpak-Update", "flatpak-system-": "Flatpak-Update",
     "mpv": "mpv (Video)", "haruna": "Haruna (Video)", "crow": "Crow Translate",
     "systemd-journal": "System-Protokoll (journald)",
+    "claude-desktop": "Claude", "terminal-wave": "Wave", "crow": "Crow Translate",
     "QtWebEngineProc": "Web-Widgets (BTC-Chart, CME)", "dockerd": "Docker", "containerd": "Docker",
 }
 WEB_WIDGETS = "Web-Widgets (BTC-Chart, CME)"
@@ -123,8 +124,8 @@ def lesbarer_name(comm, uid, container):
     if uid in BAUER or uid >= 872415232:  # auto-allocate-uids
         return "NixOS-Update: Programme werden gebaut (Compiler)"
     name = comm
-    if name.startswith(".") and "-wrap" in name:  # .brave-wrapped → brave
-        name = name[1:].split("-wrap")[0]
+    if name.startswith("."):  # .brave-wrapped / .plasmashell-wr (auf 15 Zeichen gekürzt) → brave / plasmashell
+        name = re.sub(r"-w(r(a(p(p(ed?)?)?)?)?)?$", "", name[1:])
     if name in NAMEN:
         return NAMEN[name]
     for anfang, lesbar in (("brave", "Brave"), ("chrome", "Brave/Chromium"), ("wine", "Wine (Windows-Programme)"),
@@ -1190,6 +1191,56 @@ def luefter_upm():
     return None
 
 
+OFFEN_MERKER = LAUF + "/pc-performance-offen"  # das Dock-Fenster berührt die Datei, solange es offen ist
+
+
+def performance_offen():
+    try:
+        return time.time() - os.path.getmtime(OFFEN_MERKER) < 15
+    except OSError:
+        return False
+
+
+def io_bytes(pid):
+    """(gelesen, geschrieben) eines Prozesses – nur bei eigenen Programmen lesbar."""
+    lesen = schreiben = 0
+    try:
+        with open(f"{PROC}/{pid}/io") as f:
+            for zeile in f:
+                if zeile.startswith("read_bytes:"):
+                    lesen = int(zeile.split()[1])
+                elif zeile.startswith("write_bytes:"):
+                    schreiben = int(zeile.split()[1])
+    except (OSError, ValueError, IndexError):
+        return None
+    return lesen, schreiben
+
+
+def platten():
+    """Belegung der echten Laufwerke: [[Name, belegt GB, gesamt GB], …] (ohne /boot, ohne Doppelte)."""
+    gesehen, liste = set(), []
+    for zeile in _datei_lesen(PROC + "/mounts").splitlines():
+        t = zeile.split()
+        if len(t) < 3 or not t[0].startswith("/dev/") or t[1].startswith(("/boot", "/efi", "/nix/store", "/run", "/var/lib/waydroid")):
+            continue
+        if t[2] in ("squashfs", "iso9660", "tmpfs"):
+            continue
+        ort = t[1].replace("\\040", " ")
+        try:
+            st = os.statvfs(ort)
+            dev = os.stat(ort).st_dev
+        except OSError:
+            continue
+        if dev in gesehen or st.f_blocks * st.f_frsize < 2e9:
+            continue
+        gesehen.add(dev)
+        ges = st.f_blocks * st.f_frsize / 1e9
+        frei = st.f_bavail * st.f_frsize / 1e9
+        name = {"/": "System", "/home": "Persönlich"}.get(ort, os.path.basename(ort) or ort)
+        liste.append([name, round(ges - frei), round(ges)])
+    return liste[:4]
+
+
 class Kurve:
     """Alle 5 s: Temperatur, CPU (gesamt, P- und E-Kerne), Arbeitsspeicher und Grafik
     in eine kleine Datei im Arbeitsspeicher (tmpfs). Nur ein paar Dateien lesen,
@@ -1202,6 +1253,33 @@ class Kurve:
         self.gpu_ruhe, self.gpu_takt, self.gpu_max = _gpu_dateien()
         self.gpu_vorher = (_zahl(self.gpu_ruhe), time.monotonic()) if self.gpu_ruhe else None
         self.zaehler_vorher = (time.monotonic(), datentraeger(), netz())
+        self.prog_vorher = None  # nur solange das Dock-Fenster offen ist
+
+    def programme(self):
+        """Programm-Tabelle wie im Systemmonitor: Name, CPU %, RAM MB, Lesen/Schreiben MB/s.
+        Läuft NUR, solange das PC-Performance-Fenster offen ist."""
+        jetzt = time.monotonic()
+        nun = prozesse()
+        io = {pid: io_bytes(pid) for pid in nun}
+        alt = self.prog_vorher
+        self.prog_vorher = (jetzt, nun, io)
+        if not alt:
+            return []
+        dt = max(jetzt - alt[0], 0.1)
+        cpu = verbrauch(alt[1], nun, dt)
+        tabelle = {}
+        for pid, (_t, name, rss, _u) in nun.items():
+            z = tabelle.setdefault(name, [name, 0.0, 0.0, 0.0, 0.0])
+            z[2] += rss
+            a, b = alt[2].get(pid), io.get(pid)
+            if a and b and alt[1].get(pid, (0, name))[1] == name:
+                z[3] += max(b[0] - a[0], 0) / dt / 1048576
+                z[4] += max(b[1] - a[1], 0) / dt / 1048576
+        for name, wert in cpu.items():
+            if name in tabelle:
+                tabelle[name][1] = wert
+        zeilen = sorted(tabelle.values(), key=lambda z: -z[2])[:16]
+        return [[n, round(c, 1), round(r), round(le, 2), round(sc, 2)] for n, c, r, le, sc in zeilen]
 
     def raten(self):
         """Datenträger MB/s, Netz MB/s und Watt seit dem letzten Takt."""
@@ -1250,14 +1328,22 @@ class Kurve:
         ram_pz = round(100 * ram / ram_ges) if ram_ges else None
         g_last, g_takt, g_max = self.gpu()
         mhz = takt_mhz()
-        # Punkt: Zeit, Temperatur, CPU %, P %, E %, RAM %, GPU %
+        raten = self.raten()
+        # Punkt: Zeit, Temperatur, CPU %, P %, E %, RAM %, GPU %, Netz MB/s, Platte MB/s
         self.punkte = (self.punkte + [[round(jetzt), round(t) if t is not None else None, last,
-                                       p_last, e_last, ram_pz, g_last]])[-PUNKTE:]
+                                       p_last, e_last, ram_pz, g_last,
+                                       round(raten["netzRein"] + raten["netzRaus"], 2),
+                                       round(raten["leseMB"] + raten["schreibMB"], 2)]])[-PUNKTE:]
         leistung = {"p": p_last, "e": e_last, "pAnzahl": len(P_KERNE), "eAnzahl": len(E_KERNE),
                     "kerne": KERNE, "mhz": mhz[0], "mhzMax": mhz[1],
                     "ram": ram, "ramGesamt": ram_ges, "swap": swap,
                     "gpu": g_last, "gpuMhz": g_takt, "gpuMhzMax": g_max,
-                    "jeKern": je_kern, "luefter": luefter_upm(), **self.raten()}
+                    "jeKern": je_kern, "luefter": luefter_upm(), "temp": t, **raten}
+        if performance_offen():
+            leistung["programme"] = self.programme()
+            leistung["platten"] = platten()
+        else:
+            self.prog_vorher = None
         if hitze and hitze.verlauf:
             letzte = hitze.verlauf[-1]
             leistung["cpuTop"] = letzte.get("cpuFein", [])

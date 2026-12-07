@@ -36,6 +36,7 @@
     { name = "OneNote"; url = "https://www.onenote.com/notebooks"; } # keine Linux-App von Microsoft
     { name = "DeepL"; url = "https://www.deepl.com/translator"; }
     { name = "GitHub"; url = "https://github.com"; }
+    { name = "Meine NixOS-Config (GitHub)"; url = "https://github.com/Vamous-dev/NixOS-Vamous"; }
     # Router: du hattest "92.168.0.1" geschrieben, gemeint ist sicher 192.168.0.1.
     # Falls die Seite nicht lädt, steht die richtige Adresse unten auf dem Router.
     { name = "Router"; url = "http://192.168.0.1/index.html"; }

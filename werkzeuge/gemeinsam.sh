@@ -421,27 +421,25 @@ spur_an() {
   printf '\n=== %s %s ===\n' "$name" "$(date '+%d.%m.%Y %H:%M:%S')" >&9
   set -E -x
   # shellcheck disable=SC2154
-  trap 'rc=$?; set +x; rot "Stopped: $BASH_COMMAND (line $LINENO, code $rc)"; echo "Please run trading-log and send the result to Claude."; notify-send -u critical "'"$name"'" "Stopped: $BASH_COMMAND (code $rc). Run trading-log." 2>/dev/null || true' ERR
+  trap 'rc=$?; set +x; rot "Stopped: $BASH_COMMAND (line $LINENO, code $rc)"; echo "Please run trading-log and send the result to Claude."; notify-send -a "'"$name"'" -u critical "'"$name"' abgebrochen" "Bei: $BASH_COMMAND (Code $rc). Im Terminal trading-log eingeben und das Ergebnis an Claude schicken." 2>/dev/null || true' ERR
 }
 
-# Echtes Programm-Symbol aus der .exe holen (dasselbe, das Windows zeigt) und für
-# Dock/Startmenü verwenden (eigener Starter in ~/.local/share/applications mit diesem
-# Bild). Nur einmal. Klappt es nicht, bleibt das Symbol aus der Konfiguration.
+# Echtes Programm-Symbol aus der .exe holen (bei Sierra Chart die Weltkugel, wie unter
+# Windows) und für Dock/Startmenü verwenden (eigener Starter in
+# ~/.local/share/applications mit diesem Bild). Klappt es nicht, bleibt das Symbol aus
+# der Konfiguration.
 symbol_holen() {
   local exe="$1" id="$2" ordner png starter
   ordner="$HOME/.local/share/icons/trading"
-  png="$ordner/$id-v2.png"
+  png="$ordner/$id-v3.png"
   starter="$HOME/.local/share/applications/$id.desktop"
   [[ -s "$png" ]] && grep -qs "icons/trading/$id" "$starter" && return 0
   command -v wrestool >/dev/null || return 0
   mkdir -p "$ordner" "$(dirname "$starter")"
   local tmp; tmp="$(mktemp -d)"
-  # Windows nimmt als Programm-Symbol die ERSTE Symbolgruppe der .exe
-  local erste name
-  erste="$(wrestool -l -t 14 "$exe" 2>/dev/null | head -n 1 || true)"
-  name="$(sed -n 's/.*--name=\([^ ]*\).*/\1/p' <<<"$erste")"
-  name="${name//\'/}"
-  if [[ -n "$name" ]] && wrestool -x -t 14 -n "$name" "$exe" -o "$tmp" 2>/dev/null; then
+  # Alle Symbolgruppen der .exe auspacken und das größte Bild nehmen: bei Sierra Chart
+  # ist das die Weltkugel, die Windows auf dem Schreibtisch zeigt.
+  if wrestool -x -t 14 "$exe" -o "$tmp" 2>/dev/null; then
     local ico groesste
     for ico in "$tmp"/*.ico; do
       [[ -e "$ico" ]] || continue
@@ -450,7 +448,7 @@ symbol_holen() {
     groesste="$( { ls -S "$tmp"/*.png 2>/dev/null || true; } | head -n 1)"
     if [[ -n "$groesste" ]]; then
       cp -f "$groesste" "$png"
-      rm -f "$ordner/$id.png" # Kopie älterer Versionen
+      rm -f "$ordner/$id.png" "$ordner/$id-v2.png" # Bilder älterer Versionen
       local system="/run/current-system/sw/share/applications/$id.desktop"
       if [[ -f "$system" ]]; then
         sed "s|^Icon=.*|Icon=$png|" "$system" > "$starter"
@@ -462,16 +460,26 @@ symbol_holen() {
   return 0
 }
 
-# Mehrere Sierra-Chart-Instanzen (sierraInstanzen): jedes Dock-Symbol bekommt seine
-# Zahl, auf dem echten Sierra-Symbol aus der .exe. Ohne dieses Bild bleiben die
-# nummerierten Symbole aus der Konfiguration.
+# Welche weiteren Sierra-Chart-Instanzen gibt es wirklich? (Nummern ab 2, eine Zeile)
+# Sierras „File → New Instance“ legt SierraChart/SierraChartInstance_N an, eine zweite
+# Installation heißt drive_c/SierraChartN.
+sierra_instanzen() {
+  local d="$HOME/.local/share/wine-sierrachart/drive_c" o n
+  for o in "$d"/SierraChart/SierraChartInstance* "$d"/SierraChart[0-9]* "$d"/SierraChart_[0-9]*; do
+    if [[ -f "$o/SierraChart_64.exe" || -f "$o/SierraChart.exe" ]]; then
+      n="$(basename "$o" | grep -o '[0-9]*$' || true)"
+      if [[ -n "$n" ]] && (( 10#$n >= 2 )); then echo "$(( 10#$n ))"; fi
+    fi
+  done | sort -nu | tr '\n' ' '
+}
+
+# Mehrere Sierra-Chart-Instanzen: Instanz 2, 3 ... bekommt die Weltkugel mit ihrer Zahl
+# (erscheint im Dock, solange sie läuft). Die Haupt-Instanz bleibt die Weltkugel ohne Zahl.
 sierra_nummern() {
-  local anzahl="${SIERRA_INSTANZEN:-1}" hoechste ordner basis n bild id system starter
-  (( anzahl > 1 )) || return 0
-  # like module/windows.nix: pinned 1..anzahl, hidden starters up to 20
-  hoechste=$(( anzahl > 20 ? anzahl : 20 ))
+  local hoechste="${SIERRA_INSTANZEN:-1}" ordner basis n bild id system starter
+  (( hoechste > 1 )) || return 0
   ordner="$HOME/.local/share/icons/trading"
-  basis="$ordner/sierrachart-v2.png"
+  basis="$ordner/sierrachart-v3.png"
   [[ -s "$basis" ]] || return 0
   command -v magick >/dev/null || return 0
   for (( n = 1; n <= hoechste; n++ )); do
@@ -482,9 +490,12 @@ sierra_nummern() {
            -stroke none -fill white -pointsize 84 -gravity center -annotate +0+4 "$n" \) \
         -gravity southeast -geometry +0+0 -composite "$bild" 2>/dev/null || continue
     fi
-    if (( n == 1 )); then id="sierrachart"
-    elif (( n <= anzahl )); then id="sierrachart-$n"
-    else id="sierrachart_64_$n.exe"; fi
+    if (( n == 1 )); then
+      # Die Haupt-Instanz bleibt immer die Weltkugel ohne Zahl
+      id="sierrachart"; bild="$basis"
+    else
+      id="sierrachart_64_$n.exe"
+    fi
     system="/run/current-system/sw/share/applications/$id.desktop"
     starter="$HOME/.local/share/applications/$id.desktop"
     if [[ -f "$system" ]]; then

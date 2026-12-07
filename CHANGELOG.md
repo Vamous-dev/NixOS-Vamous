@@ -3,6 +3,11 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.78: only one Kindle
+
+- The Kindle web app (read.amazon.de) is gone from the dock and start menu. Only
+  "Kindle (mit PDFs)" stays: it shows all bought books and your own PDFs.
+
 ## 2026-12-07 – Version 4.77: network monitor for trading
 
 - New command `net-watch` and Wave button "Netz": every second ping to the router and

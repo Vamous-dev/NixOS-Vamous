@@ -304,7 +304,7 @@
     "io.freetubeapp.FreeTube" "ferdium" "thunderbird" "obsidian" "kindle-app" "org.kde.spectacle"
   ];
   # Nicht mehr im Dock, aber installiert (Startmenü): Arbeitsfenster (Meta+A), Proton Mail,
-  # Mullvad Browser, Loom, Kindle-Web-App, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
+  # Mullvad Browser, Loom, OnlyOffice, VSCodium, X, Signal, Threema, Discord.
 
   # Fenster automatisch nebeneinander anordnen (Kacheln wie bei COSMIC).
   # Gleiche Tasten auf KDE, GNOME und COSMIC: anleitung/15-kacheln.md

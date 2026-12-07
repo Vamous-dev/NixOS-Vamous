@@ -106,7 +106,8 @@ füllt Bitwarden Logins in Android-Apps selbst aus.
 - Android bekommt nur einen **kleinen Anteil** der Rechenleistung, wenn der PC zu tun hat
   (Sierra Chart & Co. haben immer Vorrang), und **höchstens 4 Kerne**.
 - Ist **keine Android-App offen**, schläft Android nach 1 Minute (0 % Prozessor).
-- Schläft es **15 Minuten**, wird es ganz beendet (gibt auch den Arbeitsspeicher frei).
+- Ist **10 Minuten** keine Android-App offen, wird Android ganz beendet (gibt den Arbeitsspeicher frei).
+  Das Android-Menü neben der Uhr startet Android nicht, es zeigt nur die Liste.
   Der nächste Klick auf eine Android-App startet es wieder (ca. 20 Sekunden).
 
 ## Banking-Apps (Revolut, Sparkasse, S-pushTAN)

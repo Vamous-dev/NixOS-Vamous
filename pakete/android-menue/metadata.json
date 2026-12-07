@@ -3,7 +3,7 @@
         "Id": "org.nixosconfig.android",
         "Name": "Android-Menü",
         "Description": "Kleines Aufklapp-Menü neben der Uhr: alle installierten Android-Apps (Waydroid) mit Symbol, ein Klick startet sie",
-        "Icon": "nixos-android-menue",
+        "Icon": "nixos-android-robot",
         "Category": "Application Launchers",
         "License": "MIT",
         "Version": "1.0",

@@ -103,4 +103,12 @@
   weitereLesezeichenOrdner = [
     { name = "Entertainment"; children = [ ]; }
   ];
+
+  # Sierra-Chart-Tastenkürzel für die gelbe Haftnotiz auf dem Schreibtisch
+  # (so wie du sie in Sierra Chart eingestellt hast). Leer [ ] = kein Abschnitt.
+  sierraKuerzel = [
+    { taste = "Strg+1"; aktion = "Buy"; }
+    { taste = "Strg+2"; aktion = "Sell"; }
+    { taste = "Strg+9"; aktion = "Flatten & Cancel"; }
+  ];
 }

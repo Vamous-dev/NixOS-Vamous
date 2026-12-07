@@ -101,6 +101,16 @@
 
   weitereLesezeichenOrdner = [
     { name = "Entertainment"; children = [ ]; }
+    {
+      name = "Privacy";
+      children = [
+        { name = "Have I Been Pwned"; url = "https://haveibeenpwned.com"; }
+        { name = "Mozilla Monitor"; url = "https://monitor.mozilla.org"; }
+        { name = "KYC Not Me"; url = "https://kycnot.me"; }
+        { name = "Privacy Guides"; url = "https://www.privacyguides.org"; }
+        { name = "Awesome Privacy"; url = "https://awesome-privacy.xyz"; }
+      ];
+    }
   ];
 
   # Sierra-Chart-Tastenkürzel für die Befehls-Notiz auf dem Schreibtisch

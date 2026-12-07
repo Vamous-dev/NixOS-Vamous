@@ -1,6 +1,7 @@
 # ironbeam-install   (old name: ironbeam-installieren)
 # Installs the Ironbeam Windows app in its OWN Wine environment
 # (separate from Sierra Chart, so they never get in each other's way).
+spur_an ironbeam-install
 export WINEPREFIX="$HOME/.local/share/wine-ironbeam"
 export WINEARCH=win64
 export WINEDEBUG=-all
@@ -16,7 +17,7 @@ fi
 INSTALLER="$WINEPREFIX/Ironbeam.exe"
 if ! curl -fsSL --retry 2 --max-time 300 -o "$INSTALLER" "https://secure.ironbeam.com/downloads/Ironbeam.exe"; then
   # Fallback: installer you downloaded yourself into Downloads
-  INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 \( -iname '*ironbeam*.exe' -o -iname '*ironbeam*.msi' \) -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+  INSTALLER="$( { find "$HOME/Downloads" "$HOME/Dokumente" -maxdepth 2 \( -iname '*ironbeam*.exe' -o -iname '*ironbeam*.msi' \) -printf '%T@ %p\n' 2>/dev/null || true; } | sort -nr | head -n 1 | cut -d' ' -f2-)"
 fi
 if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
   rot "Couldn't download the Ironbeam installer (internet?)."

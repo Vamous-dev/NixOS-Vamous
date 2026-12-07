@@ -6,6 +6,7 @@
 #   sierrachart-install "/run/media/nutzer/Windows/SierraChart"
 #       → takes over your COMPLETE Sierra Chart folder from Windows
 #         (chartbooks, settings, hotkeys, data).
+spur_an sierrachart-install
 export WINEPREFIX="$HOME/.local/share/wine-sierrachart"
 export WINEARCH=win64
 export WINEDEBUG=-all
@@ -26,6 +27,7 @@ fi
 # access to the Linux root; your files stay reachable via "My Documents".)
 if [[ "$(readlink "$WINEPREFIX/dosdevices/z:" 2>/dev/null)" != "../drive_c" ]]; then
   wineserver -k 2>/dev/null || true
+  mkdir -p "$WINEPREFIX/dosdevices"
   ln -sfn ../drive_c "$WINEPREFIX/dosdevices/z:"
   protokoll "SIERRACHART: drive Z: now points to C: (installer fix)"
 fi
@@ -64,11 +66,14 @@ else
   done
   if [[ "$geladen" != 1 ]]; then
     # Notlösung: selbst geladener Installer im Ordner Downloads
-    INSTALLER="$(find "$HOME/Downloads" "$HOME/Download" -maxdepth 1 -iname '*sierra*.exe' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+    INSTALLER="$( { find "$HOME/Downloads" "$HOME/Dokumente" -maxdepth 2 -iname '*sierra*.exe' -printf '%T@ %p\n' 2>/dev/null || true; } | sort -nr | head -n 1 | cut -d' ' -f2-)"
   fi
   if [[ -z "$INSTALLER" || ! -s "$INSTALLER" ]]; then
-    rot "Couldn't download the Sierra Chart installer (internet?)."
-    notify-send -u critical "Sierra Chart" "Download failed. Check the internet and click it in the dock again." || true
+    rot "Couldn't download the Sierra Chart installer."
+    echo "   The download page opens in the browser: download the installer into Downloads,"
+    echo "   then click Sierra Chart in the dock again."
+    notify-send -u critical "Sierra Chart" "Download failed. Download the installer on the page that opens (into Downloads), then click Sierra Chart again." || true
+    xdg-open "https://www.sierrachart.com/index.php?page=doc/SierraChartDownload.php" >/dev/null 2>&1 || true
     exit 1
   fi
   info "Starting installer: $INSTALLER"

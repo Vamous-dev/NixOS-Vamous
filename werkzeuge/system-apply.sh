@@ -45,6 +45,8 @@ if baue_und_aktiviere; then
   # Changed desktop widgets (command note ...) only show after a desktop shell restart
   command -v widgets-reload >/dev/null 2>&1 && { widgets-reload || true; }
   systemctl --user start --no-block schreibtisch-einrichten.service >/dev/null 2>&1 || true
+  # Dock order (dockProgramme) right away, not only at the next login
+  systemctl --user start --no-block dock-einrichten.service >/dev/null 2>&1 || true
   systemctl --user start --no-block ordner-anlegen.service obsidian-tresor.service >/dev/null 2>&1 || true
   github_hochladen
 else

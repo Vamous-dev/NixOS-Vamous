@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.76: Sierra Chart and Ironbeam no longer stop silently
+
+- Ironbeam never started on the first click: the search for the program file stopped
+  the script silently when the Wine environment did not exist yet. Fixed.
+- Sierra Chart: when the installer download failed, the fallback search stopped the
+  script silently. Now a clear message appears and the download page opens in the
+  browser (save the installer in Downloads, click again).
+- All Sierra/Ironbeam commands log every step (`*-trace.log`) and show a visible
+  message if anything stops. `trading-log` never stops halfway and includes the traces.
+- Own icons for Sierra Chart and Ironbeam in the dock; after installation the real
+  program icon is taken from the .exe.
+
 ## 2026-12-07 – Version 4.75: Obsidian = one place for everything Claude, folders, zip-cleanup
 
 - The Obsidian vault (`Dokumente/Obsidian`) is the one place for everything Claude:

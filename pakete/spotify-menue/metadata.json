@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.spotify",
+        "Name": "Spotify-Menü",
+        "Description": "Kleines Aufklapp-Menü neben der Uhr: läuft gerade, Vor/Zurück/Pause, Spotify öffnen. Inoffiziell, kein Produkt von Spotify AB",
+        "Icon": "nixos-spotify-menue",
+        "Category": "Multimedia",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

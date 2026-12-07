@@ -47,6 +47,8 @@ let
     "nixos-config-update" = "config-update";
     # English name for the headset tray icon
     "headset-indicator" = "headset-anzeige";
+    # German name for the AI chat on the desktop
+    "pc-anpassen" = "pc-customize";
   };
 
   alias = alt: neu: pkgs.writeShellScriptBin alt ''

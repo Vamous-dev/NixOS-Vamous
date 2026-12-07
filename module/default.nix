@@ -28,6 +28,7 @@
     ./notizen.nix
     ./arbeitsfenster.nix
     ./schreibtisch.nix
+    ./pc-anpassen.nix
     ./uebersetzer.nix
     ./obsidian.nix
     ./aufnahme.nix

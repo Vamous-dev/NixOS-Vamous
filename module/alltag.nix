@@ -113,6 +113,16 @@ let
       placement=7
       placementrule=3
     '';
+  } ++ lib.optional (e.cmeLiquiditaet or true) {
+    id = "cmeliquiditaet";
+    text = ''
+      [cmeliquiditaet]
+      Description=CME Liquidity Tool: Fenster an der Leiste
+      wmclass=org.nixosconfig.CmeLiquiditaet
+      wmclassmatch=1
+      placement=7
+      placementrule=2
+    '';
   } ++ lib.optional (e.uebersetzer or true) {
     id = "uebersetzer";
     text = ''

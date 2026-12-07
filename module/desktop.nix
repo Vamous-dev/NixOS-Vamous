@@ -121,6 +121,7 @@ in
           ++ lib.optionals (e.aufnahmeMenue or true) [ "aufnahme@nixos-vamous" ] # Aufnahme-Menü (module/aufnahme-menue.nix)
           ++ [ "befehle@nixos-vamous" ] # Befehls-Notiz (module/befehls-notiz.nix)
           ++ lib.optionals ((e.spotifyMenue or true) && (e.spotify or false)) [ "spotify-menue@nixos-vamous" ] # eigenes Spotify-Menü
+          ++ lib.optionals (e.cmeLiquiditaet or true) [ "cme-liquiditaet@nixos-vamous" ] # CME Liquidity Tool (module/cme-liquiditaet.nix)
           ++ lib.optionals e.effekte (map (x: x.extensionUuid) (with pkgs.gnomeExtensions; [
             blur-my-shell rounded-window-corners-reborn burn-my-windows just-perfection space-bar user-themes
           ]));

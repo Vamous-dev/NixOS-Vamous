@@ -47,7 +47,7 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 ## 📦 What's inside
 
 ### Trading
-- **Sierra Chart** and **Ironbeam** under Wine, each in its own prefix. First click in the dock downloads the official installer.
+- **Sierra Chart** and **Ironbeam** under Wine, each in its own prefix. First click in the dock downloads the official Sierra Chart zip (no installer window).
 - Sierra Chart autostarts and is pinned maximised to a fixed monitor (KWin rule). `Meta+Esc` minimises everything else.
 - **Automatic trade recording:** reads open positions from Sierra Chart's local DTC server (read-only, never sends orders). While a position is open, `gpu-screen-recorder` records the main monitor with sound, without any window or prompt. Files: `Videos/Trades/5.12.26_16:04_Trade-1.mp4`.
 - Economic news alarm before high-impact events, "do not disturb" during trading hours, world clocks.

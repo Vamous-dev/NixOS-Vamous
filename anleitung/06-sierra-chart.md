@@ -9,10 +9,23 @@ Alles ist schon vorbereitet. Sierra Chart bekommt eine **eigene** Wine-Umgebung 
 
 ## Am einfachsten: im Dock anklicken
 
-Klick im Dock auf **Sierra Chart**. Beim ersten Mal lädt das System den offiziellen Installer
-von sierrachart.com selbst, richtet die Wine-Umgebung ein und öffnet den Installer.
-Dort den Ordner `C:\SierraChart` lassen und bestätigen. Danach startet Sierra Chart.
+Klick im Dock auf **Sierra Chart**. Beim ersten Mal richtet das System die Wine-Umgebung ein,
+lädt die neueste Sierra-Chart-Version als offizielle ZIP-Datei von sierrachart.com
+(„Zip Installer“, ca. 50 MB) und entpackt sie nach `C:\SierraChart`. Es gibt **kein
+Installer-Fenster** mehr, du musst nichts anklicken. Danach startet Sierra Chart.
 Ab dann reicht immer ein Klick.
+
+Warum ohne Installer? Der normale Sierra-Installer scheitert unter Wine oft mit
+„Failed to open the file … Windows error code 3: Pfad nicht gefunden“. Sierra Chart
+empfiehlt für Wine/Crossover selbst den Zip Installer.
+
+Klappt der Download nicht, öffnet sich die Zip-Installer-Seite im Browser: die **oberste**
+Datei `SierraChartXXXX.zip` in den Ordner Downloads laden und nochmal im Dock klicken.
+
+**Einmal nach dem ersten Start (Pflicht unter Linux laut Sierra Chart):**
+Global Settings → Sierra Chart Server Settings → General → Special →
+„Use Single Network Receive Buffer for Linux Compatibility“ = **Yes**.
+Danach File → Disconnect, Edit → Cancel All Downloads, File → Connect to Data Feed.
 
 Deine alten Chartbooks und Einstellungen holst du mit Variante A (geht auch später).
 
@@ -31,8 +44,9 @@ So bleiben Chartbooks, Tastenkürzel (Order-Hotkeys!), dunkles Theme und Daten e
 
 ## Variante B: Neu installieren
 
-`sierrachart-install` lädt den offiziellen Installer selbst und startet ihn.
-Im Installer den Ordner `C:\SierraChart` lassen.
+`sierrachart-install` lädt die neueste offizielle ZIP-Datei und entpackt sie nach
+`C:\SierraChart`. Ein halb fertiger Ordner von früher wird vorher als
+`SierraChart.unvollstaendig-<Datum>` beiseitegelegt (kann gelöscht werden).
 
 ## Starten
 
@@ -42,6 +56,7 @@ Dock oder Startmenü → **Sierra Chart** (oder Befehl `sierrachart-start`).
 
 Teste mindestens einen Tag im **Sim-Modus**:
 
+- [ ] „Use Single Network Receive Buffer for Linux Compatibility“ steht auf Yes (siehe oben)
 - [ ] Verbindung zu Denali-Daten steht, Kurse laufen
 - [ ] Teton-Routing verbunden (Trade → Trading-Service)
 - [ ] **Alle Order-Hotkeys** im Sim-Modus ausprobieren (Kauf, Verkauf, Flatten, Cancel)
@@ -69,6 +84,8 @@ Erst wenn alles passt, live handeln. Bis dahin ist **Windows per Dual-Boot dein 
 | Schriften fehlen/sehen komisch aus | `WINEPREFIX=~/.local/share/wine-sierrachart winetricks corefonts tahoma` |
 | Sierra Chart startet nicht mehr nach Update von NixOS | `system-rollback`, dann Claude Bescheid geben |
 | Fenster flackern auf einem Monitor | In KDE abmelden, beim Anmelden unten links die Sitzung „Plasma (X11)“ wählen, falls vorhanden |
+| Installer meldet „Failed to open the file … error code 3“ | Den alten Installer nicht mehr nutzen. Einfach im Dock klicken: es wird jetzt per ZIP installiert. |
+| Daten kommen langsam / hängen | Die Linux-Einstellung „Use Single Network Receive Buffer …“ (siehe oben) prüfen |
 | Alles kaputt | Ordner `~/.local/share/wine-sierrachart` umbenennen, Variante A nochmal ausführen. Deine Daten auf der externen SSD sind ja gesichert. |
 
 > Notfall-Plan B, falls Wine nicht reicht: Windows in einer virtuellen Maschine. Das kann

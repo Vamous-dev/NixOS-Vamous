@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.59: Command cheat sheet and safer trash
+
+- The yellow sticky note becomes a cheat sheet "Wichtige Befehle" (update, rollback, help,
+  health, log, pc-customize, keys, emergency). It replaces the old note with the four manual
+  update steps in the same place (old text kept as `.alt`). The 4.53 attempt did not work.
+- Right-click on the desktop trash: "Papierkorb leeren" instead of just "Leeren", and
+  "Papierkorb entfernen" is gone (the trash widget is locked). Other widgets stay movable.
+
 ## 2026-12-07 – Version 4.58: Wave stays as you set it up
 
 - Your own Wave setup (tabs, terminal, X and Claude blocks, buttons) is never changed by

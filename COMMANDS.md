@@ -147,6 +147,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `freetube-repair` | If FreeTube stops playing: updates it and clears its cache. YouTube often blocks FreeTube; then use `youtube-window` |
 | `headset-indicator` | Restarts the headset tray icon (Headset) |
 | `dock-reset` | Puts the dock back into the order from `dockProgramme` right now (with dividers); anything pinned by hand is removed. Also tidies the icons next to the clock (`leisteAusblenden`), lists them, and swaps in the new clock if KDE's clock is still there |
+| `desktop-repair` | Brings back a vanished desktop or panel: restarts the desktop shell; if the panel is gone, restores the last backup of the panel settings (taken before every automatic change). Without a usable backup Plasma creates a standard panel and dock-reset rearranges it |
 | `headsetcontrol -b` | Headset battery in the terminal |
 | `foliate` | E-book reader (EPUB), select a word to translate |
 | `kindle` | Real Kindle app with all books AND your own PDFs (sets itself up the first time, see anleitung/17-kindle.md) |

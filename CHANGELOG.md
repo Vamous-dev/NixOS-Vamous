@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Desktop restarts made safe, new command desktop-repair
+
+- After 5.49 the desktop (panel, wallpaper) could vanish: several helpers (widgets-reload,
+  dock and panel tidy-up) could restart the desktop shell at the same time (most likely cause,
+  not proven). Since the process is
+  now found correctly, one of them could stop the shell another had just started, and the
+  backup start ended together with the helper service.
+- Now there is only one way to restart: one at a time, always through systemd, and with a
+  backup of the panel settings first. If the shell does not come back or has no panel
+  afterwards, the backup is restored by itself.
+- New command `desktop-repair`: brings a vanished desktop or panel back.
+
 ## 2026-12-07 – Version 5.50: Proton menu in English, fits its content
 
 - Proton menu in English (KDE widget, window title "Proton Menu", GNOME extension, start menu

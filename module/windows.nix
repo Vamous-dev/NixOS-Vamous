@@ -7,6 +7,12 @@
 let
   e = einstellungen;
   werkzeuge = import ../werkzeuge { inherit pkgs einstellungen; };
+  # Eigene, schlichte Symbole für Dock/Startmenü. Nach der Installation wird das
+  # echte Programm-Symbol aus der .exe geholt und ersetzt dieses (nur bei dir).
+  symbole = pkgs.runCommand "trading-symbole" { } ''
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/trading-symbole}/*.svg $out/share/icons/hicolor/scalable/apps/
+  '';
 in
 {
   environment.systemPackages =
@@ -14,6 +20,7 @@ in
     ++ lib.optionals (e.sierraChart || e.ironbeam || e.gaming) [
       pkgs.wineWow64Packages.stableFull
       pkgs.winetricks
+      symbole
     ]
     ++ lib.optionals e.sierraChart (werkzeuge.sierrachart ++ [
       # Startmenü/Dock: von Anfang an da. Beim ersten Klick installiert es sich selbst.
@@ -22,7 +29,7 @@ in
         desktopName = "Sierra Chart";
         comment = "Trading-Plattform (läuft über Wine)";
         exec = "sierrachart-start";
-        icon = "office-chart-line";
+        icon = "nixos-sierrachart";
         categories = [ "Office" "Finance" ];
         startupWMClass = "sierrachart_64.exe";
       })
@@ -33,7 +40,7 @@ in
         desktopName = "Ironbeam";
         comment = "Ironbeam Trading (läuft über Wine)";
         exec = "ironbeam-start";
-        icon = "office-chart-line";
+        icon = "nixos-ironbeam";
         categories = [ "Office" "Finance" ];
       })
     ])

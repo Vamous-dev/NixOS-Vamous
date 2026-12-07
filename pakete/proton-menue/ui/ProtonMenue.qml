@@ -154,6 +154,13 @@ Item {
                 }
             }
         }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            color: menue.textFarbe; opacity: 0.5; font.pixelSize: 10
+            text: "Inoffiziell, kein Produkt von Proton AG"
+        }
     }
 
     component Knopf: Rectangle {

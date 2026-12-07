@@ -120,6 +120,8 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `arrange-windows` | Brave left, Spotify top right, terminal bottom right (also `Meta+G`) |
 | `language-switch en` / `de` | Switches the desktop to English or German |
 | `theme-switch` | Switches the desktop theme |
+| `wallpaper-dynamic [name]` | Wallpaper that follows the sun (bright in the morning, dark in the evening) on all screens, e.g. `wallpaper-dynamic Fuji`. `wallpaper-dynamic list` shows all names |
+| `hintergrund-wechseln` | Random picture from the collection on all screens (switches the dynamic wallpaper off until the next change in the settings) |
 | `freetube-repair` | If FreeTube stops playing: updates and restarts it |
 | `headset-indicator` | Restarts the headset tray icon (Astro A50) |
 | `headsetcontrol -b` | Headset battery in the terminal |

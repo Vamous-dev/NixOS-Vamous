@@ -278,30 +278,68 @@ let
       ' 2>&1)" || true
       leiste_aufraeumen
       ${lib.optionalString (e.eigeneUhr or true) ''
-      # Eigene Uhr: steht in der Leiste noch die KDE-Uhr, jetzt ersetzen (Schritt in
-      # schreibtisch-einrichten, ersetzt nur, wo unsere Uhr noch fehlt)
-      # (wartet, bis das Einrichten fertig ist, damit die Uhr danach in die Mitte kann)
-      [ "$sanft" = 0 ] && rm -f "$stand/eigene-uhr-v1"
-      timeout 120 systemctl --user start schreibtisch-einrichten.service >/dev/null 2>&1 || true
       # Leiste in drei Teile: links das Dock, in der Mitte Datum und Uhrzeit, rechts der Rest.
       # Zwei dehnbare Abstandhalter links und rechts der Uhr halten sie genau in der Mitte.
-      mitte="$(qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        var neu = false;
+      # Steht noch die KDE-Uhr da, wird sie hier gleich durch unsere ersetzt.
+      uhr_mitte() {
+        qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+        var typ = "org.nixosconfig.uhr";
+        var staedte = ${builtins.toJSON (e.weltuhren or [ ])};
+        var lage = "";
+        desktops().forEach(function (dd) {
+          dd.widgets("org.nixosconfig.wetter").forEach(function (w) {
+            w.currentConfigGroup = ["General"];
+            var l = String(w.readConfig("lage", ""));
+            if (l && !lage) lage = l;
+          });
+        });
+        var meldung = [];
         panels().forEach(function (p) {
           var ws = p.widgets();
-          var uhr = ws.filter(function (w) { return w.type == "org.nixosconfig.uhr"; })[0];
           var dock = ws.filter(function (w) { return w.type == "org.kde.plasma.icontasks" || w.type == "org.kde.plasma.taskmanager"; })[0];
-          if (!uhr || !dock) return;
-          var sortiert = ws.slice().sort(function (a, b) { return a.index - b.index; });
+          if (!dock) return;
+          var uhr = ws.filter(function (w) { return w.type == typ; })[0];
+          var kde = ws.filter(function (w) { return w.type == "org.kde.plasma.digitalclock"; })[0];
+          if (!uhr && kde) {
+            var neu = p.addWidget(typ);
+            if (neu) {
+              kde.currentConfigGroup = ["Appearance"];
+              var z = kde.readConfig("selectedTimeZones", "");
+              z = (typeof z === "string") ? (z ? z.split(",") : []) : z;
+              var liste = staedte.slice();
+              z.forEach(function (x) { if (x && x != "Local" && x != "Europe/Berlin" && liste.indexOf(x) < 0) liste.push(x); });
+              neu.currentConfigGroup = ["General"];
+              neu.writeConfig("zonen", liste);
+              if (lage) neu.writeConfig("lage", lage);
+              neu.reloadConfig();
+              kde.remove();
+              uhr = neu;
+              meldung.push("UHR-NEU");
+            } else {
+              meldung.push("UHR-FEHLT");
+              uhr = kde;
+            }
+          }
+          if (!uhr) uhr = kde;
+          if (!uhr) return;
+          ws = p.widgets();
+          p.currentConfigGroup = ["General"];
+          var ordnung = String(p.readConfig("AppletOrder", "")).split(";");
+          function stelle(w) {
+            var i = ordnung.indexOf(String(w.id));
+            if (i >= 0) return i;
+            return (typeof w.index === "number") ? 1000 + w.index : 2000 + Number(w.id);
+          }
+          var sortiert = ws.slice().sort(function (a, b) { return stelle(a) - stelle(b); });
           var abst = sortiert.filter(function (w) { return w.type == "org.kde.plasma.panelspacer"; });
           var rest = sortiert.filter(function (w) { return w.type != "org.kde.plasma.panelspacer" && w.id != uhr.id; });
-          var pos = rest.indexOf(dock);
-          // schon richtig? (Abstand, Uhr, Abstand direkt hinter dem Dock)
-          var soll = rest.slice(0, pos + 1).map(function (w) { return w.id; });
+          var pos = rest.indexOf(rest.filter(function (w) { return w.id == dock.id; })[0]);
           var ist = sortiert.map(function (w) { return w.id; });
           if (abst.length == 2) {
-            soll = soll.concat([abst[0].id, uhr.id, abst[1].id]).concat(rest.slice(pos + 1).map(function (w) { return w.id; }));
-            if (soll.join(";") == ist.join(";")) return;
+            var soll = rest.slice(0, pos + 1).map(function (w) { return w.id; })
+              .concat([abst[0].id, uhr.id, abst[1].id])
+              .concat(rest.slice(pos + 1).map(function (w) { return w.id; }));
+            if (soll.join(";") == ist.join(";")) { meldung.push("MITTE-OK"); return; }
           }
           abst.forEach(function (w) { w.remove(); });
           var a1 = p.addWidget("org.kde.plasma.panelspacer");
@@ -312,15 +350,35 @@ let
           p.currentConfigGroup = ["General"];
           p.writeConfig("AppletOrder", reihe.map(function (w) { return w.id; }).join(";"));
           p.reloadConfig();
-          neu = true;
+          meldung.push("MITTE-NEU");
         });
-        print(neu ? "MITTE-NEU" : "MITTE-OK");
-      ' 2>&1)" || true
+        print("UHR|" + meldung.join(" "));
+        ' 2>&1 || true
+      }
+      mitte="$(uhr_mitte)"
       case "$mitte" in
-        *MITTE-NEU*) echo "✅ Datum und Uhrzeit stehen jetzt in der Mitte der Leiste"; neustart=1 ;;
+        *UHR-FEHLT*)
+          # Plasma kennt unsere Uhr erst nach einem Neuladen (neu installiert): neu laden, nochmal
+          echo "↻ Arbeitsfläche wird neu geladen, damit die neue Uhr verfügbar ist ..."
+          systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 || true
+          for _ in $(seq 1 30); do
+            sleep 2
+            qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+          done
+          sleep 3
+          mitte="$(uhr_mitte)" ;;
+      esac
+      case "$mitte" in *UHR-NEU*|*MITTE-NEU*) neustart=1 ;; esac
+      case "$mitte" in
+        *UHR-FEHLT*) echo "⚠️  Die neue Uhr ließ sich nicht einsetzen (KDE-Uhr bleibt, steht aber in der Mitte)" ;;
+        *UHR-NEU*) echo "✅ Neue Uhr eingesetzt (groß, mit Städten, Wetter und Kalender)" ;;
+      esac
+      case "$mitte" in
+        *MITTE-NEU*) echo "✅ Datum und Uhrzeit stehen jetzt in der Mitte der Leiste" ;;
         *MITTE-OK*) echo "✅ Datum und Uhrzeit: in der Mitte der Leiste" ;;
         *) echo "⚠️  Uhr in die Mitte setzen ging nicht: $mitte" ;;
       esac
+      case "$mitte" in *UHR-NEU*) touch "$stand/eigene-uhr-v1" ;; esac
       ''}
       oberflaeche_neu
       case "$ausgabe" in

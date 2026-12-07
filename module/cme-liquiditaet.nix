@@ -73,8 +73,8 @@ let
       # Charts für das Widget holen: unsichtbar auf einem virtuellen Bildschirm
       cat > $out/bin/cme-sammeln <<ENDE
       #!${pkgs.runtimeShell}
-      exec ${pkgs.xvfb-run}/bin/xvfb-run -a -s "-screen 0 1280x1100x24" \
-        env GDK_BACKEND=x11 $out/libexec/cme-liquiditaet --vorgabe ${sammelVorgabe} --skript ${skript} \
+      exec ${pkgs.xvfb-run}/bin/xvfb-run -a -s "-screen 0 2560x2200x24" \
+        env GDK_BACKEND=x11 GDK_SCALE=2 $out/libexec/cme-liquiditaet --vorgabe ${sammelVorgabe} --skript ${skript} \
         --sammeln "${ablage}" "\$@"
       ENDE
       cat > $out/bin/cme-refresh <<ENDE

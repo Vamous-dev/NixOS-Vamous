@@ -7,6 +7,10 @@
 #                               Proton Calendar) als Tag/Woche/Liste und erinnert.
 #                               Nur lesen. Den Link fügst du im Widget ein, er
 #                               bleibt auf diesem PC (nie im Config-Repo).
+#   Proton-Menü (protonMenue) – kleines Symbol neben der Uhr. Ein Klick klappt
+#                               die Proton-Apps auf (Mail, Kalender, Drive, Docs,
+#                               Sheets, Meet, Lumo, Wallet) und kopiert deinen
+#                               festen Meet-Link. Läuft nichts im Hintergrund.
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
@@ -22,6 +26,15 @@ let
   '';
   wetter = paket "wetter" ../pakete/wetter-widget;
   kalender = paket "kalender" ../pakete/kalender-widget;
+
+  proton = pkgs.runCommand "proton-menue" { } ''
+    ziel=$out/share/plasma/plasmoids/org.nixosconfig.proton
+    mkdir -p $ziel/contents/ui $ziel/contents/config $out/share/icons/hicolor/scalable/apps
+    cp ${../pakete/proton-menue}/metadata.json $ziel/metadata.json
+    cp ${../pakete/proton-menue}/ui/*.qml $ziel/contents/ui/
+    cp ${../pakete/proton-menue}/config/main.xml $ziel/contents/config/main.xml
+    cp ${../pakete/proton-menue}/ui/symbol.svg $out/share/icons/hicolor/scalable/apps/nixos-proton-menue.svg
+  '';
 
   # Holt die Termine (nur lesen) und gibt sie dem Widget als JSON
   kalenderAbruf = pkgs.writers.writePython3Bin "kalender-abruf"
@@ -44,5 +57,6 @@ in
 lib.mkIf kde {
   environment.systemPackages =
     lib.optional (e.wetterWidget or true) wetter
-    ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ];
+    ++ lib.optionals (e.kalenderWidget or true) [ kalender kalenderAbruf kalenderMelden ]
+    ++ lib.optional (e.protonMenue or true) proton;
 }

@@ -231,6 +231,21 @@ Postleitzahl ins Widget und wählst einen Treffer. Gespeichert wird nur die grob
 (etwa 10 km genau), nur auf diesem PC. Klick aufs Widget = neu laden, „Ort ändern“
 unten rechts. Daten: Open-Meteo, ohne Konto. Aus: `wetterWidget = false;`
 
+### Proton-Menü (Symbol neben der Uhr)
+
+Unten rechts neben der Uhr sitzt ein kleines lila Symbol. Ein Klick klappt ein Menü auf
+(wie beim WLAN): **Mail, Kalender, Drive, Docs, Sheets, Meet, Lumo, Wallet** öffnen sich
+im Browser. Oben der Knopf **Meet-Link kopieren**: legt deinen festen Meet-Raum-Link in
+die Zwischenablage, zum schnellen Verschicken. Einmal einrichten: in Proton Meet unter
+„Meine Räume“ beim „Persönlichen Meetingraum“ auf „Kopieren“, dann im Menü einfügen. Der
+Link bleibt nur auf diesem PC. Im Hintergrund läuft nichts. Aus: `protonMenue = false;`
+
+### Standard Notes
+
+Notiz-App, die auch auf dem Handy läuft (kostenloses Konto reicht). Im Startmenü
+„Standard Notes“ öffnen und anmelden, auf dem Handy dieselbe App mit demselben Konto.
+Aus: `standardNotes = false;`
+
 ### Kalender-Widget (Proton Calendar)
 
 Zeigt deine Termine als **Tag**, **Woche** oder **Liste** und erinnert mit einer

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.93: Proton menu next to the clock, Standard Notes
+
+- New small tray icon next to the clock. A click opens a compact menu (like the Wi-Fi
+  one) with the Proton web apps: Mail, Calendar, Drive, Docs, Sheets, Meet, Lumo, Wallet.
+  A button copies your permanent Meet room link to the clipboard; the link is pasted
+  once into the menu and stays on this PC only. Nothing runs in the background.
+- Standard Notes desktop app installed (notes on PC and phone).
+- Switches: protonMenue, standardNotes.
+
 ## 2026-12-07 – Version 4.92: own weather and calendar widgets
 
 - Weather widget without any place name (safe for streaming): temperature, symbol,

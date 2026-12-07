@@ -132,6 +132,7 @@
     { g = "alltag"; n = "wave-log"; modul = "module/wave.nix"; was = "Speichert Wave-Fehlermeldungen in Dokumente/wave-fehler.txt und die Zwischenablage, für Claude."; wann = "Wenn Wave Probleme macht."; }
     { g = "alltag"; n = "brave-lesezeichen"; modul = "module/browser.nix"; art = "hintergrund"; was = "Trägt fehlende Lesezeichen-Ordner in Brave ein. Überschreibt nie etwas."; wann = "Beim Anmelden bzw. sobald Brave zu ist."; }
     { g = "alltag"; n = "news-wecker"; modul = "module/news-wecker.nix"; art = "hintergrund"; was = "Holt den Wirtschaftskalender und plant Alarme vor wichtigen News."; wann = "Im Hintergrund."; }
+    { g = "alltag"; n = "wecker-sync"; datei = "werkzeuge/wecker-sync.py"; was = "Wecker auf PC und Handy (ntfy): stellen, löschen, Aus gilt für beide. Das Wecker-Symbol neben der Uhr nutzt ihn."; wann = "Wecker-Symbol, News-Wecker oder von Hand."; start = "wecker-sync handy"; }
     { g = "alltag"; n = "wecker-klingeln"; modul = "module/nachtlicht-wecker.nix"; art = "hintergrund"; was = "Lässt deinen Wecker klingeln."; wann = "Zur eingestellten Weckzeit."; }
 
     # ── 07 Wächter ──

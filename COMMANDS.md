@@ -138,6 +138,9 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | Command | What it does |
 |---|---|
 | `screenshot` | Screenshot of an area (also `Alt+S`) |
+| `wecker-sync handy` | Alarm clock on PC **and** phone: shows the link/QR code for the ntfy app (easier: alarm icon next to the clock → „Handy verbinden“) |
+| `wecker-sync test` | Test alarm in 20 seconds, rings on PC and phone |
+| `wecker-sync aus` | Stops a ringing alarm on PC and phone |
 | `translate-selection` | Translates selected text (easier: `Meta+Y`) |
 | `translate-chat` | Replaces the German text in a chat input field with English (easier: `Meta+Shift+Y`) |
 | `translator-repair` | Translator says "rate limited" / no translation: picks a working server (also runs every hour) |

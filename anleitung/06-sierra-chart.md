@@ -111,3 +111,8 @@ Sierra Chart → **Global Settings → Sierra Chart Server Settings** → Reiter
 
 OK, fertig. Beim nächsten Trade kommt oben rechts „Aufnahme läuft“.
 Kommt stattdessen „Sierra Chart nicht erreichbar“: Einstellungen oben nochmal prüfen.
+
+Nach jedem Trade steht er in der Befehls-Notiz im Tab **Trades**: Symbol, Long/Short,
+Menge, Einstieg und Ausstieg mit Uhrzeit, Dauer, Ergebnis in Ticks und $, bester und
+schlechtester Moment, ▶ öffnet das Video. Dazu ein Feld für Setup/Gedanken und ein
+Häkchen „nach Plan“. Die Daten liegen nur auf dem PC: `~/Videos/Trades/trades.jsonl`.

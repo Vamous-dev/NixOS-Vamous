@@ -212,6 +212,10 @@ Die Befehls-Notiz ist ein eigenes kleines Widget (sehr sparsam, nur QtQuick):
 - **Meine To-dos**: Aufgabe unten eintippen, Enter. Kästchen anklicken = erledigt
   (durchgestrichen), × = löschen. Die Liste bleibt nach einem Neustart erhalten.
 - Klick auf eine Überschrift klappt den Abschnitt zu oder auf.
+- Tab **Notizen**: freies Notizfeld wie in VS Code (dunkel, Zeilennummern),
+  speichert automatisch.
+- Tab **Trades**: alle automatisch aufgenommenen Trades mit Video, Ergebnis und
+  eigenem Kommentar (siehe anleitung/06-sierra-chart.md).
 - Neue Befehle kommen in `module/befehls-notiz.nix` (Liste „abschnitte“), die
   Sierra-Kürzel privat in `persoenlich.nix` (`sierraKuerzel`).
 

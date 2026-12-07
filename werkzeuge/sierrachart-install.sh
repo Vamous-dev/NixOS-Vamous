@@ -19,6 +19,17 @@ if [[ ! -d "$WINEPREFIX" ]]; then
   winetricks -q corefonts tahoma || gelb "Couldn't download fonts (internet?). Run again later."
 fi
 
+# The Sierra installer insists on Z:\SierraChart (greyed out, can't be changed).
+# In Wine, Z: is the Linux root "/", which is read-only → "Failed to open the file".
+# So in THIS Wine environment, Z: points to drive C: instead. Z:\SierraChart and
+# C:\SierraChart are then the same writable folder. (Sierra Chart doesn't need
+# access to the Linux root; your files stay reachable via "My Documents".)
+if [[ "$(readlink "$WINEPREFIX/dosdevices/z:" 2>/dev/null)" != "../drive_c" ]]; then
+  wineserver -k 2>/dev/null || true
+  ln -sfn ../drive_c "$WINEPREFIX/dosdevices/z:"
+  protokoll "SIERRACHART: drive Z: now points to C: (installer fix)"
+fi
+
 if [[ $# -ge 1 ]]; then
   QUELLE="$1"
   if [[ ! -d "$QUELLE" ]]; then
@@ -42,9 +53,7 @@ else
     mv "$ZIEL" "$ZIEL.unvollstaendig-$(date +%Y%m%d-%H%M)"
   fi
   # Offizieller Installer von sierrachart.com (fester Name, immer die neueste Version).
-  # WICHTIG: Er liegt IN Laufwerk C:. Der Installer schlägt als Ziel "<Laufwerk>:\SierraChart"
-  # vor, und zwar auf dem Laufwerk, von dem er gestartet wurde. Lag er außerhalb,
-  # war das Z:\SierraChart (= Linux-Wurzel, nicht beschreibbar) → Abbruch bei 14 %.
+  # Er liegt in Laufwerk C:. Ziel ist C:\SierraChart (= Z:\SierraChart, siehe oben).
   INSTALLER="$WINEPREFIX/drive_c/SierraChartFileDownloader.exe"
   geladen=0
   for server in download2 download1 download3 www; do
@@ -63,9 +72,9 @@ else
     exit 1
   fi
   info "Starting installer: $INSTALLER"
-  echo "In the installer just keep the suggested folder C:\\SierraChart."
+  echo "In the installer just click Install and wait until it says done."
   notify-send -i office-chart-line "Installing Sierra Chart" \
-    "In the installer window keep the folder C:\\SierraChart and confirm." || true
+    "In the installer window click Install and wait." || true
   protokoll "SIERRACHART: installer started ($INSTALLER)"
   cd "$WINEPREFIX/drive_c"
   wine 'C:\SierraChartFileDownloader.exe' || true

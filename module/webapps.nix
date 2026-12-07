@@ -18,15 +18,21 @@ let
     '';
   };
 
-  # Proton Mail als Web-App: die Desktop-App ist nur mit Bezahl-Abo nutzbar.
-  alle = lib.optional (einstellungen.protonMail or false) {
+  # Proton Mail als Web-App (die offizielle Desktop-App kommt mit protonMailApp = true).
+  # Mit dem Proton-Menü öffnet sie sich im schlanken Proton-Fenster (eigenes Profil,
+  # nicht im Brave-Verlauf), siehe module/proton-apps.nix.
+  protonFenster = einstellungen.protonMenue or true;
+  alle = lib.optional ((einstellungen.protonMail or false) && !(einstellungen.protonMailApp or false)) ({
     name = "Proton Mail"; url = "https://mail.proton.me"; id = "proton-mail";
-  }
+  } // lib.optionalAttrs protonFenster {
+    exec = "proton-app mail"; iconName = "nixos-proton-mail"; wmClass = "org.nixosconfig.ProtonFenster";
+  })
   # Spotify-Mini: nur der Web-Player im kleinen Fenster statt der ganzen App
   ++ lib.optional (einstellungen.spotifyMini or false) {
     name = "Spotify Mini"; url = "https://open.spotify.com"; id = "spotify-mini";
   }
-  ++ einstellungen.webApps;
+  # Lumo kommt als echte App (lumoApp, module/proton-apps.nix), dann ohne Brave-Web-App
+  ++ lib.filter (a: !(protonFenster && (einstellungen.lumoApp or true) && lib.hasPrefix "https://lumo.proton.me" a.url)) einstellungen.webApps;
 
   # Fensterklasse, die Brave im App-Modus vergibt (damit Dock-Symbol und Fenster zusammengehören)
   fensterKlasse = app:
@@ -62,7 +68,7 @@ let
         done
         return 0
       }
-      ${lib.concatMapStrings (app: "hole ${lib.escapeShellArg (kurz app)} ${lib.escapeShellArg (app.icon or app.url)}\n") alle}
+      ${lib.concatMapStrings (app: "hole ${lib.escapeShellArg (kurz app)} ${lib.escapeShellArg (app.icon or app.url)}\n") (lib.filter (a: !(a ? iconName)) alle)}
       touch "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
     '';
   };
@@ -71,9 +77,9 @@ let
     pkgs.makeDesktopItem {
       name = kurz app;
       desktopName = app.name;
-      exec = "web-app ${app.url}";
-      icon = kurz app; # Logo der Seite (wird beim Anmelden geladen)
-      startupWMClass = fensterKlasse app;
+      exec = app.exec or "web-app ${app.url}";
+      icon = app.iconName or (kurz app); # Logo der Seite (wird beim Anmelden geladen)
+      startupWMClass = app.wmClass or (fensterKlasse app);
       categories = [ "Network" ];
     };
 in

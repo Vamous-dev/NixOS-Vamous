@@ -1,0 +1,7 @@
+{
+  "uuid": "befehle@nixos-vamous",
+  "name": "Befehls-Notiz",
+  "description": "Befehle zum Kopieren, To-dos, Tastenkürzel, Notizen und Trades oben in der Leiste. Gegenstück zur KDE-Befehls-Notiz.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}

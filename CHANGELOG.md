@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.63: Claude and X buttons in Wave
+
+- Wave's right bar gets the buttons "X" and "Claude" (web windows with x.com and claude.ai)
+  on every machine, missing ones are added, nothing else changes. Wave AI stays available
+  (Alt+Shift+A), so you can choose between Wave AI and Claude.
+
 ## 2026-12-07 – Version 4.62: Wave web blocks open X
 
 - New web blocks in Wave (and the "web" button) open X instead of the Wave GitHub page,

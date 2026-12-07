@@ -8,5 +8,11 @@
     <entry name="todos" type="String"><default>[]</default></entry>
     <!-- Zugeklappte Abschnitte als JSON-Liste von Titeln -->
     <entry name="zugeklappt" type="String"><default>[]</default></entry>
+    <!-- Tab "Notizen": freier Text -->
+    <entry name="notizen" type="String"><default></default></entry>
+    <!-- Tab "Trades": eigene Kommentare je Trade als JSON { id: { k: Text, p: nach Plan } } -->
+    <entry name="tradeNotizen" type="String"><default>{}</default></entry>
+    <!-- zuletzt offener Tab: 0 Befehle, 1 Notizen, 2 Trades -->
+    <entry name="tab" type="Int"><default>0</default></entry>
   </group>
 </kcfg>

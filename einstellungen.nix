@@ -131,6 +131,9 @@
   # ─── 10f. TERMINAL ───
   # Python (+ pip/uv), Node.js, gh, ripgrep, fzf, zoxide, bat, eza, starship-Prompt, Ghostty
   terminalWerkzeuge = true;
+  # Wave Terminal als Haupt-Terminal (Dock, Suche "terminal"/"console" → terminal-wave).
+  # KDE Konsole bleibt als terminal-original / console-original. false = alles wie vorher.
+  waveTerminal = true;
 
   # ─── 10e. PFLEGE & SICHERHEIT ───
   aufraeumen = true; # BleachBit (Datenmüll), Metadata Cleaner (Metadaten aus Fotos/PDFs entfernen)
@@ -212,7 +215,7 @@
   fensterAnordnung = {
     links = [ "brave" ]; # linke Hälfte, volle Höhe
     rechtsOben = [ "spotify" ];
-    rechtsUnten = [ "konsole" ];
+    rechtsUnten = [ "konsole" "wave" ];
   };
   # Arbeitsflächen (virtuelle Desktops), Wechsel mit Strg+Meta+Pfeil
   arbeitsflaechen = [ "Trading" "Privat" "Recherche" ];
@@ -278,8 +281,8 @@
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
   # zwei Buchstaben vom Namen tippen, Enter (z.B. "kin" → Kindle, "x" → X).
   dockProgramme = [
-    # Links: Dateien, Terminal mit Claude, Passwörter
-    "org.kde.dolphin" "terminal-claude" "bitwarden"
+    # Links: Dateien, Terminal (Wave), Passwörter
+    "org.kde.dolphin" "waveterm" "bitwarden"
     # Mitte: Browser, KI, Trading (Volland = Web-App aus persoenlich.nix)
     "brave-browser" "claude-desktop" "sierrachart" "ironbeam" "webapp-volland"
     # Rechts: Nachrichten, Mail, Notizen, Aufnehmen

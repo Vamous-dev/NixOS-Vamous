@@ -389,7 +389,7 @@
     "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
     # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
-    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
+    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet" "nixos-news-wecker"
     "abstand-3"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.

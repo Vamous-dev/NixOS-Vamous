@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – CME Liquidity Tool: your view at once, values without a web page
+
+- The tool always shows values up to the previous day (CME computes them overnight). So the
+  PC now fetches all charts once every evening at 20:00, invisibly with your own CME login:
+  ES, NQ, Gold (GC), Crude Oil (CL), each as Cost To Trade (lot size 100), Bid-Ask Spread and
+  Book Depth, 1D, Chicago hours. The desktop widget shows these pictures right away, without
+  a web page and without loading; switch product and analysis at the top. ⟳ / `cme-refresh`
+  fetches now, "Live" opens the real tool. BTC and SPY are not offered by the tool.
+- The dock program sets your view on opening (ES, Cost To Trade, lot size 100, Chicago) and
+  presses "View Chart"; then you can click around freely.
+- Settings: `cmeStart`, `cmeProdukte`, `cmeMenge`, `cmeZeitzone`, `cmeSammelnUm`.
+
 ## 2026-12-07 – Version 5.35: panel in three parts, AI menu in the dock, real app names in PC performance
 
 **Panel in three parts, tray icons really hidden, Sierra icon read more robustly**

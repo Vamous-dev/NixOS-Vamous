@@ -122,7 +122,7 @@
   cmeLiquiditaet = true; # CME Liquidity Tool: Widget mit den Werten vom Vortag (ohne Webseite), Dock-Fenster, Brave-Ordner „CME“
   cmeMenge = 100; # Lot Size, die das CME Liquidity Tool bei „Cost To Trade“ einstellt
   cmeStart = "ES"; # Produkt beim Öffnen (Fenster und Widget)
-  cmeProdukte = [ "ES" "NQ" "GC" "CL" ]; # Produkte im Widget (ES, NQ, GC = Gold, CL = Öl; BTC/SPY gibt es im Tool nicht)
+  cmeProdukte = [ "ES" "NQ" "GC" "CL" "ZT" "ZF" "ZN" "TN" "ZB" "UB" ]; # Produkte im Widget: ES, NQ, GC = Gold, CL = Öl, Zinsen: ZT/ZF/ZN = 2/5/10-Year T-Note, TN = Ultra 10-Year, ZB = T-Bond, UB = Ultra T-Bond (BTC/SPY gibt es im Tool nicht)
   cmeZeitzone = "Chicago"; # Handelszeit-Fenster im Tool: Chicago, London oder Singapore
   cmeSammelnUm = "20:00"; # jeden Abend um diese Uhrzeit holt der PC die Werte fürs Widget
   lumoApp = true; # Lumo (Proton-KI) als echte App, mit „Quick ask“-Minifenster. Wird beim ersten Mal gebaut (dauert einige Minuten)

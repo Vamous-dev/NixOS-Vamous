@@ -26,7 +26,14 @@ let
   # Kürzel → Anfang des Namens in der Produktliste des Tools
   produktNamen = {
     ES = "E-mini S&P 500"; NQ = "E-mini Nasdaq"; GC = "Gold"; CL = "Crude Oil";
-    NG = "Natural Gas"; "6E" = "Euro FX"; ZN = "10-Year"; ZB = "U.S. Treasury Bond";
+    NG = "Natural Gas"; "6E" = "Euro FX";
+    # Zinsen (US-Staatsanleihen): mehrere mögliche Namen, der erste passende gewinnt
+    ZT = [ "2-Year T-Note" "2-Year U.S. Treasury Note" "2-Year" ];
+    ZF = [ "5-Year T-Note" "5-Year U.S. Treasury Note" "5-Year" ];
+    ZN = [ "10-Year T-Note" "10-Year U.S. Treasury Note" "10-Year" ];
+    TN = [ "Ultra 10-Year" "Ultra 10" ];
+    ZB = [ "U.S. Treasury Bond" "Treasury Bond" "30-Year" ];
+    UB = [ "Ultra U.S. Treasury Bond" "Ultra T-Bond" "Ultra Bond" ];
   };
   produkte = e.cmeProdukte or [ "ES" "NQ" "GC" "CL" ];
   analysen = [

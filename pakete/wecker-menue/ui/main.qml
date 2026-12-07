@@ -67,6 +67,7 @@ PlasmoidItem {
             onStellen: (zeit, text) => root.los("wecker-sync neu " + root.q(zeit) + " " + root.q(text))
             onLoeschen: id => root.los("wecker-sync remove --id " + root.q(id))
             onAus: root.los("wecker-sync aus")
+            onNeuerKanal: { root.los("wecker-sync neuer-kanal"); root.meldung = "✓ Neuer Kanal. Am Handy alten Kanal löschen, neuen Code scannen."; }
             onTest: { root.los("wecker-sync test"); root.meldung = "✓ Test-Wecker in 20 Sekunden"; }
         }
     }

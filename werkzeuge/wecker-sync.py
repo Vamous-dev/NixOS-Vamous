@@ -18,6 +18,7 @@ Befehle (auch für andere Programme, z. B. den News-Wecker):
   wecker-sync jetzt "Titel" [Text]          → sofort auf beiden klingeln
   wecker-sync aus [--id ID]                → Klingeln beenden (PC + Handy)
   wecker-sync handy                        → Link + QR-Code für die ntfy-App
+  wecker-sync neuer-kanal                  → neuer geheimer Kanal (alter ist danach tot)
   wecker-sync test                         → Test-Wecker in 15 Sekunden
   wecker-sync nachplanen                   → nach Neustart Zeitgeber neu setzen (läuft automatisch)
   wecker-sync klingeln --id ID             → intern (vom Zeitgeber)
@@ -68,9 +69,9 @@ def schreiben(pfad, daten):
     os.replace(tmp, pfad)
 
 
-def konfig():
+def konfig(neu=False):
     k = lesen(KONFIG, {})
-    if not k.get("kanal"):
+    if neu or not k.get("kanal"):
         zeichen = string.ascii_letters + string.digits
         k = {"server": SERVER, "kanal": "wecker-" + "".join(secrets.choice(zeichen) for _ in range(24))}
         schreiben(KONFIG, k)
@@ -378,6 +379,20 @@ def aus(wid=None):
     return 0
 
 
+def neuer_kanal():
+    """Neuer geheimer Kanal (z. B. wenn fremde Meldungen auftauchen). Alter Kanal ist danach tot."""
+    alle = wecker_laden()
+    for wid, w in alle.items():
+        if w.get("gesendet"):
+            handy_loeschen(wid)  # im alten Kanal absagen
+    konfig(neu=True)
+    for wid, w in alle.items():
+        w["gesendet"] = False
+    wecker_speichern(alle)
+    nachplanen()  # im neuen Kanal neu planen
+    return 0
+
+
 # ── Handy verbinden ──────────────────────────────────────────────────
 def handy_info():
     k = konfig()
@@ -443,6 +458,7 @@ def main():
     k = u.add_parser("klingeln")
     k.add_argument("--id", required=True)
     u.add_parser("handy")
+    u.add_parser("neuer-kanal")
     u.add_parser("test")
     u.add_parser("nachplanen")
     u.add_parser("menue")
@@ -488,6 +504,11 @@ def main():
         if h["qr"]:
             print("   QR-Code: " + h["qr"])
         print("3. Android: ntfy → Einstellungen → „Bei höchster Priorität dauerhaft alarmieren“ einschalten.")
+        return 0
+    if arg.befehl == "neuer-kanal":
+        neuer_kanal()
+        print("Neuer Kanal angelegt. Am Handy in ntfy den alten Kanal löschen und den neuen QR-Code scannen:")
+        print("   " + handy_info()["link"])
         return 0
     if arg.befehl == "test":
         return setzen("test-" + str(int(time.time())), jetzt() + timedelta(seconds=20), "Test-Wecker", "Klingelt auf PC und Handy", quelle="test")

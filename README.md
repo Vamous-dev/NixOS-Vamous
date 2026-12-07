@@ -69,7 +69,7 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - **Obsidian** vault with a converter that turns a claude.ai data export into one note per chat.
 - OnlyOffice, VSCodium, Cursor, Calibre, **Foliate** (EPUB reader with translate-on-select).
 - **Crow Translate** in the tray, plus `Meta+Y`: translate any selected text (PDF, browser, e-book) to German in a notification.
-- Sticky note, trash and calculator widgets on the desktop. `Meta+G` arranges browser / Spotify / terminal on the main monitor.
+- Sticky note, trash, calculator and four labeled world clocks (New York, London, Berlin, Panama) on the desktop, plus a **PC anpassen (Claude)** icon: an AI chat that writes small programs in `Dokumente/Mini-Programme`. `Meta+G` arranges browser / Spotify / terminal on the main monitor.
 
 ### Security and privacy
 - Full-disk encryption with recovery key helper, Proton VPN, Mullvad VPN, IVPN.

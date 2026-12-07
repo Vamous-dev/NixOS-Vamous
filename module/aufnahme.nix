@@ -10,7 +10,8 @@
 #               Sierra Chart muss dafür einmal eingestellt werden: anleitung/06.
 #   Backup-PC (tradeAufnahmeOrt = "backup-pc" oder "beide"): Dieser PC sagt dem Backup-PC
 #               im Heimnetz Start und Stopp, dort nimmt OBS das Bild der Elgato auf.
-#               Ist der Backup-PC aus, nimmt dieser PC auf (tradeAufnahmeRueckfall).
+#               Ist der Backup-PC aus, gibt es kein Video und eine dringende Meldung
+#               (mit tradeAufnahmeRueckfall = true nimmt dann dieser PC auf).
 #               Anleitung: anleitung/19-trade-aufnahme-backup-pc.md
 #   Empfänger (tradeAufnahmeEmpfaenger): wenn DIESER PC der Backup-PC mit der Elgato ist.
 # HIER MUSST DU NICHTS ÄNDERN.
@@ -60,7 +61,8 @@ lib.mkMerge [
       environment = {
         PATH = lib.mkForce "/run/wrappers/bin:/run/current-system/sw/bin";
         ORT = ort;
-        RUECKFALL = if (e.tradeAufnahmeRueckfall or true) then "1" else "0";
+        RUECKFALL = if (e.tradeAufnahmeRueckfall or false) then "1" else "0";
+        VORLAUF = if (e.tradeAufnahmeVorlauf or false) then "1" else "0";
       };
       serviceConfig = {
         ExecStart = "${tradeAufnahme}/bin/trade-aufnahme";

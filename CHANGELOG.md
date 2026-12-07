@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Tray icons: found the real panel settings (Plasma 6.8)
+
+- Plasma 6.8 keeps the tray settings inside the panel's own tray widget
+  (`[Containments][P][Applets][A][General]`), not in a separate tray area as before.
+  All earlier attempts wrote to a place that no longer exists ("Kein Systembereich").
+  `leiste-aufraeumen.py` now finds both layouts. Claude, Bitwarden and Ferdium are
+  switched off by their real names (`Claude_status_icon_1`, `Bitwarden_status_icon_1`,
+  `ferdium`), power management and brightness go into the arrow menu.
+- Test right away: `dock-reset --leiste`.
+
 ## 2026-12-07 – Version 5.44: PC Performance in the dock instead of on the desktop
 
 - **PC Performance** is now an icon at the end of the dock (after its own divider): one click

@@ -8,12 +8,20 @@
 #               sie und heißt  5.12.26_16:04_Trade-1.mp4  (Videos/Trades).
 #               Jeder Trade landet auch in Videos/Trades/trades.jsonl (Tab "Trades").
 #               Sierra Chart muss dafür einmal eingestellt werden: anleitung/06.
+#   Backup-PC (tradeAufnahmeOrt = "backup-pc" oder "beide"): Dieser PC sagt dem Backup-PC
+#               im Heimnetz Start und Stopp, dort nimmt OBS das Bild der Elgato auf.
+#               Ist der Backup-PC aus, nimmt dieser PC auf (tradeAufnahmeRueckfall).
+#               Anleitung: anleitung/19-trade-aufnahme-backup-pc.md
+#   Empfänger (tradeAufnahmeEmpfaenger): wenn DIESER PC der Backup-PC mit der Elgato ist.
 # HIER MUSST DU NICHTS ÄNDERN.
 # ──────────────────────────────────────────────────────────────────────
 { pkgs, lib, einstellungen, ... }:
 let
   e = einstellungen;
   kde = e.desktop == "kde";
+  ort = e.tradeAufnahmeOrt or "trading-pc";
+  empfaenger = pkgs.writers.writePython3Bin "trade-aufnahme-empfaenger" { flakeIgnore = [ "E501" ]; }
+    (builtins.readFile ../werkzeuge/trade-aufnahme-empfaenger.py);
   tradeAufnahme = pkgs.writers.writePython3Bin "trade-aufnahme" { flakeIgnore = [ "E501" ]; }
     (builtins.readFile ../werkzeuge/trade-aufnahme.py);
 
@@ -49,7 +57,11 @@ lib.mkMerge [
       wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
-      environment.PATH = lib.mkForce "/run/wrappers/bin:/run/current-system/sw/bin";
+      environment = {
+        PATH = lib.mkForce "/run/wrappers/bin:/run/current-system/sw/bin";
+        ORT = ort;
+        RUECKFALL = if (e.tradeAufnahmeRueckfall or true) then "1" else "0";
+      };
       serviceConfig = {
         ExecStart = "${tradeAufnahme}/bin/trade-aufnahme";
         Restart = "always";
@@ -57,6 +69,28 @@ lib.mkMerge [
         KillSignal = "SIGINT"; # Abmelden/Neustart: laufende Aufnahme sauber beenden
         TimeoutStopSec = 60;
         LimitCORE = 0; # kscreen-doctor-Aussetzer nicht als "Dienstabsturz" melden
+      };
+    };
+    # Rückmeldungen des Backup-PCs (nur Status, nur im Heimnetz)
+    networking.firewall.allowedUDPPorts = lib.mkIf (ort != "trading-pc") [ 47812 ];
+  })
+
+  # Dieser PC ist der Backup-PC mit der Elgato: nimmt auf, wenn der Trading-PC es sagt
+  (lib.mkIf (e.tradeAufnahmeEmpfaenger or false) {
+    environment.systemPackages = [ empfaenger pkgs.v4l-utils ];
+    networking.firewall.allowedUDPPorts = [ 47812 ];
+    systemd.user.services.trade-aufnahme-empfaenger = {
+      description = "Trade-Aufnahme-Empfänger: nimmt die Elgato auf, solange am Trading-PC ein Trade offen ist";
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      after = [ "graphical-session.target" ];
+      path = [ pkgs.ffmpeg-full pkgs.libnotify pkgs.xdg-user-dirs ];
+      serviceConfig = {
+        ExecStart = "${empfaenger}/bin/trade-aufnahme-empfaenger";
+        Restart = "always";
+        RestartSec = 10;
+        KillSignal = "SIGINT"; # laufende Aufnahme sauber beenden
+        TimeoutStopSec = 60;
       };
     };
   })

@@ -120,6 +120,12 @@
   sierraWaechter = true; # Meldung, wenn Sierra Chart abstürzt, nicht reagiert oder keine Kursdaten mehr kommen
   ironbeamNachbar = true; # Meldung, wenn Ironbeam auf einem anderen PC im Heimnetz offen ist (Windows: anleitung/18)
   tradeAufnahme = true; # automatisch aufnehmen, solange in Sierra Chart ein Trade offen ist (anleitung/06)
+  # Wo die Trade-Videos aufgenommen werden (anleitung/19):
+  #   "trading-pc" = hier (wie bisher)   "backup-pc" = auf dem Backup-PC über die Elgato
+  #   "beide"      = auf beiden (zum Ausprobieren, bis der Backup-PC sicher läuft)
+  tradeAufnahmeOrt = "backup-pc";
+  tradeAufnahmeRueckfall = true; # Backup-PC aus oder nimmt nicht auf: dieser PC nimmt auf (mit Meldung)
+  tradeAufnahmeEmpfaenger = false; # NUR am Backup-PC mit NixOS: nimmt die Elgato auf, wenn der Trading-PC es sagt
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)
   mpvPlayer = true; # mpv mit der Profi-Einstellung von Tsubajashi (beste Bildqualität)

@@ -36,7 +36,7 @@ let
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät
     computername = "string"; desktop = "string"; grafikkarte = "string";
-    laptop = "bool"; surface = "bool"; bootmenue = "string"; firmware = "string"; bootFestplatte = "string"; monitore = "list"; monitoreWeitere = "list"; fensterKacheln = "bool"; dockProgramme = "list"; leisteAusblenden = "list"; leisteMenues = "list"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
+    laptop = "bool"; surface = "bool"; bootmenue = "string"; firmware = "string"; bootFestplatte = "string"; monitore = "list"; monitoreWeitere = "list"; fensterKacheln = "bool"; dockProgramme = "list"; leisteAusblenden = "list"; leisteMenues = "list"; leisteMenuesLinks = "list"; intelKuehlung = "bool"; bluetooth = "bool"; logitech = "bool";
     nitrokey = "bool"; drucker = "bool";
     kernel = "string"; cpuScheduler = "string";
     cachyosOptimierungen = "bool"; cachyosZwischenspeicher = "bool";

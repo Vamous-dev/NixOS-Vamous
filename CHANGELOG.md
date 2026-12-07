@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.57: AI and Proton menus on the left
+
+- AI and Proton now sit on the left, right after the start menu, and still open like the
+  Wi-Fi menu (`leisteMenuesLinks` in einstellungen.nix). The others stay on the right.
+- After the update: `dock-reset`.
+
 ## 2026-12-07 – Version 5.56: Claude can read Sierra Chart (AI, read-only)
 
 - New switch `sierraKiMcp` (on) and command `sierra-mcp-install`: sets up the open-source

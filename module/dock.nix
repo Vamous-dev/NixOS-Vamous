@@ -41,6 +41,7 @@ let
   leisteRaus = [ "org.kde.merkuro.contact.applet" ];
   # Dockprogramme rechts in der Leiste (klappen auf wie WLAN), siehe einstellungen.nix
   leisteMenues = e.leisteMenues or [ ];
+  leisteMenuesLinks = e.leisteMenuesLinks or [ ];
 
   launcherListe = builtins.toJSON (map (d: "applications:${d}") liste);
 
@@ -312,16 +313,20 @@ let
       esac
       case "$mitte" in *UHR-NEU*) touch "$stand/eigene-uhr-v1" ;; esac
       ''}
-      ${lib.optionalString (leisteMenues != [ ]) ''
-      # Dockprogramme (KI, Proton, PC Performance ...) als eigene Symbole ganz rechts in
-      # der Leiste: Klick klappt sie wie das WLAN-Menü direkt darüber auf. Nur die, deren
+      ${lib.optionalString (leisteMenues ++ leisteMenuesLinks != [ ]) ''
+      # Dockprogramme (KI, Proton, PC Performance ...) als eigene Symbole in der Leiste:
+      # leisteMenuesLinks direkt nach dem Startmenü, leisteMenues ganz rechts.
+      # Klick klappt sie wie das WLAN-Menü direkt darüber auf. Nur die, deren
       # Miniprogramm installiert ist; Doppelte werden entfernt.
       menues_rechts() {
-        local liste="" m
+        local liste="" links="" m
         for m in ${lib.escapeShellArgs leisteMenues}; do
           [ -d "/run/current-system/sw/share/plasma/plasmoids/$m" ] && liste="$liste\"$m\","
         done
-        qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var menues = [''${liste%,}];"'
+        for m in ${lib.escapeShellArgs leisteMenuesLinks}; do
+          [ -d "/run/current-system/sw/share/plasma/plasmoids/$m" ] && links="$links\"$m\","
+        done
+        qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var rechts = [''${liste%,}]; var links = [''${links%,}]; var menues = links.concat(rechts);"'
         var meldung = [];
         panels().forEach(function (p) {
           var ws = p.widgets();
@@ -346,9 +351,14 @@ let
           }
           var sortiert = ws.slice().sort(function (a, b) { return stelle(a) - stelle(b); });
           var rest = sortiert.filter(function (w) { return menues.indexOf(w.type) < 0; });
-          var hinten = [];
-          menues.forEach(function (typ) { sortiert.forEach(function (w) { if (w.type == typ) hinten.push(w); }); });
-          var reihe = rest.concat(hinten);
+          function sammeln(typen) {
+            var l = [];
+            typen.forEach(function (typ) { sortiert.forEach(function (w) { if (w.type == typ) l.push(w); }); });
+            return l;
+          }
+          // links: direkt vor der Programmliste (also nach dem Startmenü), rechts: ganz außen
+          var d = rest.indexOf(rest.filter(function (w) { return w.id == dock.id; })[0]);
+          var reihe = rest.slice(0, d).concat(sammeln(links)).concat(rest.slice(d)).concat(sammeln(rechts));
           var soll = reihe.map(function (w) { return w.id; }).join(";");
           if (!neu && soll == sortiert.map(function (w) { return w.id; }).join(";")) { meldung.push("MENUES-OK"); return; }
           reihe.forEach(function (w, i) { w.index = i; });
@@ -371,8 +381,8 @@ let
       case "$rechts" in *MENUES-NEU*) neustart=1 ;; esac
       case "$rechts" in
         *MENUE-FEHLT*) echo "⚠️  Nicht alle Dockprogramme ließen sich rechts einsetzen: $rechts" ;;
-        *MENUES-NEU*) echo "✅ Dockprogramme rechts in der Leiste (klappen auf wie WLAN)" ;;
-        *MENUES-OK*) echo "✅ Dockprogramme: rechts in der Leiste" ;;
+        *MENUES-NEU*) echo "✅ Dockprogramme neu eingeordnet (klappen auf wie WLAN)" ;;
+        *MENUES-OK*) echo "✅ Dockprogramme: an ihrem Platz in der Leiste" ;;
         *) echo "⚠️  Dockprogramme rechts einsetzen ging nicht: $rechts" ;;
       esac
       ''}

@@ -3,6 +3,7 @@
 # ║  zip-import.sh – take over a new version from Claude's ZIP without   ║
 # ║  losing your setup. Normally you just run  config-update .           ║
 # ║  Keeps: hardware files, login name, detected graphics card/laptop/   ║
+# ║  (geraete/, hardware/ and persoenlich.nix are PRIVATE: never in git) ║
 # ║  firmware. Takes over Claude's version history (every change is its ║
 # ║  own commit), so GitHub shows every step.                            ║
 # ║                                                                      ║
@@ -28,7 +29,7 @@ version="$(sed -n 's/^## .*Version \([0-9.]*\).*/\1/p' "$NEU/CHANGELOG.md" | hea
 # Login name = the user running this script (safest source).
 benutzer="$(id -un)"
 if [[ "$benutzer" == "root" || -z "$benutzer" ]]; then
-  benutzer="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$ALT/einstellungen.nix")"
+  benutzer="$(sed -n 's/^  benutzername = "\([^"]*\)".*/\1/p' "$ALT/persoenlich.nix" "$ALT/einstellungen.nix" 2>/dev/null | grep -vx nutzer | head -n 1)"
 fi
 merken=""
 if [[ -n "$GERAET" && -f "$ALT/geraete/$GERAET.nix" ]]; then
@@ -37,9 +38,9 @@ fi
 
 cd "$ALT"
 # Files Claude deleted or renamed: remove them here too
-# (never hardware/ or persoenlich.nix, never files git doesn't know)
+# (never hardware/, geraete/ or persoenlich.nix, never files git doesn't know)
 git ls-files | while read -r f; do
-  case "$f" in hardware/*|persoenlich.nix) continue ;; esac
+  case "$f" in hardware/*|geraete/*|persoenlich.nix) continue ;; esac
   [[ -e "$NEU/$f" ]] || rm -f -- "$f"
 done
 
@@ -55,8 +56,14 @@ for d in hardware/*/; do [[ -d "$ALT/$d" ]] || cp -r "$d" "$ALT/$d"; done
 
 # Put the detected values back
 cd "$ALT"
-sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$benutzer\";/" einstellungen.nix
-sed -i "s|/run/media/nutzer/|/run/media/$benutzer/|g" einstellungen.nix
+# Login name: private, in persoenlich.nix (einstellungen.nix stays the public one)
+if [[ -n "$benutzer" && -f persoenlich.nix ]]; then
+  if grep -q '^  benutzername = ' persoenlich.nix; then
+    sed -i "s/^\(  benutzername = \)\"[^\"]*\";/\1\"$benutzer\";/" persoenlich.nix
+  else
+    sed -i "\$s/^}\$/  benutzername = \"$benutzer\"; # dein Anmeldename (privat)\n}/" persoenlich.nix
+  fi
+fi
 if [[ -n "$merken" ]]; then
   while IFS= read -r zeile; do
     schluessel="${zeile#  }"; schluessel="${schluessel%% =*}"
@@ -69,8 +76,9 @@ fi
 # your GitHub account on them before uploading)
 [[ -n "$(git config user.email || true)" ]] || { git config user.name nixos; git config user.email nixos@localhost; }
 
-# persoenlich.nix is private: never in git (stays on the PC and is used for building)
-git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
+# Private files: never in git (they stay on the PC and are used for building)
+privat_raus() { git rm -r -q --cached --ignore-unmatch persoenlich.nix geraete hardware >/dev/null 2>&1 || true; }
+privat_raus
 git add -A
 
 # Do commits that exist only on this PC contain private data? (e.g. because Claude
@@ -83,7 +91,7 @@ lokal_privat() {
 
 if [[ -f "$NEU/.history.bundle" ]]; then
   git fetch -q "$NEU/.history.bundle" "+main:refs/claude/main"
-  if [[ -n "$(git log -1 --format=%h HEAD -- persoenlich.nix 2>/dev/null)" ]] \
+  if [[ -n "$(git log -1 --format=%h HEAD -- persoenlich.nix geraete hardware 2>/dev/null)" ]] \
     || ! git merge-base HEAD refs/claude/main >/dev/null 2>&1 \
     || lokal_privat; then
     # Start from Claude's clean history (first time, or after Claude removed private
@@ -92,18 +100,18 @@ if [[ -f "$NEU/.history.bundle" ]]; then
     alt="local-before-$(date +%Y%m%d-%H%M)"
     git branch -f "$alt" HEAD
     git reset -q --soft refs/claude/main
-    git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
+    privat_raus
     git add -A
-    git commit -q -m "Device setup: ${GERAET:-this PC} (hardware, login name)" >/dev/null || true
+    git commit -q -m "Device setup (private files stay on this PC)" >/dev/null || true
     gruen "✓ Clean history taken over: $(git rev-list --count HEAD) commits."
     echo "  (Old local history kept as branch $alt, it is never uploaded.)"
   elif git merge-base --is-ancestor HEAD refs/claude/main; then
     # Normal case: Claude built on top of your GitHub state → just move forward
     vorher="$(git rev-parse HEAD)"
     git reset -q --soft refs/claude/main
-    git rm -q --cached --ignore-unmatch persoenlich.nix >/dev/null 2>&1 || true
+    privat_raus
     git add -A
-    git commit -q -m "Device settings: ${GERAET:-this PC}" >/dev/null || true
+    git commit -q -m "Take over new config version" >/dev/null || true
     gruen "✓ $(git rev-list --count "$vorher..refs/claude/main") new commit(s) from Claude taken over."
   elif git merge-base --is-ancestor refs/claude/main HEAD; then
     git commit -q -m "Import config ${version:-from ZIP}" >/dev/null || true

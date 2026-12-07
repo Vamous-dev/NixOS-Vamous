@@ -1,7 +1,8 @@
 # ──────────────────────────────────────────────────────────────────────
 # Befehls-Notiz auf dem Schreibtisch (ersetzt die alte gelbe Haftnotiz).
 # Eigenes kleines Plasma-Widget mit drei Tabs:
-#   Befehle  – Suche, eigene To-dos zum Abhaken, Befehle mit Kopier-Knopf, Tasten
+#   Befehle  – Suche, eigene To-dos zum Abhaken, Befehle mit Kopier-Knopf
+#   Shortcuts – Tastenkürzel (KDE, Aufnahme, Sierra Chart) als Tastenkappen
 #   Notizen  – freies Textfeld im Look von VS Code, speichert automatisch
 #   Trades   – Überblick über die automatisch aufgenommenen Trades (module/aufnahme.nix)
 # Neue Befehle trägst du unten in "abschnitte" ein, der Rest passiert von selbst.
@@ -15,6 +16,7 @@ let
   # { befehl = "..."; text = "..."; } → Befehl mit Kopier-Knopf
   # { taste = "Meta+S"; text = "..."; } → Tasten
   # { text = "..."; }                  → nur Text (<b>fett</b> geht)
+  # tab = 1 → Abschnitt steht im Tab "Shortcuts" statt "Befehle"
   abschnitte = [
     {
       titel = "Befehle";
@@ -50,30 +52,50 @@ let
         { befehl = "desktop-log"; text = "Schreibtisch/Notiz-Fehler sammeln (kopiert)"; }
       ];
     }
+    # ── Tab "Shortcuts" (tab = 1) ──
     {
-      titel = "Tasten";
+      titel = "Aufnahme";
+      tab = 1;
       eintraege = [
         { taste = "Alt+S"; text = "Screenshot"; }
         { taste = "Meta+Umschalt+R"; text = "Video (Bereich, nochmal = Stopp)"; }
         { taste = "Meta+Alt+R"; text = "Video (ganzer Bildschirm)"; }
         { taste = "Meta+D"; text = "Schreibtisch, dort liegt auch Kooha (Aufnahme)"; }
         { taste = "Meta+H"; text = "Diktieren"; }
-        { taste = "Meta+G"; text = "Fenster anordnen"; }
+      ];
+    }
+    {
+      titel = "Übersetzen und Text";
+      tab = 1;
+      eintraege = [
         { taste = "Meta+Y"; text = "übersetzen"; }
         { taste = "Meta+Umschalt+Y"; text = "im Chat Deutsch tippen → wird Englisch (dann Enter)"; }
         { taste = "Meta+Strg+V"; text = "Text in Android-App (Kindle) einfügen"; }
+        { taste = "Meta+V"; text = "Zwischenablage-Verlauf"; }
+        { taste = "Meta+."; text = "Emojis"; }
+      ];
+    }
+    {
+      titel = "Programme";
+      tab = 1;
+      eintraege = [
         { taste = "Meta+A"; text = "Arbeitsfenster"; }
         { taste = "Meta+B"; text = "Brave"; }
         { taste = "Meta+S"; text = "Sierra Chart"; }
         { taste = "Meta+Esc"; text = "nur Sierra Chart"; }
-        { taste = "Meta+L"; text = "sperren"; }
-        { taste = "Meta+V"; text = "Zwischenablage-Verlauf"; }
-        { taste = "Meta+Pfeil"; text = "Fenster an Rand"; }
         { taste = "Meta+E"; text = "Dateien"; }
         { taste = "Strg+Alt+T"; text = "Konsole"; }
-        { taste = "Meta+W"; text = "alle Fenster"; }
         { taste = "Strg+Esc"; text = "Systemmonitor"; }
-        { taste = "Meta+."; text = "Emojis"; }
+      ];
+    }
+    {
+      titel = "Fenster";
+      tab = 1;
+      eintraege = [
+        { taste = "Meta+G"; text = "Fenster anordnen"; }
+        { taste = "Meta+Pfeil"; text = "Fenster an Rand"; }
+        { taste = "Meta+W"; text = "alle Fenster"; }
+        { taste = "Meta+L"; text = "sperren"; }
       ];
     }
     {
@@ -85,6 +107,7 @@ let
     }
   ] ++ lib.optional (sierra != [ ]) {
     titel = "Sierra Chart";
+    tab = 1;
     eintraege = map (k: { taste = k.taste; text = lib.escapeXML k.aktion; }) sierra;
   };
 

@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.86: command note gets a "Shortcuts" tab, uses less memory
+
+- New tab "Shortcuts": all keyboard shortcuts (recording, translating, programs,
+  windows, Sierra Chart) moved out of "Befehle", grouped and searchable.
+- Trades tab: today's summary shows average and longest trade duration, every trade
+  shows "Dauer" in bold.
+- Less memory: the notes and trades tabs are only loaded while they are open; the
+  trade list is only read (every 10 s) while the trades tab is open. Idle CPU: 0 %.
+
 ## 2026-12-07 – Version 4.86: GitHub in the Brave bookmarks bar, new folder Privacy
 
 - New list `leistenLinks` in persoenlich.nix: single links placed directly in the

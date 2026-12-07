@@ -204,7 +204,9 @@ zufälligen Passwort geschützt. Andere Webseiten können sich nicht damit verbi
 Auf dem Hauptmonitor liegen die **Befehls-Notiz**, der **Papierkorb** und ein **Taschenrechner**.
 Du kannst sie mit der Maus verschieben und an der Ecke größer ziehen.
 
-Die Befehls-Notiz ist ein eigenes kleines Widget (sehr sparsam, nur QtQuick):
+Die Befehls-Notiz ist ein eigenes kleines Widget (sehr sparsam, nur QtQuick: etwa
+10–15 MB Speicher, im Ruhezustand 0 % CPU; Notizen und Trades werden nur geladen,
+solange ihr Tab offen ist):
 
 - **Klick auf einen Befehl** kopiert ihn. Im Terminal mit Strg+Umschalt+V
   (oder Rechtsklick → Einfügen) einfügen, Enter.
@@ -212,6 +214,8 @@ Die Befehls-Notiz ist ein eigenes kleines Widget (sehr sparsam, nur QtQuick):
 - **Meine To-dos**: Aufgabe unten eintippen, Enter. Kästchen anklicken = erledigt
   (durchgestrichen), × = löschen. Die Liste bleibt nach einem Neustart erhalten.
 - Klick auf eine Überschrift klappt den Abschnitt zu oder auf.
+- Tab **Shortcuts**: alle Tastenkürzel (Aufnahme, Übersetzen, Programme, Fenster,
+  Sierra Chart) als Tastenkappen, mit Suche.
 - Tab **Notizen**: freies Notizfeld wie in VS Code (dunkel, Zeilennummern),
   speichert automatisch.
 - Tab **Trades**: alle automatisch aufgenommenen Trades mit Video, Ergebnis und

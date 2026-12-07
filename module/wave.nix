@@ -41,14 +41,42 @@ let
     if [ -f "$orig" ]; then
       { grep -v '^NoDisplay=' "$orig" | sed '/^\[Desktop Entry\]/a NoDisplay=true'; } > "$apps/org.kde.konsole.desktop"
     fi
-    # Wave: Telemetrie und Auto-Update aus (deine anderen Wave-Einstellungen bleiben)
     conf="$HOME/.config/waveterm"
     mkdir -p "$conf"
     [ -s "$conf/settings.json" ] || echo '{}' > "$conf/settings.json"
+    # Wave: Telemetrie und Auto-Update aus. Sonst wird NICHTS an deinen
+    # Wave-Einstellungen, Tabs oder Knöpfen geändert.
     if jq '. + {"telemetry:enabled": false, "autoupdate:enabled": false}' "$conf/settings.json" > "$conf/settings.json.neu"; then
       mv "$conf/settings.json.neu" "$conf/settings.json"
     else
       rm -f "$conf/settings.json.neu"
+    fi
+    # Nur bei einer FRISCHEN Installation (Wave noch nie gestartet): schlichter Start.
+    # Kein Wave-AI-Knopf (schickt sonst Terminal-Inhalte in die Cloud), keine
+    # Hilfe-Widgets, rechte Leiste nur Terminal, X und Claude.
+    if [ ! -e "''${XDG_DATA_HOME:-$HOME/.local/share}/waveterm" ] && [ ! -e "$conf/widgets.json" ]; then
+      if jq '. + {
+          "app:hideaibutton": true, "widget:showhelp": false,
+          "waveai:showcloudmodes": false,
+          "web:defaulturl": "https://x.com",
+          "web:defaultsearch": "https://duckduckgo.com/?q={query}"
+        }' "$conf/settings.json" > "$conf/settings.json.neu"; then
+        mv "$conf/settings.json.neu" "$conf/settings.json"
+      else
+        rm -f "$conf/settings.json.neu"
+      fi
+      cat > "$conf/widgets.json" <<'ENDE'
+    {
+      "defwidget@files": { "display:hidden": true },
+      "defwidget@web": { "display:hidden": true },
+      "defwidget@sysinfo": { "display:hidden": true },
+      "defwidget@processviewer": { "display:hidden": true },
+      "widget@x": { "display:order": 1, "icon": "x-twitter", "label": "X",
+        "blockdef": { "meta": { "view": "web", "url": "https://x.com" } } },
+      "widget@claude": { "display:order": 2, "icon": "comment", "label": "Claude",
+        "blockdef": { "meta": { "view": "web", "url": "https://claude.ai" } } }
+    }
+    ENDE
     fi
   '';
 in

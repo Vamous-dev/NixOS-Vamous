@@ -30,7 +30,16 @@ if not defined OBS (
   echo  [1/4] OBS Studio ist schon da.
 )
 
-rem 2. OBS muss einmal zu sein, damit die Fernsteuerung eingeschaltet werden kann
+rem 2. Frisch installiertes OBS einmal oeffnen, damit es sein Profil anlegt
+if not exist "%APPDATA%\obs-studio\basic\profiles" (
+  echo.
+  echo  [2/4] OBS oeffnet sich jetzt zum ersten Mal. Fragt es nach dem Assistenten:
+  echo        Abbrechen. Dann OBS mit dem X oben rechts schliessen.
+  start "" /D "%ProgramFiles%\obs-studio\bin\64bit" "%ProgramFiles%\obs-studio\bin\64bit\obs64.exe"
+  timeout /t 10 /nobreak >nul
+)
+
+rem    OBS muss einmal zu sein, damit Fernsteuerung und Vorlauf eingeschaltet werden koennen
 :obs_offen
 tasklist /FI "IMAGENAME eq obs64.exe" | find /I "obs64.exe" >nul
 if not errorlevel 1 (

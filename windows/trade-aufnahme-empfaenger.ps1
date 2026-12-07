@@ -13,6 +13,7 @@ $PC = [Environment]::MachineName
 $Szene = 'Trade-Aufnahme'
 $Quelle = 'Elgato (Trade-Aufnahme)'
 $KartenMuster = 'elgato|4k s|game capture|cam link'
+$Vorlauf = 30      # Sekunden VOR dem Einstieg, die zusätzlich gespeichert werden (0 = aus)
 $StilleMax = 600   # Sekunden ohne Nachricht vom Trading-PC: Aufnahme sicherheitshalber beenden
 $Videos = [Environment]::GetFolderPath('MyVideos')
 if (-not $Videos) { $Videos = Join-Path $HOME 'Videos' }
@@ -67,15 +68,44 @@ function Obs-Zugang {
     return @{ Passwort = $Passwort; Port = $ObsPort }
 }
 
+function Ini-Setzen($Datei, $Abschnitt, $Werte) {
+    $Zeilen = New-Object Collections.Generic.List[string]
+    if (Test-Path $Datei) { $Zeilen.AddRange([string[]](Get-Content -Path $Datei -Encoding UTF8)) }
+    foreach ($Schluessel in $Werte.Keys) {
+        $Neu = "$Schluessel=$($Werte[$Schluessel])"
+        $Start = $Zeilen.IndexOf("[$Abschnitt]")
+        if ($Start -lt 0) { $Zeilen.Add(''); $Zeilen.Add("[$Abschnitt]"); $Zeilen.Add($Neu); continue }
+        $Ende = $Zeilen.Count
+        for ($i = $Start + 1; $i -lt $Zeilen.Count; $i++) { if ($Zeilen[$i].StartsWith('[')) { $Ende = $i; break } }
+        $Gefunden = $false
+        for ($i = $Start + 1; $i -lt $Ende; $i++) { if ($Zeilen[$i].StartsWith("$Schluessel=")) { $Zeilen[$i] = $Neu; $Gefunden = $true } }
+        if (-not $Gefunden) { $Zeilen.Insert($Start + 1, $Neu) }
+    }
+    [IO.File]::WriteAllLines($Datei, $Zeilen, (New-Object Text.UTF8Encoding $false))
+}
+
+function Obs-Vorlauf-Einschalten {
+    # Wiederholungspuffer in allen OBS-Profilen an: OBS hält immer die letzten $Vorlauf Sekunden
+    # im Speicher. Geht nur, solange OBS geschlossen ist.
+    if ($Vorlauf -le 0 -or (Obs-Laeuft)) { return }
+    foreach ($Ini in Get-ChildItem -Path (Join-Path $env:APPDATA 'obs-studio\basic\profiles\*\basic.ini') -ErrorAction SilentlyContinue) {
+        try {
+            Ini-Setzen $Ini.FullName 'SimpleOutput' @{ RecRB = 'true'; RecRBTime = $Vorlauf }
+            Ini-Setzen $Ini.FullName 'AdvOut' @{ RecRB = 'true'; RecRBTime = $Vorlauf }
+        } catch { Log "Vorlauf nicht einstellbar: $($_.Exception.Message)" }
+    }
+}
+
 $Script:ObsGestartet = [datetime]::MinValue
 function Obs-Starten($Zugang) {
     if ((Obs-Laeuft) -or ((Get-Date) - $Script:ObsGestartet).TotalSeconds -lt 60) { return }
     $o = Obs-Ordner
     if (-not $o) { throw 'OBS ist nicht installiert (trade-aufnahme-einrichten.cmd nochmal starten)' }
     $Script:ObsGestartet = Get-Date
+    Obs-Vorlauf-Einschalten
     Log 'Starte OBS (unten rechts im Infobereich)'
     Start-Process -FilePath "$o\bin\64bit\obs64.exe" -WorkingDirectory "$o\bin\64bit" -ArgumentList @(
-        '--minimize-to-tray', '--disable-shutdown-check', '--disable-missing-files-check',
+        '--minimize-to-tray', '--startreplaybuffer', '--disable-shutdown-check', '--disable-missing-files-check',
         '--websocket_port', $Zugang.Port, '--websocket_password', $Zugang.Passwort)
 }
 
@@ -198,9 +228,19 @@ function Hat-Bild {
 
 # ── Aufnahme ───────────────────────────────────────────────────────────────────
 $Script:Name = ''
+$Script:VorlaufGespeichert = $false
+function Vorlauf-Laeuft {
+    try { return [bool](Obs 'GetReplayBufferStatus').outputActive } catch { return $false }
+}
+
 function Aufnahme-Starten($Name) {
     if ((Obs 'GetRecordStatus').outputActive) { [void](Obs 'StopRecord'); Start-Sleep -Seconds 2 }
     try { [void](Obs 'SetCurrentProgramScene' @{ sceneName = $Szene }) } catch { }
+    # Erst die letzten Sekunden VOR dem Einstieg sichern (eigene Datei ..._Vorlauf), dann aufnehmen
+    $Script:VorlaufGespeichert = $false
+    if ($Vorlauf -gt 0 -and (Vorlauf-Laeuft)) {
+        try { [void](Obs 'SaveReplayBuffer'); $Script:VorlaufGespeichert = $true } catch { Log "Vorlauf: $($_.Exception.Message)" }
+    }
     [void](Obs 'StartRecord')
     Start-Sleep -Seconds 2
     if (-not (Obs 'GetRecordStatus').outputActive) { throw 'OBS startet die Aufnahme nicht' }
@@ -208,13 +248,7 @@ function Aufnahme-Starten($Name) {
     Log "Aufnahme läuft: $Name"
 }
 
-function Aufnahme-Stoppen {
-    $Name = $Script:Name
-    $Script:Name = ''
-    $Pfad = $null
-    try { $Pfad = (Obs 'StopRecord').outputPath } catch { Log "Stopp: $($_.Exception.Message)" }
-    if (-not $Pfad) { return }
-    $Stamm = ($Name -replace '[:\\/*?"<>|]', '.')
+function Verschieben($Pfad, $Stamm) {
     $Endung = [IO.Path]::GetExtension($Pfad)
     for ($i = 1; $i -lt 100; $i++) {
         $Ziel = Join-Path $Ordner ($(if ($i -eq 1) { $Stamm } else { "$Stamm-$i" }) + $Endung)
@@ -224,6 +258,22 @@ function Aufnahme-Stoppen {
         try { Move-Item -Path $Pfad -Destination $Ziel -ErrorAction Stop; Log "Gespeichert: $Ziel"; return } catch { Start-Sleep -Seconds 1 }
     }
     Log "Konnte nicht umbenennen, Video liegt hier: $Pfad"
+}
+
+function Aufnahme-Stoppen {
+    $Name = $Script:Name
+    $Script:Name = ''
+    $Pfad = $null
+    try { $Pfad = (Obs 'StopRecord').outputPath } catch { Log "Stopp: $($_.Exception.Message)" }
+    $Stamm = ($Name -replace '[:\\/*?"<>|]', '.')
+    if ($Script:VorlaufGespeichert) {
+        $Script:VorlaufGespeichert = $false
+        try {
+            $Vor = (Obs 'GetLastReplayBufferReplay').savedReplayPath
+            if ($Vor -and (Test-Path $Vor)) { Verschieben $Vor "$($Stamm)_Vorlauf" }
+        } catch { Log "Vorlauf: $($_.Exception.Message)" }
+    }
+    if ($Pfad) { Verschieben $Pfad $Stamm }
 }
 
 # ── Heimnetz ───────────────────────────────────────────────────────────────────
@@ -283,6 +333,7 @@ while ($true) {
     if (((Get-Date) - $Gesendet).TotalSeconds -ge 3) {
         $Gesendet = Get-Date
         $Bereit = $false
+        $VorlaufAn = $false
         try {
             if (-not $Zugang) { $Zugang = Obs-Zugang }
             if (-not (Obs-Laeuft)) { $Script:Ws = $null; $Script:SzeneOk = $false; Obs-Starten $Zugang; throw 'OBS startet gerade' }
@@ -292,6 +343,13 @@ while ($true) {
                 $Script:Name = ''; throw 'OBS hat die Aufnahme beendet'
             }
             if (-not (Hat-Bild)) { throw 'Kein Bild von der Elgato (Elgato-Programm schließen?)' }
+            $VorlaufAn = $false
+            if ($Vorlauf -gt 0) {
+                $VorlaufAn = Vorlauf-Laeuft
+                if (-not $VorlaufAn -and -not $Script:Name) {
+                    try { [void](Obs 'StartReplayBuffer'); $VorlaufAn = $true } catch { }
+                }
+            }
             $Bereit = $true
             if (-not $Fehlgeschlagen) { $Fehler = '' }
         } catch {
@@ -304,7 +362,7 @@ while ($true) {
         $Frei = $null
         try { $Frei = [math]::Floor((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Ordner))).AvailableFreeSpace / 1GB) } catch { }
         $Status = @{ app = 'trade-aufnahme-empfaenger'; pc = $PC; bereit = ($Bereit -and -not $Fehlgeschlagen)
-                     aufnahme = [bool]$Script:Name; name = $Script:Name; fehler = $Fehler; frei_gb = $Frei } | ConvertTo-Json -Compress
+                     aufnahme = [bool]$Script:Name; name = $Script:Name; fehler = $Fehler; frei_gb = $Frei; vorlauf = $VorlaufAn } | ConvertTo-Json -Compress
         $Bytes = [Text.Encoding]::UTF8.GetBytes($Status)
         try { [void]$Udp.Send($Bytes, $Bytes.Length, $Rundruf) } catch { }
         if ($TradingPc) { try { [void]$Udp.Send($Bytes, $Bytes.Length, $TradingPc) } catch { } }

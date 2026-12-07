@@ -140,6 +140,7 @@
                                   # false = dieser PC nimmt nie auf; dann kommt eine dringende Meldung „kein Video“
   tradeAufnahmeVorlauf = false; # true = Backup-PC hält ständig die letzten 30 s im Speicher und speichert sie
                                 #        beim Einstieg mit (eigene Datei _Vorlauf). false = erst ab Einstieg
+  tradeAufnahmeTon = true; # Ton ins Trade-Video: dein Ton geht zusätzlich an die Elgato, du hörst weiter normal übers Headset
   tradeAufnahmeEmpfaenger = false; # NUR am Backup-PC mit NixOS: nimmt die Elgato auf, wenn der Trading-PC es sagt
   videoschnitt = true; # Kdenlive
   videoPlayer = true; # Haruna (KDE-Videoplayer, schön und schlank, öffnet alle Videos)

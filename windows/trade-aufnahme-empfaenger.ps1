@@ -183,7 +183,13 @@ $Script:SzeneOk = $false
 function Szene-Einrichten {
     $Szenen = @((Obs 'GetSceneList').scenes | ForEach-Object { $_.sceneName })
     if ($Szenen -notcontains $Szene) { [void](Obs 'CreateScene' @{ sceneName = $Szene }) }
-    $Quellen = @((Obs 'GetInputList').inputs | ForEach-Object { $_.inputName })
+    $Alle = @((Obs 'GetInputList').inputs)
+    # Ton im Video: nur der Ton, der über die Elgato vom Trading-PC kommt. Mikrofon und
+    # PC-Ton DIESES PCs stumm schalten, damit sie nicht mit ins Video geraten.
+    foreach ($Eingang in $Alle | Where-Object { $_.inputKind -in 'wasapi_input_capture', 'wasapi_output_capture', 'wasapi_process_output_capture' }) {
+        try { [void](Obs 'SetInputMute' @{ inputName = $Eingang.inputName; inputMuted = $true }); Log "Stumm im Video: $($Eingang.inputName)" } catch { }
+    }
+    $Quellen = @($Alle | ForEach-Object { $_.inputName })
     if ($Quellen -notcontains $Quelle) {
         [void](Obs 'CreateInput' @{ sceneName = $Szene; inputName = $Quelle; inputKind = 'dshow_input'
                                     inputSettings = @{ deactivate_when_not_showing = $false }; sceneItemEnabled = $true })

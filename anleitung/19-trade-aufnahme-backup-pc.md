@@ -130,9 +130,30 @@ Außerdem kommt eine Meldung, sobald der Backup-PC auftaucht („Backup-PC berei
 
 ## Ton
 
-Aufgenommen wird der Ton, der über HDMI an der Elgato ankommt. Läuft der Ton des Trading-PCs
-nur über das Headset, ist das Video am Backup-PC **stumm**. Brauchst du Ton im Video,
-sag Claude Bescheid (der Ton kann zusätzlich auf den HDMI-Ausgang gelegt werden).
+Die Videos haben Ton (Schalter `tradeAufnahmeTon = true;`). Dafür schickt der Trading-PC seinen
+Ton **zusätzlich** an den Monitor-Ausgang, der zur Elgato geht. Du hörst weiter ganz normal über
+dein Headset, es wird nichts umgestellt, und deine Headset-Lautstärke ändert das Video nicht.
+Kostet praktisch keine Last.
+
+Am Backup-PC nimmt OBS nur diesen Ton von der Elgato auf. Mikrofon und Ton des Backup-PCs selbst
+werden in OBS stumm geschaltet, damit sie nicht ins Video geraten.
+
+Erkennt der Trading-PC den Elgato-Ausgang nicht automatisch, kommt einmal die Meldung
+„Ton zur Elgato: Ausgang nicht erkannt“. Dann im Terminal:
+
+```
+trade-sound choose
+```
+
+Die Nummer des Ausgangs eingeben, der zur Elgato geht (meist steht der Monitorname dahinter).
+Zurück auf automatisch:
+
+```
+trade-sound auto
+```
+
+Läuft der Monitor hinter der Elgato als „Ton-Ausgang“ mit eigenen Lautsprechern, hörst du den
+Ton dort eventuell mit: am Monitor stumm schalten oder leise drehen.
 
 ## Später: Backup-PC mit NixOS
 
@@ -147,6 +168,7 @@ gleiche Meldungen, gleiche Namen (dort mit `09:15`). Die Windows-Dateien braucht
 | Am Trading-PC kommt nie „Backup-PC bereit“ | Am Backup-PC `%LOCALAPPDATA%\TradeAufnahme\protokoll.txt` öffnen (Win+R, Pfad einfügen) und Claude schicken. Router: „Client-Isolation / WLAN-Gäste trennen“ aus? VPN am Trading-PC: „Lokales Netzwerk erlauben“ an (Mullvad: Einstellungen → VPN-Einstellungen → Local network sharing)? |
 | „Kein Bild von der Elgato“ | Elgato-Programm schließen; USB-Kabel der Elgato am Backup-PC prüfen; Trading-PC an? |
 | „OBS lehnt das Passwort ab“ / „Fernsteuerung nicht erreichbar“ | OBS ganz schließen (auch im Infobereich). Es startet nach ein paar Sekunden von selbst richtig neu. |
+| Video ist stumm | Am Trading-PC `trade-sound choose` und den Ausgang zur Elgato wählen. Am Backup-PC in OBS im Audio-Mixer die Elgato-Quelle nicht stumm? |
 | Video ist unscharf | In OBS → Einstellungen → Video: Basis- und Ausgabeauflösung auf 2560x1440 stellen. |
 | Läuft der Dienst am Trading-PC? | `systemctl --user status trade-aufnahme`, Meldungen: `journalctl --user -u trade-aufnahme` |
 

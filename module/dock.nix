@@ -47,6 +47,7 @@ let
   #   dock-reset          → genau deine Liste, alles andere fliegt aus dem Dock
   #   (der Dienst beim Anmelden / nach system-apply ruft es mit --sanft auf:
   #    dann bleiben Symbole, die du selbst angeheftet hast, hinten dran)
+  desktopRepair = pkgs.callPackage ../pakete/desktop-repair.nix { };
   kdeSkript = pkgs.writeShellApplication {
     name = "dock-reset";
     runtimeInputs = with pkgs; [ coreutils gnugrep gnused procps kdePackages.qttools kdePackages.kservice kdePackages.kconfig systemd ];
@@ -133,36 +134,10 @@ let
       # wird die Datei direkt bearbeitet, während die Arbeitsfläche 2-3 Sekunden aus ist.
       # Arbeitsfläche sicher neu starten: beenden (auch wenn sie nicht über systemd lief),
       # warten bis sie wirklich weg ist, optional einen Befehl ausführen, wieder starten.
+      # Arbeitsfläche sicher neu starten (nie zwei gleichzeitig, Sicherung der Leiste
+      # vorher, bei Problemen automatisch zurück): siehe pakete/desktop-repair.nix
       arbeitsflaeche_neu() {
-        local alt i
-        alt="$(pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' | head -n 1 || true)"
-        systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1 || true
-        pkill -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' 2>/dev/null || true
-        for i in $(seq 1 20); do
-          pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' >/dev/null || break
-          sleep 0.5
-          [ "$i" = 14 ] && { pkill -9 -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' 2>/dev/null || true; }
-        done
-        if [ "$#" -gt 0 ]; then "$@" || true; fi
-        systemctl --user reset-failed plasma-plasmashell.service >/dev/null 2>&1 || true
-        systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || true
-        sleep 3
-        if ! pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' >/dev/null; then
-          NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml''${NIXPKGS_QT6_QML_IMPORT_PATH:+:$NIXPKGS_QT6_QML_IMPORT_PATH}" \
-            setsid plasmashell >/dev/null 2>&1 < /dev/null &
-        fi
-        for _ in $(seq 1 30); do
-          qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
-          sleep 1
-        done
-        local neu
-        neu="$(pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' | head -n 1 || true)"
-        if [ -n "$neu" ] && [ "$neu" != "$alt" ]; then return 0; fi
-        echo "⚠️  Arbeitsfläche ließ sich nicht neu starten. Einmal ab- und wieder anmelden."
-        return 1
-      }
-      leiste_schreiben() {
-        ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} schreiben "$1" >/dev/null 2>&1
+        ${desktopRepair}/bin/desktop-repair --restart "$@"
       }
       leiste_aufraeumen() {
         local plan ausgabe kennung_plan
@@ -176,7 +151,7 @@ let
         case "$ausgabe" in
           *AENDERUNG*)
             echo "↻ Arbeitsfläche lädt kurz neu (2-3 Sekunden, Fenster bleiben offen) ..."
-            if arbeitsflaeche_neu leiste_schreiben "$plan"; then
+            if arbeitsflaeche_neu ${pkgs.python3}/bin/python3 -I ${../werkzeuge/leiste-aufraeumen.py} schreiben "$plan"; then
               echo "$kennung_plan" > "$stand/leiste-geladen"
               echo "✅ Symbole neben der Uhr aufgeräumt"
             fi ;;
@@ -350,7 +325,7 @@ let
 in
 lib.mkMerge [
   (lib.mkIf (e.desktop == "kde" && e.dockProgramme != [ ]) {
-    environment.systemPackages = [ kdeSkript ] ++ lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
+    environment.systemPackages = [ kdeSkript desktopRepair ] ++ lib.optionals (abstaende != [ ]) ([ abstandSymbol ] ++ abstandStarter);
     systemd.user.services.dock-einrichten = {
       description = "Feste Programme in der Taskleiste";
       wantedBy = [ "graphical-session.target" ];

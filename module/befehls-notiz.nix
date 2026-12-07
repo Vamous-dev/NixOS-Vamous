@@ -66,6 +66,7 @@ let
         { befehl = "desktop-show-layout"; text = "welcher Monitor hängt wo, was ist gemerkt"; }
         { befehl = "clocks-align"; text = "Uhren oben exakt gleich ausrichten (und merken)"; }
         { befehl = "dock-reset"; text = "Dock sofort in die feste Reihenfolge bringen"; }
+        { befehl = "desktop-repair"; text = "Leiste/Arbeitsfläche weg? Holt sie zurück (mit Sicherung)"; }
         { befehl = "widgets-reload"; text = "Leiste und Miniprogramme neu laden"; }
         { befehl = "wallpaper-dynamic list"; text = "Hintergründe, die dem Sonnenstand folgen"; }
         { befehl = "wallpaper-mode chart"; text = "Hintergrund: BTC-Chart, rotate = Bilder im Wechsel, next = nächstes"; }
@@ -227,8 +228,7 @@ let
       fi
       pgrep -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)' >/dev/null || exit 0
       echo "Desktop widgets changed: restarting the desktop shell (windows stay open) ..."
-      systemctl --user restart plasma-plasmashell.service 2>/dev/null \
-        || { pkill -u "$(id -u)" -f '(^|/)\.?plasmashell(-wrapped)?( |$)'; sleep 1; NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml''${NIXPKGS_QT6_QML_IMPORT_PATH:+:$NIXPKGS_QT6_QML_IMPORT_PATH}" setsid plasmashell >/dev/null 2>&1 < /dev/null & }
+      ${pkgs.callPackage ../pakete/desktop-repair.nix { }}/bin/desktop-repair --restart || true
     '';
   };
 

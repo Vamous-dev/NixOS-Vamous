@@ -55,7 +55,7 @@ let
   apps = lib.optional (!mailExtra)
     { id = "mail";     name = "Proton Mail";     zeichen = "✉"; farbe = "#6D4AFF"; kat = "Network;Email;"; }
   ++ [
-    { id = "calendar"; name = "Proton Kalender"; zeichen = "31"; farbe = "#5B7CFA"; kat = "Office;Calendar;"; }
+    { id = "calendar"; name = "Proton Calendar"; zeichen = "31"; farbe = "#5B7CFA"; kat = "Office;Calendar;"; }
     { id = "drive";    name = "Proton Drive";    zeichen = "▰"; farbe = "#C44DDB"; kat = "Network;FileTransfer;"; }
     { id = "docs";     name = "Proton Docs";     zeichen = "≡"; farbe = "#3D8BF2"; kat = "Office;WordProcessor;"; }
     { id = "sheets";   name = "Proton Sheets";   zeichen = "▦"; farbe = "#1EA672"; kat = "Office;Spreadsheet;"; }
@@ -76,7 +76,8 @@ let
     [Desktop Entry]
     Type=Application
     Name=${a.name}
-    Comment=Eigenes schlankes Fenster, getrennt von Brave (inoffiziell)
+    Comment=Slim window of its own, separate from Brave (unofficial)
+    Keywords=proton;${a.id};${lib.optionalString (a.id == "calendar") "kalender;"}
     Exec=${protonApp}/bin/proton-app ${a.id}
     Icon=nixos-proton-${a.id}
     Categories=${a.kat}

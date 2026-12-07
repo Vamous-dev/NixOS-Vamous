@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – CME Liquidity Tool also in the dock, desktop widget comes back
+
+- New in the dock next to Volland: **CME Liquidity Tool** as a slim program of its own
+  (small WebKit window, own login, quantity preset to 100, no Brave).
+- The desktop widget is placed once more if it was removed while it showed the
+  QtWebEngine error. If the web part still cannot load, the widget shows an
+  "Im Fenster öffnen" button instead of an error.
+
 ## 2026-12-07 – AI menu: real logos, real apps first
 
 - **Real logos** in the AI menu: real apps show their own icon (from their start menu entry),

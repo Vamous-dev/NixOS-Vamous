@@ -191,7 +191,7 @@ let
     <p><b>system-log</b> – was zuletzt geändert wurde</p>
     <p><b>claude</b> / <b>terminal-claude</b> – Claude nur in Dokumente (+ Sierra-Ordner)</p>
     <p><b>pc-customize</b> – Claude passt den PC an · <b>folders</b> – was liegt wo</p>
-    <p><b>Dokumente/Claude</b> – alle Chats, Projekte, Gedächtnis, Artefakte, Exporte</p>
+    <p><b>Dokumente/Obsidian</b> – alle Claude-Chats, Projekte, Gedächtnis, Artefakte · <b>zip-cleanup</b> – alte ZIPs weg</p>
     <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>video</b> Link – Video in mpv</p>
     <p><b>translator-repair</b> – Übersetzer meldet „rate limited“</p>
     <p><b>system-backup</b> – Sicherung · <b>system-cleanup</b> – Platz schaffen</p>

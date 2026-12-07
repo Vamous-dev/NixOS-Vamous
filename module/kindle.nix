@@ -173,6 +173,13 @@ let
         exit 1
       fi
 
+      ${lib.optionalString (e.androidStores or true) ''
+      # F-Droid und Aurora Store (geprüft), dann deine übrigen Apps
+      info "F-Droid und Aurora Store installieren (Signatur wird geprüft)"
+      ${androidStores}/bin/android-stores || gelb "Stores später nochmal: android-stores"
+      ''}
+      ${androidRestore}/bin/android-restore || true
+
       touch "${merker}"
       echo
       gruen "Fertig! Kindle startet jetzt."
@@ -213,7 +220,12 @@ let
       fi
       # Aktuelle PC-Zwischenablage gleich nach Android
       wl-paste --no-newline --type text 2>/dev/null | android-clipboard-push || true
-      exec waydroid app launch ${paket}
+      ${lib.optionalString (e.androidStores or true) ''
+      # Einmalig: F-Droid und Aurora Store (geprüft) im Hintergrund nachinstallieren
+      if [[ ! -e "$HOME/.local/state/nixos-config/android-stores-1" ]]; then
+        (setsid ${androidStores}/bin/android-stores >>"$PROTOKOLL" 2>&1 < /dev/null &)
+      fi
+      ''}      exec waydroid app launch ${paket}
     '';
   };
 
@@ -458,7 +470,12 @@ let
       fi
       # Aktuelle PC-Zwischenablage gleich nach Android
       wl-paste --no-newline --type text 2>/dev/null | android-clipboard-push || true
-      if ! waydroid app list 2>/dev/null | grep -qxF "packageName: $app"; then
+      ${lib.optionalString (e.androidStores or true) ''
+      # Einmalig: F-Droid und Aurora Store (geprüft) im Hintergrund nachinstallieren
+      if [[ ! -e "$HOME/.local/state/nixos-config/android-stores-1" ]]; then
+        (setsid ${androidStores}/bin/android-stores >>"$PROTOKOLL" 2>&1 < /dev/null &)
+      fi
+      ''}      if ! waydroid app list 2>/dev/null | grep -qxF "packageName: $app"; then
         notify-send -a Android "$name installieren" "Im Play Store auf \"Installieren\" klicken. Danach startet $name hier per Klick." || true
         exec waydroid app intent android.intent.action.VIEW "market://details?id=$app"
       fi
@@ -524,6 +541,143 @@ let
     cp ${../pakete/android-menue/ui/symbol.svg} $out/share/icons/hicolor/scalable/apps/nixos-android-robot.svg
   '';
 
+  # ── App-Stores ohne Google: F-Droid und Aurora Store (androidStores) ──
+  # Werden einmal automatisch installiert, sobald Android läuft. Jede APK wird VOR
+  # der Installation geprüft: Sie muss mit dem echten Schlüssel des Herstellers
+  # signiert sein (SHA-256 des Zertifikats, fest hier eingetragen). Passt er nicht,
+  # wird NICHTS installiert und es kommt eine rote Meldung.
+  #   F-Droid: Schlüssel laut f-droid.org/docs/Release_Channels_and_Signing_Keys
+  #   Aurora:  Schlüssel laut README von gitlab.com/AuroraOSS/AuroraStore (Releases dort)
+  # Updates holen sich beide danach selbst (nur mit demselben Schlüssel möglich).
+  fdroidSchluessel = "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab";
+  auroraSchluessel = "4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f";
+  androidStores = pkgs.writeShellApplication {
+    name = "android-stores";
+    runtimeInputs = with pkgs; [ coreutils gnugrep gnused curl jq apksigner util-linux libnotify waydroid ];
+    text = gemeinsam + ''
+      # android-stores          installiert fehlende Stores (geprüft)
+      # android-stores --check  prüft nur, ob eine APK-Datei echt ist: android-stores --check DATEI fdroid|aurora
+      erwartet() { case "$1" in fdroid) echo "${fdroidSchluessel}" ;; aurora) echo "${auroraSchluessel}" ;; esac; }
+
+      # Gibt 0 zurück, wenn die APK gültig signiert ist und ALLE Unterzeichner den erwarteten Schlüssel haben
+      echt() {
+        local datei="$1" soll="$2" ausgabe ist
+        if ! ausgabe="$(apksigner verify --print-certs "$datei" 2>&1)"; then
+          rot "Signatur ungültig: $datei"; return 1
+        fi
+        ist="$(grep -Ei 'certificate SHA-256 digest' <<<"$ausgabe" | sed -E 's/.*: *//' | tr 'A-F' 'a-f' | sort -u)"
+        if [[ "$ist" != "$soll" ]]; then
+          rot "FALSCHER SCHLÜSSEL in $datei"
+          echo "  erwartet: $soll"
+          echo "  gefunden: ''${ist:-keiner}"
+          return 1
+        fi
+        return 0
+      }
+
+      if [[ "''${1:-}" == "--check" ]]; then
+        [[ $# -eq 3 ]] || { echo "So geht's: android-stores --check DATEI.apk fdroid|aurora"; exit 2; }
+        if echt "$2" "$(erwartet "$3")"; then gruen "Echt: $2 ist vom richtigen Hersteller signiert."; exit 0; fi
+        exit 1
+      fi
+
+      installiert() { waydroid app list 2>/dev/null | grep -qxF "packageName: $1"; }
+      tmp="$(mktemp -d)"
+      trap 'rm -rf "$tmp"' EXIT
+      fehler=0
+
+      holen() { # name paket url schluessel
+        local name="$1" paket="$2" url="$3" soll="$4" datei="$tmp/$2.apk"
+        if installiert "$paket"; then gruen "$name ist schon installiert."; return 0; fi
+        info "$name herunterladen"
+        if ! curl -fsSL --retry 3 -o "$datei" "$url"; then
+          rot "$name: Download fehlgeschlagen ($url)"; return 1
+        fi
+        info "$name prüfen (Signatur des Herstellers)"
+        if ! echt "$datei" "$soll"; then
+          notify-send -u critical -a Android "$name NICHT installiert" "Die heruntergeladene Datei ist nicht vom echten Hersteller signiert. Nichts wurde installiert." || true
+          return 1
+        fi
+        gruen "$name ist echt (Schlüssel stimmt). Installieren ..."
+        if ! waydroid app install "$datei" >>"$PROTOKOLL" 2>&1; then
+          rot "$name: Installation fehlgeschlagen (Protokoll: $PROTOKOLL)"; return 1
+        fi
+        for _ in $(seq 1 30); do installiert "$paket" && break; sleep 2; done
+        if installiert "$paket"; then gruen "$name installiert."; else rot "$name: nach der Installation nicht gefunden."; return 1; fi
+      }
+
+      if ! android_starten; then
+        rot "Android startet nicht. Später nochmal: android-stores"; exit 1
+      fi
+
+      holen "F-Droid" org.fdroid.fdroid "https://f-droid.org/F-Droid.apk" "${fdroidSchluessel}" || fehler=1
+
+      # Aurora: neueste Version aus den offiziellen GitLab-Releases. Die normale APK
+      # "AuroraStore-<Version>.apk" (nicht -hw/-preload/debug) steht als Link in der Beschreibung.
+      aurora_rel="$(curl -fsSL --retry 3 "https://gitlab.com/api/v4/projects/AuroraOSS%2FAuroraStore/releases/permalink/latest" 2>/dev/null || true)"
+      aurora_pfad="$(jq -r '.description // empty' <<<"$aurora_rel" 2>/dev/null \
+        | grep -oE '\(/uploads/[0-9a-f]+/AuroraStore-[0-9.]+\.apk\)' | head -n 1 | tr -d '()' || true)"
+      aurora_url=""
+      [[ -n "$aurora_pfad" ]] && aurora_url="https://gitlab.com/-/project/6922885$aurora_pfad"
+      if [[ -z "$aurora_url" ]]; then
+        if ! installiert com.aurora.store; then rot "Aurora Store: Download-Adresse nicht gefunden (GitLab)."; fehler=1; fi
+      else
+        holen "Aurora Store" com.aurora.store "$aurora_url" "${auroraSchluessel}" || fehler=1
+      fi
+
+      if (( fehler )); then
+        gelb "Nicht alles hat geklappt. Später nochmal im Terminal: android-stores"
+        exit 1
+      fi
+      mkdir -p "$HOME/.local/state/nixos-config"
+      touch "$HOME/.local/state/nixos-config/android-stores-1"
+      notify-send -a Android "F-Droid und Aurora Store sind da" "Beide geprüft (echter Hersteller-Schlüssel). Sie stehen im Android-Menü." || true
+    '';
+  };
+
+  # ── Deine Android-Apps nach einer Neuinstallation zurückholen ──
+  # Liste: androidWiederherstellen in persoenlich.nix (privat, nie auf GitHub).
+  # Android-Apps lassen sich nicht ganz ohne Klick installieren (Android fragt bei
+  # jeder App). Darum öffnet android-restore jede fehlende App nacheinander im
+  # richtigen Store, du klickst nur "Installieren".
+  androidRestore = pkgs.writeShellApplication {
+    name = "android-restore";
+    runtimeInputs = with pkgs; [ coreutils gnugrep util-linux libnotify waydroid androidStores ];
+    text = gemeinsam + ''
+      liste=(${lib.concatMapStringsSep " " (a: lib.escapeShellArg "${a.paket}|${a.name or a.paket}|${a.quelle or "play"}") (e.androidWiederherstellen or [ ])})
+      if (( ''${#liste[@]} == 0 )); then
+        echo "Keine Apps in androidWiederherstellen (persoenlich.nix) eingetragen."
+        exit 0
+      fi
+      android_starten || { rot "Android startet nicht."; exit 1; }
+      [[ -e "$HOME/.local/state/nixos-config/android-stores-1" ]] || android-stores || true
+      installiert() { waydroid app list 2>/dev/null | grep -qxF "packageName: $1"; }
+      fehlt=0
+      for eintrag in "''${liste[@]}"; do
+        IFS='|' read -r app name quelle <<<"$eintrag"
+        if installiert "$app"; then gruen "$name: schon da"; continue; fi
+        fehlt=1
+        case "$quelle" in
+          fdroid) adresse="https://f-droid.org/packages/$app/" ; wo="F-Droid" ;;
+          aurora) adresse="market://details?id=$app" ; wo="Aurora Store (bei der Frage Aurora wählen)" ;;
+          *)      adresse="https://play.google.com/store/apps/details?id=$app" ; wo="Play Store" ;;
+        esac
+        info "$name: öffnet sich in $wo. Dort \"Installieren\" klicken."
+        waydroid app intent android.intent.action.VIEW "$adresse" >>"$PROTOKOLL" 2>&1 || true
+        weiter "Weiter zur nächsten App:"
+      done
+      (( fehlt )) || gruen "Alle deine Android-Apps sind da."
+    '';
+  };
+  restoreEintrag = pkgs.makeDesktopItem {
+    name = "android-restore";
+    desktopName = "Android-Apps zurückholen";
+    genericName = "Nach Neuinstallation: deine Android-Apps wieder installieren";
+    exec = "konsole --hold -e android-restore";
+    icon = "nixos-android-robot";
+    categories = [ "System" ];
+  };
+
   eintrag = pkgs.makeDesktopItem {
     name = "kindle-app";
     desktopName = "Kindle (mit PDFs)";
@@ -549,7 +703,8 @@ lib.mkIf e.kindleApp {
   programs.ydotool.enable = true;
   users.users.${e.benutzername}.extraGroups = [ "ydotool" ];
   environment.systemPackages = [ start setup usb eintrag usbEintrag waydroidScript pkgs.wl-clipboard
-    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart androidAppsListe ]
+    androidFix androidPaste androidInstall apkEintrag pkgs.android-tools clipboardPush androidStart androidAppsListe androidRestore restoreEintrag ]
+    ++ lib.optional (e.androidStores or true) androidStores
     ++ lib.optionals (e.androidMenue or true) [ androidAppsEintrag androidAppsSymbol ]
     ++ androidEintraege ++ androidBefehle ++ [ androidSymbole ];
   xdg.mime.defaultApplications."application/vnd.android.package-archive" = "android-install.desktop";

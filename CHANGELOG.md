@@ -3,6 +3,18 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Android: F-Droid and Aurora Store (verified), apps come back after a reinstall
+
+- F-Droid and Aurora Store are installed automatically once Android runs (`android-stores`).
+  Before installing, every APK is checked with apksigner: it must be signed by the manufacturer's
+  real key. The SHA-256 fingerprints are fixed in the config (F-Droid: published on f-droid.org;
+  Aurora: published in its GitLab README, download from its GitLab releases). Wrong key = nothing
+  is installed, red message. Switch: `androidStores`.
+- New list `androidWiederherstellen` (private, persoenlich.nix): after a reinstall, `android-restore`
+  (also at the end of the Android setup, start menu "Android-Apps zurückholen") opens every
+  missing app in the right store (Play, F-Droid, Aurora), you click Install. App data does not
+  come back this way.
+
 ## 2026-12-07 – Version 5.51: desktop restarts made safe, new command desktop-repair
 
 - After 5.49 the desktop (panel, wallpaper) could vanish: several helpers (widgets-reload,

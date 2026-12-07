@@ -125,4 +125,11 @@
     { taste = "Strg+2"; aktion = "Sell"; }
     { taste = "Strg+9"; aktion = "Flatten & Cancel"; }
   ];
+
+  # Android-Apps, die nach einer Neuinstallation zurückkommen sollen (Befehl android-restore,
+  # läuft auch am Ende der Android-Einrichtung). quelle = "play", "fdroid" oder "aurora".
+  # Paketname: steht in der Play-Store- bzw. F-Droid-Adresse hinter "id=" bzw. "/packages/".
+  androidWiederherstellen = [
+    # { paket = "org.wikipedia"; name = "Wikipedia"; quelle = "fdroid"; }
+  ];
 }

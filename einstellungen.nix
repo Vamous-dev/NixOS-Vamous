@@ -83,6 +83,7 @@
                        # Audible, alles aus dem Play Store) mit Symbol, Klick startet die App
   # Diese Android-Apps NICHT im Android-Menü zeigen (Name wie im Menü, Groß/klein egal).
   # Weitere einfach dazuschreiben, z.B. "Telefon". Im Startmenü bleiben sie.
+  androidStores = true; # F-Droid + Aurora Store automatisch, vorher geprüft (echter Hersteller-Schlüssel)
   androidAusblenden = [ "Kontakte" "Contacts" "Messages" ];
 
   # ─── 7. KI ───────────────────────────────────────────────────────────

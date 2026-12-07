@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – CME Liquidity Tool also in the dock, desktop widget comes back
+## 2026-12-07 – Version 5.31: CME and wallpaper menu in the dock, AI menu with real logos
+
+**CME Liquidity Tool also in the dock, desktop widget comes back**
 
 - New in the dock next to Volland: **CME Liquidity Tool** as a slim program of its own
   (small WebKit window, own login, quantity preset to 100, no Brave).
@@ -11,7 +13,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   QtWebEngine error. If the web part still cannot load, the widget shows an
   "Im Fenster öffnen" button instead of an error.
 
-## 2026-12-07 – AI menu: real logos, real apps first
+**AI menu: real logos, real apps first**
 
 - **Real logos** in the AI menu: real apps show their own icon (from their start menu entry),
   the AI windows show the site's own logo, fetched once and kept only on this PC
@@ -22,7 +24,13 @@ Git-Verlauf (`system-log`) und auf GitHub.
   account in the AI window. Checked again (December 2026): Perplexity, Grok chat and Z.ai still
   have no official Linux app, they stay in the AI window.
 
-## 2026-12-07 – AI menu: clear "AI" icon
+**Wallpaper menu in the dock**
+
+- New dock icon **Hintergrund** (picture with a green chart line, at the end of the dock): one click
+  opens the wallpaper menu right above it (BTC chart, pictures every 30 minutes, only dynamic /
+  mixed / only static, next picture, random picture), a second click closes it.
+- The same menu next to the clock now has this clear icon too and is set up once more on
+  existing PCs, so it shows up for sure.
 
 ## 2026-12-07 – Version 5.30: Sierra Chart globe icon, instances only while open, dock order, sound in trade videos
 

@@ -62,7 +62,8 @@ Without it (e.g. in a fresh clone or in CI) the example file is used.
 - Slim dock (12 daily apps). Everything else: `Meta` + first letters + Enter.
 
 ### Work, notes and learning
-- **Claude** desktop app and Claude Code in the terminal. Terminal opens with a second Claude tab.
+- **Wave Terminal** as the main terminal (official AppImage, telemetry off). Search `terminal` or `console` → `terminal-wave` / `console-wave`; KDE Konsole stays as `terminal-original` / `console-original`.
+- **Claude** desktop app and Claude Code in the terminal (`Terminal + Claude` opens Konsole with a Claude tab).
 - **Work window** (`Meta+A`): one Brave window with tabs for terminal, Claude, notes and X, using a local `ttyd` bound to 127.0.0.1 with a random password and origin check.
 - `note`: notes in the terminal with **micro** (VS Code keys, autosave).
 - **Obsidian** vault with a converter that turns a claude.ai data export into one note per chat.

@@ -361,8 +361,8 @@
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
   # zwei Buchstaben vom Namen tippen, Enter (z.B. "obs" → Obsidian, "aud" → Audible).
   dockProgramme = [
-    # Arbeiten: Terminal (Wave), Dateien, Browser, Claude, KI-Menü (alle KIs)
-    "waveterm" "org.kde.dolphin" "brave-browser" "claude-desktop" "ki-apps"
+    # Arbeiten: Terminal (Wave), Dateien, Browser, KI-Menü (alle KIs, auch Claude)
+    "waveterm" "org.kde.dolphin" "brave-browser" "ki-apps"
     "abstand-1"
     # Mail und Passwörter
     "thunderbird" "bitwarden"
@@ -370,10 +370,12 @@
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix)
     "ironbeam" "sierrachart" "webapp-volland"
     "abstand-3"
-    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Android-Apps, Kindle, Musik
-    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "android-apps" "kindle-app" "spotify"
+    # Nachrichten, X (eigenes Fenster), YouTube (FreeTube = echte App), Kindle, Musik.
+    # Android-Apps: Menü neben der Uhr.
+    "ferdium" "webapp-x" "io.freetubeapp.FreeTube" "kindle-app" "spotify"
   ];
-  # Nicht mehr im Dock, aber installiert (Startmenü): Obsidian, Audible, Spectacle
+  # Nicht mehr im Dock, aber installiert (Startmenü): Claude (auch im KI-Menü),
+  # Android-Apps (Menü neben der Uhr), Obsidian, Audible, Spectacle
   # (Bildschirmfoto: Alt+S), Arbeitsfenster (Meta+A), Proton Mail, Mullvad Browser,
   # Loom, OnlyOffice, VSCodium, Signal, Threema, Discord.
 

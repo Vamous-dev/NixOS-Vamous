@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Dock: Claude and Android out, real Sierra Chart icon, one Spotify
+
+- Claude and the Android-Apps icon are no longer pinned (Claude is in the AI menu, the
+  Android menu sits next to the clock). FreeTube stays.
+- Sierra Chart: the real program icon from the .exe (the one Windows shows) is taken
+  the next time Sierra Chart starts. Before, the wrong icon group was taken. The icon
+  from the config stays as fallback.
+- Spotify no longer shows twice in the dock (pinned + running).
+
 ## 2026-12-07 – New clock bottom right: cities, weather and calendar in one
 
 - KDE's clock in the panel is replaced by our own (`eigeneUhr`, false = KDE clock again).

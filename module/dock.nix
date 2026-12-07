@@ -161,7 +161,11 @@ let
             p.widgets("org.kde.plasma.systemtray").forEach(function (t) {
               var c = desktopById(t.readConfig("SystrayContainmentId"));
               if (!c) { return; }
+              // Miniprogramme, die ganz aus der Leiste sollen (nicht nur ins Pfeil-Menü)
+              var raus = ["org.kde.merkuro.contact.applet"];
+              c.widgets().forEach(function (w) { if (raus.indexOf(w.type) >= 0) w.remove(); });
               c.currentConfigGroup = ["General"];
+              c.writeConfig("extraItems", liste(c, "extraItems").filter(function (x) { return raus.indexOf(x) < 0; }));
               var zeigen = liste(c, "shownItems").filter(function (x) { return weg.indexOf(x) < 0; });
               var versteckt = liste(c, "hiddenItems");
               weg.forEach(function (x) { if (versteckt.indexOf(x) < 0) versteckt.push(x); });

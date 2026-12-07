@@ -138,6 +138,9 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `foliate` | E-book reader (EPUB), select a word to translate |
 | `kindle` | Real Kindle app with all books AND your own PDFs (sets itself up the first time, see anleitung/17-kindle.md) |
 | `kindle-setup` | Runs the Kindle setup again (finished steps are skipped) |
+| `android-fix` | Android apps: on-screen keyboard off, German keyboard layout, Android in German (runs once by itself) |
+| `android-paste` | Types the clipboard (e.g. a Bitwarden password) into the Android field you clicked (also `Meta+Ctrl+V`) |
+| `android-install file.apk` | Installs an Android app from an APK file (or double-click it in Dolphin) |
 | `kindle-usb` | Copies the PDFs from your Kindle (USB cable) to Dokumente/Kindle-Dokumente |
 | `crow` | Translator (tray icon, German ↔ English) |
 | `s-tui` | Temperature and clock speed live |
@@ -153,6 +156,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `Meta+S` | Sierra Chart |
 | `Meta+Esc` | Only Sierra Chart (minimise everything else) |
 | `Meta+H` | Dictation on/off |
+| `Meta+Ctrl+V` | Android apps: type the clipboard (e.g. password) into the field |
 | `Alt+S` | Screenshot (area) |
 | `Meta+Shift+R` | Screen video (area), press again to stop |
 | `Meta+Alt+R` | Screen video (whole screen) |

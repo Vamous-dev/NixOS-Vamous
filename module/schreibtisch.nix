@@ -159,12 +159,14 @@ let
     <p><b>system-log</b> – was zuletzt geändert wurde</p>
     <p><b>pc-customize</b> – Claude passt den PC an</p>
     <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>video</b> Link – Video in mpv</p>
+    <p><b>translator-repair</b> – Übersetzer meldet „rate limited“</p>
     <p><b>wave-log</b> – Wave-Fehler sammeln</p>
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>
     <p><b>TASTEN</b></p>
     <p>Alt+S Screenshot · Meta+Umschalt+R Video (Bereich, nochmal = Stopp)</p>
     <p>Meta+Alt+R Video (ganzer Bildschirm) · Meta+H Diktieren</p>
     <p>Meta+G Fenster anordnen · Meta+Y übersetzen · Meta+A Arbeitsfenster</p>
+    <p>Meta+Shift+Y – im Chat Deutsch tippen → wird Englisch (dann Enter)</p>
     <p>Meta+B Brave · Meta+S Sierra Chart · Meta+Esc nur Sierra Chart</p>
     <p><b>NOTFALL</b>: Rettungsstick, RETTUNG.md auf GitHub · Anmeldename: ${e.benutzername}</p>
     ${lib.optionalString (sierra != [ ]) ("<p><b>SIERRA CHART</b></p>\n" + sierraZeilen)}

@@ -1,6 +1,7 @@
 # system-apply [description]
 # Applies your changes (einstellungen.nix, persoenlich.nix, geraete/) and remembers them.
 # Old name: system-anwenden
+schutz_vor_fensterende
 zum_ordner
 pruefe_einrichtung
 

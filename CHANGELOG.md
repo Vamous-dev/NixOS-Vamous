@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.75: one folder for everything Claude, command folders
+
+- New `Dokumente/Claude` with `Chats`, `Projekte`, `Gedächtnis`, `Artefakte`, `Exporte`
+  and a link to `Mini-Programme`. Created on update, nothing is ever overwritten, stays
+  private on the PC.
+- Chats/projects/memory that were in the Obsidian vault move there once (no overwriting).
+  Obsidian shows the folder as `Claude`. `claude-export-import` writes there and keeps the
+  original ZIP in `Exporte`; `claude-memory` starts Claude in it.
+- New command `folders`: what lives where, plus a tree of Dokumente.
+
 ## 2026-12-07 – Version 4.74: Claude in Wave, limited to Dokumente
 
 - `claude` typed in any terminal (Wave, Konsole) only works in `Dokumente` and the

@@ -189,6 +189,7 @@ let
         ~/nixos-config            die Konfiguration (Git, geht auf GitHub, ohne persoenlich.nix)
         Dokumente/Obsidian        ALLES von Claude (Obsidian-Tresor): Claude-Chats, -Projekte,
                                   -Gedächtnis, -Artefakte, -Exporte, Mini-Programme
+        Dokumente/Skripte         ALLE Skripte der Config, nach Thema, je mit README (nur lesen)
         Dokumente/Mini-Programme  deine kleinen Skripte (pc-customize)
         Dokumente/Archive         alte Config-ZIPs (aufräumen: zip-cleanup)
         Dokumente/NixOS-Configs   hier die Config-ZIPs speichern (nixos-config-update)

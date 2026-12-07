@@ -56,6 +56,7 @@ if baue_und_aktiviere; then
   fi
   systemctl --user start --no-block weltuhren.service >/dev/null 2>&1 || true
   systemctl --user start --no-block ordner-anlegen.service obsidian-tresor.service >/dev/null 2>&1 || true
+  systemctl --user start --no-block skripte-ordner.service >/dev/null 2>&1 || true
   github_hochladen
 else
   protokoll "APPLY FAILED: $beschreibung"

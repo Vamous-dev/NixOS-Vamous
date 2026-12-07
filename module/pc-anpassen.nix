@@ -61,9 +61,40 @@ let
       if [ -t 0 ]; then exec bash -l; fi
     '';
   };
+
+  # "claude" im Terminal (Wave, Konsole ...) sieht nur Dokumente und den
+  # Sierra-Chart-Ordner, nie den ganzen PC. Wird claude woanders gestartet
+  # (z. B. im Home-Ordner), wechselt es von selbst nach Dokumente.
+  claudeEingeschraenkt = lib.hiPrio (pkgs.writeShellApplication {
+    name = "claude";
+    runtimeInputs = with pkgs; [ coreutils xdg-user-dirs ];
+    text = ''
+      dok="$(xdg-user-dir DOCUMENTS 2>/dev/null || true)"
+      [ -n "$dok" ] && [ "$dok" != "$HOME" ] || dok="$HOME/Dokumente"
+      mkdir -p "$dok"
+      dok="$(realpath "$dok")"
+      sierra="$HOME/.local/share/wine-sierrachart/drive_c/SierraChart"
+      hier="$(realpath "$PWD")"
+      erlaubt=0
+      case "$hier/" in "$dok"/*) erlaubt=1 ;; esac
+      if [ -d "$sierra" ]; then
+        sierra="$(realpath "$sierra")"
+        case "$hier/" in "$sierra"/*) erlaubt=1 ;; esac
+      fi
+      if [ "$erlaubt" = 0 ]; then
+        echo "Claude darf nur in Dokumente (und im Sierra-Chart-Ordner) arbeiten."
+        echo "Wechsle nach: $dok"
+        cd "$dok"
+      fi
+      extra=(--add-dir "$dok")
+      [ -d "$sierra" ] && extra+=(--add-dir "$sierra")
+      exec ${pkgs.claude-code}/bin/claude "''${extra[@]}" "$@"
+    '';
+  });
 in
 lib.mkIf e.claudeCode {
   environment.systemPackages = [
+    claudeEingeschraenkt
     pcAnpassen
     (pkgs.makeDesktopItem {
       name = "pc-customize";

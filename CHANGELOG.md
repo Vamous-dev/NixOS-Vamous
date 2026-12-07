@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.49: purple Proton icon gone, new alarm channel
+
+- The purple Proton icon on the right of the panel is removed for good; Proton stays in the
+  dock behind the AI menu. (It sat directly in the panel, not in the tray area.)
+- `dock-reset` no longer says "Arbeitsfläche ließ sich nicht neu starten" when the restart
+  worked (on NixOS the desktop process is called `.plasmashell-wrapped`). `widgets-reload` too.
+- Alarm menu → "Connect phone": button "Neuen Kanal anlegen" (click twice), or
+  `wecker-sync neuer-kanal`. Cancels the phone alarms in the old channel, makes a new one and
+  plans everything there again.
+- After the update: `dock-reset --leiste`.
+
 ## 2026-12-07 – Version 5.48: PC Performance looks like the system monitor
 
 - The **PC Performance** window from the dock now has the scope of the KDE system monitor

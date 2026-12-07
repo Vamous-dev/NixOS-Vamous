@@ -3,6 +3,14 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.02: Sierra Chart no longer reopens by itself
+
+- Sierra Chart kept reopening after you closed it. Cause: the autostart service restarted it
+  "on failure", and under Wine Sierra Chart often ends with an error code even when you close
+  it normally (or with `sierrachart-stop`). It now starts once after login and never restarts
+  by itself. If it really crashes, the PC watchdog tells you.
+- `sierrachart-stop` also stops the autostart service.
+
 ## 2026-12-07 – Version 5.01: your machines stay private
 
 - `geraete/` and `hardware/` are now PRIVATE like `persoenlich.nix`: only on your PC and in

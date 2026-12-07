@@ -117,7 +117,10 @@ in
     ++ lib.optionals e.netzTest (with pkgs; [ librespeed-cli gping mtr ])
     ++ lib.optionals gnome [ pkgs.ulauncher ];
 
-  # Sierra Chart als Dienst: startet nach dem Anmelden, bei Absturz neu
+  # Sierra Chart als Dienst: startet einmal nach dem Anmelden.
+  # KEIN automatischer Neustart: unter Wine meldet Sierra Chart auch beim normalen
+  # Schließen (oder nach sierrachart-stop) oft einen Fehlercode, dann ging es in einer
+  # Schleife immer wieder auf. Bei einem Absturz meldet sich der PC-Wächter.
   systemd.user.services.sierrachart = lib.mkIf (e.sierraChart && lib.elem "sierrachart" e.autostart) {
     description = "Sierra Chart";
     wantedBy = [ "graphical-session.target" ];
@@ -126,8 +129,7 @@ in
     unitConfig.ConditionPathExists = sierraOrdner;
     serviceConfig = {
       ExecStart = "/run/current-system/sw/bin/sierrachart-start";
-      Restart = "on-failure"; # nur bei Absturz, nicht beim normalen Schließen
-      RestartSec = 10;
+      Restart = "no";
     };
   };
 

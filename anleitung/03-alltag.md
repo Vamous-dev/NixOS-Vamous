@@ -246,6 +246,29 @@ Notiz-App, die auch auf dem Handy läuft (kostenloses Konto reicht). Im Startmen
 „Standard Notes“ öffnen und anmelden, auf dem Handy dieselbe App mit demselben Konto.
 Aus: `standardNotes = false;`
 
+**Versuch: Notizen-Tab gleicht mit Standard Notes ab.** Was du im Tab „Notizen“ der
+Befehls-Notiz tippst, landet im Hintergrund in Standard Notes in der Notiz
+**PC-Notizblock** und damit auf dem Handy. Änderst du diese Notiz am Handy, steht sie
+nach spätestens 5 Minuten (oder beim Öffnen des Tabs) auch im Tab. Einschalten:
+
+```
+notes-sync-on
+```
+
+Danach einmal anmelden (E-Mail und Passwort von Standard Notes):
+
+```
+notes-connect
+```
+
+Unten in der blauen Leiste des Tabs steht dann „Standard Notes ✓“ mit Uhrzeit. Wichtig:
+
+- Es wird nur die Notiz „PC-Notizblock“ angefasst, keine andere, und nie etwas gelöscht.
+- Hast du am PC und am Handy gleichzeitig geändert, stehen beide Fassungen untereinander.
+- Ein leerer Tab überschreibt nie die Notiz. Zum Leeren die Notiz in Standard Notes leeren.
+- Jede überschriebene Fassung liegt in `~/.local/state/nixos-config/notizen-sicherung`.
+- Ausschalten: `notes-sync-off`. Abmelden: `notes-connect --remove`.
+
 ### Kalender-Widget (Proton Calendar)
 
 Zeigt deine Termine als **Tag**, **Woche** oder **Liste** und erinnert mit einer

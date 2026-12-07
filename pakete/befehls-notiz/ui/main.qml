@@ -38,7 +38,66 @@ PlasmoidItem {
         onTriggered: leser.connectSource(root.leseBefehl)
     }
 
+    // ── Abgleich des Notizen-Tabs mit Standard Notes (nur wenn eingeschaltet) ──
+    // Der Helfer notizen-abgleich fasst nur die Notiz "PC-Notizblock" an. Gibt es
+    // ihn nicht (Schalter notizenAbgleich aus), passiert hier gar nichts.
+    property bool abgleichAktiv: false
+    property bool abgleichLaeuft: false
+    property string abgleichGesendet: ""
+    property string abgleichStatus: ""
+    function abgleichen() {
+        if (!abgleichAktiv || abgleichLaeuft) return;
+        var text = Plasmoid.configuration.notizen;
+        var kodiert = encodeURIComponent(text).replace(/'/g, "%27");
+        if (kodiert.length > 100000) { abgleichStatus = "Standard Notes: Text zu lang"; return; }
+        abgleichLaeuft = true; abgleichGesendet = text;
+        abgleicher.connectSource("notizen-abgleich abgleich '" + kodiert + "' #" + Date.now());
+    }
+    P5Support.DataSource {
+        id: abgleicher
+        engine: "executable"
+        connectedSources: []
+        onNewData: (quelle, daten) => {
+            abgleicher.disconnectSource(quelle);
+            var a = null;
+            try { a = JSON.parse(String(daten["stdout"] || "").trim()); } catch (e) { }
+            if (quelle.indexOf("notizen-abgleich status") === 0) {
+                root.abgleichAktiv = !!(a && a.aktiv);
+                if (!root.abgleichAktiv) return;
+                root.abgleichStatus = a.verbunden ? "Standard Notes …" : "Standard Notes: notes-connect";
+                if (a.verbunden) root.abgleichen();
+                return;
+            }
+            root.abgleichLaeuft = false;
+            if (!a) { root.abgleichStatus = "Standard Notes: Fehler"; return; }
+            if (!a.ok) {
+                root.abgleichStatus = a.verbunden === false ? "Standard Notes: notes-connect" : "Standard Notes: Fehler";
+                if (a.fehler) console.warn("notizen-abgleich:", a.fehler);
+                return;
+            }
+            root.abgleichStatus = "Standard Notes ✓ " + a.zeit;
+            var jetzt = Plasmoid.configuration.notizen;
+            if (a.geaendert) {
+                // inzwischen weitergetippt? Dann beides behalten, sonst die neue Fassung nehmen
+                Plasmoid.configuration.notizen = jetzt === root.abgleichGesendet ? a.text
+                    : jetzt.replace(/\n+$/, "") + "\n\n----- vom Handy -----\n" + a.text;
+            }
+            if (Plasmoid.configuration.notizen !== a.text) nachTippen.restart();
+        }
+    }
+    // 20 Sekunden nach dem letzten Tippen senden
+    Timer { id: nachTippen; interval: 20000; onTriggered: root.abgleichen() }
+    property string notizenJetzt: Plasmoid.configuration.notizen
+    onNotizenJetztChanged: if (abgleichAktiv) nachTippen.restart()
+    // Tab "Notizen" offen: beim Öffnen und dann alle 5 Minuten nach Neuem vom Handy sehen
+    Timer {
+        interval: 300000; repeat: true; triggeredOnStart: true
+        running: Plasmoid.configuration.tab === 2
+        onTriggered: root.abgleichAktiv ? root.abgleichen() : abgleicher.connectSource("notizen-abgleich status #" + Date.now())
+    }
+
     fullRepresentation: Notiz {
+        notizenAbgleich: root.abgleichAktiv ? root.abgleichStatus : ""
         Layout.minimumWidth: 280
         Layout.minimumHeight: 240
         Layout.preferredWidth: 440

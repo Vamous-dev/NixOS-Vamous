@@ -14,6 +14,7 @@ Item {
     property string todosJson: "[]"
     property string zuJson: "[]"
     property string notizenText: ""
+    property string notizenAbgleich: ""
     property string tradesText: ""
     property string tradeOrdner: ""
     property string tradeNotizenJson: "{}"
@@ -329,6 +330,7 @@ Item {
             anchors.margins: 1
             sourceComponent: NotizenSeite {
                 text: notiz.notizenText
+                abgleich: notiz.notizenAbgleich
                 onAendern: t => notiz.notizenAendern(t)
             }
         }

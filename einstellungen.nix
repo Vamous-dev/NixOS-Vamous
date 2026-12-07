@@ -361,8 +361,8 @@
   # Schlank halten: nur was du täglich brauchst. Alles andere: Meta-Taste drücken,
   # zwei Buchstaben vom Namen tippen, Enter (z.B. "obs" → Obsidian, "aud" → Audible).
   dockProgramme = [
-    # Arbeiten: Terminal (Wave), Dateien, Browser, KI-Menü (alle KIs, auch Claude)
-    "waveterm" "org.kde.dolphin" "brave-browser" "ki-apps"
+    # Arbeiten: Terminal (Wave), Dateien, Brave, Tor Browser, KI-Menü (alle KIs, auch Claude)
+    "waveterm" "org.kde.dolphin" "brave-browser" "tor-browser" "ki-apps"
     "abstand-1"
     # Mail und Passwörter
     "thunderbird" "bitwarden"

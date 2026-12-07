@@ -187,6 +187,7 @@ Item {
         }
         TopListe { eintraege: lw.l.cpuTop || []; voll: Math.max(5, eintraege.length ? eintraege[0][1] : 5) }
         Text {
+            renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
             visible: lw.frisch && lw.l.cpuTop !== undefined && lw.l.cpuTop.length === 0
             text: "Gerade rechnet kein Programm nennenswert."
             color: lw.blass; font.pixelSize: 10

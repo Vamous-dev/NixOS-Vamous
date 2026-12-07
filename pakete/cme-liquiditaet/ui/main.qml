@@ -82,7 +82,7 @@ PlasmoidItem {
             radius: 6
             color: an ? root.blau : (m.containsMouse ? "#33FFFFFF" : "transparent")
             border.color: an ? root.blau : root.linie
-            Text { id: t; anchors.centerIn: parent; text: k.text; color: root.schrift; font.pixelSize: 12; font.bold: k.an }
+            Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; id: t; anchors.centerIn: parent; text: k.text; color: root.schrift; font.pixelSize: 12; font.bold: k.an }
             MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; onClicked: k.geklickt() }
         }
 
@@ -94,7 +94,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 4
-                Text { text: "CME Liquidity"; color: root.schrift; font.bold: true; font.pixelSize: 13; Layout.rightMargin: 6 }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; text: "CME Liquidity"; color: root.schrift; font.bold: true; font.pixelSize: 13; Layout.rightMargin: 6 }
                 Repeater {
                     model: vorgabe.liste
                     delegate: Knopf {
@@ -106,6 +106,7 @@ PlasmoidItem {
                 }
                 Item { Layout.fillWidth: true }
                 Text {
+                    renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                     color: root.blass
                     font.pixelSize: 11
                     text: root.holtGerade ? "holt gerade …" : (root.stand.zeit ? "Stand " + root.zeitText(root.stand.zeit) : "")
@@ -126,7 +127,7 @@ PlasmoidItem {
                     }
                 }
                 Item { Layout.fillWidth: true }
-                Text { color: root.blass; font.pixelSize: 11; text: "1D · Lot Size 100 · Chicago" }
+                Text { renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering; color: root.blass; font.pixelSize: 11; text: "1D · Lot Size 100 · Chicago" }
             }
 
             Rectangle {
@@ -155,6 +156,7 @@ PlasmoidItem {
                     spacing: 8
                     visible: !root.hatBild
                     Text {
+                        renderType: Screen.devicePixelRatio % 1 !== 0 ? Text.QtRendering : Text.NativeRendering
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap

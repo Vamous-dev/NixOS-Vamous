@@ -3,7 +3,9 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Android: new icon, frees memory after 10 minutes
+## 2026-12-07 – Version 5.36: CME values without a web page, new Android icon, Android sleeps after 10 minutes
+
+**Android: new icon, frees memory after 10 minutes**
 
 - The Android menu has a new icon: a green phone with app tiles (next to the clock, in the
   dock window and on GNOME). New icon name, so KDE shows it right away.
@@ -12,7 +14,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   which came after the screen turned off, so Android often stayed on for hours. On KDE it now
   asks the window manager whether an Android window is open. Checked every minute.
 
-## 2026-12-07 – CME Liquidity Tool: your view at once, values without a web page
+**CME Liquidity Tool: your view at once, values without a web page**
 
 - The tool always shows values up to the previous day (CME computes them overnight). So the
   PC now fetches all charts once every evening at 20:00, invisibly with your own CME login:

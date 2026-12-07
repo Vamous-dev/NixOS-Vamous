@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.54: GitHub back directly in the Brave bar
+
+- GitHub is again a single link directly in the Brave bookmarks bar, right of Privacy (the
+  re-sort had put it into the Tools folder). Your private list comes with the ZIP. The re-sort
+  runs exactly once more the next time you close Brave (backup: Bookmarks.vor-umsortieren).
+
 ## 2026-12-07 – Version 5.53: Android: F-Droid and Aurora Store (verified), apps come back after a reinstall
 
 - F-Droid and Aurora Store are installed automatically once Android runs (`android-stores`).

@@ -19,8 +19,8 @@ Einstellungen → Hintergrund (GNOME).
 
 ## Dynamischer Hintergrund (folgt der Sonne)
 
-Auf dem PC (KDE) ist ein **dynamischer Hintergrund** eingestellt: Das Bild folgt dem
-Sonnenstand in deiner Zeitzone. Morgens hell, mittags kräftig, abends Dämmerung, nachts
+Auf dem PC (KDE) ist ein **dynamischer Hintergrund** eingestellt: **alle 30 Minuten ein anderes** von 136
+dynamischen Bildern (`dynamischerHintergrund = "Zufall";`). Das Bild folgt dem Sonnenstand in deiner Zeitzone. Morgens hell, mittags kräftig, abends Dämmerung, nachts
 dunkel, mit fließenden Übergängen. Alle Bildschirme zeigen dasselbe Bild.
 Das kostet praktisch keine Leistung: Das Bild wird nur alle 5 Minuten neu berechnet,
 es läuft kein Video und keine Animation.
@@ -32,11 +32,16 @@ wallpaper-dynamic list
 ```
 
 ```bash
-wallpaper-dynamic Fuji
+wallpaper-dynamic Lakeside
+```
+
+```bash
+wallpaper-dynamic Zufall
 ```
 
 **Dauerhaft festlegen:** in `einstellungen.nix` die Zeile
-`dynamischerHintergrund = "Mojave";` ändern, dann `system-apply`.
+`dynamischerHintergrund = "Zufall";` durch einen Namen ersetzen (z.B. `"Firewatch2"`),
+dann `system-apply`. „Zufall“ wechselt alle `hintergrundDiashowMinuten` Minuten.
 `dynamischerHintergrund = "";` schaltet ihn aus, dann gilt wieder die normale Sammlung
 mit Wechsel alle `hintergrundDiashowMinuten` Minuten.
 
@@ -51,6 +56,15 @@ Per Rechtsklick → „Hintergrund festlegen“ → Art „Dynamisch“ kannst d
 | Restaurant, Haus | Sonnenstand | Copycatken (dynamicwallpaper.club), gleiche Sammlung | beim Künstler, nur privat |
 | Illustration-38/40/42/43 | Tag/Nacht (Wechsel bei Sonnenauf-/-untergang) | Fedora Design Team, aus den Tag- und Nacht-Bildern oben gebaut | CC BY-SA 4.0 |
 | Dynamic | Sonnenstand (einfacher Farbverlauf) | im Plugin enthalten | CC BY-SA 4.0 |
+| 91 Bilder der großen Sammlung (Firewatch2, Lakeside, Island, Cyberpunk, TokyoStreet, Blues …, Liste in `pakete/dynamische-hintergruende/sammlung.nix`) | Tag/Nacht (2 Bilder) oder mehrere Bilder über den Tag | [saint-13/Linux_Dynamic_Wallpapers](https://github.com/saint-13/Linux_Dynamic_Wallpapers) | bei den Künstlern bzw. Herstellern, nur privat |
+| Adwaita, Amber, Fold, Pills, Tubes … (23) | Tag/Nacht | GNOME-Hintergründe, aus NixOS | CC BY-SA |
+| Flow, Kay, Nexus, Orionids, Patak, Sub-Arctic, Coast, Waterfall, ScarletTree, Nuvole | Tag/Nacht | KDE Plasma, aus NixOS | LGPL/CC |
+
+Aus der großen Sammlung aussortiert: Bilder mit Maskottchen oder Logos anderer Systeme,
+Figuren aus Serien und Bands, fast schwarze Bilder und doppelte. Bilder, die nach einem
+System hießen, haben neutrale Namen bekommen (z.B. Island, Blues, Bloom, Lake).
+Beim ersten Bauen werden rund 850 MB Bilder geladen und auf höchstens 4K verkleinert
+(dauert einmalig einige Minuten). `system-cleanup` löscht die Originale danach.
 
 Das Plugin selbst: [zzag/plasma5-wallpapers-dynamic](https://github.com/zzag/plasma5-wallpapers-dynamic)
 (GPL-3.0, von einem KDE-Entwickler), fest auf einen geprüften Stand gepinnt

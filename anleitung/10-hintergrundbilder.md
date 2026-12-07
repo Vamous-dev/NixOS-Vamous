@@ -24,19 +24,29 @@ hinter allen Fenstern wie ein Hintergrund, ist aber bedienbar: anklicken, Mausra
 ziehen zum Verschieben, Zeitrahmen und Symbol oben im Chart umstellen. Deine
 Schreibtisch-Widgets (Uhren, Wetter, Kalender, Notizen) liegen darüber.
 
-**Knopf neben der Uhr** (Bild-Symbol): „BTC-Chart“, „Bilder: alle 30 Min wechseln“ oder
-„Nächstes Bild“. Deine Wahl bleibt nach einem Neustart erhalten. Im Terminal:
+**Knopf neben der Uhr** (Bild-Symbol):
+
+- „BTC-Chart“: der Live-Chart (Standard)
+- „Bilder: alle 30 Min wechseln“: Bilder statt Chart, alle 30 Minuten ein anderes
+- „Welche Bilder?“: **Nur dynamische** (folgen der Sonne), **Gemischt** oder **Nur statische**
+- „Nächstes Bild“ und „Zufallsbild“: sofort ein anderes Bild
+
+Deine Wahl bleibt nach einem Neustart erhalten. Dasselbe im Terminal:
 
 ```bash
 wallpaper-mode chart
 ```
 
 ```bash
-wallpaper-mode rotate
+wallpaper-mode gemischt
 ```
 
 ```bash
 wallpaper-mode next
+```
+
+```bash
+wallpaper-mode random
 ```
 
 Einstellungen in `einstellungen.nix`: `btcChart` (an/aus), `btcChartSymbol`

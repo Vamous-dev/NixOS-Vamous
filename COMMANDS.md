@@ -140,7 +140,8 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `language-switch en` / `de` | Switches the desktop to English or German |
 | `theme-switch` | Switches the desktop theme |
 | `wallpaper-dynamic [name]` | Wallpaper that follows the sun (bright in the morning, dark in the evening) on all screens, e.g. `wallpaper-dynamic Lakeside`, `wallpaper-dynamic Zufall` = random. `wallpaper-dynamic list` shows all 136 names |
-| `wallpaper-mode chart` / `rotate` / `next` | Wallpaper: live BTC chart on all screens (clickable), or dynamic pictures every 30 minutes, or the next picture now. Same as the wallpaper button next to the clock |
+| `wallpaper-mode chart` / `rotate` / `next` / `random` | Wallpaper: live BTC chart on all screens (clickable), pictures every 30 minutes, the next picture or a random picture now. Same as the wallpaper button next to the clock |
+| `wallpaper-mode dynamisch` / `gemischt` / `statisch` | Which pictures the rotation uses: only dynamic (follow the sun), mixed, or only static |
 | `hintergrund-wechseln` | Random picture from the collection on all screens (switches the dynamic wallpaper off until the next change in the settings) |
 | `freetube-repair` | If FreeTube stops playing: updates and restarts it |
 | `headset-indicator` | Restarts the headset tray icon (Headset) |

@@ -137,6 +137,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `translate-selection` | Translates selected text (easier: `Meta+Y`) |
 | `translate-chat` | Replaces the German text in a chat input field with English (easier: `Meta+Shift+Y`) |
 | `translator-repair` | Translator says "rate limited" / no translation: picks a working server (also runs every hour) |
+| `dictate` | Dictation on/off: speak, press again, the text appears where the cursor is. German and English, offline (easier: `Meta+H`) |
 | `arrange-windows` | Brave left, Spotify top right, terminal bottom right (also `Meta+G`) |
 | `language-switch en` / `de` | Switches the desktop to English or German |
 | `theme-switch` | Switches the desktop theme |
@@ -215,6 +216,7 @@ Wave's telemetry and auto-update are switched off. Switch Wave off: `waveTermina
 | `bildschirmfoto` | `screenshot` |
 | `markierung-uebersetzen` | `translate-selection` |
 | `fenster-anordnen` | `arrange-windows` |
+| `diktieren` | `dictate` |
 | `sprache-umschalten` | `language-switch` |
 | `design-wechseln` | `theme-switch` |
 | `freetube-reparieren` | `freetube-repair` |

@@ -107,6 +107,7 @@ let
       eintraege = [
         { befehl = "work-window"; text = "Arbeitsfenster (Terminal, Claude, Notizen, X)"; }
         { befehl = "arrange-windows"; text = "Fenster anordnen"; }
+        { befehl = "dictate"; text = "Diktieren an/aus (auch Meta+H), Deutsch + Englisch, offline"; }
         { befehl = "terminal-original"; text = "Konsole"; }
         { befehl = "wave-log"; text = "Wave-Fehler sammeln"; }
         { befehl = "youtube-window"; text = "YouTube im eigenen Fenster, Werbung geblockt (Link dahinter möglich)"; }

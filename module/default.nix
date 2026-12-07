@@ -45,6 +45,7 @@
     ./spotify-menue.nix
     ./pc-anpassen.nix
     ./uebersetzer.nix
+    ./diktat.nix
     ./obsidian.nix
     ./aufnahme.nix
     ./waechter.nix

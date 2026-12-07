@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.52: dictation that works with one key
+
+- `Meta+H` now runs the new command `dictate` (old name `diktieren`). It starts Handy in the
+  background if it is not running yet, then switches dictation on or off. Before, `Meta+H`
+  did nothing while Handy was closed.
+- The very first time, the Handy window opens once to download the speech model (Parakeet V3,
+  about 0.5 GB, German and English, fast without a graphics card). After that it runs hidden.
+- Pasting the text works on KDE Wayland now: your user may use the virtual keyboard
+  (`uinput` group) that Handy uses. Needs one log out and in after the update.
+- Handy no longer needs manual settings (paste method, language). Guide: anleitung/08.
+
 ## 2026-12-07 – Version 5.51: desktop restarts made safe, new command desktop-repair
 
 - After 5.49 the desktop (panel, wallpaper) could vanish: several helpers (widgets-reload,

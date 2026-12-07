@@ -3,8 +3,6 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
-## 2026-12-07 – Bigger panel clock, Bitwarden, Claude and Contacts out of the panel
-
 ## 2026-12-07 – Version 5.32: sharper widget text, bigger panel clock, tidier tray
 
 **Sharper text in all desktop widgets**
@@ -13,7 +11,7 @@ Git-Verlauf (`system-log`) und auf GitHub.
   looked slightly blurry on a 100 % screen. They now use the same sharp text rendering
   as KDE's own widgets (native rendering on whole-number scaling).
 
-**Bigger panel clock, Bitwarden and Claude into the tray menu**
+**Bigger panel clock, Bitwarden, Claude and Contacts out of the panel**
 
 - Time and date of the panel clock are bigger (time semi-bold, date clearly readable).
 - The "Contacts" widget next to the clock is gone (Merkuro, unused, removed).

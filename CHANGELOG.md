@@ -3,6 +3,13 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.34: Wallpaper menu next to the clock instead of the dock
+
+- The wallpaper menu (picture with a green chart line) is back on the right next to the clock
+  and opens as a fold-out menu there. The dock icon is gone again.
+- Setting it up next to the clock now retries a few times if Plasma is still starting, so it
+  shows up for sure on PCs where it was missing.
+
 ## 2026-12-07 – Version 5.33: scripts folder
 
 - New folder **Dokumente/Skripte**: every script of the config (about 120) sorted into 9

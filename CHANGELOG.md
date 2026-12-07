@@ -3,6 +3,16 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Dock: new order with dividers, real Sierra Chart icon
+
+- Dock order (left to right, after the start menu): Wave, Dolphin | Thunderbird, Bitwarden |
+  Ironbeam, Sierra Chart, Volland | Ferdium, X, FreeTube, Android apps, Kindle, Spotify.
+  The `|` are fine dividers: write `"abstand-1"`, `"abstand-2"`, ... into `dockProgramme`
+  (KDE only; a click on a divider does nothing, they are hidden in the start menu).
+- Brave, Claude, Obsidian, Audible and Spectacle are no longer pinned (still installed,
+  Meta key + type the name). Claude keeps its icon next to the clock.
+- Sierra Chart keeps its own icon from the config (blue with candles). The icon inside the
+  .exe is only a globe; the copy older versions took from it is removed once.
 ## 2026-12-07 – Version 5.17: warning when Ironbeam is open on your other PC
 
 - New background service `ironbeam-nachbar`: the PCs in your home network tell each other

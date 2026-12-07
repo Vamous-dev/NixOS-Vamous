@@ -3,6 +3,12 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – AI menu: clear "AI" icon
+
+- The AI menu icon (dock and next to the clock) now shows the letters **AI** in white on a
+  blue-purple tile instead of the sparkle, so it is recognisable at a glance. New icon name
+  `nixos-ki-menue-ai`, so KDE does not keep showing the old cached picture.
+
 ## 2026-12-07 – Version 5.27: every Sierra Chart instance has its own numbered dock icon
 
 - `sierraInstanzen = 2` (einstellungen.nix): the dock shows Sierra Chart 1, 2, ... side by

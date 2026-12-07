@@ -13,6 +13,8 @@ Item {
     signal loeschen(string id)
     signal aus()
     signal test()
+    signal neuerKanal()
+    property bool kanalFragen: false
 
     readonly property color orange: "#F5A524"
     readonly property color rot: "#E5484D"
@@ -149,7 +151,20 @@ Item {
             }
             Text {
                 renderType: menue.r; width: parent.width; wrapMode: Text.WordWrap; color: menue.blass(0.5); font.pixelSize: 10
-                text: "Den Kanalnamen niemandem zeigen: wer ihn kennt, sieht deine Wecker."
+                text: "Den Kanalnamen niemandem zeigen: wer ihn kennt, sieht deine Wecker. Fremde Meldungen am Handy? Dann neuen Kanal anlegen."
+            }
+            Knopf {
+                width: parent.width
+                text: menue.kanalFragen ? "Wirklich? Nochmal klicken = neuer Kanal" : "Neuen Kanal anlegen"
+                onClicked: {
+                    if (menue.kanalFragen) { menue.kanalFragen = false; menue.neuerKanal(); }
+                    else menue.kanalFragen = true;
+                }
+            }
+            Text {
+                visible: menue.kanalFragen
+                renderType: menue.r; width: parent.width; wrapMode: Text.WordWrap; color: menue.blass(0.6); font.pixelSize: 10
+                text: "Danach am Handy in ntfy den alten Kanal löschen und den neuen QR-Code scannen. Deine Wecker bleiben."
             }
         }
     }

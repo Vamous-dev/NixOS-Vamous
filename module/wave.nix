@@ -44,8 +44,8 @@ let
     conf="$HOME/.config/waveterm"
     mkdir -p "$conf"
     [ -s "$conf/settings.json" ] || echo '{}' > "$conf/settings.json"
-    # Wave: Telemetrie und Auto-Update aus, Web-Startseite X. Sonst wird NICHTS an
-    # deinen Wave-Einstellungen, Tabs oder Knöpfen geändert.
+    # Wave: Telemetrie und Auto-Update aus, Web-Startseite X. Deine Tabs, Fenster
+    # und Einstellungen bleiben. Wave AI bleibt (Alt+Umschalt+A), Claude gibt es als Knopf.
     if jq '. + {"telemetry:enabled": false, "autoupdate:enabled": false,
         "web:defaulturl": "https://x.com", "web:defaultsearch": "https://duckduckgo.com/?q={query}"}' "$conf/settings.json" > "$conf/settings.json.neu"; then
       mv "$conf/settings.json.neu" "$conf/settings.json"
@@ -53,11 +53,11 @@ let
       rm -f "$conf/settings.json.neu"
     fi
     # Nur bei einer FRISCHEN Installation (Wave noch nie gestartet): schlichter Start.
-    # Kein Wave-AI-Knopf (schickt sonst Terminal-Inhalte in die Cloud), keine
-    # Hilfe-Widgets, rechte Leiste: Terminal, CPU+Speicher, X und Claude.
+    # Keine Hilfe-Widgets, nur eigene Wave-AI-Modi, rechte Leiste: Terminal,
+    # CPU+Speicher, X und Claude.
     if [ ! -e "''${XDG_DATA_HOME:-$HOME/.local/share}/waveterm" ] && [ ! -e "$conf/widgets.json" ]; then
       if jq '. + {
-          "app:hideaibutton": true, "widget:showhelp": false,
+          "widget:showhelp": false,
           "waveai:showcloudmodes": false
         }' "$conf/settings.json" > "$conf/settings.json.neu"; then
         mv "$conf/settings.json.neu" "$conf/settings.json"
@@ -77,6 +77,18 @@ let
         "blockdef": { "meta": { "view": "web", "url": "https://claude.ai" } } }
     }
     ENDE
+    fi
+    # Knöpfe "X" und "Claude" in der rechten Leiste (fehlende ergänzen, sonst nichts ändern)
+    [ -s "$conf/widgets.json" ] || echo '{}' > "$conf/widgets.json"
+    if jq '
+        .["widget@x"] //= {"display:order": 1, "icon": "x-twitter", "label": "X",
+          "blockdef": {"meta": {"view": "web", "url": "https://x.com"}}}
+        | .["widget@claude"] //= {"display:order": 2, "icon": "comment", "label": "Claude",
+          "blockdef": {"meta": {"view": "web", "url": "https://claude.ai"}}}
+      ' "$conf/widgets.json" > "$conf/widgets.json.neu"; then
+      mv "$conf/widgets.json.neu" "$conf/widgets.json"
+    else
+      rm -f "$conf/widgets.json.neu"
     fi
   '';
 in

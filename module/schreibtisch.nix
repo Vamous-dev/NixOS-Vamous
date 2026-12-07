@@ -197,6 +197,7 @@ let
     <p><b>system-backup</b> – Sicherung · <b>system-cleanup</b> – Platz schaffen</p>
     <p><b>disk-check</b> – Festplatte prüfen · <b>emergency-access</b> – Notfall-Passwort</p>
     <p><b>trading-log</b> – Sierra/Ironbeam-Fehler sammeln (kopiert)</p>
+    <p><b>net-watch</b> – Ping und Download/Upload live (Wave-Knopf „Netz“)</p>
     <p><b>sierrachart-start</b> · <b>ironbeam-start</b> – Trading-Programme starten</p>
     <p><b>wave-log</b> – Wave-Fehler sammeln · <b>terminal-original</b> – Konsole</p>
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>

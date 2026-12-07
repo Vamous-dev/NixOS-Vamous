@@ -108,47 +108,59 @@ let
         });
       ''} && touch "$stand/schreibtisch-v4"
     fi
-    # Haftnotiz "Wichtige Befehle": ersetzt an gleicher Stelle die alte Notiz mit den
-    # Update-Schritten bzw. die vorige Fassung des Spickzettels (Original als .alt).
-    # Eigene Notizen bleiben unberührt. Neue Fassung = neue Kennung (${notizId}).
+    # Haftnotiz "Wichtige Befehle".
+    # Plasma speichert den Text jeder Notiz als Datei in ~/.local/share/plasma_notes
+    # und lädt sie sofort neu, wenn sich die Datei ändert. Deshalb wird der Text der
+    # vorhandenen Notiz direkt ersetzt (egal auf welchem Bildschirm sie liegt).
+    # Betroffen sind nur Notizen mit den alten Update-Schritten oder einer früheren
+    # Fassung des Spickzettels. Der alte Text bleibt als <datei>.alt erhalten.
+    # Eigene Notizen bleiben unberührt. Neuer Inhalt = neue Kennung (${notizId}).
     notizen="$HOME/.local/share/plasma_notes"
     mkdir -p "$notizen"
-    [ -e "$notizen/${notizId}" ] || install -m 644 ${spickzettel} "$notizen/${notizId}"
-    alte=""
+    gefunden=0
     for f in "$notizen"/*; do
       [ -f "$f" ] || continue
       n="$(basename "$f")"
-      case "$n" in *.alt|${notizId}) continue ;; esac
-      case "$n" in
-        nixos-befehle*) ;;
-        *) grep -qE 'zip-uebernehmen|system-anwenden' "$f" || continue ;;
-      esac
+      case "$n" in *.alt|*.alt.*) continue ;; esac
+      grep -qE 'zip-uebernehmen|system-anwenden|WICHTIGE BEFEHLE|nixos-config-update' "$f" || continue
+      gefunden=1
+      [ -e "$stand/notiz-${notizId}-$n" ] && continue
       [ -e "$f.alt" ] || cp -f "$f" "$f.alt"
-      alte="$alte\"$n\","
+      cp -f ${spickzettel} "$f.tmp" && mv -f "$f.tmp" "$f" && touch "$stand/notiz-${notizId}-$n"
+      echo "Haftnotiz $n erneuert."
     done
-    if [ -n "$alte" ] || [ ! -e "$stand/notiz-${notizId}" ]; then
+    # Notizen mit dem Spickzettel groß genug machen (auf allen Bildschirmen),
+    # bzw. eine neue Notiz anlegen, wenn es noch gar keine gibt.
+    if [ ! -e "$stand/notiz-groesse-${notizId}" ]; then
+      [ "$gefunden" = 1 ] || install -m 644 ${spickzettel} "$notizen/${notizId}"
+      ids=""
+      for f in "$notizen"/*; do
+        n="$(basename "$f")"
+        case "$n" in *.alt|*.tmp) continue ;; esac
+        if [ -e "$stand/notiz-${notizId}-$n" ] || [ "$n" = "${notizId}" ]; then ids="$ids\"$n\","; fi
+      done
       ${skriptAusfuehren ''
-        var alte = ['"$alte"'];
-        var neu = "${notizId}";
-        var hat = false, x = 340, y = 40, b = 420, h = 760, ersetzt = false;
-        d.widgets("org.kde.plasma.notes").forEach(function (w) {
-          w.currentConfigGroup = ["General"];
-          var id = String(w.readConfig("noteId", ""));
-          if (id == neu) { hat = true; return; }
-          if (alte.indexOf(id) >= 0) {
+        var ids = ['"$ids"'];
+        var hat = false;
+        desktops().forEach(function (dd) {
+          dd.widgets("org.kde.plasma.notes").forEach(function (w) {
+            w.currentConfigGroup = ["General"];
+            var id = String(w.readConfig("noteId", ""));
+            if (ids.indexOf(id) < 0) { return; }
+            hat = true;
             var g = w.geometry;
-            if (!ersetzt) { x = g.x; y = g.y; b = Math.max(g.width, 420); h = Math.max(g.height, 760); }
-            w.remove();
-            ersetzt = true;
-          }
+            if (g.width < 440 || g.height < 820) {
+              try { w.geometry = new QRectF(g.x, g.y, Math.max(g.width, 440), Math.max(g.height, 820)); } catch (err) { print(err); }
+            }
+          });
         });
-        if (!hat && (ersetzt || alte.length == 0)) {
-          var n = d.addWidget("org.kde.plasma.notes", x, y, b, h);
+        if (!hat) {
+          var n = d.addWidget("org.kde.plasma.notes", 340, 40, 440, 820);
           n.currentConfigGroup = ["General"];
-          n.writeConfig("noteId", neu);
+          n.writeConfig("noteId", "${notizId}");
           n.reloadConfig();
         }
-      ''} && touch "$stand/notiz-${notizId}"
+      ''} && touch "$stand/notiz-groesse-${notizId}"
     fi
   '';
 
@@ -180,7 +192,11 @@ let
     <p><b>pc-customize</b> – Claude passt den PC an</p>
     <p><b>freetube-repair</b> – FreeTube spielt nichts ab · <b>video</b> Link – Video in mpv</p>
     <p><b>translator-repair</b> – Übersetzer meldet „rate limited“</p>
-    <p><b>wave-log</b> – Wave-Fehler sammeln</p>
+    <p><b>system-backup</b> – Sicherung · <b>system-cleanup</b> – Platz schaffen</p>
+    <p><b>disk-check</b> – Festplatte prüfen · <b>emergency-access</b> – Notfall-Passwort</p>
+    <p><b>trading-log</b> – Sierra/Ironbeam-Fehler sammeln (kopiert)</p>
+    <p><b>sierrachart-start</b> · <b>ironbeam-start</b> – Trading-Programme starten</p>
+    <p><b>wave-log</b> – Wave-Fehler sammeln · <b>terminal-original</b> – Konsole</p>
     <p><b>note</b> – Notizen · <b>wallpaper-dynamic list</b> – Hintergründe</p>
     <p><b>TASTEN</b></p>
     <p>Alt+S Screenshot · Meta+Umschalt+R Video (Bereich, nochmal = Stopp)</p>
@@ -188,6 +204,9 @@ let
     <p>Meta+G Fenster anordnen · Meta+Y übersetzen · Meta+A Arbeitsfenster</p>
     <p>Meta+Shift+Y – im Chat Deutsch tippen → wird Englisch (dann Enter)</p>
     <p>Meta+B Brave · Meta+S Sierra Chart · Meta+Esc nur Sierra Chart</p>
+    <p>Meta+L sperren · Meta+D Schreibtisch · Meta+V Zwischenablage-Verlauf</p>
+    <p>Meta+Pfeil Fenster an Rand · Meta+E Dateien · Strg+Alt+T Konsole</p>
+    <p>Meta+W alle Fenster · Strg+Esc Systemmonitor · Meta+. Emojis</p>
     <p><b>NOTFALL</b>: Rettungsstick, RETTUNG.md auf GitHub · Anmeldename: ${e.benutzername}</p>
     ${lib.optionalString (sierra != [ ]) ("<p><b>SIERRA CHART</b></p>\n" + sierraZeilen)}
     </body></html>
@@ -197,6 +216,38 @@ let
   notizId = "nixos-befehle-${builtins.substring 0 8 (builtins.hashString "sha256" spickzettelText)}";
 in
 lib.mkIf (e.desktop == "kde") {
+  # desktop-log: sammelt alles zur Haftnotiz/Schreibtisch-Einrichtung
+  # → Dokumente/desktop-log.txt und Zwischenablage (zum Einfügen im Chat)
+  environment.systemPackages = [
+    (pkgs.writeShellApplication {
+      name = "desktop-log";
+      runtimeInputs = with pkgs; [ coreutils systemd wl-clipboard xdg-user-dirs gnugrep ];
+      text = ''
+        ziel="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME")/desktop-log.txt"
+        {
+          echo "=== desktop-log $(date '+%d.%m.%Y %H:%M') ==="
+          echo "--- Dienst schreibtisch-einrichten ---"
+          systemctl --user status schreibtisch-einrichten.service --no-pager 2>&1 | head -n 15 || true
+          journalctl --user -u schreibtisch-einrichten.service -n 40 --no-pager 2>&1 || true
+          echo "--- Merker ---"
+          for m in "$HOME/.local/state/nixos-config"/schreibtisch-* "$HOME/.local/state/nixos-config"/notiz-*; do
+            [ -e "$m" ] && basename "$m"
+          done
+          echo "--- Notizen ---"
+          for f in "$HOME/.local/share/plasma_notes"/*; do
+            [ -f "$f" ] || continue
+            echo "## $(basename "$f") ($(stat -c %y "$f" | cut -d. -f1))"
+            head -c 300 "$f" | tr '\n' ' '; echo
+          done
+          echo "--- Notiz-Widgets ---"
+          grep -n 'noteId\|plugin=org.kde.plasma.notes' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>&1 || true
+        } > "$ziel" 2>&1
+        wl-copy < "$ziel" 2>/dev/null || true
+        echo "Gespeichert in $ziel und in die Zwischenablage kopiert. Einfach im Chat einfügen."
+      '';
+    })
+  ];
+
   systemd.user.services.schreibtisch-einrichten = {
     description = "Papierkorb, Rechner, Haftnotiz, Claude-Symbol und Uhren auf den Schreibtisch";
     wantedBy = [ "graphical-session.target" ];

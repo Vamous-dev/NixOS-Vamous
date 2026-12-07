@@ -3,6 +3,15 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.72: sticky note really updated
+
+- Cause found: the old note was only searched on the desktop of screen 1. On a
+  multi-monitor setup it can sit on another screen, so it was never replaced.
+- Now the text file of the old note (`~/.local/share/plasma_notes`) is overwritten
+  directly. Plasma reloads it immediately, on every screen. Old text stays as `.alt`.
+- Note is enlarged to fit, more commands and KDE shortcuts on it.
+- New command `desktop-log` for diagnosis.
+
 ## 2026-12-07 – Version 4.71: translator always reachable, chat translation
 
 - Crow Translate no longer stops at "instance has been rate limited": `translator-repair`

@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 5.28: PC performance widget in detail
+
+- **PC-Leistung** now shows much more: every core as its own column (blue = performance
+  cores, purple = efficiency cores), the 4 programs using the most CPU and the most RAM,
+  disk read/write, network down/up, CPU power in watts and fan speed (if the PC reports it).
+  A bit taller now (360 × 530). GNOME: the same details in the temperature menu.
+- Watts: the CPU energy counter may only be read by root (protection against measuring
+  attacks), so a tiny system service `pc-watt` writes only a 5-second average to `/run/pc-watt`.
+- Still nearly free: all values come from a few small kernel files every 5 seconds
+  (measured here: under 1 millisecond), the programs list from the watcher's 20-second check.
+
 ## 2026-12-07 – Version 5.27: every Sierra Chart instance has its own numbered dock icon
 
 - `sierraInstanzen = 2` (einstellungen.nix): the dock shows Sierra Chart 1, 2, ... side by

@@ -386,17 +386,36 @@ let
             dd.widgets(nachbar).forEach(function (w) {
               if (da) return;
               var g = w.geometry;
-              var x = g.x - 340, y = g.y;
+              var x = g.x - 380, y = g.y;
               if (x < 0) { x = g.x; y = g.y + g.height + 10; }
-              if (dd.addWidget(typ, x, y, 320, 250)) da = true;
+              if (dd.addWidget(typ, x, y, 360, 530)) da = true;
             });
           });
         });
-        if (!da && d.addWidget(typ, 800, 140, 320, 250)) da = true;
+        if (!da && d.addWidget(typ, 800, 140, 360, 530)) da = true;
         print(da ? "LEISTUNG-OK" : "LEISTUNG-FEHLT");
       ''} 2>&1)" || true
       echo "Leistungs-Widget: $ausgabe"
-      case "$ausgabe" in *LEISTUNG-OK*) touch "$stand/leistung-v1" ;; esac
+      case "$ausgabe" in *LEISTUNG-OK*) touch "$stand/leistung-v1" "$stand/leistung-v2" ;; esac
+    fi
+    # v2: das Widget ist größer geworden (mehr Details). Ein schon vorhandenes, kleines
+    # einmal an derselben Stelle in der neuen Größe neu anlegen.
+    if [ -e "$stand/leistung-v1" ] && [ ! -e "$stand/leistung-v2" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.leistung";
+        var ok = true;
+        desktops().forEach(function (dd) {
+          dd.widgets(typ).forEach(function (w) {
+            var g = w.geometry;
+            if (g.height >= 500) return;
+            w.remove();
+            if (!dd.addWidget(typ, g.x, g.y, 360, 530)) ok = false;
+          });
+        });
+        print(ok ? "LEISTUNG2-OK" : "LEISTUNG2-FEHLT");
+      ''} 2>&1)" || true
+      echo "Leistungs-Widget v2: $ausgabe"
+      case "$ausgabe" in *LEISTUNG2-OK*) touch "$stand/leistung-v2" ;; esac
     fi
     ''}
     ${lib.optionalString (e.kalenderWidget or true) ''

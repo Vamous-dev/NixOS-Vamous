@@ -41,6 +41,10 @@
   # true = Brave vergisst beim Schließen alles (Verlauf, Cookies, Logins).
   # false = Brave behält alles ganz normal (so willst du es).
   braveVergisstAlles = false;
+  # Lesezeichenleiste (Standardwerte; deine eigene Ordnung steht in persoenlich.nix)
+  braveStartOrdner = true; # Ordner "Start" mit den Startseiten
+  youtubeInLeiste = true; # YouTube direkt in der Leiste (false = nur im Ordner)
+  lesezeichenUmsortieren = { }; # einmal umsortieren: Plan in persoenlich.nix
 
   # Startseiten und Lesezeichen stehen in  persoenlich.nix  (private Daten, siehe dort).
 

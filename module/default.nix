@@ -11,6 +11,7 @@
     ./cachyos.nix
     ./programme.nix
     ./gaming.nix
+    ./emulatoren.nix
     ./windows.nix
     ./browser.nix
     ./webapps.nix

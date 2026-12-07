@@ -89,7 +89,7 @@
           laptop2-alles-an = {
             name = "laptop2";
             e = einstellungenFuer "laptop2" // {
-              gaming = true; sierraChart = true; discord = true; spotify = true;
+              gaming = true; spieleEmulatoren = true; sierraChart = true; discord = true; spotify = true;
               torBrowser = true; firefox = true; libreoffice = true;
               vscode = true; bildbearbeitung = true; protonMailBridge = true;
               programmFirewall = "portmaster"; headset = true; grafikkarte = "amd"; cpuScheduler = "bpfland";

@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Version 4.99: PC watchdog: heat warning and Sierra Chart watchdog
+
+- New small background service `system-waechter` (checks every 20 seconds, only reads).
+- Heat: notification when the CPU reaches 92 °C (hitzeWarnungAb), naming the program
+  that uses the most CPU, at most every 10 minutes, and once when it is cool again.
+- Sierra Chart: notification when it ended or crashed (urgent if a position was open),
+  when it stops answering, and when no new price data arrives for 3 minutes although
+  data was flowing before and the futures market is open.
+- `sierrachart-stop` tells the watchdog that the stop was intended.
+- Switches: hitzeWarnung, hitzeWarnungAb, sierraWaechter.
+
 ## 2026-12-07 – Version 4.98: align the clocks exactly, keep widget positions
 
 - `clocks-align`: puts all desktop clocks in one row with the same size, the same

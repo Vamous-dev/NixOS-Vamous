@@ -116,3 +116,18 @@ Nach jedem Trade steht er in der Befehls-Notiz im Tab **Trades**: Symbol, Long/S
 Menge, Einstieg und Ausstieg mit Uhrzeit, Dauer, Ergebnis in Ticks und $, bester und
 schlechtester Moment, ▶ öffnet das Video. Dazu ein Feld für Setup/Gedanken und ein
 Häkchen „nach Plan“. Die Daten liegen nur auf dem PC: `~/Videos/Trades/trades.jsonl`.
+
+## PC-Wächter: Meldung bei Hitze und bei Problemen mit Sierra Chart
+
+Ein kleiner Hintergrund-Dienst meldet sich nur, wenn etwas nicht stimmt:
+
+- **PC wird heiß** (ab 92 °C, einstellbar mit `hitzeWarnungAb`), mit dem Programm, das
+  gerade am meisten rechnet. Ab etwa 97 °C bremst der PC.
+- **Sierra Chart wurde beendet.** War dabei eine Position offen, kommt die Meldung
+  dringend und bleibt stehen. Beendest du Sierra mit `sierrachart-stop`, kommt nichts.
+- **Sierra Chart reagiert nicht** (45 Sekunden keine Antwort). Braucht die
+  Trade-Aufnahme, weil sie die Verbindung zu Sierra Chart hält.
+- **Keine neuen Kursdaten** seit 3 Minuten, obwohl sie vorher liefen und der Markt
+  offen ist (Futures: nicht am Wochenende, nicht in der Pause 23 bis 0 Uhr deutscher Zeit).
+
+Aus: `hitzeWarnung = false;` bzw. `sierraWaechter = false;` in einstellungen.nix.

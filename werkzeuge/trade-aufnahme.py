@@ -296,6 +296,9 @@ def main():
     letzte_abfrage = letzter_herzschlag = 0.0
     anfrage_nr = 0
     getrennt_gemeldet = False
+    # Für den PC-Wächter: wann Sierra Chart zuletzt geantwortet hat und ob etwas offen ist
+    stand_datei = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "sierra-dtc.json")
+    letzte_antwort = stand_geschrieben = 0.0
     melden("Trade-Aufnahme bereit", f"Videos landen in {ORDNER}")
 
     while True:
@@ -316,6 +319,7 @@ def main():
                 dtc.senden({"Type": 305, "RequestID": anfrage_nr, "TradeAccount": ""})
                 letzte_abfrage = jetzt
             for m in dtc.nachrichten(0.25):
+                letzte_antwort = time.time()
                 typ = m.get("Type")
                 if typ == 2 and m.get("Result") not in (1, None):
                     raise ConnectionError(f"Anmeldung abgelehnt: {m.get('ResultText')}")
@@ -350,6 +354,14 @@ def main():
             continue
 
         offen = {k: q for k, q in positionen.items() if abs(q) > 1e-9 and zaehlt(k[0])}
+        if time.time() - stand_geschrieben >= 5:
+            stand_geschrieben = time.time()
+            try:
+                with open(stand_datei + ".neu", "w") as f:
+                    json.dump({"antwort": letzte_antwort, "offen": len(offen)}, f)
+                os.replace(stand_datei + ".neu", stand_datei)
+            except OSError:
+                pass
         try:
             if offen and aufnahme_seit is None:
                 (konto, symbol, _), menge = next(iter(offen.items()))

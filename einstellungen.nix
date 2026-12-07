@@ -244,6 +244,14 @@
   # ─── 12. AUSSEHEN ────────────────────────────────────────────────────
   hintergrundbilder = true; # große Sammlung, rechte Maustaste auf den Desktop
   hintergrundDiashowMinuten = 30; # Hintergrund wechselt automatisch (0 = aus)
+  # Dynamischer Hintergrund (nur KDE): das Bild folgt der Sonne, morgens hell,
+  # abends dunkel, auf allen Bildschirmen gleich. Kostet praktisch keine Leistung.
+  # Ist er an, ist der Wechsel oben (hintergrundDiashowMinuten) aus.
+  # Zur Auswahl: "Mojave" "BigSur" "BigSur-Grafik" "Fuji" "Pangong-See" "Restaurant"
+  # "Haus" "Illustration-38" "Illustration-40" "Illustration-42" "Illustration-43" "Dynamic"
+  # "" = aus (dann wieder die normale Sammlung mit Wechsel). Ausprobieren ohne
+  # system-apply: Terminal → wallpaper-dynamic Fuji
+  dynamischerHintergrund = "Mojave";
 
   # Viele fertige Designs zum Durchwechseln: Catppuccin, Nord, Dracula, Gruvbox,
   # Tokyo Night, WhiteSur, Colloid, Orchis, Qogir, elementary, Pop ... + Icon-Sets

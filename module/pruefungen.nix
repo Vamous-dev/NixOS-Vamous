@@ -31,7 +31,7 @@ let
     aufnahme = "bool"; videoPlayer = "bool"; freetube = "bool"; bildbearbeitung = "bool"; spotify = "bool";
     bottles = "bool"; distrobox = "bool"; appImages = "bool";
     programmFirewall = "string"; hackerTools = "bool"; localsend = "bool"; headset = "bool";
-    hintergrundbilder = "bool";
+    hintergrundbilder = "bool"; dynamischerHintergrund = "string";
     weitereProgramme = "list"; flatpakProgramme = "list"; appStore = "bool";
     aufraeumenNachTagen = "int"; startmenueEintraege = "int";
     # pro Gerät
@@ -54,6 +54,8 @@ let
     bootmenue = [ "systemd-boot" "grub" ];
     firmware = [ "uefi" "bios" "heads" ];
     programmFirewall = [ "aus" "portmaster" ];
+    # "" = aus. Namen kommen aus pakete/dynamische-hintergruende/namen.nix
+    dynamischerHintergrund = [ "" ] ++ import ../pakete/dynamische-hintergruende/namen.nix;
   };
 
   typText = {

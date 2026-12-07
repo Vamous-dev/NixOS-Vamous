@@ -48,7 +48,6 @@ let
       Categories=Office;Finance;
       Keywords=CME;Liquidity;Liquidität;Orderbuch;Markttiefe;Futures;
       StartupWMClass=org.nixosconfig.CmeLiquiditaet
-      ${lib.optionalString kde "NoDisplay=true"}
       ENDE
     '';
     # Nur das Python-Programm in libexec bekommt die GTK/WebKit-Umgebung

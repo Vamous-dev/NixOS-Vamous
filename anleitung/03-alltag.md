@@ -255,8 +255,9 @@ für kleinere oder größere Schrift. Beim ersten Mal meldest du dich mit deinem
 kostenlosen CME-Konto an, das Login bleibt gespeichert (eigenes Profil, nicht Brave).
 Die **Menge (QTY / Lot Size) steht beim Laden auf 100**. Du kannst sie im Tool jederzeit
 ändern. Andere Voreinstellung: `cmeMenge = 50;` in den Einstellungen.
-Auf GNOME geht das nicht auf dem Schreibtisch: dort öffnet ein Symbol oben rechts ein
-kleines Fenster. Befehl für das Fenster: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
+Dasselbe Tool gibt es als schlankes eigenes Programm im Dock (neben Volland, Symbol mit
+grünen und roten Balken): eigenes kleines Fenster, Menge 100. Auf GNOME geht das Widget
+nicht auf dem Schreibtisch: dort öffnet ein Symbol oben rechts das Fenster. Befehl: `cme-liquidity`. Aus: `cmeLiquiditaet = false;`
 
 In Brave gibt es dazu den Lesezeichen-Ordner **CME**: Liquidity Tool, Anleitung und die
 CME-Dokumentation auf Atlassian (Client Systems Wiki, Liquidity-Tool-Datensätze).

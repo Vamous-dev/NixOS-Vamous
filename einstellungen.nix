@@ -316,8 +316,10 @@
   schreibtischUhren = [ ];
   zwischenablageEintraege = 5; # so viele Einträge merkt sich der Zwischenablage-Verlauf
 
-  # News-Wecker: lauter Alarm vor wichtigen Wirtschaftsdaten (ForexFactory-Kalender,
-  # rote Events). Holt den Kalender mehrmals täglich neu, die Termine ändern sich ja.
+  # US-News + Wecker: rote US-News von Forex Factory mit Countdown, als Widget
+  # (Schreibtisch / neben der Uhr) und Dock-Fenster „US-News“. Klingelt X Minuten vorher.
+  # Alles Weitere stellst du IM Widget ein (Zahnrad): Minuten, 2. Erinnerung, Ton,
+  # Lautstärke, Währungen, Farben, einzelne News stumm. Die Werte hier sind nur der Start.
   newsWecker = true;
   newsVorlaufMinuten = 10; # so viele Minuten vorher
   newsWaehrungen = [ "USD" ]; # USD = alles, was den ES bewegt. Weitere z.B. "EUR"
@@ -391,7 +393,7 @@
     "abstand-2"
     # Trading (Volland = schlankes eigenes Fenster, Web-App aus persoenlich.nix;
     # CME Liquidity Tool = schlankes eigenes Fenster, Menge 100)
-    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet"
+    "ironbeam" "sierrachart" "webapp-volland" "nixos-cme-liquiditaet" "nixos-news-wecker"
     "abstand-3"
     # Nachrichten, X (eigenes Fenster), YouTube (eigenes Fenster, FreeTube liegt im Startmenü), Musik.
     # Android-Apps, Kindle und Hintergrund: Menü neben der Uhr.

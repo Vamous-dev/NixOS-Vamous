@@ -527,6 +527,37 @@ let
       case "$ausgabe" in *CME-OK*) touch "$stand/cme-widget-v2" ;; esac
     fi
     ''}
+    ${lib.optionalString (e.newsWecker or true) ''
+    # US-News (Forex Factory + Wecker): einmal auf den oberen Schreibtisch legen, in die
+    # erste freie Spalte von rechts (neben PC-Leistung/CME). Andere Miniprogramme werden
+    # nie verschoben. Danach frei verschiebbar; desktop-save-layout merkt sich den Platz.
+    if [ ! -e "$stand/news-widget-v1" ]; then
+      ausgabe="$(${skriptAusfuehren ''
+        var typ = "org.nixosconfig.news";
+        var da = false;
+        desktops().forEach(function (dd) { if (dd.widgets(typ).length > 0) da = true; });
+        if (!da) {
+          var b = 380, h = 600, rand = 40;
+          var sg = screenGeometry(d.screen);
+          var belegt = d.widgets().map(function (w) { return w.geometry; });
+          function frei(x, y) {
+            return belegt.every(function (g) {
+              return x + b + 10 <= g.x || g.x + g.width + 10 <= x || y + h + 10 <= g.y || g.y + g.height + 10 <= y;
+            });
+          }
+          for (var x = sg.width - b - rand; x >= rand && !da; x -= 20) {
+            for (var y = 140; y + h <= sg.height - 60 && !da; y += 40) {
+              if (frei(x, y) && d.addWidget(typ, x, y, b, h)) da = true;
+            }
+          }
+          if (!da && d.addWidget(typ, rand, 140, b, h)) da = true;
+        }
+        print(da ? "NEWS-OK" : "NEWS-FEHLT");
+      ''} 2>&1)" || true
+      echo "US-News: $ausgabe"
+      case "$ausgabe" in *NEWS-OK*) touch "$stand/news-widget-v1" ;; esac
+    fi
+    ''}
     ${lib.optionalString ((e.androidMenue or true) && (e.kindleApp or false)) ''
     # Android-Menü: einmal in den Symbolbereich neben der Uhr setzen (immer sichtbar).
     # Gibt es keinen Symbolbereich, kommt es als eigenes Symbol in die Leiste.

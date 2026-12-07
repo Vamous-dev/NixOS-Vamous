@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nixosconfig.news",
+        "Name": "US-News",
+        "Description": "Rote US-News von Forex Factory mit Countdown und Wecker X Minuten vorher. Auf dem Schreibtisch, neben der Uhr oder als eigenes Fenster",
+        "Icon": "nixos-news-wecker",
+        "Category": "Date and Time",
+        "License": "MIT",
+        "Version": "1.0",
+        "Authors": [ { "Name": "NixOS-Vamous" } ],
+        "FormFactors": [ "desktop", "panel" ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

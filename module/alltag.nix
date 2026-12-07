@@ -344,7 +344,10 @@ in
     }
   ];
 
-  # Weltuhren in KDE: einmalig nach dem Anmelden in die Uhr der Leiste eintragen
+  # Weltuhren in KDE: Städte in die Uhr der Leiste eintragen (Klick auf die Uhr zeigt sie,
+  # mit Städtenamen statt Kürzeln wie "GMT-5"). Einmal pro Fassung der Liste weltuhren.
+  # Was du selbst in der Uhr hinzufügst (Klick auf die Uhr → "Wechseln …" →
+  # "Zeitzonen hinzufügen …"), bleibt erhalten.
   systemd.user.services.weltuhren = lib.mkIf (kde && e.weltuhren != [ ]) {
     description = "Weltuhren in die KDE-Uhr eintragen";
     wantedBy = [ "graphical-session.target" ];
@@ -353,14 +356,28 @@ in
       Type = "oneshot";
       ExecStartPre = "${pkgs.coreutils}/bin/sleep 15";
       ExecStart = pkgs.writeShellScript "weltuhren" ''
-        ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+        merker="$HOME/.local/state/nixos-config/weltuhren-${builtins.hashString "md5" (builtins.toJSON e.weltuhren)}-v2"
+        [ -e "$merker" ] && exit 0
+        ausgabe="$(${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+          var neu = ${builtins.toJSON e.weltuhren};
+          var n = 0;
           panels().forEach(function (p) {
             p.widgets("org.kde.plasma.digitalclock").forEach(function (w) {
               w.currentConfigGroup = ["Appearance"];
-              w.writeConfig("selectedTimeZones", ${builtins.toJSON ([ "Local" ] ++ e.weltuhren)});
+              var alt = w.readConfig("selectedTimeZones", "");
+              alt = (typeof alt === "string") ? (alt ? alt.split(",") : []) : alt;
+              var liste = ["Local"].concat(neu);
+              alt.forEach(function (z) { if (liste.indexOf(z) < 0) liste.push(z); });
+              w.writeConfig("selectedTimeZones", liste);
+              w.writeConfig("displayTimezoneFormat", 1); // Städtenamen statt Kürzel
               w.writeConfig("wheelChangesTimezone", true);
+              w.reloadConfig();
+              n++;
             });
-          });' || true
+          });
+          print("WELTUHREN-OK " + n);' 2>&1)" || true
+        echo "Weltuhren: $ausgabe"
+        case "$ausgabe" in *"WELTUHREN-OK 0"*) ;; *WELTUHREN-OK*) ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$merker")" && ${pkgs.coreutils}/bin/touch "$merker" ;; esac
       '';
     };
   };

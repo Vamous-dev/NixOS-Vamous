@@ -10,7 +10,7 @@
 # Hitze-Bericht: Klick auf die Hitze-Meldung, oder im Terminal  heat-report
 #   (auch: hitze-bericht). Kurzer Bericht ohne Persönliches (Temperatur-Verlauf,
 #   größte CPU-Verbraucher, Drosselung, Lüfter, Update ja/nein) → Zwischenablage
-#   und Dokumente/hitze-bericht.txt, einfach bei Claude einfügen.
+#   und Dokumente/Berichte/ (Datum im Namen), einfach bei Claude einfügen.
 # Temperatur-Kurve (temperaturWidget): der Wächter schreibt alle 5 Sekunden
 #   Temperatur + CPU-Last der letzten 10 Minuten in eine winzige Datei im
 #   Arbeitsspeicher. Daraus zeichnen das Schreibtisch-Widget, die GNOME-Leiste
@@ -18,7 +18,8 @@
 # Hitze-Woche (hitzeAufzeichnung): aus derselben Messung je Minute eine Zeile
 #   (Temperatur, P-/E-Kerne, Drosselung, Verursacher, lief Update/Sierra/Android/
 #   Web-Widgets) in ~/.local/state/nixos-config/hitze-woche/, 14 Tage aufgehoben,
-#   etwa 1,5 MB pro Woche. Bericht:  heat-week  (auch hitze-woche).
+#   etwa 1,5 MB pro Woche. Wochenbericht jeden Sonntag ab 18 Uhr von selbst nach
+#   Dokumente/Berichte/ (alte bleiben), jederzeit:  heat-week  (auch hitze-woche).
 # Nachsehen, was der Wächter gemeldet hat:  journalctl --user -u system-waechter
 # HIER MUSST DU NICHTS ÄNDERN. Aus/an: einstellungen.nix.
 # ──────────────────────────────────────────────────────────────────────

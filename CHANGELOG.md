@@ -52,9 +52,12 @@ Git-Verlauf (`system-log`) und auf GitHub.
 - **Heat week:** the PC watcher now also keeps a long-term record, one line per minute:
   temperature, load of the performance (P) and efficiency (E) cores, throttling, the biggest
   CPU users and whether an update, Sierra Chart, Android or the web widgets were running.
-  After a week you get a message; `heat-week` then puts a compact report (per day, per time
-  of day, what ran when it was hot, the 5 hottest minutes) into the clipboard and
-  `Dokumente/hitze-woche.txt`. Uses the measurement the watcher does anyway; about 1.5 MB
+  Every Sunday from 18:00 (or the next time the PC is on, e.g. Monday) a compact report (per
+  day, per time of day, what ran when it was hot, the 5 hottest minutes) is saved by itself
+  as `Dokumente/Berichte/JJJJ-MM-TT_hitze-woche.txt`, with a short message. `heat-week` makes
+  one any time and also copies it to the clipboard.
+- **Own folder for reports:** `Dokumente/Berichte`. Heat reports (click on the message or
+  `heat-report`) now land there too, with date and time in the name; old reports stay. Uses the measurement the watcher does anyway; about 1.5 MB
   per week, days older than 14 days are deleted. Switch: `hitzeAufzeichnung`.
 - Costs almost nothing: the PC watcher already reads the temperature; it now writes it every
   5 seconds into a tiny file in memory (no SSD writes). Widget, GNOME bar and Wave only read

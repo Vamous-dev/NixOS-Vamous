@@ -26,7 +26,7 @@ Flatpaks gibt es nur noch für Apps, die du selbst im App-Store wählst.
 | Claude Desktop | offizielle Linux-App von Anthropic, direkt im System | installiert sich beim ersten Anmelden selbst, Updates jeden Montag automatisch |
 | Icedrive | Icedrive-AppImage über **Gear Lever** | siehe unten |
 | Gmail, X | im Browser (Brave: ⋮ → „Als App installieren“) | Empfehlung: Gmail nach Proton Mail umziehen |
-| Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ. Ein/aus mit **Meta+H**. Einmalig in Handy: Einstellungen → „Paste Method“ auf **dotool** stellen. |
+| Wispr Flow | **Handy** (Diktieren, läuft komplett lokal) | nativ. Ein/aus mit **Meta+H**, siehe unten „Diktieren“. |
 | WinRAR, 7-Zip | im Dateimanager eingebaut (Rechtsklick → Entpacken) | rar, 7z, zip |
 | Mullvad VPN, IVPN | beide | nativ. **Immer nur ein VPN gleichzeitig verbinden**, siehe unten. |
 
@@ -165,6 +165,25 @@ Ein Klick zeigt alle KIs, noch ein Klick öffnet eine.
 
 Im Android-Menü neben der Uhr ist **Kindle**: die echte Android-Kindle-App mit allen gekauften Büchern
 und deinen eigenen PDFs. Einrichtung und Tipps: [17-kindle.md](17-kindle.md).
+
+## Diktieren (Meta+H)
+
+Sprechen statt tippen, auf Deutsch oder Englisch. Läuft komplett auf deinem PC, nichts geht
+ins Internet.
+
+1. Cursor dahin setzen, wo der Text hin soll (Chat, Notiz, Brave ...).
+2. **Meta+H** drücken und sprechen.
+3. **Meta+H** nochmal drücken. Nach ein bis zwei Sekunden steht der Text da.
+
+**Beim allerersten Mal** öffnet sich das Fenster von **Handy** (so heißt das Programm, nichts
+mit dem Telefon). Dort das Modell **Parakeet V3** wählen und laden (etwa 0,5 GB, einmalig).
+Danach läuft Handy unsichtbar mit einem Symbol unten rechts. Sprache stellt sich von selbst ein.
+
+- Befehl im Terminal: `dictate` (alt: `diktieren`).
+- Im Terminal (Wave, Konsole) fügt Strg+V nicht ein. Dort danach **Strg+Umschalt+V** drücken,
+  der Text liegt in der Zwischenablage.
+- Geht nichts? Einmal ab- und wieder anmelden (das Einfügen braucht nach dem Update ein neues
+  Recht). Ausschalten: `handy = false;` in einstellungen.nix.
 
 ## Übersetzer (Crow Translate)
 

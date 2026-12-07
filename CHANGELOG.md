@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-07 – Dictation that works with one key
+
+- `Meta+H` now runs the new command `dictate` (old name `diktieren`). It starts Handy in the
+  background if it is not running yet, then switches dictation on or off. Before, `Meta+H`
+  did nothing while Handy was closed.
+- The very first time, the Handy window opens once to download the speech model (Parakeet V3,
+  about 0.5 GB, German and English, fast without a graphics card). After that it runs hidden.
+- Pasting the text works on KDE Wayland now: your user may use the virtual keyboard
+  (`uinput` group) that Handy uses. Needs one log out and in after the update.
+- Handy no longer needs manual settings (paste method, language). Guide: anleitung/08.
+
 ## 2026-12-07 – Version 5.50: Proton menu in English, fits its content
 
 - Proton menu in English (KDE widget, window title "Proton Menu", GNOME extension, start menu

@@ -38,6 +38,7 @@ let
     "sprache-umschalten" = "language-switch";
     "markierung-uebersetzen" = "translate-selection";
     "fenster-anordnen" = "arrange-windows";
+    "diktieren" = "dictate";
     "design-wechseln" = "theme-switch";
     "notiz" = "note";
     "bildschirmfoto" = "screenshot";

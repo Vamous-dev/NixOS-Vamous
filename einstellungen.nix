@@ -275,7 +275,7 @@
     # Android-Apps: Zwischenablage (z.B. Passwort aus Bitwarden) ins Feld tippen
     { taste = "Meta+Ctrl+V"; name = "Android: Zwischenablage eintippen"; befehl = "android-paste"; }
     { taste = "Meta+G"; name = "Fenster anordnen"; befehl = "arrange-windows"; }
-    { taste = "Meta+H"; name = "Diktieren an/aus (Handy)"; befehl = "handy --toggle-transcription"; }
+    { taste = "Meta+H"; name = "Diktieren an/aus"; befehl = "dictate"; }
     # NOTFALL: alle Fenster außer Sierra Chart minimieren (nur KDE)
     { taste = "Meta+Esc"; name = "Nur Sierra Chart"; befehl = "sierrachart-only"; }
     # Bildschirmfoto: Bereich mit der Maus aufziehen (KDE: Spectacle, GNOME: eingebautes Werkzeug)

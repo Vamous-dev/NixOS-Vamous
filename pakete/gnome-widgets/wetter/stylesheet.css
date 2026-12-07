@@ -1,0 +1,23 @@
+/* Wetter (GNOME). Grau statt Weiß, damit es im hellen und dunklen Stil lesbar ist. */
+.wetter-menue { padding: 4px 8px; }
+.wetter-menue:hover, .wetter-menue:active { background-color: transparent; }
+.wetter-spalte { spacing: 8px; width: 340px; }
+.wetter-oben { spacing: 14px; }
+.wetter-temperatur { font-size: 40px; font-weight: 300; }
+.wetter-text { font-size: 15px; }
+.wetter-blass { font-size: 12px; color: #8a8a8a; }
+.wetter-klein { font-size: 10px; color: #8a8a8a; }
+.wetter-titel { font-size: 16px; font-weight: bold; }
+.wetter-tage { spacing: 2px; padding-top: 8px; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+.wetter-tag { spacing: 3px; }
+.wetter-tagname { font-size: 12px; color: #8a8a8a; }
+.wetter-heute { font-weight: bold; color: inherit; }
+.wetter-max { font-size: 13px; font-weight: bold; }
+.wetter-min { font-size: 12px; color: #8a8a8a; }
+.wetter-regen { font-size: 10px; color: #3584e4; }
+.wetter-fuss { spacing: 8px; padding-top: 4px; }
+.wetter-link { font-size: 11px; color: #8a8a8a; padding: 2px 4px; border-radius: 4px; }
+.wetter-link:hover, .wetter-link:focus { color: inherit; background-color: rgba(128, 128, 128, 0.2); }
+.wetter-feld { font-size: 13px; }
+.wetter-treffer { padding: 6px 10px; border-radius: 6px; background-color: rgba(128, 128, 128, 0.15); font-size: 13px; }
+.wetter-treffer:hover, .wetter-treffer:focus { background-color: rgba(128, 128, 128, 0.3); }

@@ -25,6 +25,7 @@
   nitrokey = true; # Nitrokey App 2 + pynitrokey
   drucker = true;
   razer = false;
+  corsair = false; # Corsair-Maus/Tastatur? Dann auf true (ckb-next)
 
   kernel = "neu";
   cpuScheduler = "standard";

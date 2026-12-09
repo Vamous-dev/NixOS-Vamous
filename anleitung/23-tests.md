@@ -1,4 +1,4 @@
-# 22 – Automatische Tests: Sicherheit und Nutzer-Test
+# 23 – Automatische Tests: Sicherheit und Nutzer-Test
 
 Auf GitHub laufen drei Prüfungen von selbst. Du musst nichts tun, nur auf den
 Haken schauen: **Actions** oben im Repo → Lauf anklicken → **Summary**.

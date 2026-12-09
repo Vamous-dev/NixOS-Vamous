@@ -73,8 +73,8 @@ else
   rot "⚠️  Deine Festplatte ist NICHT verschlüsselt!"
   echo "   Wird der Laptop gestohlen, kann jeder deine Daten lesen."
   echo "   Empfehlung: Neu installieren und im Installer 'Festplatte verschlüsseln' anhaken."
-  read -r -p "Trotzdem ohne Verschlüsselung weitermachen? [j/N] " antwort
-  [[ "$antwort" =~ ^[jJ]$ ]] || abbruch "Abgebrochen. Bitte mit Verschlüsselung neu installieren."
+  read -r -p "Trotzdem ohne Verschlüsselung weitermachen? [j/N, English: y/N] " antwort
+  [[ "$antwort" =~ ^[jJyY]$ ]] || abbruch "Abgebrochen. Bitte mit Verschlüsselung neu installieren."
 fi
 
 # ─── Genug Platz? ───
@@ -96,8 +96,8 @@ if grep -qE '^[[:space:]]*windowsDualBoot[[:space:]]*=[[:space:]]*true' "$KONFIG
     rot "⚠️  Keine Windows-Partition (NTFS) gefunden!"
     echo "   Wurde Windows beim Installieren versehentlich gelöscht? Dann jetzt NICHTS weiter tun"
     echo "   und erst die Sicherung prüfen (anleitung/05-probleme-loesen.md)."
-    read -r -p "Trotzdem weitermachen? [j/N] " antwort
-    [[ "$antwort" =~ ^[jJ]$ ]] || abbruch "Abgebrochen."
+    read -r -p "Trotzdem weitermachen? [j/N, English: y/N] " antwort
+    [[ "$antwort" =~ ^[jJyY]$ ]] || abbruch "Abgebrochen."
   fi
 fi
 
@@ -198,6 +198,26 @@ gruen "✓ Benutzername: $USER"
 # ─── 3. Git vorbereiten ───
 # Aus der ZIP-Datei entpackt (ohne GitHub)? Dann wird hier ein lokales
 # Git-Verzeichnis angelegt. Es merkt sich jede Änderung (system-rollback).
+# Vom Installations-Stick (installer-usb-build)? Dann Updates direkt von GitHub holen
+# (nur holen, nie hochladen) und gleich den neuesten Stand nehmen. Private Dateien
+# (geraete/, hardware/, persoenlich.nix) sind von Git ausgenommen und bleiben.
+if [[ ! -d .git && -f .nur-holen ]]; then
+  rm -f .nur-holen
+  git init -q -b main
+  seite="$(sed -n 's/^  githubSeite = "\(https:[^"]*\)".*/\1/p' einstellungen.nix | head -n 1)"
+  if [[ -n "$seite" ]]; then
+    git remote add origin "$seite"
+    git config nixos.nurHolen true
+    if timeout 120 git fetch -q origin main 2>/dev/null; then
+      git reset -q --hard origin/main
+      git clean -fdq # Dateien, die es auf GitHub nicht mehr gibt (private bleiben: von Git ausgenommen)
+      gruen "✓ Neuester Stand von GitHub geholt (Updates später mit config-update)."
+    else
+      gelb "GitHub nicht erreichbar, nehme den Stand vom Stick."
+    fi
+  fi
+fi
+rm -f .nur-holen
 if [[ ! -d .git ]]; then
   git init -q -b main
   # Versionsgeschichte von Claude übernehmen (jede Änderung ein eigener Commit)
@@ -255,7 +275,7 @@ sudo env NIX_CONFIG="$NIX_CONFIG" nixos-rebuild boot --flake "path:$KONFIG#$GERA
 rm -f "$SCHNELL"
 
 git add -A
-git commit -q -m "First install"
+git commit -q -m "First install" || true
 printf '%s  EINRICHTUNG erfolgreich\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$PROTOKOLL_ORDNER/protokoll.log"
 
 echo

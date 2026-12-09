@@ -3,6 +3,17 @@
 Größere Änderungen. Jede kleine Änderung per `system-apply` steht automatisch im
 Git-Verlauf (`system-log`) und auf GitHub.
 
+## 2026-12-09 – Version 5.58: install stick for another PC, cleaner command note
+
+- New command `installer-usb-build <device>`: builds an install stick (Calamares) that installs
+  NixOS next to Windows, encrypted. The setup starts by itself at the first login, updates come
+  from GitHub only. Guide: `anleitung/22-installations-stick.md`.
+- New switches for PCs without trading: `handelszeit` (trading-hours helpers on/off) and
+  `corsair` (Corsair mouse support with ckb-next).
+- The command note hides commands of programs that are switched off.
+- OBS works without the Elgato capture card on PCs that are not used for trading.
+- Your own PCs build as before.
+
 ## 2026-12-07 – Version 5.57: Proton and AI menus right after the dock
 
 - The last dock group is now Bitwarden, Thunderbird, Proton, AI. Proton and AI sit right

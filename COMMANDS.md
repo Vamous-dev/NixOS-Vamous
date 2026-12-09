@@ -52,6 +52,7 @@ Claude memory exports, archives, notes). If something is found, nothing is uploa
 |---|---|
 | `emergency-access` | Run ONCE: sets an emergency password (root). With it you can reset your normal password at `Ctrl+Alt+F2`, without a USB stick |
 | `rescue-usb-build` | Builds your rescue stick (German keyboard, Firefox shows RETTUNG.md, icon "Passwort retten") and puts it on the Ventoy stick |
+| `installer-usb-build <device>` | Builds an install stick for ONE device (e.g. a friend's PC): graphical installer with its language, keyboard and time zone, "alongside Windows" and encryption preselected, without your private files. Setup starts by itself at the first login |
 
 PC doesn't start properly: restart, pick an OLDER entry in the boot menu, then `system-rollback`.
 Password not accepted: see [RETTUNG.md](RETTUNG.md).

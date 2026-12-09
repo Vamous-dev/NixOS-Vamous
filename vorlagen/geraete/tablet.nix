@@ -26,6 +26,7 @@
   nitrokey = true;
   drucker = true;
   razer = false;
+  corsair = false; # Corsair-Maus/Tastatur? Dann auf true (ckb-next)
 
   kernel = "neu"; # wird beim Surface durch den Surface-Kernel ersetzt
   cpuScheduler = "standard";

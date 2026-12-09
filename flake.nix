@@ -182,6 +182,20 @@
           };
         };
 
+      # Tiefere Tests, die NICHT bei jeder Änderung laufen (dauern lange):
+      #   sicherheitsregeln – feste Sicherheitsregeln je Variante (.github/workflows/sicherheit.yml)
+      #   nutzertest        – virtueller PC mit Anmeldung, Gast und Angreifer (.github/workflows/nutzertest.yml)
+      legacyPackages.${system} = {
+        sicherheitsregeln = lib.mapAttrs (v: t: import ./tests/sicherheitsregeln.nix {
+          inherit lib;
+          system = baueSystem t.name t.e;
+        }) testVarianten;
+        nutzertest = import ./tests/nutzertest.nix {
+          inherit pkgs lib inputs;
+          einstellungen = einstellungenFuer "pc";
+        };
+      };
+
       formatter.${system} = pkgs.nixfmt;
     };
 }

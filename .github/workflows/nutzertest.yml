@@ -65,7 +65,7 @@ jobs:
         run: |
           nix build --inputs-from . -o vulnix nixpkgs#vulnix
           system=$(nix build --no-link --print-out-paths .#legacyPackages.x86_64-linux.nutzertest.nodes.pc.system.build.toplevel)
-          ./vulnix/bin/vulnix --json "$system" > vulnix.json || [ $? -eq 2 ]
+          ./vulnix/bin/vulnix --closure --json "$system" > vulnix.json || [ $? -eq 2 ]
           python3 tests/sicherheitsbericht.py --nur-programme vulnix.json > schwachstellen.md
           cat schwachstellen.md
 

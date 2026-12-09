@@ -217,6 +217,7 @@ CHANGELOG.md             every change
 | [18 Ironbeam on two PCs](anleitung/18-ironbeam-zweiter-pc.md) | Warning when Ironbeam is open on the backup PC too |
 | [19 Trade recording on the backup PC](anleitung/19-trade-aufnahme-backup-pc.md) | The backup PC records each trade through the Elgato (OBS), with automatic fallback |
 | [22 Install stick for another PC](anleitung/22-installations-stick.md) | `installer-usb-build <device>`: graphical installer alongside Windows, then setup runs by itself (English steps for the friend) |
+| [23 Automatic tests](anleitung/23-tests.md) | Security check and simulated users (login, guest, attacker on the network) on GitHub |
 
 ## Getting started
 

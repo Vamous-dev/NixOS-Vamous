@@ -1,0 +1,65 @@
+# Sicherheits-Prüfung: sucht Schwachstellen und Sicherheitslücken.
+# Läuft bei jeder Änderung, jeden Montag früh und per Knopf (Actions → Sicherheit → Run workflow).
+#   1. Geheimnisse: steht irgendwo im GANZEN Verlauf ein Passwort/Schlüssel? (gitleaks)
+#   2. Sicherheitsregeln: Firewall an, sudo nur mit Passwort, nur bekannte Ports offen ... (tests/sicherheitsregeln.nix)
+#   3. GitHub-Abläufe selbst: können Fremde sie missbrauchen? (zizmor)
+# Bekannte Schwachstellen in Programmen prüft der Nutzer-Test (dort ist das System fertig gebaut).
+# Rotes X = eine wichtige Regel ist verletzt. Ergebnis: Actions → Lauf anklicken → Summary.
+name: Sicherheit
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sicherheit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sicherheit:
+    name: Schwachstellen und Regeln prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Code holen (ganzer Verlauf)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Nix installieren
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Werkzeuge laden
+        run: |
+          nix build --inputs-from . -o werkzeug nixpkgs#gitleaks nixpkgs#zizmor
+          for d in werkzeug*; do echo "$PWD/$d/bin" >> "$GITHUB_PATH"; done
+
+      - name: 1. Geheimnisse im ganzen Verlauf suchen
+        run: gitleaks git . --no-banner --redact -v
+
+      - name: 2. Sicherheitsregeln prüfen
+        run: |
+          nix eval --json .#legacyPackages.x86_64-linux.sicherheitsregeln > regeln.json
+
+      - name: 3. GitHub-Abläufe prüfen
+        run: zizmor --offline --min-severity medium .github/workflows
+
+      - name: Bericht
+        if: always()
+        run: |
+          [ -f regeln.json ] || { echo "Regeln konnten nicht gelesen werden" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          set +e
+          python3 tests/sicherheitsbericht.py regeln.json > bericht.md; rc=$?
+          cat bericht.md >> "$GITHUB_STEP_SUMMARY"
+          cat bericht.md
+          exit $rc

@@ -57,6 +57,8 @@ pkgs.testers.runNixOSTest {
     # Im Test gibt es kein Internet: Flatpak-Downloads nicht als Fehler zählen.
     services.flatpak.update.auto.enable = lib.mkForce false;
     services.flatpak.packages = lib.mkForce [ ];
+    # Lynis: bekanntes Prüfprogramm, gibt jedem Linux eine Sicherheitsnote (0-100)
+    environment.systemPackages = [ pkgs.lynis ];
   };
 
   nodes.angreifer = { pkgs, ... }: {
@@ -118,7 +120,7 @@ pkgs.testers.runNixOSTest {
     pruefe(pc.execute("pgrep -u ${nutzer} plasmashell")[0] == 0, "KDE-Schreibtisch läuft", "KDE-Schreibtisch läuft nicht")
 
     # Dienste, die im Test ohne Internet/Hardware scheitern dürfen
-    egal = ["flatpak-managed-install", "waydroid", "mullvad", "ivpn", "smartd", "thermald", "brave-", "lesezeichen", "kalender", "wetter", "news", "btc", "cme", "fwupd", "hintergrund", "spotify", "wecker", "systemd-hwdb", "proton", "lumo"]
+    egal = ["flatpak-managed-install", "waydroid", "mullvad", "ivpn", "smartd", "thermald", "brave-", "lesezeichen", "kalender", "wetter", "news", "btc", "cme", "fwupd", "hintergrund", "spotify", "wecker", "systemd-hwdb", "proton", "lumo", "plasma-ksplash"]  # ksplash = Ladebild, im virtuellen PC ohne Grafikkarte zu langsam
     def fehlgeschlagen(befehl):
         out = pc.succeed(befehl + " --failed --no-legend --plain | awk '{print $1}'").split()
         return [u for u in out if u and not any(x in u for x in egal)], [u for u in out if u and any(x in u for x in egal)]
@@ -159,7 +161,8 @@ pkgs.testers.runNixOSTest {
 
     # ── 4. Angreifer im selben Netz ─────────────────────────────────────
     notiz("\n## 4. Angreifer im selben Netz (z.B. fremdes WLAN)")
-    angreifer.wait_for_unit("network-online.target")
+    angreifer.wait_for_unit("multi-user.target")
+    angreifer.wait_until_succeeds("ping -c1 pc", timeout=60)
     out = angreifer.succeed("nmap -Pn -sT -p- --min-rate 2000 -oG - pc | grep -o '[0-9]*/open/tcp' | cut -d/ -f1 || true")
     offen = sorted(set(out.split()), key=int)
     erlaubt = json.loads('${builtins.toJSON erlaubteTcp}')
@@ -173,6 +176,20 @@ pkgs.testers.runNixOSTest {
     # Ging der PC durch den Scan kaputt?
     pruefe(pc.execute("pgrep -u ${nutzer} plasmashell")[0] == 0, "Schreibtisch läuft nach dem Angriff weiter", "Schreibtisch ist nach dem Scan abgestürzt")
     pc.screenshot("3-nach-dem-angriff")
+
+    # ── 5. Sicherheitsnote (Lynis) ──────────────────────────────────────
+    notiz("\n## 5. Sicherheitsnote von Lynis")
+    pc.execute("lynis audit system --quick --no-colors --no-log --report-file /tmp/lynis.dat > /tmp/lynis.txt 2>&1")
+    rc, note = pc.execute("grep -m1 '^hardening_index=' /tmp/lynis.dat | cut -d= -f2")
+    note = note.strip() or "?"
+    notiz("- ℹ️ Lynis-Sicherheitsnote: **" + note + " von 100**")
+    _, warnungen = pc.execute("grep '^warning\\[\\]=' /tmp/lynis.dat | cut -d'|' -f1,2 | sed 's/^warning\\[\\]=//' | sort -u")
+    for w in [x for x in warnungen.splitlines() if x.strip()][:20]:
+        notiz("- ⚠️ Lynis-Warnung: " + w.replace("|", ": "))
+    _, tipps = pc.execute("grep -c '^suggestion\\[\\]=' /tmp/lynis.dat")
+    notiz("- ℹ️ Lynis-Verbesserungsvorschläge: " + tipps.strip() + " (Liste im Artefakt: lynis.txt)")
+    pc.copy_from_vm("/tmp/lynis.txt", "")
+    pc.copy_from_vm("/tmp/lynis.dat", "")
 
     # ── Ergebnis ────────────────────────────────────────────────────────
     kopf = "# Nutzer-Test: " + ("alles in Ordnung ✅" if not probleme else str(len(probleme)) + " Problem(e) ❌") + "\n"

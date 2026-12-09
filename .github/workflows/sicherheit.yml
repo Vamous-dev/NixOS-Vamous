@@ -3,7 +3,7 @@
 #   1. Geheimnisse: steht irgendwo im GANZEN Verlauf ein Passwort/Schlüssel? (gitleaks)
 #   2. Sicherheitsregeln: Firewall an, sudo nur mit Passwort, nur bekannte Ports offen ... (tests/sicherheitsregeln.nix)
 #   3. GitHub-Abläufe selbst: können Fremde sie missbrauchen? (zizmor)
-#   4. Bekannte Schwachstellen (CVE) in allen Programmen der Vorlage "pc" (vulnix, nur Hinweis)
+# Bekannte Schwachstellen in Programmen prüft der Nutzer-Test (dort ist das System fertig gebaut).
 # Rotes X = eine wichtige Regel ist verletzt. Ergebnis: Actions → Lauf anklicken → Summary.
 name: Sicherheit
 
@@ -41,7 +41,7 @@ jobs:
 
       - name: Werkzeuge laden
         run: |
-          nix build --inputs-from . -o werkzeug nixpkgs#gitleaks nixpkgs#zizmor nixpkgs#vulnix
+          nix build --inputs-from . -o werkzeug nixpkgs#gitleaks nixpkgs#zizmor
           for d in werkzeug*; do echo "$PWD/$d/bin" >> "$GITHUB_PATH"; done
 
       - name: 1. Geheimnisse im ganzen Verlauf suchen
@@ -54,19 +54,12 @@ jobs:
       - name: 3. GitHub-Abläufe prüfen
         run: zizmor --offline --min-severity medium .github/workflows
 
-      - name: 4. Bekannte Schwachstellen in Programmen (nur Hinweis)
-        continue-on-error: true
-        run: |
-          drv=$(nix eval --raw .#nixosConfigurations.pc.config.system.build.toplevel.drvPath)
-          # vulnix meldet Funde mit Rückgabe 2; das ist hier nur ein Hinweis
-          vulnix --json "$drv" > vulnix.json || [ $? -eq 2 ]
-
       - name: Bericht
         if: always()
         run: |
           [ -f regeln.json ] || { echo "Regeln konnten nicht gelesen werden" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           set +e
-          python3 tests/sicherheitsbericht.py regeln.json vulnix.json > bericht.md; rc=$?
+          python3 tests/sicherheitsbericht.py regeln.json > bericht.md; rc=$?
           cat bericht.md >> "$GITHUB_STEP_SUMMARY"
           cat bericht.md
           exit $rc

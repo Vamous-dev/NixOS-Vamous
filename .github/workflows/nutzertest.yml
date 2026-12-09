@@ -59,12 +59,23 @@ jobs:
       - name: Virtuellen PC bauen und Test durchspielen
         run: nix build --print-build-logs -o ergebnis .#legacyPackages.x86_64-linux.nutzertest
 
+      - name: Bekannte Schwachstellen in den installierten Programmen (nur Hinweis)
+        if: always()
+        continue-on-error: true
+        run: |
+          nix build --inputs-from . -o vulnix nixpkgs#vulnix
+          system=$(nix build --no-link --print-out-paths .#legacyPackages.x86_64-linux.nutzertest.nodes.pc.system.build.toplevel)
+          ./vulnix/bin/vulnix --json "$system" > vulnix.json || [ $? -eq 2 ]
+          python3 tests/sicherheitsbericht.py --nur-programme vulnix.json > schwachstellen.md
+          cat schwachstellen.md
+
       - name: Bericht
         if: always()
         run: |
           if [ -f ergebnis/bericht.md ]; then
             cat ergebnis/bericht.md >> "$GITHUB_STEP_SUMMARY"
-            mkdir -p bilder && cp -L ergebnis/*.png ergebnis/bericht.md bilder/ 2>/dev/null || true
+            [ -f schwachstellen.md ] && { echo; cat schwachstellen.md; } >> "$GITHUB_STEP_SUMMARY"
+            mkdir -p bilder && cp -rL ergebnis/*.png ergebnis/bericht.md ergebnis/lynis.* bilder/ 2>/dev/null || true
           else
             echo "# Nutzer-Test: ❌ abgebrochen, bevor der Bericht fertig war (Details im Protokoll)" >> "$GITHUB_STEP_SUMMARY"
             exit 1

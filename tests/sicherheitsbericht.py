@@ -1,6 +1,7 @@
 """Macht aus den Prüf-Ergebnissen einen Bericht in einfacher Sprache (Markdown).
 
 Aufruf: python3 sicherheitsbericht.py regeln.json [vulnix.json]
+       python3 sicherheitsbericht.py --nur-programme vulnix.json
 Schreibt den Bericht nach stdout. Rückgabe 1, wenn eine wichtige Regel verletzt ist.
 Schwachstellen in Programmen (vulnix) sind nur ein Hinweis: sie verschwinden mit
 dem nächsten  system-update, sobald NixOS die Programme repariert hat.
@@ -44,7 +45,7 @@ def schwachstellen(pfad):
     reihen.sort(reverse=True)
     kritisch = [r for r in reihen if r[0] >= 9.0]
     hoch = [r for r in reihen if 7.0 <= r[0] < 9.0]
-    zeilen = ["## Schwachstellen in Programmen (Vorlage pc)", "",
+    zeilen = ["## Bekannte Schwachstellen in installierten Programmen (Vorlage pc)", "",
               f"{len(reihen)} Programme mit bekannten Meldungen, davon {len(kritisch)} kritisch (ab 9.0) "
               f"und {len(hoch)} hoch (7.0 bis 8.9).",
               "Das ist bei jedem Linux normal: die Liste enthält viele Meldungen, die schon repariert sind "
@@ -57,6 +58,9 @@ def schwachstellen(pfad):
 
 
 def main():
+    if sys.argv[1] == "--nur-programme":
+        print("\n".join(schwachstellen(sys.argv[2])))
+        return
     teile, fehler = regeln(sys.argv[1])
     if len(sys.argv) > 2:
         teile += [""] + schwachstellen(sys.argv[2])

@@ -24,6 +24,7 @@
   nitrokey = true; # Nitrokey App 2 + pynitrokey
   drucker = true;
   razer = false; # Razer-Maus/Tastatur? Dann auf true (OpenRazer + Polychromatic)
+  corsair = false; # Corsair-Maus/Tastatur? Dann auf true (ckb-next)
 
   # ─── Geschwindigkeit (CachyOS) ───
   # kernel:  "cachyos" = schnellster Kernel von CachyOS

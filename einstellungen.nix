@@ -220,6 +220,7 @@
   programmFirewall = "aus";
   localsend = true; # Dateien ans Handy schicken, ohne Cloud
   headset = true; # Headset: Akku, Mithörton, Chatmix (HeadsetControl)
+  corsair = false; # Corsair-Maus/Tastatur: Tasten, DPI, Beleuchtung (ckb-next). Pro Gerät in geraete/<name>.nix
 
   # ─── 11b. NACHTLICHT & WECKER ──────────────────────────────────────
   # Blaulicht auf allen Bildschirmen runter (Uhrzeit = volle Stunde)
@@ -244,6 +245,8 @@
 
   # ─── 11c. TRADING-ALLTAG ────────────────────────────────────────────
   # Handelszeit (Mo–Fr): Kein Standby, keine Bildschirmsperre, kein Bildschirmschoner.
+  # false = ganz aus (z.B. auf einem PC, an dem nicht getradet wird)
+  handelszeit = true;
   # Die Zeiten gelten in der Zeitzone handelszeitZone (New York = automatisch richtig bei Zeitumstellung).
   handelszeitVon = "09:00";
   handelszeitBis = "16:15";

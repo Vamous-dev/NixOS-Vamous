@@ -316,13 +316,13 @@ in
     '';
   };
 
-  systemd.user.services.handelszeit = {
+  systemd.user.services.handelszeit = lib.mkIf (e.handelszeit or true) {
     description = "Handelszeit: kein Standby, keine Sperre";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     serviceConfig.ExecStart = "${handelszeit}/bin/handelszeit";
   };
-  systemd.user.timers.handelszeit = {
+  systemd.user.timers.handelszeit = lib.mkIf (e.handelszeit or true) {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "Mon..Fri ${e.handelszeitVon} ${e.handelszeitZone}";

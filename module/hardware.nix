@@ -62,6 +62,8 @@ in
     enable = true;
     users = [ e.benutzername ];
   };
+  # Corsair-Maus/Tastatur: Tasten, DPI und Beleuchtung mit ckb-next (Symbol neben der Uhr)
+  hardware.ckb-next.enable = e.corsair or false;
 
   # Grafiktabletts (Wacom usw.): libwacom (siehe udev-Pakete oben),
   # Einstellungen im Desktop unter "Grafiktablett".

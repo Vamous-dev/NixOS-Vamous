@@ -188,8 +188,8 @@ pkgs.testers.runNixOSTest {
         notiz("- ⚠️ Lynis-Warnung: " + w.replace("|", ": "))
     _, tipps = pc.execute("grep -c '^suggestion\\[\\]=' /tmp/lynis.dat")
     notiz("- ℹ️ Lynis-Verbesserungsvorschläge: " + tipps.strip() + " (Liste im Artefakt: lynis.txt)")
-    pc.copy_from_vm("/tmp/lynis.txt", "")
-    pc.copy_from_vm("/tmp/lynis.dat", "")
+    pc.copy_from_machine("/tmp/lynis.txt", "")
+    pc.copy_from_machine("/tmp/lynis.dat", "")
 
     # ── Ergebnis ────────────────────────────────────────────────────────
     kopf = "# Nutzer-Test: " + ("alles in Ordnung ✅" if not probleme else str(len(probleme)) + " Problem(e) ❌") + "\n"

@@ -65,6 +65,8 @@ jobs:
         if: always()
         run: |
           [ -f regeln.json ] || { echo "Regeln konnten nicht gelesen werden" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          set +e
           python3 tests/sicherheitsbericht.py regeln.json vulnix.json > bericht.md; rc=$?
           cat bericht.md >> "$GITHUB_STEP_SUMMARY"
+          cat bericht.md
           exit $rc

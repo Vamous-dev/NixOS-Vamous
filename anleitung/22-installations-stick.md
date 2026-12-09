@@ -49,6 +49,9 @@ Takes about 1–2 hours, most of it waiting. A LAN cable is easiest.
    If that doesn't work: enter the BIOS (**Del** or **F2**) and turn **Secure Boot off**.
 2. Pick the entry **"UEFI: …"** of the stick. On a Ventoy stick pick `NixOS-Install-…iso`.
 3. The desktop and the installer open by themselves after about a minute.
+4. The installer needs **internet**. No LAN cable? Click the network icon at the bottom right
+   (next to the clock), pick your Wi-Fi, type its password. The red line *"not connected to the
+   Internet"* then disappears by itself.
 
 ## 3. The installer
 

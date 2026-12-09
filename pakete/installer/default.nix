@@ -43,8 +43,18 @@ let
         if command -v konsole >/dev/null; then exec konsole --hold -e "$0"; fi
         exec kgx -- "$0"
       fi
-      echo "NixOS setup: building your system. Please keep this window open."
-      echo "You will be asked for your password once."
+      echo "=============================================================="
+      echo " NixOS setup: this builds your system (30-60 minutes)."
+      echo " Keep this window open and the PC connected to the internet."
+      echo
+      echo " When it asks for a password (\"[sudo] password\" or \"Passwort\"):"
+      echo " type YOUR login password and press Enter. You will NOT see the"
+      echo " letters while typing. That is normal."
+      echo
+      echo " Programs may open while it works (Bitwarden, Claude): you can"
+      echo " log in there, but do not close this window."
+      echo " Done when it says:  Fertig  (= finished). Then restart the PC."
+      echo "=============================================================="
       echo
       cd "$HOME/nixos-config" || exit 1
       if nix-shell -p git --run './einrichten.sh ${geraet}'; then

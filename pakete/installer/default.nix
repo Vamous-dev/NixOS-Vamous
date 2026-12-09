@@ -69,7 +69,8 @@ let
     '';
   };
 
-  # Calamares-Einstellungen von NixOS, nur angepasst (alles andere bleibt Original)
+  # Calamares-Einstellungen von NixOS, nur angepasst (alles andere bleibt Original).
+  # Absichtlich ohne Bezug auf die Konfiguration: so wird Calamares nur einmal gebaut.
   erweiterungen = alteErweiterungen: alteErweiterungen.overrideAttrs (alt: {
     postInstall = (alt.postInstall or "") + ''
       c=$out/etc/calamares
@@ -88,7 +89,7 @@ let
       dontChroot: true
       timeout: 900
       script:
-        - command: "pkexec ${vorbereiten}/bin/nixos-config-vorbereiten ''${ROOT} ''${USER}"
+        - command: "pkexec /run/current-system/sw/bin/nixos-config-vorbereiten ''${ROOT} ''${USER}"
           timeout: 900
       i18n:
         name: "Copy the NixOS configuration"

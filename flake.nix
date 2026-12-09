@@ -90,6 +90,26 @@
           ];
         };
 
+      # Die Konfiguration für den Installations-Stick eines Geräts: alles Öffentliche,
+      # dazu NUR geraete/<gerät>.nix. Nie dabei: persoenlich.nix, andere Geräte,
+      # hardware/, ZIPs, Verlauf, Notizen, Claude-Gedächtnis.
+      konfigFuer = name: lib.cleanSourceWith {
+        name = "nixos-config";
+        src = ./.;
+        filter = pfad: typ:
+          let
+            rel = lib.removePrefix (toString ./. + "/") (toString pfad);
+            teile = lib.splitString "/" rel;
+            oben = builtins.head teile;
+            datei = baseNameOf rel;
+          in
+          !(builtins.elem oben [ ".git" "hardware" "Notizen" "Obsidian" "persoenlich.nix" ])
+          && !(lib.hasPrefix "result" oben)
+          && !(lib.hasSuffix ".zip" datei || lib.hasSuffix ".bundle" datei)
+          && !(lib.hasInfix "gedaechtnis" datei || lib.hasInfix "memory" (lib.toLower datei))
+          && (oben != "geraete" || rel == "geraete" || rel == "geraete/${name}.nix");
+      };
+
       # Für die automatische Prüfung auf GitHub: jedes Gerät + Extrem-Kombinationen.
       testVarianten =
         (lib.genAttrs vorlagen (name: { inherit name; e = einstellungenFuer name; }))
@@ -152,6 +172,17 @@
           pkgs = self.nixosConfigurations.${name}.pkgs; # dieselben Versionen wie das System
           einstellungen = einstellungenFuer name;
         })) geraete)
+        // lib.listToAttrs (map (name: lib.nameValuePair "installer-${name}" (
+          # Installations-Stick für ein Gerät (z.B. einen Freund), gebaut mit:  installer-usb-build <gerät>
+          (lib.nixosSystem {
+            inherit system;
+            specialArgs = {
+              einstellungen = einstellungenFuer name;
+              geraet = name;
+              konfig = konfigFuer name;
+            };
+            modules = [ ./pakete/installer ];
+          }).config.system.build.isoImage)) geraete)
         // {
           # Eigener Rettungs-Stick (ISO), gebaut mit:  rescue-usb-build
           rettungsstick = (lib.nixosSystem {

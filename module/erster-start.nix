@@ -67,11 +67,11 @@ let
   # Die Checkliste als schöne Webseite (mit Haken zum Abhaken)
   ersteSchritteSeite = pkgs.runCommand "erste-schritte.html" { nativeBuildInputs = [ pkgs.cmark-gfm ]; } ''
     {
-      echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Erste Schritte</title>'
+      echo '<!doctype html><html lang="${if lib.hasPrefix "de" (e.sprache or "de") then "de" else "en"}"><head><meta charset="utf-8"><title>Erste Schritte</title>'
       echo '<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46em;margin:2em auto;padding:0 1em}'
       echo '@media(prefers-color-scheme:dark){body{background:#1e1e2e;color:#e0e0e0}a{color:#8ab4f8}}'
       echo 'li{margin:.3em 0}input{transform:scale(1.3);margin-right:.5em}code{background:#8882;padding:0 .3em}</style></head><body>'
-      cmark-gfm --unsafe -e table -e tasklist -e autolink ${../anleitung/13-erste-schritte.md} \
+      cmark-gfm --unsafe -e table -e tasklist -e autolink ${if lib.hasPrefix "de" (e.sprache or "de") then ../anleitung/13-erste-schritte.md else ../anleitung/13-first-steps.md} \
         | sed 's/ disabled="" / /g'
       echo '</body></html>'
     } > $out

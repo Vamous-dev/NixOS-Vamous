@@ -279,6 +279,8 @@ privat_pruefen() {
 # persoenlich.nix is never uploaded (it is in .gitignore and is checked here again).
 # Says clearly whether it worked. Returns 0 = uploaded or already up to date.
 github_hochladen() {
+  # PC vom Installations-Stick: holt Updates nur von GitHub, lädt nie etwas hoch
+  if [[ "$(git config --bool nixos.nurHolen 2>/dev/null || true)" == "true" ]]; then return 0; fi
   # GitHub was paused while importing on an older system → connect again
   local pausiert
   pausiert="$(git config nixos.originPausiert 2>/dev/null || true)"

@@ -17,7 +17,9 @@ let
   # { taste = "Meta+S"; text = "..."; } → Tasten
   # { text = "..."; }                  → nur Text (<b>fett</b> geht)
   # tab = 1 → Abschnitt steht im Tab "Shortcuts" statt "Befehle"
-  abschnitte = [
+  # Einträge zu ausgeschalteten Programmen (z.B. Sierra Chart auf einem PC ohne Trading)
+  # werden unten automatisch weggelassen, leere Abschnitte ebenso.
+  alleAbschnitte = [
     {
       titel = "Update und System";
       hinweis = "im Terminal";
@@ -134,6 +136,7 @@ let
         { befehl = "disk-recovery-key"; text = "zusätzlichen Notfallschlüssel anlegen"; }
         { befehl = "emergency-access"; text = "Notfall-Passwort"; }
         { befehl = "rescue-usb-build"; text = "Rettungs-Stick bauen"; }
+        { befehl = "installer-usb-build"; text = "Installations-Stick für ein Gerät bauen (z.B. für einen Freund)"; }
       ];
     }
     # ── Tab "Shortcuts" (tab = 1) ──
@@ -195,6 +198,44 @@ let
     tab = 1;
     eintraege = map (k: { taste = k.taste; text = lib.escapeXML k.aktion; }) sierra;
   };
+
+  an = n: e.${n} or false;
+  eigeneTasten = map (t: t.taste) (e.tastenkuerzel or [ ]);
+  # Befehl (Anfang) → nur zeigen, wenn der Schalter an ist
+  befehlNoetig = [
+    { a = "sierrachart-"; ok = an "sierraChart"; }
+    { a = "ironbeam-"; ok = an "ironbeam"; }
+    { a = "trading-"; ok = an "sierraChart" || an "ironbeam"; }
+    { a = "cme-"; ok = an "cmeLiquiditaet"; }
+    { a = "trade-sound"; ok = an "tradeAufnahmeTon"; }
+    { a = "heat-week"; ok = an "hitzeAufzeichnung"; }
+    { a = "notes-"; ok = an "standardNotes" || an "notizenAbgleich"; }
+    { a = "calendar-link"; ok = an "kalenderWidget"; }
+    { a = "spotify-login"; ok = an "spotifyMenue"; }
+    { a = "wallpaper-mode chart"; ok = an "btcChart"; }
+    { a = "freetube-"; ok = an "freetube"; }
+    { a = "youtube-window"; ok = an "youtubeFenster"; }
+    { a = "kindle"; ok = an "kindleApp"; }
+    { a = "android-"; ok = an "androidMenue" || an "kindleApp"; }
+    { a = "dictate"; ok = an "handy"; }
+  ];
+  tasteNoetig = {
+    "Meta+S" = builtins.elem "Meta+S" eigeneTasten;
+    "Meta+Esc" = builtins.elem "Meta+Esc" eigeneTasten;
+    "Meta+A" = builtins.elem "Meta+A" eigeneTasten;
+    "Meta+B" = builtins.elem "Meta+B" eigeneTasten;
+    "Meta+Y" = builtins.elem "Meta+Y" eigeneTasten;
+    "Meta+Umschalt+Y" = builtins.elem "Meta+Shift+Y" eigeneTasten;
+    "Meta+G" = builtins.elem "Meta+G" eigeneTasten;
+    "Meta+H" = an "handy";
+    "Meta+Strg+V" = an "androidMenue" || an "kindleApp";
+  };
+  eintragOk = x:
+    if x ? befehl then lib.all (r: !(lib.hasPrefix r.a x.befehl) || r.ok) befehlNoetig
+    else if x ? taste then tasteNoetig.${x.taste} or true
+    else true;
+  abschnitte = lib.filter (a: a.eintraege != [ ])
+    (map (a: a // { eintraege = lib.filter eintragOk a.eintraege; }) alleAbschnitte);
 
   inhalt = pkgs.writeText "inhalt.js" ''
     .pragma library

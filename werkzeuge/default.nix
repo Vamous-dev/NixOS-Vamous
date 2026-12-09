@@ -33,6 +33,7 @@ let
     (befehl "disk-check" ./disk-check.sh platte)
     (befehl "emergency-access" ./emergency-access.sh basis)
     (befehl "rescue-usb-build" ./rescue-usb-build.sh (basis ++ (with pkgs; [ udisks findutils ])))
+    (befehl "installer-usb-build" ./installer-usb-build.sh (basis ++ (with pkgs; [ udisks findutils xdg-user-dirs ])))
     (befehl "config-update" ./config-update.sh (basis ++ (with pkgs; [ unzip findutils xdg-user-dirs bash ])))
     (befehl "disk-recovery-key" ./disk-recovery-key.sh platte)
   ];
